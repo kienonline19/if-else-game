@@ -1,0 +1,118 @@
+// Differential test: PyMini vs real CPython on many small programs. Needs `python` on the PATH.
+// Uses the interpreter that build.js writes to tools/pymini.js, so run build.js first.
+const fs = require('fs'), os = require('os'), path = require('path'), { spawnSync } = require('child_process');
+const PyMini = require('./pymini.js');
+// CPython runs each program from a file, as a player's program runs. (Python 3.14 dedents `python -c` code,
+// so an indented first line would not be an error there.)
+const tmp = path.join(os.tmpdir(), `pymini-difftest-${process.pid}.py`);
+const cpython = (code, input) => {
+  fs.writeFileSync(tmp, code);
+  try { return spawnSync('python', [tmp], { input, encoding: 'utf8' }); } finally { fs.rmSync(tmp, { force: true }); }
+};
+
+const cases = [
+  ['print(7//2, -7//2, 7%3, -7%3, 7%-3, 2**10, 2**-1, 7/2, 10/5, 1/3, 2**100, -2**2, (-2)**3)', ''],
+  ["print(0.1+0.2, 1e16, 1e-5, 123456789.0, 3.0, -0.0, 1e22, 2.5e-10, float('inf'), 1e15, 0.0001)", ''],
+  ['print(round(2.5), round(3.5), round(-2.5), round(2.675, 2), round(1234, -2), round(1250, -2), round(1350, -2), round(7.0), round(-0.5))', ''],
+  ['s = "Hello"\nprint(s[::-1], s[1:3], s[-1], s.upper(), s.lower(), len(s), s*2, s + "!", "l" in s, s.find("l"), s.count("l"), s.replace("l","L"))', ''],
+  ['x=3.14159; n=7\nprint(f"{x:.2f} {n:03d} {n:>5} {n:<5}| {x:10.3f} {\'hi\':^7}| {n=} {1000000:,} {0.25:%} {-5:04d} {x:g} {1e20:.1f}")', ''],
+  ['print("{} + {} = {}".format(1, 2, 3), "{0:02d}:{1:02d}".format(5, 7), "%d %s %.2f %5d|%-4d|%04d" % (3, "a", 2.5, 42, 7, -3))', ''],
+  ['a, b = map(int, input().split())\nprint(a+b)', '3 4\n'],
+  ['l = [3,1,2]\nl.sort()\nprint(l, sorted(l, reverse=True), sum(l), max(l), min(l), l[::-1], l + [9], l*2, [x*x for x in l if x > 1])', ''],
+  ["d = {'a': 1}\nd['b'] = 2\nprint(d, d.get('c', 0), list(d.keys()), 'a' in d, len(d))\nfor k in d: print(k, d[k])", ''],
+  ["for i in range(3): print(i, end=' ')\nprint()\ni = 0\nwhile i < 3:\n    i += 1\nelse:\n    print('done', i)", ''],
+  ['def f(a, b=2):\n    return a*b\nprint(f(3), f(3, 4), f(b=5, a=1))\ndef fact(n):\n    if n <= 1:\n        return 1\n    return n * fact(n-1)\nprint(fact(25))', ''],
+  ["int('abc')", ''],
+  ['print(1)\nprint(1/0)', ''],
+  ['print(undefined_name)', ''],
+  ["x = '5' + 5", ''],
+  ['print([1][5])', ''],
+  ['a = input()\nb = input()', '5\n'],
+  ['x = 5\nif x = 5:\n    pass', ''],
+  ['if True\n    print(1)', ''],
+  ['  x = 1', ''],
+  ['if True:\nprint(1)', ''],
+  ['print(10**30 + 1, (10**18)*(10**18), -(10**20)//7, (10**20)%7, 2**64, -(10**20) % 7)', ''],
+  ["print(1 < 2 < 3, 1 == 1.0, 'a' < 'b', [1,2] < [1,3], (1,2) == (1,2), None is None, 3 != 4, 2 < 1 < 3)", ''],
+  ['print(True + True, True * 5, -True, int(True), str(False), True == 1)', ''],
+  ["print(int(3.9), int(-3.9), int(' 42 '), int('-7'), int('+8'), float('3.5'), float(' 2 '), int('101', 2), int('ff', 16))", ''],
+  ["print(1, 2, 3, sep='-', end='!\\n')\nprint('a', 'b', sep='')\nprint()", ''],
+  ['import math\nprint(math.sqrt(16), math.isqrt(10**20), math.floor(-2.5), math.ceil(2.1), math.gcd(12, 18), math.pi, math.isqrt(99))', ''],
+  ['print(divmod(17, 5), divmod(-17, 5), abs(-5), abs(-2.5), pow(2, 10), pow(3, 4, 5), pow(2, -1))', ''],
+  ['print("  hi  ".strip(), "a,b,c".split(","), "a b  c".split(), "-".join(["x","y"]), "5".zfill(3), "-5".zfill(4), "abc".capitalize(), "hello world".title())', ''],
+  ['a, b = 1, 2\na, b = b, a\nprint(a, b)\nx = y = 5\nprint(x, y)', ''],
+  ['s = int(input())\nif s >= 90:\n    print("A")\nelif s >= 80:\n    print("B")\nelse:\n    print("C")', '85\n'],
+  ['for i, (a, b) in enumerate(zip([1,2],[3,4])):\n    print(i, a, b)', ''],
+  ['def outer():\n    k = 3\n    return [(lambda x: x * k)(i) for i in range(3)]\nprint(outer())', ''],
+  ['c = 0\ndef inc():\n    global c\n    c += 1\ninc(); inc()\nprint(c)', ''],
+  ["print(ord('A'), chr(97), 'abc' * 0, str(12)[::-1])", ''],
+  ['x = 5\nprint("big" if x > 3 else "small")', ''],
+  ['l = [1,2,3]\nl.append(4); l.insert(0, 0); l.pop(); l.remove(2)\nprint(l, l.index(3), l.count(1))', ''],
+  ['a, b = input().split()', '5\n'],
+  ["print(type(5), type(2.0), type('s'), type([]), type(5) == int, isinstance(True, int))", ''],
+  ["print(repr('it\\'s'), repr(\"a\\\"b\"), ['x', \"y'z\"], ('a',), ())", ''],
+  ['print(-3 ** 2, (-3) ** 2, 2 ** 3 ** 2, not 1 == 2, 1 + 2 * 3 - 4 / 2)', ''],
+  ['print(-7.5 % 2, 7.5 // 2, -7.5 // 2, 5 % -3.0)', ''],
+  ['print(list(range(5, 0, -2)), list(range(-3)), len(range(0, 100, 7)), 7 in range(0, 100, 7), range(3))', ''],
+  ['import sys\nn = int(sys.stdin.readline())\nprint(n * 2)', '21\n'],
+  ['print(1_000_000, 0x1f, 0b101, 0o17)', ''],
+  ['print("a\\tb\\\\n", \'line1\\nline2\', r"raw\\n")', ''],
+  ['print(sorted(["bb","a","ccc"], key=len), sorted([3,1,2], key=lambda x: -x))', ''],
+  ['print(max([1,5,3]), max(1, 5, 3), min("b", "a"), max([], default=0))', ''],
+  ['print(any([0, 0, 1]), all([1, 1, 0]), any(x > 3 for x in [1, 5]))', ''],
+  ["n = input()\nif n > 3:\n    print('big')", '5\n'],
+  ['name = "Bit"\nprint(f"Hi {name}! {name.upper()} {len(name) * 2}")', ''],
+  ['print(10**20 // 3, -(10**20) // 3, 10**20 / 4, 7 / 7)', ''],
+  ['print(1/3, 2/3, 10/3, 1e100, 1.5e300*1e10, 2**0.5)', ''],
+  ['print(int(1e20), float(10**20), 10**20 == 1e20, 0.1 * 3, 100 * 1.1)', ''],
+  ['for i in range(5):\n    if i == 3:\n        break\nelse:\n    print("no break")\nprint(i)', ''],
+  ['print(5 // 0.0)', ''],
+  ['n = int(input())\nprint(n % 10, abs(n) % 10, n // 10)', '-123\n'],
+  ['h, m = 7, 5\nprint(f"{h:02d}:{m:02d}", str(h).zfill(2) + ":" + str(m).zfill(2), h, ":", m, sep="")', ''],
+  ['print("YES" if 10 % 5 == 0 else "NO")\nprint(3 * "ab", [0] * 3)', ''],
+  ['x = 10\nx //= 3\nx **= 2\nx -= 1\nx %= 5\nprint(x)\ny = 2.5\ny *= 2\nprint(y)', ''],
+  ['print(3 // 2 * 2, 2 * 3 % 4, -2 ** -1, 1 - -1)', ''],
+  ['a = [1, 2, 3]\nb = a\nb.append(4)\nprint(a, a == b, a is b, [1] == [1.0])', ''],
+  ['print(f"{3}" + "4", str(3.0), str(-0.5), 5e-324 > 0, 1e308 * 10)', ''],
+  ['def g():\n    print("x")\nr = g()\nprint(r)', ''],
+  ['print(max(3, 3.5), min(-1, -1.0), abs(-0.0), 0 == -0.0)', ''],
+  ['while True:\n    x = int(input())\n    if x == 0:\n        break\n    print(x * x)', '3\n4\n0\n'],
+  ['print(f"{2/3:.3f}", f"{10:5d}|", f"{-3.5:+.1f}", f"{42:x}", f"{255:08b}")', ''],
+  ['print(round(0.5), round(1.5), round(2.5), round(-1.5), round(123.456, 1), round(-0.125, 2))', ''],
+  ['print(1, end="")\nprint(2, end=" ")\nprint(3)', ''],
+  ['x = 3\nprint(x == 3 and x > 2, x > 5 or x < 0, not x, 0 or "zero", 5 and 6)', ''],
+  ['s = input()\nprint(s.isdigit(), s[0], s[-1], s.lstrip("-"), len(s))', '-905\n'],
+  ['print(sum([0.1] * 10), sum(range(101)), sum([[1], [2]], []))', ''],
+  ['def f(n):\n    return f(n + 1)\nf(0)', ''],
+  ['lst = list(map(int, input().split()))\nprint(lst, sum(lst) / len(lst))', '1 2 3 4\n'],
+  ['print(round(2.675, 2), round(-0.125, 2), round(0.125, 2), round(1.005, 2), round(1250.0, -2), round(1350.0, -2), round(-1250.5, -1), round(0.5, 0), round(1e-10, 3), round(123456.789, -3), round(-0.001, 2))', ''],
+  ['print(sum([0.1]*10), sum([1, 0.1, 0.2]), sum([0.1, 1e100, 0.1, -1e100]), sum([1, 2.5, 3]))', ''],
+  ['print(repr(3), repr("x"), repr([1, "a"]))', ''],
+  ['n = int(input())\nprint(n * (n + 1) // 2, n * (n + 1) / 2)', '1000000000\n'],
+  ['a = int(input())\nb = int(input())\nif a % b == 0:\n    print("YES")\nelse:\n    print("NO")', '-9\n3\n'],
+  ['x = int(input())\nprint(x ** 0.5, int(x ** 0.5), (x ** 0.5).is_integer())', '1000000000000\n'],
+  ['q = -2\nn = 5\nprint(3 * q ** (n - 1), 3 * (q ** n - 1) // (q - 1), 0 ** 0)', ''],
+];
+
+let pass = 0, fail = 0;
+for (const [code, stdin] of cases) {
+  const py = cpython(code, stdin);
+  const pyOut = py.stdout.replace(/\r\n/g, '\n');
+  const errLine = (py.stderr || '').trim().split(/\r?\n/).pop() || '';
+  const pyErr = py.status !== 0 ? (errLine.match(/^(\w+(?:Error|Exception|Iteration))/) || [, errLine])[1] : null;
+  const r = PyMini.run(code, stdin);
+  const myErr = r.status === 'ok' ? null : (r.error ? r.error.type : r.status);
+  const ok = r.stdout === pyOut && myErr === pyErr;
+  if (ok) pass++;
+  else {
+    fail++;
+    console.log('---- MISMATCH ----\n' + code);
+    console.log('  CPython:', JSON.stringify(pyOut), pyErr, pyErr ? JSON.stringify(errLine) : '');
+    console.log('  PyMini :', JSON.stringify(r.stdout), myErr, r.error ? JSON.stringify(r.error.msg) + ' line ' + r.error.line : '');
+  }
+}
+console.log(`\n${pass} passed, ${fail} failed`);
+const t = PyMini.run('while True:\n    pass', '');
+console.log('infinite loop ->', t.status, Math.round(t.ms) + 'ms', t.steps, 'steps');
+const t2 = PyMini.run('s = 0\nfor i in range(1000000):\n    s += i\nprint(s)', '');
+console.log('1e6 loop ->', t2.status, t2.stdout.trim(), Math.round(t2.ms) + 'ms');

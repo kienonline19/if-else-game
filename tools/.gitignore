@@ -1,0 +1,8 @@
+# Made by gen.py and build.js; rebuild them instead of editing.
+gen.js
+sols.json
+sols.js
+old_texts.json
+pymini.js
+bundle.js
+__pycache__/

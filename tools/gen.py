@@ -204,7 +204,7 @@ if PARTIAL:
     print(f'partial check OK: {len(keys)} levels, {sum(len(v) for v in tests.values())} tests, {problems} weak spots, '
           f'{len(viet)} in Vietnamese, slow: {slow}')
     sys.exit(0)
-with open(here('gen.js'), 'w', encoding='utf8') as f:
+with open(here('gen.js'), 'w', encoding='utf8', newline='\n') as f:  # LF on every OS, so builds match
     f.write('const TESTS = ' + json.dumps(tests, ensure_ascii=False, separators=(',', ':')) + ';\n')
     f.write('const NEWL = ' + json.dumps(newl, ensure_ascii=False, separators=(',', ':')) + ';\n')
     f.write('const ORDER = ' + json.dumps(ORDER, separators=(',', ':')) + ';\n')

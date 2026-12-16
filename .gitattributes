@@ -1,0 +1,3 @@
+# Keep LF line endings in the working copy on every OS. tools/build.js hashes the files it writes,
+# so a Windows (CRLF) checkout would otherwise give index.html different ?v= values after a rebuild.
+* text=auto eol=lf

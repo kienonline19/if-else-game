@@ -154,7 +154,8 @@ def _(n, k):
     hints=['Nếu <var>n</var> đã là bội số của <var>k</var>, bạn đang đứng ở một ốc đảo: đáp án là <var>n</var>.',
            'Nếu không, hãy đi thêm <code>k - n % k</code> ki-lô-mét.',
            ('Hai trường hợp:',)],
-    notes=['n bằng 0', 'n bằng 1', 'đã là bội số', 'vừa đi quá', 'k bằng 1', 'số lớn', 'k khổng lồ', 'bằng nhau', 'n nhỏ hơn k', 'làm tròn lên'])
+    notes=['n bằng 0', 'n bằng 1', 'đã là bội số', 'vừa đi quá', 'k bằng 1', 'số lớn', 'k khổng lồ', 'bằng nhau', 'n nhỏ hơn k', 'làm tròn lên',
+           'còn rất xa mới tới bội tiếp theo'])
 def _(n, k):
     r = n % k
     if r == 0:

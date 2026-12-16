@@ -1,10 +1,12 @@
 
 // ===================== Screens =====================
-let cur = null, samples = [], chW = 9;
+let cur = null, samples = [];
 
 function showMap(scrollToNext) {
   closeModal(true);
+  cancelWait();
   $('#levelView').hidden = true; $('#mapView').hidden = false; $('#mapBtn').hidden = true;
+  document.body.classList.remove('lv');
   S.view = 'map'; save();
   renderMap();
   if (scrollToNext) requestAnimationFrame(() => {
@@ -14,24 +16,44 @@ function showMap(scrollToNext) {
   else window.scrollTo(0, 0);
 }
 
-function openLevel(id) {
+// Open a level. Its texts and tests are in js/data.js, which loads after the map: wait for it if it is not here yet.
+// At start-up (shell), show the level page's frame right away instead of the map.
+function openLevel(id, shell) {
   const L = LV(id);
   if (!L) return;
   if (!isOpen(id)) { gate(id); return; }
+  if (!DATA) {
+    if (shell) showView('level');
+    waitFor(need('data'), () => openLevel(id));
+    return;
+  }
+  cancelWait();
   closeModal(true);
   cur = L; S.view = 'level'; S.cur = L.k; save();
-  $('#mapView').hidden = true; $('#levelView').hidden = false; $('#mapBtn').hidden = false;
+  showView('level');
   samples = L.tests.filter(t => t.s);
+  for (const b of $$('#ltools [data-act]')) b.disabled = b.dataset.act === 'prev' ? L.id === 1 : L.id === NL;
+  showPane('desc');
   renderProblem(L);
-  measureFont();
+  subCount();
   const mine = S.code[L.k];
   setCode(mine != null && !isStarter(L, mine) ? mine : lt(L, 'code'), true);
   renderTabs(0);
+  showDock('run');
   showOut(() => [`<span class="dim">${t('pressRun')}</span>`, '']);
   resetJudge();
+  $('#pbody').scrollTop = 0;
   window.scrollTo(0, 0);
+  loadEditor().catch(() => {});
   if (!S.seenHelp) { S.seenHelp = true; save(); setTimeout(showHelp, 400); }
 }
+function showView(v) {
+  const lv = v === 'level';
+  $('#mapView').hidden = lv; $('#levelView').hidden = !lv; $('#mapBtn').hidden = !lv;
+  document.body.classList.toggle('lv', lv);
+}
+// The examples player needs a correct program for the level (in js/data.js).
+const canWatch = L => typeof SOLS !== 'undefined' && !!SOLS[L.k];
 // Starter code the player has not changed follows the language; code they wrote is kept as it is.
 const isStarter = (L, v) => v === L.code || (L.vi != null && L.vi.code != null && v === L.vi.code);
 // What the Output box and the run time show, kept as a function of the language so switching languages redraws it.
@@ -60,11 +82,9 @@ function renderProblem(L) {
   const shown = S.hint[L.k] || 0, stars = S.solved[L.k], more = L.tests.length - samples.length, hints = lt(L, 'hints');
   const ex = lt(L, 'ex') || [];
   $('#prob').innerHTML =
-    `<div class="ptop"><button class="back" data-act="map"><svg class="i"><use href="#i-back"/></svg>${t('backMap')}</button><span class="sp"></span>` +
-    `<button class="btn sm nav" data-act="prev"${L.id === 1 ? ' disabled' : ''} aria-label="${t('prevLevel')}" title="${t('prevLevel')}"><svg class="i"><use href="#i-back"/></svg></button>` +
-    `<button class="btn sm nav" data-act="next"${L.id === NL ? ' disabled' : ''} aria-label="${t('nextLevel')}" title="${t('nextLevel')}"><svg class="i flip"><use href="#i-back"/></svg></button></div>` +
     `<div class="chips"><span class="chip">${t('levelChip', L.w + 1, L.id, NL)}</span>${L.boss ? `<span class="chip boss">${t('bossChip')}</span>` : ''}` +
-    `<span class="chip">${lt(L, 'tag')}</span>${stars ? `<span class="chip" style="background:var(--go)">${t('solvedChip', stars)}</span>` : ''}</div>` +
+    `<span class="chip">${lt(L, 'tag')}</span>${stars ? `<span class="chip ok">${t('solvedChip', stars)}</span>` : ''}` +
+    (stars || S.tries[L.k] ? `<button class="chip" data-act="retry"><svg class="i"><use href="#i-reset"/></svg>${t('retry')}</button>` : '') + `</div>` +
     `<h1>${esc(lt(L, 't'))}</h1><div class="story">${botSVG()}<p>${lt(L, 'story')}</p></div>` +
     `<h3>${t('yourTask')}</h3><p>${lt(L, 'task')}</p>` +
     `<dl class="io"><dt>${t('input')}</dt><dd>${lt(L, 'inp')}</dd><dt>${t('output')}</dt><dd>${lt(L, 'out')}</dd><dt>${t('limits')}</dt><dd>${lt(L, 'lim')}</dd></dl>` +
@@ -95,8 +115,7 @@ function syncTabs() {
   $$('#sampleTabs .tab').forEach((b, k) => b.classList.toggle('on', samples[k].i.trim() === v));
 }
 
-// ===================== Code editor (textarea + highlighted overlay) =====================
-const code = () => $('#code');
+// ===================== Code editor =====================
 const KW = new Set('if elif else while for in not and or def return break continue pass import from as True False None global lambda is del'.split(' '));
 const BI = new Set('print input int float str abs len range min max sum round pow list sorted bool divmod map math sqrt isqrt tuple dict set enumerate zip reversed type chr ord any all exit'.split(' '));
 const TOK = /(#.*)|([rRfFbBuU]{0,2}(?:"(?:[^"\\\n]|\\.)*"?|'(?:[^'\\\n]|\\.)*'?))|(\b\d[\d_]*(?:\.\d*)?(?:[eE][+-]?\d+)?|\.\d+)|([A-Za-z_]\w*)/g;
@@ -116,128 +135,28 @@ function highlight(src) {
   }
   return out + esc(src.slice(last));
 }
-function measureFont() {
-  const cs = getComputedStyle(code()), sp = document.createElement('span');
-  sp.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden;white-space:pre';
-  for (const k of ['fontFamily', 'fontSize', 'fontWeight', 'letterSpacing', 'fontVariantLigatures']) sp.style[k] = cs[k];
-  sp.textContent = 'x'.repeat(60);
-  document.body.append(sp);
-  chW = sp.getBoundingClientRect().width / 60 || 9;
-  sp.remove();
-}
-function refreshEditor() {
-  const t = code(), v = t.value, lines = v.split('\n');
-  $('#hl').innerHTML = highlight(v) + '\n';
-  $('#gutter').textContent = lines.map((_, i) => i + 1).join('\n');
-  const cols = lines.reduce((m, l) => Math.max(m, l.replace(/\t/g, '    ').length), 0);
-  t.style.height = Math.max(250, lines.length * 24 + 26) + 'px';
-  t.style.minWidth = Math.ceil(cols * chW + 52) + 'px';
+// The editor itself (CodeMirror, in js/codemirror.js + js/editor.js) loads after the first paint.
+// Until it is there, #edPre shows the code with the same colours, so nothing jumps when it arrives.
+const ED = { view: null, text: '', key: null, states: new Map(), esc: false, loading: null };
+const edText = () => ED.view ? ED.view.state.doc.toString() : ED.text;
+const preHTML = v => v.split('\n').map((l, i) => `<span class="cl"><i>${i + 1}</i>${highlight(l)}</span>`).join('\n');
+function loadEditor() {
+  if (!ED.loading) {
+    ED.loading = need('codemirror').then(() => need('editor')).then(() => { edMount(); edRelabel(); })
+      .catch(e => { ED.loading = null; $('#edPre').insertAdjacentHTML('beforeend', `\n<span class="cl err">${esc(t('edFail'))}</span>`); throw e; });
+  }
+  return ED.loading;
 }
 function setCode(v, fresh) {
-  const t = code();
-  t.value = v;
-  acClose();
-  $('#errMark').hidden = true;
-  if (fresh) { t.setSelectionRange(0, 0); $('#edScroll').scrollTop = 0; $('#edScroll').scrollLeft = 0; }
-  refreshEditor();
+  if (ED.view) edSet(v, fresh);
+  else { ED.text = v; $('#edPre').innerHTML = preHTML(v); }
 }
-function onCodeInput(e) {
-  refreshEditor();
-  $('#errMark').hidden = true;
-  if (cur) { S.code[cur.k] = code().value; save(); }
-  revealCaret();
-  acAfterInput(e);
-}
-function revealCaret() {
-  const t = code(), sc = $('#edScroll');
-  if (document.activeElement !== t) return;
-  const before = t.value.slice(0, t.selectionEnd), line = before.split('\n').length - 1;
-  const col = before.length - before.lastIndexOf('\n') - 1;
-  const gw = $('#edCode').offsetLeft, y = 12 + line * 24, x = gw + 16 + col * chW;
-  if (y < sc.scrollTop) sc.scrollTop = Math.max(0, y - 8);
-  else if (y + 36 > sc.scrollTop + sc.clientHeight) sc.scrollTop = y + 36 - sc.clientHeight;
-  if (x < sc.scrollLeft + gw + 8) sc.scrollLeft = Math.max(0, x - gw - 48);
-  else if (x + 16 > sc.scrollLeft + sc.clientWidth) sc.scrollLeft = x + 48 - sc.clientWidth;
-}
-function markLine(line) {
-  const m = $('#errMark');
-  if (!line || line < 1) { m.hidden = true; return; }
-  m.style.top = `${12 + (line - 1) * 24}px`; m.hidden = false;
-  const sc = $('#edScroll'), y = 12 + (line - 1) * 24;
-  if (y < sc.scrollTop || y + 24 > sc.scrollTop + sc.clientHeight) sc.scrollTop = Math.max(0, y - sc.clientHeight / 2);
-}
-// Insert text the way typing does, so Ctrl+Z still works.
-function insertText(text, from, to) {
-  const t = code();
-  if (document.activeElement !== t) t.focus({ preventScroll: true });
-  if (from != null) t.setSelectionRange(from, to);
-  let ok = false;
-  try { ok = text === '' ? document.execCommand('delete') : document.execCommand('insertText', false, text); } catch (e) { ok = false; }
-  if (!ok) { t.setRangeText(text, t.selectionStart, t.selectionEnd, 'end'); onCodeInput(); }
-}
-let escArmed = false, lastSel = [0, 0];
-function onEditorKey(e) {
-  if (acKey(e)) return;
-  const t = code(), v = t.value, s = t.selectionStart, en = t.selectionEnd;
-  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); if (e.shiftKey) submit(); else runCode(); return; }
-  if (e.key === 'Escape') { escArmed = true; return; }
-  if (e.key === 'Tab' && !e.ctrlKey && !e.altKey && !e.metaKey) {
-    if (escArmed) { escArmed = false; return; } // Esc then Tab leaves the editor
-    e.preventDefault();
-    if (!e.shiftKey && !v.slice(s, en).includes('\n')) {
-      const col = s - (v.lastIndexOf('\n', s - 1) + 1);
-      insertText(' '.repeat(4 - (col % 4)));
-      return;
-    }
-    const a = v.lastIndexOf('\n', s - 1) + 1;
-    let b = v.indexOf('\n', en > s && v[en - 1] === '\n' ? en - 1 : en); if (b < 0) b = v.length;
-    const old = v.slice(a, b);
-    const nv = old.split('\n').map(l => e.shiftKey ? l.replace(/^( {1,4}|\t)/, '') : (l.trim() ? '    ' + l : l)).join('\n');
-    if (nv !== old) { insertText(nv, a, b); t.setSelectionRange(a, a + nv.length); }
-    return;
-  }
-  escArmed = false;
-  if (s === en && v[s] === e.key && ')]"\':'.includes(e.key) && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && canOvertype(v, s, e.key)) {
-    e.preventDefault(); t.setSelectionRange(s + 1, s + 1); return;
-  }
-  if (e.key === 'Enter' && !e.shiftKey && !e.altKey && !e.isComposing) {
-    e.preventDefault();
-    // Only closing marks after the caret, as in  if x > 0|:  or  print(x|) ? Finish the line first.
-    let p = s;
-    const le = (v.indexOf('\n', s) + 1 || v.length + 1) - 1;
-    if (s === en && s < le && /^[)\]}"':]+[ \t]*$/.test(v.slice(s, le))) { p = le; t.setSelectionRange(p, p); }
-    const ls = v.lastIndexOf('\n', p - 1) + 1, line = v.slice(ls, p);
-    let ind = line.match(/^[ \t]*/)[0];
-    if (line.replace(/#[^'"]*$/, '').trimEnd().endsWith(':')) ind += '    ';
-    else if (/^\s*(return|break|continue|pass)\b/.test(line) && ind.length >= 4) ind = ind.slice(4);
-    insertText('\n' + ind);
-    return;
-  }
-  if (e.key === 'Backspace' && s === en && s > 0 && !e.ctrlKey && !e.metaKey && !e.altKey) {
-    if (canDeletePair(v, s)) { e.preventDefault(); insertText('', s - 1, s + 1); return; }
-    const ls = v.lastIndexOf('\n', s - 1) + 1, before = v.slice(ls, s);
-    if (/^ +$/.test(before)) { e.preventDefault(); insertText('', s - (before.length % 4 || 4), s); }
-  }
-}
-function keyBar(e) {
-  const b = e.target.closest('button[data-k]');
-  if (!b) return;
-  const t = code();
-  if (document.activeElement !== t) { t.focus({ preventScroll: true }); t.setSelectionRange(lastSel[0], lastSel[1]); }
-  const k = b.dataset.k, s = t.selectionStart;
-  if (k === 'tab') { const col = s - (t.value.lastIndexOf('\n', s - 1) + 1); insertText(' '.repeat(4 - (col % 4))); }
-  else if (s === t.selectionEnd && t.value[s] === k && canOvertype(t.value, s, k)) { t.setSelectionRange(s + 1, s + 1); acClose(); }
-  else insertText(k);
-  Sound.key();
-}
+// Show the line an error is on (0: take the mark away).
+function markLine(line) { if (ED.view) edMark(line); }
 function resetCode() {
   if (!cur) return;
-  const ed = code();
-  ed.focus({ preventScroll: true });
-  ed.setSelectionRange(0, ed.value.length);
-  insertText(lt(cur, 'code'));
-  ed.setSelectionRange(0, 0);
-  $('#edScroll').scrollTop = 0;
+  setCode(lt(cur, 'code'), false);
+  if (ED.view) ED.view.focus();
   showOut(() => [`<span class="dim">${t('starterBack')}</span>`, '']);
   Sound.pop();
 }

@@ -1,41 +1,100 @@
 // Build the game as a static site: node tools/build.js [site folder]   (default: the repo root, one folder up)
-// The site is index.html + css/style.css + js/*.js, ready for GitHub Pages. Run python tools/gen.py first.
-// Each asset is linked with ?v=<hash of its content>, so a new deploy never mixes old and new files in a browser cache.
+// First run python tools/gen.py, and once npm ci in tools/ (esbuild and CodeMirror).
+// The site is index.html + css/style.css + js/*.js, ready for GitHub Pages. The map needs only the scripts
+// index.html lists, all deferred and minified. The other parts load when the game needs them, and in the background
+// once the map is up (see src/boot.js): the level data, the Python interpreter, the code editor (CodeMirror),
+// the step-by-step player and the ways to solve each level.
+// Each file is linked with ?v=<hash of its content>, so a new deploy never mixes old and new files in a browser cache.
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const dir = __dirname, read = p => fs.readFileSync(path.join(dir, p), 'utf8');
+let esbuild;
+try { esbuild = require('esbuild'); } catch (e) { throw new Error('esbuild not found: run npm ci in tools/ first'); }
 const missing = ['gen.js', 'sols.json'].filter(p => !fs.existsSync(path.join(dir, p)));
 if (missing.length) throw new Error(`tools/${missing.join(' and tools/')} not found: run python tools/gen.py first`);
-// The correct programs the examples player runs. They are stored reversed and in base64,
-// so the answers do not show up when someone reads or searches the page's files.
-const sols = JSON.parse(read('sols.json'));
-const enc = s => Buffer.from(s, 'utf8').reverse().toString('base64');
-fs.writeFileSync(path.join(dir, 'sols.js'), '// Correct programs for the examples player (reversed UTF-8, base64).\nconst SOLS = {\n' +
-  Object.keys(sols).map(k => `  ${JSON.stringify(k)}: ${JSON.stringify(enc(sols[k]))},`).join('\n') + '\n};\n');
-const JS = [
-  ['js/pymini.js', ['src/py1.js', 'src/py2.js', 'src/py3.js', 'src/py4.js', 'src/pytrace.js', 'src/pyend.js']],
-  ['js/data.js', ['gen.js', 'sols.js']],
-  ['js/levels.js', ['src/levels.js']],
-  ['js/i18n.js', ['src/i18n.js']],
-  ['js/fx.js', ['src/fx.js']],
-  ['js/ui.js', ['src/ui1.js', 'src/ui2.js']],
-  ['js/autocomplete.js', ['src/ac.js']],
-  ['js/player.js', ['src/player.js']],
-  ['js/app.js', ['src/ui3.js']],
-];
-const site = path.resolve(process.argv[2] || path.join(dir, '..'));
-const files = [['css/style.css', read('src/style.css')], ...JS.map(([out, parts]) => [out, parts.map(read).join('\n')])];
-const hash = s => crypto.createHash('sha256').update(s).digest('hex').slice(0, 10);
-let html = read('src/head.html') + read('src/body.html');
-for (const [out, text] of files) {
-  fs.mkdirSync(path.join(site, path.dirname(out)), { recursive: true });
-  fs.writeFileSync(path.join(site, out), text);
-  if (out.endsWith('.css')) html = html.replace(`href="${out}"`, `href="${out}?v=${hash(text)}"`);
+const J = x => JSON.stringify(x);
+
+// The level data, and from it the map's small index: each level's two titles and whether it is a boss.
+const G = new Function(read('gen.js') + '\nreturn { TESTS, NEWL, ORDER, VI };')();
+const OLD = new Function('fillLevels', read('src/levels.js') + '\nreturn { OLDL, OLD_CODE };')(() => {});
+const IDX = {};
+for (const k of G.ORDER.flat()) {
+  const b = /^\d+$/.test(k) ? OLD.OLDL[k - 1] : G.NEWL[k];
+  IDX[k] = [b.t, (G.VI[k] && G.VI[k].t) || b.t, b.boss ? 1 : 0];
 }
-html += JS.map(([out]) => `<script src="${out}?v=${hash(files.find(f => f[0] === out)[1])}"></script>\n`).join('') + '</body>\n</html>\n';
-if (!html.includes('css/style.css?v=')) throw new Error('index.html does not link css/style.css');
+// Answers are stored reversed and in base64, so they do not show up when someone reads or searches the page's files:
+// SOLS, the correct program the examples player runs, and SOLX, the ways to solve each level (see gen.py).
+const enc = s => Buffer.from(s, 'utf8').reverse().toString('base64');
+const sols = JSON.parse(read('sols.json'));
+const solsJs = '// Correct programs for the examples player (reversed UTF-8, base64).\nconst SOLS = {\n' +
+  Object.keys(sols).map(k => `  ${J(k)}: ${J(enc(sols[k]))},`).join('\n') + '\n};\n';
+fs.writeFileSync(path.join(dir, 'sols.js'), solsJs);
+const solx = fs.existsSync(path.join(dir, 'solx.json')) ? JSON.parse(read('solx.json')) : {};
+const solxJs = '// The ways to solve each level, slowest first (JSON, reversed UTF-8, base64).\nconst SOLX = {\n' +
+  Object.keys(solx).map(k => `  ${J(k)}: ${J(enc(J(solx[k])))},`).join('\n') + '\n};\n';
+
+// CodeMirror, bundled from src/cm.js, with the licenses of the packages that go into it.
+const cm = esbuild.buildSync({
+  entryPoints: [path.join(dir, 'src/cm.js')], bundle: true, format: 'iife', globalName: 'CM', minify: true,
+  target: 'es2020', charset: 'utf8', legalComments: 'none', write: false, metafile: true,
+});
+const pkgs = new Set(Object.keys(cm.metafile.inputs).map(f => (f.match(/node_modules\/((?:@[^/]+\/)?[^/]+)\//) || [])[1]).filter(Boolean));
+const lic = new Map();
+for (const p of [...pkgs].sort()) {
+  const f = fs.readdirSync(path.join(dir, 'node_modules', p)).find(n => /^licen[cs]e/i.test(n));
+  if (!f) throw new Error(`no license file in node_modules/${p}`);
+  const text = fs.readFileSync(path.join(dir, 'node_modules', p, f), 'utf8').trim();
+  lic.set(text, (lic.get(text) || []).concat(p));
+}
+const cmJs = '/*\n * The code editor: CodeMirror 6 (https://codemirror.net), bundled with esbuild. Its packages and their licenses:\n *\n' +
+  [...lic].map(([text, ps]) => ` * ${ps.join(', ')}\n *\n` + text.split('\n').map(l => ` * ${l}`.trimEnd()).join('\n')).join('\n *\n') +
+  '\n */\n' + cm.outputFiles[0].text;
+
+// Every script, in the order it runs. The first group is what index.html lists; the rest load later.
+const SRC = {
+  boot: ['src/boot.js'], i18n: ['src/i18n.js'], levels: ['src/worlds.js'], fx: ['src/fx.js'],
+  ui: ['src/ui1.js', 'src/ui2.js'], app: ['src/ui3.js', 'src/ui4.js', 'src/main.js'],
+  data: ['src/levels.js'], pymini: ['src/py1.js', 'src/py2.js', 'src/py3.js', 'src/py4.js', 'src/pytrace.js', 'src/pyend.js'],
+  codemirror: [], editor: ['src/ac.js', 'src/ac_vi.js', 'src/editor.js'], player: ['src/player.js'], solutions: [],
+};
+const FIRST = ['boot', 'i18n', 'levels', 'fx', 'ui', 'app'];
+const DEPS = { editor: ['codemirror'], player: ['data', 'pymini'], solutions: ['data'] };
+const before = {
+  levels: `const ORDER = ${J(G.ORDER)};\nconst IDX = ${J(IDX)};\n`,
+  data: `const TESTS = ${J(G.TESTS)};\nconst NEWL = ${J(G.NEWL)};\nconst VI = ${J(G.VI)};\n` + solsJs,
+  solutions: solxJs,
+};
+const plain = name => (before[name] || '') + SRC[name].map(read).join('\n');
+const minJS = (code, name) => esbuild.transformSync(code, { minify: true, target: 'es2020', charset: 'utf8', legalComments: 'none', sourcefile: name }).code;
+const hash = s => crypto.createHash('sha256').update(s).digest('hex').slice(0, 10);
+const out = new Map(), url = {};
+const put = (file, text) => { out.set(file, text); return `${file}?v=${hash(text)}`; };
+for (const name of Object.keys(SRC).filter(n => !FIRST.includes(n))) url[name] = put(`js/${name}.js`, name === 'codemirror' ? cmJs : minJS(plain(name), name));
+before.boot = `const ASSETS = ${J(url)};\nconst DEPS = ${J(DEPS)};\n`;
+for (const name of FIRST) url[name] = put(`js/${name}.js`, minJS(plain(name), name));
+const css = put('css/style.css', esbuild.transformSync(read('src/style.css'), { loader: 'css', minify: true, charset: 'utf8' }).code);
+
+let html = read('src/head.html') + read('src/body.html') + '</body>\n</html>\n';
+html = html.replace('<link rel="stylesheet" href="css/style.css">', `<link rel="stylesheet" href="${css}">`)
+  .replace('<!-- scripts -->', FIRST.map(n => `<script defer src="${url[n]}"></script>`).join('\n'));
+if (!html.includes('css/style.css?v=') || !html.includes('js/app.js?v=')) throw new Error('index.html does not link the stylesheet and scripts');
+
+const site = path.resolve(process.argv[2] || path.join(dir, '..'));
+for (const sub of ['css', 'js']) {
+  fs.mkdirSync(path.join(site, sub), { recursive: true });
+  // Take away what an older build made and this one does not.
+  for (const f of fs.readdirSync(path.join(site, sub))) if (/\.(js|css)$/.test(f) && !out.has(`${sub}/${f}`)) fs.unlinkSync(path.join(site, sub, f));
+}
+for (const [file, text] of out) fs.writeFileSync(path.join(site, file), text);
 fs.writeFileSync(path.join(site, 'index.html'), html);
-// For the Node checks: the interpreter alone, and every script in page order.
-fs.writeFileSync(path.join(dir, 'pymini.js'), files.find(f => f[0] === 'js/pymini.js')[1]);
-fs.writeFileSync(path.join(dir, 'bundle.js'), JS.map(([out]) => files.find(f => f[0] === out)[1]).join('\n'));
-const size = files.reduce((a, f) => a + Buffer.byteLength(f[1]), Buffer.byteLength(html));
-console.log(`wrote ${site}: index.html + ${files.length} files, ${size} bytes`);
+// For the Node checks: the interpreter alone, and our own scripts unminified in the order they run (without CodeMirror).
+fs.writeFileSync(path.join(dir, 'pymini.js'), plain('pymini'));
+fs.writeFileSync(path.join(dir, 'bundle.js'), Object.keys(SRC).filter(n => n !== 'codemirror').map(plain).join('\n'));
+const zlib = require('zlib'), kb = n => (n / 1024).toFixed(1) + ' KB';
+const gz = s => zlib.gzipSync(s, { level: 9 }).length;
+const first = [html, out.get('css/style.css'), ...FIRST.map(n => out.get(`js/${n}.js`))];
+console.log(`wrote ${site}: index.html + ${out.size} files`);
+console.log(`first screen: ${kb(first.reduce((a, s) => a + Buffer.byteLength(s), 0))}, ${kb(first.reduce((a, s) => a + gz(s), 0))} gzipped`);
+for (const name of Object.keys(SRC).filter(n => !FIRST.includes(n))) {
+  const s = out.get(`js/${name}.js`);
+  console.log(`  later: ${name.padEnd(10)} ${kb(Buffer.byteLength(s)).padStart(9)}, ${kb(gz(s)).padStart(8)} gzipped`);
+}

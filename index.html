@@ -7,8 +7,14 @@
 <meta name="claude:search" content="A kids' coding adventure game with 130 Python puzzles about if-else logic, divisibility and arithmetic and geometric progressions, across five worlds on a bright island map with a robot guide. Players write programs that read standard input and submit them against hidden tests, like a youth programming contest; the judge explains every failed test, and each solved level gives the password for the next. A step-by-step player animates how a program turns an example's input into its output. In English or Vietnamese, similar to LeetCode and OverTheWire Bandit.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=e88dfbf670">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="css/style.css?v=d26d930e83">
+<script defer src="js/boot.js?v=b746ed4697"></script>
+<script defer src="js/i18n.js?v=cd5146e8a4"></script>
+<script defer src="js/levels.js?v=1f66903f8e"></script>
+<script defer src="js/fx.js?v=bf767d280e"></script>
+<script defer src="js/ui.js?v=86e41ed207"></script>
+<script defer src="js/app.js?v=7704a06e83"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -33,6 +39,10 @@
   <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 5.5v13l9-6.5zm10 0h3v13h-3z"/></symbol>
   <symbol id="i-prev" viewBox="0 0 24 24"><path d="M19 5.5v13l-9-6.5zM9 5.5H6v13h3z"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.4 4.6 12 10.2l5.6-5.6 1.8 1.8-5.6 5.6 5.6 5.6-1.8 1.8-5.6-5.6-5.6 5.6-1.8-1.8 5.6-5.6-5.6-5.6z"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 1.6V8h4.4zM7.5 11.5h9v2h-9zm0 4h9v2h-9z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2.2a7.8 7.8 0 1 1 0 15.6 7.8 7.8 0 0 1 0-15.6zM11 6.5h2v5.1l3.6 2.2-1 1.7-4.6-2.8z"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M10.5 2.5l2 5.6 5.6 2-5.6 2-2 5.6-2-5.6-5.6-2 5.6-2zM18.5 13.5l1 2.8 2.8 1-2.8 1-1 2.8-1-2.8-2.8-1 2.8-1z"/></symbol>
+  <symbol id="i-kbd" viewBox="0 0 24 24"><path d="M3 5.5h18A1.5 1.5 0 0 1 22.5 7v10a1.5 1.5 0 0 1-1.5 1.5H3A1.5 1.5 0 0 1 1.5 17V7A1.5 1.5 0 0 1 3 5.5zm.5 2v9h17v-9zM5 9h2v2H5zm3.5 0h2v2h-2zM12 9h2v2h-2zm3.5 0H19v2h-3.5zM5 13h2v2H5zm3.5 0h7v2h-7zm8.5 0h2v2h-2z"/></symbol>
   <symbol id="s-tree" viewBox="0 0 60 90"><rect x="25" y="48" width="10" height="40" rx="3" fill="#8a5630" stroke="#1f2140" stroke-width="3"/><circle cx="30" cy="34" r="25" fill="#34a853" stroke="#1f2140" stroke-width="3"/><circle cx="21" cy="25" r="8" fill="#72d46d"/></symbol>
   <symbol id="s-bush" viewBox="0 0 70 40"><path d="M4 38c-4-14 8-22 16-16 2-12 18-14 22-4 8-8 24 0 22 20z" fill="#2f9a48" stroke="#1f2140" stroke-width="3"/><circle cx="20" cy="30" r="3" fill="#ff5d73"/><circle cx="44" cy="24" r="3" fill="#ffd23f"/></symbol>
   <symbol id="s-cactus" viewBox="0 0 60 90"><path d="M24 54H14a5 5 0 0 1-5-5V36a4 4 0 0 1 8 0v10h7M36 46h8V30a4 4 0 0 1 8 0v14a5 5 0 0 1-5 5h-11" fill="#3ea85a" stroke="#1f2140" stroke-width="3" stroke-linejoin="round"/><path d="M24 88V22a6 6 0 0 1 12 0v66z" fill="#3ea85a" stroke="#1f2140" stroke-width="3"/><path d="M30 24v60" stroke="#2c8546" stroke-width="2"/></symbol>
@@ -69,48 +79,72 @@
   </section>
 
   <section id="levelView" hidden>
-    <div class="lvl">
-      <article class="card prob" id="prob"></article>
-      <div class="bench">
+    <div class="ws" id="ws">
+      <section class="pane lpane" id="lpane">
+        <div class="tabs">
+          <div class="tlist" role="tablist" id="ltabs" data-ta="aria-label:paneTabs">
+          <button class="ptab on" role="tab" id="tab-desc" data-tab="desc" aria-controls="prob" aria-selected="true"><svg class="i"><use href="#i-doc"/></svg><span data-t="tabDesc">Description</span></button>
+          <button class="ptab" role="tab" id="tab-sols" data-tab="sols" aria-controls="sols" aria-selected="false" tabindex="-1"><svg class="i"><use href="#i-spark"/></svg><span data-t="tabSols">Solutions</span></button>
+          <button class="ptab" role="tab" id="tab-subs" data-tab="subs" aria-controls="subs" aria-selected="false" tabindex="-1"><svg class="i"><use href="#i-clock"/></svg><span data-t="tabSubs">Submissions</span><b class="cnt" id="subCount" hidden></b></button>
+          </div>
+          <span class="sp"></span>
+          <div class="ltools" id="ltools">
+            <button class="tb" data-act="prev" data-ta="aria-label:prevLevel;title:prevLevel"><svg class="i"><use href="#i-back"/></svg></button>
+            <button class="tb" data-act="next" data-ta="aria-label:nextLevel;title:nextLevel"><svg class="i flip"><use href="#i-back"/></svg></button>
+          </div>
+        </div>
+        <div class="pbody" id="pbody">
+          <article class="prob" id="prob" role="tabpanel" aria-labelledby="tab-desc" tabindex="0"></article>
+          <div class="prob" id="sols" role="tabpanel" aria-labelledby="tab-sols" tabindex="0" hidden></div>
+          <div class="prob" id="subs" role="tabpanel" aria-labelledby="tab-subs" tabindex="0" hidden></div>
+        </div>
+      </section>
+      <div class="split" id="splitX" role="separator" aria-orientation="vertical" tabindex="0" aria-valuemin="25" aria-valuemax="70" data-ta="aria-label:resizeX;title:resizeTip"></div>
+      <div class="rcol" id="rcol">
         <div class="ed-card">
           <div class="ed-bar">
             <span class="file"><span class="dotx"></span>solution.py</span>
+            <button class="btn sm ghost" id="keysBtn" data-ta="aria-label:shortcuts;title:shortcuts"><svg class="i"><use href="#i-kbd"/></svg></button>
             <button class="btn sm" id="resetBtn" data-ta="title:resetTitle"><svg class="i"><use href="#i-reset"/></svg><span data-t="reset">Reset</span></button>
             <button class="btn sm go" id="runBtn" data-ta="title:runTitle"><svg class="i"><use href="#i-play"/></svg><span data-t="run">Run</span></button>
             <button class="btn sm orange" id="submitBtn" data-ta="title:submitTitle"><svg class="i"><use href="#i-rocket"/></svg><span data-t="submit">Submit</span></button>
           </div>
-          <div class="ed-scroll" id="edScroll">
-            <div class="ed-inner">
-              <div class="gutter" id="gutter">1</div>
-              <div class="ed-code" id="edCode">
-                <div class="errmark" id="errMark" hidden></div>
-                <pre id="hl" aria-hidden="true"></pre>
-                <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" data-ta="aria-label:codeAria"></textarea>
-              </div>
-            </div>
-          </div>
+          <div class="ed-host" id="edHost"><pre class="ed-pre" id="edPre" aria-hidden="true"></pre></div>
           <div class="keys" id="keys">
             <button data-k="tab" data-ta="aria-label:indent">⇥</button><button data-k=":">:</button><button data-k="(">(</button><button data-k=")">)</button><button data-k='"'>"</button><button data-k="=">=</button><button data-k="%">%</button><button data-k="//">//</button><button data-k="<">&lt;</button><button data-k=">">&gt;</button><button data-k="_">_</button>
           </div>
         </div>
-        <div class="io2">
-          <div class="card panel">
-            <h3><span data-t="input">Input</span> <small data-t="inputSmall">what your program reads</small><span class="sp"></span><span class="row" id="sampleTabs"></span></h3>
-            <textarea id="stdin" spellcheck="false" data-ta="aria-label:stdinAria"></textarea>
+        <div class="split" id="splitY" role="separator" aria-orientation="horizontal" tabindex="0" aria-valuemin="18" aria-valuemax="75" data-ta="aria-label:resizeY;title:resizeTip"></div>
+        <section class="pane dock" id="dock">
+          <div class="tabs">
+            <div class="tlist" role="tablist" id="dtabs" data-ta="aria-label:dockTabs">
+            <button class="ptab on" role="tab" id="tab-run" data-dock="run" aria-controls="dockRun" aria-selected="true"><svg class="i"><use href="#i-play"/></svg><span data-t="tabRun">Try it</span></button>
+            <button class="ptab" role="tab" id="tab-judge" data-dock="judge" aria-controls="dockJudge" aria-selected="false" tabindex="-1"><svg class="i"><use href="#i-rocket"/></svg><span data-t="tabJudge">Result</span><b class="cnt" id="judgeChip" hidden></b></button>
+            </div>
           </div>
-          <div class="card panel">
-            <h3><span data-t="output">Output</span> <small id="runInfo"></small></h3>
-            <pre class="console" id="console" aria-live="polite"><span class="dim" data-t="pressRun">Press Run to see what your program prints.</span></pre>
+          <div class="dbody">
+            <div class="drun" id="dockRun" role="tabpanel" aria-labelledby="tab-run">
+              <div class="io2">
+                <div class="panel">
+                  <h3><span data-t="input">Input</span> <small data-t="inputSmall">what your program reads</small><span class="sp"></span><span class="row" id="sampleTabs"></span></h3>
+                  <textarea id="stdin" spellcheck="false" data-ta="aria-label:stdinAria"></textarea>
+                </div>
+                <div class="panel">
+                  <h3><span data-t="output">Output</span> <small id="runInfo"></small></h3>
+                  <pre class="console" id="console" aria-live="polite"><span class="dim" data-t="pressRun">Press Run to see what your program prints.</span></pre>
+                </div>
+              </div>
+            </div>
+            <div class="judge" id="dockJudge" role="tabpanel" aria-labelledby="tab-judge" hidden>
+              <span id="judgeBot"></span>
+              <div>
+                <h3 id="judgeTitle"></h3>
+                <div class="dots" id="dots"></div>
+                <div id="verdict"></div>
+              </div>
+            </div>
           </div>
-        </div>
-        <div class="card judge">
-          <span id="judgeBot"></span>
-          <div>
-            <h3 id="judgeTitle"></h3>
-            <div class="dots" id="dots"></div>
-            <div id="verdict"></div>
-          </div>
-        </div>
+        </section>
       </div>
     </div>
   </section>
@@ -125,10 +159,14 @@
   <button class="x" data-close data-ta="aria-label:close"><svg class="i"><use href="#i-close"/></svg></button>
   <div class="center">
     <svg class="lockart" viewBox="0 0 140 150" aria-hidden="true">
-      <g class="shackle"><path d="M40 66V46a30 30 0 0 1 60 0v20" fill="none" stroke="#1f2140" stroke-width="17" stroke-linecap="round"/><path d="M40 66V46a30 30 0 0 1 60 0v20" fill="none" stroke="#cfd4e4" stroke-width="8" stroke-linecap="round"/></g>
-      <rect x="18" y="62" width="104" height="80" rx="18" fill="#ffd23f" stroke="#1f2140" stroke-width="5"/>
-      <rect x="28" y="70" width="84" height="9" rx="4.5" fill="#fff" opacity=".6"/>
-      <circle cx="70" cy="98" r="10" fill="#1f2140"/><rect x="65" y="100" width="10" height="22" rx="4" fill="#1f2140"/>
+      <g class="rays"><circle cx="70" cy="96" r="50" fill="#fff6c4"/><circle cx="70" cy="96" r="60" fill="none" stroke="#ffd23f" stroke-width="18" stroke-dasharray="7 10"/></g>
+      <g class="lbody">
+        <g class="shackle"><path d="M40 66V46a30 30 0 0 1 60 0v20" fill="none" stroke="#1f2140" stroke-width="17" stroke-linecap="round"/><path d="M40 66V46a30 30 0 0 1 60 0v20" fill="none" stroke="#cfd4e4" stroke-width="8" stroke-linecap="round"/></g>
+        <rect class="case" x="18" y="62" width="104" height="80" rx="18" fill="#ffd23f" stroke="#1f2140" stroke-width="5"/>
+        <rect x="28" y="70" width="84" height="9" rx="4.5" fill="#fff" opacity=".6"/>
+        <g class="khole"><circle cx="70" cy="98" r="10" fill="#1f2140"/><rect x="65" y="100" width="10" height="22" rx="4" fill="#1f2140"/></g>
+      </g>
+      <g class="lcheck"><circle cx="116" cy="130" r="18" fill="#3ddc84" stroke="#1f2140" stroke-width="5"/><path d="M107 130l6 6 12-13" fill="none" stroke="#1f2140" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></g>
     </svg>
     <h2 id="mTitle" class="gTitle" data-t="gateLockedAny">This gate is locked</h2>
     <p class="gText"></p>
@@ -158,14 +196,5 @@
     <button class="btn wMap"><svg class="i"><use href="#i-map"/></svg><span data-t="map">Map</span></button>
   </div>
 </template>
-<script src="js/pymini.js?v=87cef16664"></script>
-<script src="js/data.js?v=14ecabf289"></script>
-<script src="js/levels.js?v=5b116e6718"></script>
-<script src="js/i18n.js?v=6c077d766e"></script>
-<script src="js/fx.js?v=3faa530873"></script>
-<script src="js/ui.js?v=eb2093f745"></script>
-<script src="js/autocomplete.js?v=586c16e8dd"></script>
-<script src="js/player.js?v=90f71efc39"></script>
-<script src="js/app.js?v=9d4b3daf0b"></script>
 </body>
 </html>

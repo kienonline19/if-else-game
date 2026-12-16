@@ -2,7 +2,12 @@
 
 The game at the repo root (`index.html`, `css/`, `js/`) is built from this folder. Edit the files here, rebuild, and commit the rebuilt site together with the change. The Pages workflow publishes only `index.html`, `css/` and `js/`, never this folder.
 
-You need Python 3.8 or newer and Node.js.
+You need Python 3.8 or newer and Node.js 18 or newer. Install the build tools once (esbuild and the CodeMirror editor packages, into `tools/node_modules`):
+
+```
+cd tools
+npm ci
+```
 
 ## Rebuild the site
 
@@ -17,21 +22,37 @@ node tools/build.js
 
 - every English and Vietnamese explanation reaches the same answer as the reference solution;
 - each new level's starter code fails every test;
-- every buggy solution listed for a level fails at least one test ("0 weak spots").
+- every buggy solution listed for a level fails at least one test ("0 weak spots");
+- every way to solve a level (`sx_*.py`) that is not marked slow passes every test.
 
-It then writes `gen.js` and `sols.json`. `python tools/gen.py --partial` runs the checks without writing anything.
+It then writes `gen.js`, `sols.json` and `solx.json`. `python tools/gen.py --partial` runs the checks without writing anything.
 
-`build.js` writes `index.html`, `css/style.css` and `js/*.js` into the repo root, each linked with `?v=<hash>`, so browsers load new files right after a deploy. Pass a folder to build somewhere else: `node tools/build.js some/folder`.
+`build.js` writes `index.html`, `css/style.css` and `js/*.js` into the repo root, each linked with `?v=<hash>`, so browsers load new files right after a deploy. It bundles the CodeMirror editor with esbuild (with the packages' licenses on top of `js/codemirror.js`) and minifies every script. Pass a folder to build somewhere else: `node tools/build.js some/folder`. It prints the size of what the first screen loads and of each part loaded later.
+
+## How the page loads
+
+Only the first screen's scripts are in `index.html`: `boot.js`, `i18n.js`, `levels.js` (the map: titles only), `fx.js`, `ui.js` and `app.js`, all `defer`. `boot.js` loads the rest when it is needed, and at idle time otherwise (`need()`; `build.js` writes the list into it):
+
+| Part | Loaded | Holds |
+| --- | --- | --- |
+| `data.js` | when a level opens | every level's texts, tests and hints |
+| `pymini.js` | on Run or Submit | the Python interpreter |
+| `codemirror.js`, `editor.js` | when a level opens | the code editor (CodeMirror 6, with autocomplete, hover help and error marks) |
+| `player.js` | on "Watch it step by step" | the step-by-step player |
+| `solutions.js` | on the Solutions tab | every level's ways to solve it |
+
+Until the editor arrives, the level shows the code as highlighted text. The fonts load without holding up the first paint.
 
 ## Checks
 
-Run these after `build.js`:
+From `tools/`, `npm run check` runs them all after a rebuild:
 
 ```
-node tools/verify.js          # the browser's Python interpreter gives CPython's answer on all 1234 tests
+node tools/verify.js          # the browser's Python interpreter gives CPython's answer on all 1235 tests
 node tools/test_trace.js all  # the step-by-step player can trace every test ("samples" checks only the examples)
-node tools/test_ac.js         # autocomplete suggestions
+node tools/test_ac.js         # autocomplete suggestions and what accepting one inserts
 node tools/fuzz_ac.js         # autocomplete at every caret position of every program
+node tools/test_sols.js       # every way to solve every level, in the browser's interpreter, as the judge runs it
 node tools/difftest.js        # the interpreter against CPython on tricky programs (needs python on the PATH)
 ```
 
@@ -42,11 +63,13 @@ node tools/difftest.js        # the interpreter against CPython on tricky progra
 | `p_a.py` … `p_e2.py` | The 100 new levels, two files per world. Each level gives its texts, starter code, reference solution, example and hidden tests, buggy solutions the tests must catch, and a `why()` function that explains each test's answer. |
 | `p_old.py`, `p_old_why.py` | Tests, solutions and explanations of the 30 original levels. Their English texts are in `src/levels.js`. |
 | `vi_a.py` … `vi_e2.py`, `vi_old.py` | The Vietnamese texts of all 130 levels, each with a Vietnamese `why()`. |
+| `sx.py`, `sx_1.py` … `sx_5.py` | The Solutions tab: two to four ways to solve each level, one file per world, from the slowest to the fastest, each with English and Vietnamese titles and explanations, its code, how its work grows (big O) and a speed: `slow`, `ok` or `best`. |
 | `core.py` | `prob()` and `vi()`, which register a level and its Vietnamese texts, plus small text helpers. |
 | `gen.py` | The map order (`ORDER`: 5 worlds of 26 levels) and all the checks above. |
 | `dump_old.js` | Copies the original levels' English texts out of `src/levels.js`; `gen.py` runs it. |
 | `extract.py` | Prints one level file's English texts compactly, for translating: `python tools/extract.py p_a`. |
-| `src/` | The page: `head.html` and `body.html`, `style.css`, the screens (`ui1.js`–`ui3.js`), interface texts in both languages (`i18n.js`), the step-by-step player (`player.js`), autocomplete (`ac.js`), sound and effects (`fx.js`), and the Python interpreter (`py1.js`–`py4.js`, `pytrace.js`, `pyend.js`). |
+| `src/cm.js` | What `build.js` takes from CodeMirror. |
+| `src/` | The page: `head.html` and `body.html`, `style.css`, the loader (`boot.js`), the map skeleton (`worlds.js`), the screens (`ui1.js`–`ui4.js`, `main.js`), interface texts in both languages (`i18n.js`), the editor (`editor.js`, with the autocomplete engine `ac.js` and its Vietnamese texts `ac_vi.js`), the step-by-step player (`player.js`), sound and effects (`fx.js`), and the Python interpreter (`py1.js`–`py4.js`, `pytrace.js`, `pyend.js`). |
 
 ## Changing levels and translations
 
@@ -54,4 +77,8 @@ node tools/difftest.js        # the interpreter against CPython on tricky progra
 - A level's Vietnamese entry in `vi_*.py` must match its English one. It needs the same number of hints, with each code hint in the same place, written `(text,)` or `(text, [Vietnamese comments])`. It needs one note per hidden test and one Vietnamese comment for each comment in the starter code. `gen.py` names the level and the field when something doesn't match. A level without a Vietnamese entry shows its English texts.
 - Program outputs such as YES and NO stay in English in every language, because they are what the programs must print.
 
-The `p_*.py` files hold every reference solution in plain text. The built site only carries them reversed and base64-encoded, for the step-by-step player.
+## Changing the ways to solve a level
+
+Each level in `sx_*.py` lists its ways with `ways(key, ...)`, from the slowest to the fastest, and the last one must be `best`. A way marked `slow` must print the right answer on every test it finishes, and the judge must stop it on at least one; any other way must pass every test well inside the limits. `gen.py` checks the second rule in CPython, and `test_sols.js` checks both in the browser's interpreter. If a slow way is never stopped, the tests have no big enough case: add one, or mark the way `ok`. Explanations are HTML (`<code>`, `<b>`, `&lt;`). The big O may use only math and the few words that `O_VI` in `sx.py` translates.
+
+The `p_*.py` and `sx_*.py` files hold the solutions in plain text. The built site only carries them reversed and base64-encoded, so that reading the page's code does not give answers away at a glance.

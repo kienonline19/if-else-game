@@ -2,8 +2,8 @@
 // so the Python generator can check the Vietnamese texts against them. gen.py runs this itself.
 const fs = require('fs'), path = require('path');
 const src = fs.readFileSync(path.join(__dirname, 'src', 'levels.js'), 'utf8');
-const start = src.indexOf('const OLDL'), end = src.indexOf('const LEVELS');
-if (start < 0 || end < 0) throw new Error('OLDL or LEVELS not found');
+const start = src.indexOf('const OLDL'), end = src.indexOf('fillLevels(OLDL');
+if (start < 0 || end < 0) throw new Error('OLDL or the fillLevels call not found');
 const OLDL = new Function(src.slice(start, end) + '; return { OLDL, OLD_CODE };')();
 const out = {};
 OLDL.OLDL.forEach((L, i) => {

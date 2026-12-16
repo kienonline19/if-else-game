@@ -4,13 +4,13 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const NL = LEVELS.length;
-const STORE = 'ifelse-quest-v2', OLD_STORE = 'ifelse-quest-v1';
 let S = null;
 
 // Progress is keyed by level key ('1'..'30' for the original levels, 'a1'..'e20' for the newer ones),
 // so adding levels to the map never mixes up anybody's stars, code or passwords.
 function freshState() {
-  return { v: 2, unlocked: ['1'], solved: {}, tries: {}, code: {}, hint: {}, sound: true, seenHelp: false, view: 'map', cur: '1', lang: pickLang(), speed: 1 };
+  return { v: 2, unlocked: ['1'], solved: {}, tries: {}, code: {}, hint: {}, subs: {}, peek: {}, sound: true, seenHelp: false, view: 'map', cur: '1',
+    lang: pickLang(), speed: 1, ws: { x: 44, y: 36 } };
 }
 // Version 1 had only the 30 original levels and used their numbers 1..30, which are exactly their keys now.
 function fromV1(s) {
@@ -29,7 +29,12 @@ function loadState(hot) {
   for (const k of Object.keys(f)) if (s[k] !== undefined && s[k] !== null && typeof s[k] === typeof f[k]) f[k] = s[k];
   f.unlocked = (Array.isArray(f.unlocked) ? f.unlocked : []).map(String).filter(k => KEY[k]);
   if (!f.unlocked.includes('1')) f.unlocked.unshift('1');
-  for (const fld of ['solved', 'tries', 'code', 'hint']) for (const k of Object.keys(f[fld])) if (!KEY[k]) delete f[fld][k];
+  for (const fld of ['solved', 'tries', 'code', 'hint', 'subs', 'peek']) for (const k of Object.keys(f[fld])) if (!KEY[k]) delete f[fld][k];
+  for (const k of Object.keys(f.subs)) {
+    const list = Array.isArray(f.subs[k]) ? f.subs[k].filter(x => x && typeof x.c === 'string' && typeof x.t === 'number') : [];
+    if (list.length) f.subs[k] = list; else delete f.subs[k];
+  }
+  f.ws = { x: +f.ws.x || 44, y: +f.ws.y || 36 };
   // Old saves: open each new level that comes right after a level the player already solved.
   if (s.migrated) LEVELS.forEach((L, i) => { if (i && f.solved[LEVELS[i - 1].k] && !f.unlocked.includes(L.k)) f.unlocked.push(L.k); });
   if (!KEY[f.cur]) f.cur = '1';

@@ -2,7 +2,7 @@
 const fs = require('fs'), path = require('path');
 const rd = p => fs.readFileSync(path.join(__dirname, p), 'utf8');
 const api = new Function('esc', '$', rd('src/ui2.js') + rd('src/ac.js') +
-  '\nreturn { acContext, acCands, acRank, partnerIndent, canOvertype, canDeletePair, maskLine, openCall };')(s => String(s), () => null);
+  '\nreturn { acContext, acCands, acRank, acPlan, partnerIndent, canOvertype, maskLine, openCall };')(s => String(s), () => null);
 let bad = 0, n = 0;
 const ok = (cond, msg) => { n++; if (!cond) { bad++; console.log('FAIL:', msg); } };
 // Code with | marking the caret -> ranked labels (null when nothing is suggested).
@@ -100,10 +100,22 @@ ok(ov('print(")|")', ')') === false, ') inside a string is typed');
 ok(ov('if x > 0|:', ':') === true, 'step over the colon that ends the line');
 ok(ov('x = a[1|:2]', ':') === false, 'a slice colon is typed');
 ok(ov('d = {"a"|: 1}', ':') === false, 'a dict colon is typed');
-const dp = src => { const s = src.indexOf('|'); return api.canDeletePair(src.replace('|', ''), s); };
-ok(dp('print(|)') === true, 'backspace in () deletes both');
-ok(dp('print("|")') === true, 'backspace in "" deletes both');
-ok(dp('x = (|) + (') === false, 'unbalanced line keeps the )');
-ok(dp('"a"|"b"') === false, 'between two strings is not an empty pair');
+// Accepting a suggestion: code with | for the caret, the label to accept -> the code after, with | for the new caret.
+function accept(src, label) {
+  const caret = src.indexOf('|'), v = src.replace('|', ''), ctx = api.acContext(v, caret);
+  if (!ctx) return null;
+  const it = api.acRank(api.acCands(ctx, v), ctx.word, ctx).find(x => x.w === label);
+  if (!it) return 'no ' + label;
+  const p = api.acPlan(v, caret, ctx, it), out = v.slice(0, p.from) + p.text + v.slice(p.to);
+  return out.slice(0, p.caret) + '|' + out.slice(p.caret);
+}
+const eqA = (src, label, want, msg) => { const got = accept(src, label); ok(got === want, `${msg}: got ${JSON.stringify(got)}`); };
+eqA('pri|', 'print', 'print(|)', 'print puts the caret inside its brackets');
+eqA('n = in|', 'int', 'n = int(|)', 'int in an expression');
+eqA('pr|(x)', 'print', 'print|(x)', 'the ( that is already there is kept');
+eqA('pri|nt(x)', 'print', 'print|(x)', 'the whole word is replaced, even with the caret inside it');
+eqA('n = int(input())\nif n > 0:\n    print(1)\n    el|', 'else', 'n = int(input())\nif n > 0:\n    print(1)\nelse:|', 'else moves back under its if');
+eqA('x = 1 if a el|', 'else', 'x = 1 if a else |', 'else inside an expression is just the word');
+eqA('wh|', 'while', 'while |:', 'a block header on its own line');
 console.log(`${n - bad} of ${n} autocomplete checks passed`);
 process.exit(bad ? 1 : 0);

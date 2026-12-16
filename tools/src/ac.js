@@ -1,7 +1,6 @@
 
 // ===================== Autocomplete: Python suggestions while you type =====================
 // Only names this game's Python understands are suggested. In a template, § marks where the caret lands.
-const AC = { open: false, items: [], sel: 0, word: '', start: 0, ctx: null, mute: false, tap: false, composing: false, el: null, list: null, doc: null };
 const acTable = (k, dt, rows) => rows.map(r => ({ w: r[0], t: r[1], r: r[2], d: r[3], k, dt, p: r[4] }));
 
 // Keywords. The last field says where each one fits: s = start of a line, e = where a value starts, a = after a value.
@@ -382,7 +381,7 @@ function acRank(cands, word, ctx) {
   return out.slice(0, 40).map(o => o.it);
 }
 
-// ---------- the suggestion list ----------
+// ---------- the suggestion list (CodeMirror draws it: see editor.js) ----------
 function acMark(label, word) {
   if (!word) return esc(label);
   const i = label.toLowerCase().indexOf(word.toLowerCase());
@@ -391,67 +390,6 @@ function acMark(label, word) {
   const lw = word.toLowerCase();
   for (const c of label) { if (j < lw.length && c.toLowerCase() === lw[j]) { out += '<b>' + esc(c) + '</b>'; j++; } else out += esc(c); }
   return out;
-}
-function acUpdate(force) {
-  const t = code();
-  if (t.selectionStart !== t.selectionEnd || document.activeElement !== t) { acClose(); return; }
-  const ctx = acContext(t.value, t.selectionStart);
-  if (!ctx || (!force && !ctx.word && ctx.mode !== 'member')) { acClose(); return; }
-  const items = acRank(acCands(ctx, t.value), ctx.word, ctx);
-  if (!items.length || (!force && items.length === 1 && items[0].w === ctx.word)) { acClose(); return; }
-  Object.assign(AC, { ctx, items, word: ctx.word, start: ctx.start, open: true });
-  AC.list.innerHTML = items.map((it, i) =>
-    `<li role="option" id="ac-${i}" data-i="${i}" aria-selected="false"><span class="ak k-${it.k}" aria-hidden="true">${AC_BADGE[it.k]}</span>` +
-    `<span class="al">${acMark(it.w, ctx.word)}</span><span class="ad">${esc(acDt(it))}</span></li>`).join('');
-  AC.el.hidden = false;
-  AC.list.scrollTop = 0;
-  AC.sel = 0;
-  acSelect(0);
-}
-function acSelect(i) {
-  const old = AC.list.children[AC.sel], li = AC.list.children[i];
-  if (old) { old.classList.remove('on'); old.setAttribute('aria-selected', 'false'); }
-  AC.sel = i;
-  if (!li) return;
-  li.classList.add('on'); li.setAttribute('aria-selected', 'true');
-  code().setAttribute('aria-activedescendant', li.id);
-  AC.doc.firstChild.textContent = acDesc(AC.items[i]);
-  acPlace();
-  const ul = AC.list;
-  if (li.offsetTop < ul.scrollTop) ul.scrollTop = li.offsetTop - 4;
-  else if (li.offsetTop + li.offsetHeight > ul.scrollTop + ul.clientHeight) ul.scrollTop = li.offsetTop + li.offsetHeight - ul.clientHeight + 4;
-}
-function acMove(d) {
-  const n = AC.items.length;
-  acSelect(Math.abs(d) === 1 ? (AC.sel + d + n) % n : Math.max(0, Math.min(n - 1, AC.sel + d)));
-}
-function acClose() {
-  if (!AC.open) return;
-  AC.open = false; AC.ctx = null;
-  AC.el.hidden = true;
-  code().removeAttribute('aria-activedescendant');
-}
-// Put the list under the word (or above it when there is more room there), inside what is visible on screen.
-function acPlace() {
-  if (!AC.open) return;
-  const v = code().value, s = AC.start, ls = v.lastIndexOf('\n', s - 1) + 1;
-  const row = v.slice(0, ls).split('\n').length - 1, col = v.slice(ls, s).replace(/\t/g, '    ').length;
-  const er = $('#edCode').getBoundingClientRect(), sr = $('#edScroll').getBoundingClientRect(), gw = $('#gutter').offsetWidth;
-  const vv = window.visualViewport, top = $('.top');
-  const vTop = Math.max(vv ? vv.offsetTop : 0, top ? top.getBoundingClientRect().bottom : 0);
-  const vBot = vv ? vv.offsetTop + vv.height : innerHeight;
-  const vLeft = vv ? vv.offsetLeft : 0, vRight = vLeft + (vv ? vv.width : innerWidth);
-  const lineTop = er.top + 12 + row * 24, lineBot = lineTop + 24, x = er.left + 16 + col * chW;
-  if (lineBot < Math.max(sr.top, vTop) + 6 || lineTop > Math.min(sr.bottom, vBot) - 6 || x < sr.left + gw - 4 || x > sr.right) { acClose(); return; }
-  const el = AC.el;
-  el.style.maxHeight = '';
-  const w = el.offsetWidth, h = el.offsetHeight, below = vBot - lineBot - 8, above = lineTop - vTop - 8; // h is at most the CSS max-height
-  let y;
-  if (h <= below || below >= above) { el.style.maxHeight = Math.min(h, Math.max(90, below)) + 'px'; y = lineBot + 4; }
-  else { el.style.maxHeight = Math.min(h, above) + 'px'; y = lineTop - 4 - Math.min(h, above); }
-  const left = Math.max(vLeft + 8, Math.min(x - 40, vRight - w - 8));
-  el.style.left = left + scrollX + 'px';
-  el.style.top = y + scrollY + 'px';
 }
 // else and elif line up under their if: find the nearest if/elif that the caret's line could belong to.
 function partnerIndent(v, ls, cur) {
@@ -469,12 +407,10 @@ function partnerIndent(v, ls, cur) {
   }
   return null;
 }
-function acAccept(i = AC.sel) {
-  const it = AC.items[i], ctx = AC.ctx, t = code();
-  if (!it || !ctx) { acClose(); return; }
-  if (AC.composing) { t.blur(); t.focus({ preventScroll: true }); } // finish the phone keyboard's word first
-  const v = t.value;
-  let end = Math.max(t.selectionEnd, ctx.start);
+// What accepting suggestion `it` changes: replace from..to with text, then put the caret at caret.
+// v is the whole program, head the caret and ctx what acContext(v, head) said about it.
+function acPlan(v, head, ctx, it) {
+  let end = Math.max(head, ctx.start);
   while (end < v.length && /\w/.test(v[end])) end++; // replace the whole word, even with the caret inside it
   const le = (v.indexOf('\n', end) + 1 || v.length + 1) - 1, rest = v.slice(end, le), next = v[end] || '';
   let tpl = ctx.from ? it.w : it.t || it.w, from = ctx.start, skip = 0;
@@ -482,53 +418,13 @@ function acAccept(i = AC.sel) {
   if (next === '(' && /^\w+\(/.test(tpl)) tpl = tpl.slice(0, tpl.indexOf('(')); // the ( is already there
   if (tpl.endsWith(' ') && next === ' ') { tpl = tpl.slice(0, -1); skip = 1; }
   if ((it.w === 'else' || it.w === 'elif') && ctx.atStart) {
-    const cur = ctx.start - ctx.ls, ind = partnerIndent(v, ctx.ls, cur);
-    if (ind != null && ind < cur) { from = ctx.ls; tpl = ' '.repeat(ind) + tpl; }
+    const col = ctx.start - ctx.ls, ind = partnerIndent(v, ctx.ls, col);
+    if (ind != null && ind < col) { from = ctx.ls; tpl = ' '.repeat(ind) + tpl; }
   }
   const at = tpl.indexOf('§'), text = tpl.replace('§', '');
-  AC.mute = true;
-  try { insertText(text, from, end); } finally { AC.mute = false; }
-  const pos = at >= 0 ? from + at : from + text.length + skip;
-  t.setSelectionRange(pos, pos);
-  acClose();
-  revealCaret();
-  Sound.key();
+  return { from, to: end, text, caret: at >= 0 ? from + at : from + text.length + skip };
 }
-// Keys while the list is open. Returns true when the key was used up here.
-function acKey(e) {
-  const mod = e.ctrlKey || e.metaKey || e.altKey;
-  if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key === ' ' || e.code === 'Space')) { e.preventDefault(); acUpdate(true); return true; }
-  if (!AC.open || e.isComposing) return false;
-  switch (e.key) {
-    case 'ArrowDown': case 'ArrowUp':
-      if (mod) break;
-      e.preventDefault(); acMove(e.key === 'ArrowDown' ? 1 : -1); return true;
-    case 'PageDown': case 'PageUp':
-      e.preventDefault(); acMove(e.key === 'PageDown' ? 6 : -6); return true;
-    case 'Escape':
-      e.preventDefault(); acClose(); return true;
-    case 'Tab':
-      if (mod || e.shiftKey) break;
-      e.preventDefault(); acAccept(); return true;
-    case 'Enter':
-      if (mod || e.shiftKey) { acClose(); break; }
-      if (AC.items[AC.sel].w === AC.word) { acClose(); return false; } // the word is already complete: Enter starts a new line
-      e.preventDefault(); acAccept(); return true;
-    case 'ArrowLeft': case 'ArrowRight': case 'Home': case 'End':
-      acClose(); break;
-  }
-  return false;
-}
-function acAfterInput(e) {
-  if (AC.mute) return;
-  const it = (e && e.inputType) || '', d = (e && e.data) || '';
-  if (it === 'insertCompositionText' || (it === 'insertText' && d && !d.includes('\n'))) {
-    if (/[\w.]$/.test(d)) acUpdate(false); else acClose();
-  } else if (it.startsWith('delete') && AC.open) {
-    if (code().selectionStart < AC.start) acClose(); else acUpdate(false);
-  } else acClose();
-}
-// Typing ) or a closing quote right before the same character steps over it instead of adding another one.
+// Typing ) ] : or a closing quote right before the same character steps over it instead of adding another one.
 function canOvertype(v, s, ch) {
   const ls = v.lastIndexOf('\n', s - 1) + 1, le = (v.indexOf('\n', s) + 1 || v.length + 1) - 1, b = maskLine(v.slice(ls, s));
   if (ch === '"' || ch === "'") return b.str && b.q === ch && !b.bs;
@@ -536,44 +432,4 @@ function canOvertype(v, s, ch) {
   if (ch === ':') return !v.slice(s + 1, le).trim(); // the colon that ends the line, as in  if x > 0|:
   const line = maskLine(v.slice(ls, le)).m, open = ch === ')' ? '(' : '[';
   return line.split(open).length === line.split(ch).length;
-}
-// Backspace between an empty pair like () or "" removes both.
-function canDeletePair(v, s) {
-  const pair = v.slice(s - 1, s + 1);
-  if (!['()', '[]', '""', "''"].includes(pair)) return false;
-  const ls = v.lastIndexOf('\n', s - 1) + 1, b = maskLine(v.slice(ls, s));
-  if (pair[0] === '"' || pair[0] === "'") return b.str && b.q === pair[0] && v[s - 2] !== '\\';
-  return !b.str && !b.com && canOvertype(v, s, pair[1]);
-}
-function acRelabel() {
-  if (!AC.el) return;
-  AC.list.setAttribute('aria-label', t('acList'));
-  AC.doc.lastChild.textContent = t('acHint');
-}
-function acInit() {
-  const el = document.createElement('div');
-  el.className = 'ac'; el.id = 'ac'; el.hidden = true;
-  el.innerHTML = '<ul id="acList" role="listbox"></ul><div class="adoc"><span></span><small></small></div>';
-  document.body.append(el);
-  Object.assign(AC, { el, list: el.firstChild, doc: el.lastChild });
-  acRelabel();
-  const ta = code();
-  ta.setAttribute('aria-autocomplete', 'list');
-  ta.setAttribute('aria-controls', 'acList');
-  el.addEventListener('pointerdown', () => { AC.tap = true; });
-  el.addEventListener('mousedown', e => e.preventDefault()); // keep the caret in the editor
-  el.addEventListener('click', e => {
-    const li = e.target.closest('li[data-i]');
-    AC.tap = false;
-    if (document.activeElement !== ta) { ta.focus({ preventScroll: true }); ta.setSelectionRange(lastSel[0], lastSel[1]); }
-    if (li) acAccept(+li.dataset.i);
-  });
-  addEventListener('pointerup', () => setTimeout(() => { AC.tap = false; }, 400));
-  ta.addEventListener('pointerdown', acClose);
-  ta.addEventListener('blur', () => { if (!AC.tap) acClose(); });
-  ta.addEventListener('compositionstart', () => { AC.composing = true; });
-  ta.addEventListener('compositionend', () => { AC.composing = false; });
-  $('#edScroll').addEventListener('scroll', acPlace, { passive: true });
-  addEventListener('resize', acPlace);
-  if (window.visualViewport) { visualViewport.addEventListener('resize', acPlace); visualViewport.addEventListener('scroll', acPlace); }
 }

@@ -114,7 +114,8 @@ else:
     print(n + k - n % k)
 ''', ['17 5', '20 5'], [('0 7', 'n is zero'), ('1 7', 'n is one'), ('7 7', 'already a multiple'), ('8 7', 'just past'),
      ('13 1', 'k is one'), ('1000000000 7', 'big'), ('999999999 1000000000', 'huge k'),
-     ('1000000000 1000000000', 'equal'), ('5 10', 'n smaller than k'), ('123456789 1000', 'round up')],
+     ('1000000000 1000000000', 'equal'), ('5 10', 'n smaller than k'), ('123456789 1000', 'round up'),
+     ('1 1000000000', 'far from the next multiple')],
     ['n=int(input())\nk=int(input())\nprint((n // k + 1) * k)'])
 
 lvl(10, '''

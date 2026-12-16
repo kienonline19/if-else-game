@@ -2,12 +2,7 @@
 // ===================== Step-by-step examples player =====================
 // Bit runs a correct program on one example and shows each step: the line, how Python works out the
 // expression, what goes into memory, which input line is read and what is printed. Values fly where they go.
-const solOf = k => {
-  const b = atob(SOLS[k]), n = b.length, bytes = new Uint8Array(n);
-  for (let i = 0; i < n; i++) bytes[i] = b.charCodeAt(n - 1 - i);
-  return new TextDecoder().decode(bytes);
-};
-const canWatch = L => typeof SOLS !== 'undefined' && !!SOLS[L.k] && typeof PyMini.trace === 'function';
+const solOf = k => unpack(SOLS[k]);
 const PL = { L: null, k: 0, tc: null, tr: null, steps: [], states: [], at: 0, playing: false, busy: false, gen: 0, timer: 0, c: null, root: null };
 const EMPTY_STATE = { mem: new Map(), out: '', used: 0 };
 

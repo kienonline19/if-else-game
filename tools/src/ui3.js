@@ -10,10 +10,16 @@ function explain(r) {
   const e = r.error || {};
   return { title: t('errTitle', e.type || 'Error', e.line), msg: e.msg || '', tip: t('errTips')[e.type] || '' };
 }
-function runCode() {
+// The Python interpreter (js/pymini.js) loads after the map. Run and Submit wait for it the first time.
+const havePy = () => typeof PyMini !== 'undefined' ? Promise.resolve() : need('pymini');
+async function runCode() {
   if (!cur || judging) return;
+  const L = cur;
+  if (typeof PyMini === 'undefined') { try { await havePy(); } catch (e) { toast(t('loadFail')); return; } }
+  if (cur !== L || judging) return;
   Sound.run();
-  const stdin = normIn($('#stdin').value), r = PyMini.run(code().value, stdin);
+  showDock('run');
+  const stdin = normIn($('#stdin').value), r = PyMini.run(edText(), stdin);
   const k = r.status === 'ok' ? samples.findIndex(tc => tc.i.trim() === stdin.trim()) : -1;
   const ex = k >= 0 ? samples[k] : null, ms = Math.max(1, Math.round(r.ms));
   showOut(() => [runHTML(r, ex, k), r.status === 'ce' ? '' : t('took', ms)]);
@@ -50,6 +56,7 @@ function dotLabel(L, k) {
 }
 function resetJudge() {
   results = []; shownK = -1; summary = null; judgeView = 'idle';
+  judgeChip(null);
   mood($('#judgeBot'), null);
   setJudgeTitle(() => S.solved[cur.k] ? t('solvedAgain') : t('ready'));
   $('#dots').innerHTML = cur.tests.map((tc, k) =>
@@ -61,22 +68,28 @@ function resetJudge() {
 async function submit() {
   if (!cur || judging) return;
   judging = true;
-  const L = cur, tests = L.tests, src = code().value;
+  const L = cur, tests = L.tests, src = edText();
   const btns = ['#runBtn', '#submitBtn', '#resetBtn'].map(s => $(s));
   btns.forEach(b => (b.disabled = true));
+  showDock('judge');
+  judgeChip('run', '…');
+  if (typeof PyMini === 'undefined') {
+    try { await havePy(); } catch (e) { judging = false; btns.forEach(b => (b.disabled = false)); judgeChip(null); toast(t('loadFail')); return; }
+  }
   mood($('#judgeBot'), 'wow');
   setJudgeTitle(() => t('checking'));
   const v = $('#verdict'); v.className = ''; v.innerHTML = '';
   results = tests.map(() => null); shownK = -1; summary = null; judgeView = 'running';
   const dots = dotEls();
   dots.forEach((d, k) => { d.className = 'dot' + (tests[k].s ? ' sample' : ''); d.disabled = true; d.setAttribute('aria-label', testName(L, k)); });
-  $('.judge').scrollIntoView({ block: 'nearest', behavior: FX.reduce ? 'auto' : 'smooth' });
+  $('#dock').scrollIntoView({ block: 'nearest', behavior: FX.reduce ? 'auto' : 'smooth' });
   Sound.run();
   let ast = null;
   try { ast = PyMini.compile(src); }
   catch (x) {
     judging = false;
     btns.forEach(b => (b.disabled = false));
+    recordSub(L, src, 'ce', 0);
     showCompileError({ status: 'ce', stdout: '', error: { type: x.pyType || 'SyntaxError', msg: x.message, line: x.line || 0 } });
     return;
   }
@@ -102,7 +115,7 @@ async function submit() {
       showTest(k);
       mood($('#judgeBot'), 'sad');
       if (r.status === 'ok') Sound.fail(); else Sound.error();
-      FX.shake($('.judge'));
+      FX.shake($('#dockJudge'));
     }
     if (r.status === 'tle') {
       for (let j = k + 1; j < tests.length; j++) { dots[j].classList.add('skip'); dots[j].setAttribute('aria-label', t('dotSkipped', testName(L, j))); }
@@ -112,7 +125,10 @@ async function submit() {
   judging = false;
   btns.forEach(b => (b.disabled = false));
   if (cur !== L) return;
-  if (firstBad < 0) showPass(L); else finishFail(L, firstBad);
+  const passed = results.filter(x => x && x.ok).length, bad = results[firstBad];
+  recordSub(L, src, firstBad < 0 ? 'ac' : bad.r.status === 'ok' ? 'wa' : bad.r.status, passed);
+  if (firstBad < 0) { judgeChip('ok', '✓'); showPass(L); }
+  else { judgeChip('bad', String(tests.length - passed)); finishFail(L, firstBad); }
 }
 function finishFail(L, firstBad) {
   S.tries[L.k] = (S.tries[L.k] || 0) + 1; save();
@@ -132,8 +148,9 @@ function showCompileError(r) {
   setJudgeTitle(() => t('typo'));
   renderCompile(r);
   markLine(r.error.line);
+  judgeChip('bad', '!');
   Sound.error();
-  FX.shake($('.judge'));
+  FX.shake($('#dockJudge'));
 }
 function renderCompile(r) {
   const x = explain(r), v = $('#verdict');
@@ -219,7 +236,8 @@ function showTest(k) {
     (summary ? `<p class="sum">${esc(summary())}</p>` : '');
 }
 function showPass(L) {
-  const fails = S.tries[L.k] || 0, stars = fails === 0 ? 3 : fails <= 2 ? 2 : 1, first = !S.solved[L.k];
+  const fails = S.tries[L.k] || 0, first = !S.solved[L.k];
+  const stars = S.peek[L.k] ? 1 : fails === 0 ? 3 : fails <= 2 ? 2 : 1;
   S.solved[L.k] = Math.max(S.solved[L.k] || 0, stars);
   save(); updateHeader();
   mood($('#judgeBot'), 'wow');
@@ -227,6 +245,7 @@ function showPass(L) {
   summary = null; judgeView = 'pass';
   renderAccepted(L);
   renderProblem(L);
+  renderSide();
   Sound.win(); FX.confetti();
   setTimeout(() => { if (cur === L && !$('#levelView').hidden) showWin(L, stars, first); }, 800);
 }
@@ -274,7 +293,7 @@ async function showWin(L, stars, first) {
   const id = L.id, final = id === NL, pw = final ? PW.champ : PW[LV(id + 1).k], champ = first && solvedCount() === NL;
   const c = openModal({ tpl: '#tWin', focus: '.wNext' });
   c.querySelector('.wTitle').textContent = final ? t('beatOracle') : L.boss ? t('bossDefeated') : t('winTitles')[pickIdx(TX.en.winTitles)];
-  c.querySelector('.wText').innerHTML = (stars === 3 ? t('perfect') : stars === 2 ? t('fixedAll') : t('neverGaveUp')) +
+  c.querySelector('.wText').innerHTML = (S.peek[L.k] ? t('peekWin') : stars === 3 ? t('perfect') : stars === 2 ? t('fixedAll') : t('neverGaveUp')) +
     t('allTestsPassed', L.tests.length) + (first ? '' : t('replayKeeps'));
   $$('.bigstars svg', c).forEach((s, i) => setTimeout(() => {
     if (!s.isConnected) return;
@@ -306,28 +325,46 @@ function bindPwForm(c, gateId) {
     e.preventDefault();
     const res = checkPw(inp.value);
     msg.className = 'msg gMsg';
-    if (res.kind === 'level') {
-      msg.classList.add('good');
-      if (gateId && res.id !== gateId) msg.textContent = t('pwOther', res.id, gateId);
-      else msg.textContent = isOpen(res.id) ? t('alreadyOpen') : t('gateClick', res.id);
-      unlock(res.id);
-      if (!$('#mapView').hidden) renderMap();
-      const ttl = c.querySelector('.gTitle');
-      if (ttl) ttl.textContent = t('gateIsOpen', res.id);
-      const lock = c.querySelector('.lockart');
-      if (lock) lock.classList.add('open');
-      form.querySelector('button').disabled = true;
-      Sound.unlock();
-      const b = (lock || inp).getBoundingClientRect();
-      FX.burst(b.left + b.width / 2, b.top + b.height / 2);
-      setTimeout(() => { if (form.isConnected) openLevel(res.id); }, 1200);
-      return;
-    }
+    if (res.kind === 'level') { opened(c, form, msg, res.id, gateId); return; }
     msg.classList.add('bad');
     msg.textContent = res.kind === 'empty' ? t('typeFirst') : res.kind === 'champ' ? t('champNoGate') : t('wrongPw');
     Sound.wrong(); FX.shake(c);
     inp.select();
   });
+}
+function opened(c, form, msg, id, gateId) {
+  const was = isOpen(id), lock = c.querySelector('.lockart'), other = gateId && id !== gateId;
+  msg.classList.add('good');
+  msg.textContent = other ? t('pwOther', id, gateId) : was ? t('alreadyOpen') : t('gateClick', id);
+  msg.classList.toggle('vh', !!lock && !other && !was); // the title says it already; screen readers still hear it
+  unlock(id);
+  if (!$('#mapView').hidden) renderMap();
+  const ttl = c.querySelector('.gTitle');
+  if (ttl) ttl.textContent = t('gateIsOpen', id);
+  const go = document.createElement('div');
+  go.className = 'gGo';
+  go.innerHTML = `<button class="btn go" type="button"><svg class="i"><use href="#i-play"/></svg><span>${esc(t('goLevel', id))}</span></button>`;
+  go.firstChild.onclick = () => { Sound.click(); openLevel(id); };
+  if (lock) {
+    lock.classList.add('open');
+    c.querySelector('.gText').innerHTML = t('gateWaiting', id, esc(lt(LV(id), 't')));
+    form.remove();
+    c.querySelector('[data-th="pwLook"]').remove();
+  } else { $('.gGo', c)?.remove(); form.reset(); } // the passwords book keeps its form for the next password
+  msg.after(go);
+  go.firstChild.focus({ preventScroll: true });
+  Sound.unlock();
+  if (!was) modalClose = () => popStone(id); // closing the dialog shows the stone that just opened on the map
+  const b = (lock || go).getBoundingClientRect();
+  setTimeout(() => { if (go.isConnected) FX.burst(b.left + b.width / 2, b.top + b.height / 2); }, lock && !FX.reduce ? 380 : 0);
+}
+// A stone that was just unlocked jumps on the map.
+function popStone(id) {
+  if ($('#mapView').hidden) return;
+  const st = $(`.stone[data-id="${id}"]`);
+  if (!st) return;
+  st.classList.remove('fresh'); void st.offsetWidth; st.classList.add('fresh');
+  st.scrollIntoView({ block: 'nearest', behavior: FX.reduce ? 'auto' : 'smooth' });
 }
 function gate(id) {
   const L = LV(id);
@@ -379,6 +416,7 @@ function settingsHTML() {
     `<div class="resetbox"><button class="btn sm coral" data-reset${any ? '' : ' disabled'}><svg class="i"><use href="#i-reset"/></svg>${t('resetBtn')}</button></div>`;
 }
 function showSettings(focusSel) {
+  if (!DATA) { waitFor(need('data'), () => showSettings(focusSel)); return; }
   const c = openModal({ html: settingsHTML(), focus: focusSel || '[data-close]' });
   c.onclick = e => {
     const lb = e.target.closest('[data-lang]'), sb = e.target.closest('[data-snd]');
@@ -400,7 +438,7 @@ function askReset(c) {
 }
 function resetProgress() {
   const before = JSON.parse(JSON.stringify(S));
-  S = Object.assign(freshState(), { sound: S.sound, lang: S.lang, speed: S.speed, seenHelp: true });
+  S = Object.assign(freshState(), { sound: S.sound, lang: S.lang, speed: S.speed, ws: S.ws, seenHelp: true });
   save(true);
   closeModal(true);
   showMap();
@@ -416,12 +454,12 @@ function setLang(l) {
   LANG = l; S.lang = l; save();
   document.documentElement.lang = l;
   applyStatic();
-  acRelabel();
+  if (ED.view) edRelabel();
   updateHeader();
-  if (!$('#levelView').hidden && cur) {
-    acClose();
-    if (isStarter(cur, code().value) && code().value !== lt(cur, 'code')) setCode(lt(cur, 'code'), true);
-    renderProblem(cur); renderTabs(-1); drawOut();
+  if (!$('#levelView').hidden && cur && DATA) {
+    const v = edText();
+    if (isStarter(cur, v) && v !== lt(cur, 'code')) setCode(lt(cur, 'code'), true);
+    renderProblem(cur); renderTabs(-1); drawOut(); renderSide();
     if (!judging) relabelJudge();
   }
   else renderMap();
@@ -437,93 +475,3 @@ function toast(msg, actLabel, act) {
   toastTimer = setTimeout(hideToast, actLabel ? 10000 : 3500);
 }
 function hideToast() { clearTimeout(toastTimer); $('#toast').hidden = true; }
-
-// ===================== Wiring & start-up =====================
-function bindUI() {
-  const ed = code();
-  addEventListener('pointerdown', () => Sound.wake(), { once: true });
-  $('#homeBtn').onclick = () => { Sound.click(); showMap(); };
-  $('#mapBtn').onclick = () => { Sound.click(); showMap(true); };
-  $('#bookBtn').onclick = () => { Sound.click(); showBook(); };
-  $('#helpBtn').onclick = () => { Sound.click(); showHelp(); };
-  $('#setBtn').onclick = () => { Sound.click(); showSettings(); };
-  $('#langBtn').onclick = () => { setLang(LANG === 'en' ? 'vi' : 'en'); Sound.click(); };
-  $('#soundBtn').onclick = () => { setSound(!S.sound); Sound.click(); };
-  $('#continueBtn').onclick = () => { Sound.click(); const nx = nextLevel() || 1; if (isOpen(nx)) openLevel(nx); else gate(nx); };
-  $('#pwBtn').onclick = () => { Sound.click(); passwordDialog(); };
-  $('#wjump').addEventListener('click', e => {
-    const b = e.target.closest('[data-w]');
-    if (!b) return;
-    Sound.click();
-    const sec = $(`#world-${b.dataset.w}`);
-    if (sec) sec.scrollIntoView({ block: 'start', behavior: FX.reduce ? 'auto' : 'smooth' });
-  });
-  $('#worlds').addEventListener('click', e => {
-    const st = e.target.closest('.stone');
-    if (!st) return;
-    Sound.click();
-    const id = +st.dataset.id;
-    if (isOpen(id)) openLevel(id); else gate(id);
-  });
-  $('#prob').addEventListener('click', e => {
-    const a = e.target.closest('[data-act]');
-    if (!a) return;
-    const act = a.dataset.act;
-    if (act === 'map') { Sound.click(); showMap(true); }
-    else if (act === 'hint') showHint();
-    else if (act === 'prev') stepLevel(-1);
-    else if (act === 'next') stepLevel(1);
-    else if (act === 'watch') { Sound.click(); openPlayer(cur, +a.dataset.k); }
-  });
-  $('#dots').addEventListener('click', e => {
-    const d = e.target.closest('.dot');
-    if (!d || d.disabled) return;
-    Sound.click();
-    showTest(+d.dataset.k);
-  });
-  acInit();
-  ed.addEventListener('input', onCodeInput);
-  ed.addEventListener('keydown', onEditorKey);
-  ed.addEventListener('blur', () => { lastSel = [ed.selectionStart, ed.selectionEnd]; });
-  $('#keys').addEventListener('mousedown', e => e.preventDefault());
-  $('#keys').addEventListener('click', keyBar);
-  $('#runBtn').onclick = runCode;
-  $('#submitBtn').onclick = submit;
-  $('#resetBtn').onclick = resetCode;
-  $('#sampleTabs').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) { Sound.click(); renderTabs(+b.dataset.s); } });
-  $('#stdin').addEventListener('input', syncTabs);
-  $('#modal').addEventListener('click', e => { if (e.target.id === 'modal' || e.target.closest('[data-close]')) { Sound.click(); closeModal(); } });
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && !$('#modal').hidden) { e.preventDefault(); closeModal(); return; }
-    if (e.defaultPrevented || !(e.ctrlKey || e.metaKey) || e.key !== 'Enter') return;
-    if ($('#levelView').hidden || !$('#modal').hidden) return;
-    e.preventDefault();
-    if (e.shiftKey) submit(); else runCode();
-  });
-  const relayout = () => requestAnimationFrame(() => { layoutStones(); drawPaths(); });
-  if (window.ResizeObserver) new ResizeObserver(relayout).observe($('#worlds'));
-  addEventListener('resize', relayout);
-  const remeasure = () => { const w = chW; measureFont(); if (w !== chW) { refreshEditor(); acPlace(); } };
-  addEventListener('resize', remeasure);
-  const touch = matchMedia('(pointer: coarse)'); // the editor font grows on touch screens
-  if (touch.addEventListener) touch.addEventListener('change', remeasure);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measureFont(); refreshEditor(); drawPaths(); });
-}
-function start(hot) {
-  S = loadState(hot);
-  LANG = S.lang;
-  document.documentElement.lang = LANG;
-  Sound.on = S.sound;
-  applyStatic();
-  $('#brandBot').innerHTML = botSVG();
-  $('#bannerBot').innerHTML = botSVG();
-  $('#judgeBot').outerHTML = botSVG('', 'judgeBot');
-  bindUI();
-  acRelabel();
-  measureFont();
-  updateHeader();
-  const L = KEY[S.cur];
-  if (S.view === 'level' && L && isOpen(L.id)) openLevel(L.id); else showMap();
-}
-try { window.claude?.hot?.snapshot?.(() => S); } catch (e) { /* not running inside Claude */ }
-window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});

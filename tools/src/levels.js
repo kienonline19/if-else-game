@@ -1,16 +1,5 @@
-// ===================== Worlds & levels =====================
-const WORLDS = [
-  { name: 'Sprout Meadow', sub: 'First steps with if, elif and else', key: 'meadow',
-    vi: { name: 'Đồng Cỏ Mầm Non', sub: 'Những bước đầu tiên với if, elif và else' } },
-  { name: 'Divisor Desert', sub: 'Remainders with % and whole-number division //', key: 'desert',
-    vi: { name: 'Sa Mạc Ước Số', sub: 'Số dư với % và phép chia lấy phần nguyên //' } },
-  { name: 'Arithmetic Archipelago', sub: 'Arithmetic progressions: the same jump every time', key: 'sea',
-    vi: { name: 'Quần Đảo Cấp Số Cộng', sub: 'Cấp số cộng: lần nào cũng nhảy một bước như nhau' } },
-  { name: 'Geometric Galaxy', sub: 'Geometric progressions: the same multiplier every time', key: 'space',
-    vi: { name: 'Thiên Hà Cấp Số Nhân', sub: 'Cấp số nhân: lần nào cũng nhân với cùng một số' } },
-  { name: 'Logic Castle', sub: 'Puzzles that mix everything', key: 'castle',
-    vi: { name: 'Lâu Đài Logic', sub: 'Những câu đố trộn lẫn mọi thứ' } },
-];
+// ===================== Level texts (part of js/data.js, which loads after the map) =====================
+// build.js puts TESTS, NEWL and VI (from gen.js) and SOLS right above this file.
 // The 30 original levels. Their keys are '1'..'30'; the 100 newer levels (keys like 'a7') come from gen.js.
 const OLDL = [
   { t: 'Sign Spotter', tag: 'if · elif · else',
@@ -261,14 +250,5 @@ const OLD_CODE = {
   29: ['Try 0, 1 or 2 boxes of 5:', 'ok = False\nfor fives in range(3):\n    rest = n - 5 * fives\n    if rest >= 0 and rest % 3 == 0:\n        ok = True\nif ok:\n    ...'],
   30: ['Two flags again, with the zeros handled first:', 'ap = b - a == c - b == d - c\nif a == 0:\n    gp = b == 0 and c == 0 and d == 0\nelse:\n    gp = a * c == b * b and ...\nif ap and gp:\n    print("BOTH")\nelif ...'],
 };
-// The quest map: ORDER (from gen.js) lists 26 level keys per world. A level's id is its place on the map, 1..130.
-const LEVELS = [];
-ORDER.forEach((keys, w) => keys.forEach(k => {
-  const base = /^\d+$/.test(k) ? OLDL[k - 1] : NEWL[k];
-  const L = Object.assign({}, base, { k, w, id: LEVELS.length + 1, tests: TESTS[k] });
-  if (OLD_CODE[k]) L.hints = base.hints.concat([OLD_CODE[k]]);
-  if (typeof VI !== 'undefined' && VI[k]) L.vi = VI[k]; // the Vietnamese texts, from gen.js
-  LEVELS.push(L);
-}));
-const KEY = {};
-LEVELS.forEach(L => { KEY[L.k] = L; });
+// Everything is here now: fill in the levels the map already lists (see fillLevels in worlds.js).
+fillLevels(OLDL, OLD_CODE);

@@ -1,7 +1,9 @@
 // Run the suggestion engine at every caret position of every starter code, code hint and model solution: node fuzz_ac.js
 const fs = require('fs'), path = require('path');
 const rd = p => fs.readFileSync(path.join(__dirname, p), 'utf8');
-const api = new Function('esc', '$', rd('gen.js') + rd('src/levels.js') + rd('src/ui2.js') + rd('src/ac.js') +
+// The levels as the page builds them: the list from worlds.js (titles do not matter here), filled in by levels.js.
+const api = new Function('esc', '$', rd('gen.js') + "const IDX = new Proxy({}, { get: () => ['', '', 0] });\n" +
+  rd('src/worlds.js') + rd('src/levels.js') + rd('src/ui2.js') + rd('src/ac.js') +
   '\nreturn { LEVELS, acContext, acCands, acRank, acMark };')(s => String(s), () => null);
 const sols = JSON.parse(rd('sols.json'));
 const srcs = [];

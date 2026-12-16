@@ -1,8 +1,10 @@
 # Made by gen.py and build.js; rebuild them instead of editing.
 gen.js
 sols.json
+solx.json
 sols.js
 old_texts.json
 pymini.js
 bundle.js
 __pycache__/
+node_modules/

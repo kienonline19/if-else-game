@@ -199,6 +199,24 @@ for k in keys:
             L['boss'] = 1
         newl[k] = L
 
+# The ways to solve each level (sx_*.py), slowest first. Every way that is not marked slow must pass every test.
+import sx
+import sx_1, sx_2, sx_3, sx_4, sx_5  # noqa: E401,F401 (each one fills sx.W)
+assert set(sx.W) <= set(P), f'ways for unknown levels: {set(sx.W) - set(P)}'
+assert PARTIAL or set(sx.W) == set(keys), f'levels without ways to solve them: {set(keys) - set(sx.W)}'
+solx = {}
+for k in keys:
+    for j, w in enumerate(sx.W.get(k, [])):
+        check_html(k, f'way {j + 1}', w['d'])
+        check_html(k, f'way {j + 1} (vi)', w['dv'])
+        if w['s'] == 'slow':
+            continue
+        for t in tests[k]:
+            out, e = run(w['c'], t['i'])
+            assert e is None and norm(out) == norm(t['o']), \
+                f'way {j + 1} ({w["t"]}) of level {k} fails on {t["i"]!r}: {e or out.strip()!r}, not {t["o"]!r}'
+    if k in sx.W:
+        solx[k] = sx.W[k]
 assert set(V) <= set(keys), f'Vietnamese texts for unknown levels: {set(V) - set(keys)}'
 if PARTIAL:
     print(f'partial check OK: {len(keys)} levels, {sum(len(v) for v in tests.values())} tests, {problems} weak spots, '
@@ -211,5 +229,8 @@ with open(here('gen.js'), 'w', encoding='utf8', newline='\n') as f:  # LF on eve
     f.write('const VI = ' + json.dumps(viet, ensure_ascii=False, separators=(',', ':')) + ';\n')
 with open(here('sols.json'), 'w', encoding='utf8') as f:
     json.dump({k: P[k]['sol'] for k in keys}, f)
+with open(here('solx.json'), 'w', encoding='utf8', newline='\n') as f:
+    json.dump(solx, f, ensure_ascii=False)
 n_tests = sum(len(v) for v in tests.values())
 print(f'{len(keys)} levels ({len(newl)} new, {len(viet)} in Vietnamese), {n_tests} tests, {problems} weak spots, slow: {slow}')
+print(f'ways to solve: {sum(len(v) for v in solx.values())} for {len(solx)} levels')

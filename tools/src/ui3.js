@@ -409,6 +409,7 @@ function settingsHTML() {
     `<button class="segb${on ? ' on' : ''}" ${attr}="${val}" aria-pressed="${on}"${lang ? ` lang="${lang}"` : ''}>${icon ? `<svg class="i"><use href="#${icon}"/></svg>` : ''}${label}</button>`).join('') + `</div>`;
   return closeX() + `<h2 id="mTitle">${t('settingsTitle')}</h2>` +
     `<h3 id="setLang">${t('language')}</h3>` + seg('data-lang', Object.entries(LANGS).map(([k, name]) => [k, k === LANG, name, '', k])).replace('role="group"', 'role="group" aria-labelledby="setLang"') +
+    `<h3 id="setThm">${t('theme')}</h3>` + seg('data-thm', [['dark', S.theme !== 'light', t('dark'), 'i-moon'], ['light', S.theme === 'light', t('light'), 'i-sun']]).replace('role="group"', 'role="group" aria-labelledby="setThm"') +
     `<h3 id="setSnd">${t('sound')}</h3>` + seg('data-snd', [['1', S.sound, t('on'), 'i-sound'], ['0', !S.sound, t('off'), 'i-mute']]).replace('role="group"', 'role="group" aria-labelledby="setSnd"') +
     `<h3>${t('howToPlay')}</h3><button class="btn sm" data-help><svg class="i"><use href="#i-help"/></svg>${t('howToPlay')}</button>` +
     `<h3>${t('startOver')}</h3><p class="note" style="margin:0 0 4px">${t('startOverText')}</p>` +
@@ -419,7 +420,8 @@ function showSettings(focusSel) {
   if (!DATA) { waitFor(need('data'), () => showSettings(focusSel)); return; }
   const c = openModal({ html: settingsHTML(), focus: focusSel || '[data-close]' });
   c.onclick = e => {
-    const lb = e.target.closest('[data-lang]'), sb = e.target.closest('[data-snd]');
+    const lb = e.target.closest('[data-lang]'), sb = e.target.closest('[data-snd]'), tb = e.target.closest('[data-thm]');
+    if (tb) { S.theme = tb.dataset.thm; applyTheme(); save(); Sound.click(); c.innerHTML = settingsHTML(); c.querySelector(`[data-thm="${S.theme}"]`).focus(); return; }
     if (lb) { Sound.click(); setLang(lb.dataset.lang); c.innerHTML = settingsHTML(); c.querySelector(`[data-lang="${LANG}"]`).focus(); return; }
     if (sb) { setSound(sb.dataset.snd === '1'); c.innerHTML = settingsHTML(); c.querySelector(`[data-snd="${S.sound ? 1 : 0}"]`).focus(); Sound.click(); return; }
     if (e.target.closest('[data-help]')) { Sound.click(); showHelp(); return; }
@@ -438,13 +440,13 @@ function askReset(c) {
 }
 function resetProgress() {
   const before = JSON.parse(JSON.stringify(S));
-  S = Object.assign(freshState(), { sound: S.sound, lang: S.lang, speed: S.speed, ws: S.ws, seenHelp: true });
+  S = Object.assign(freshState(), { sound: S.sound, lang: S.lang, speed: S.speed, ws: S.ws, theme: S.theme, seenHelp: true });
   save(true);
   closeModal(true);
   showMap();
   Sound.pop();
   toast(t('erased'), t('undo'), () => {
-    S = Object.assign(before, { view: 'map', sound: S.sound, lang: S.lang, speed: S.speed });
+    S = Object.assign(before, { view: 'map', sound: S.sound, lang: S.lang, speed: S.speed, theme: S.theme });
     save(true); showMap(); Sound.pop(); toast(t('restored'));
   });
 }

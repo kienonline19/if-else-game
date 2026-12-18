@@ -39,7 +39,6 @@ function bindUI() {
     else if (act === 'retry') { Sound.click(); askRetry(); }
     else if (act === 'sub') { Sound.click(); toggleSub(a); }
     else if (act === 'loadsub') loadSub(i);
-    else if (act === 'peek') peek();
     else if (act === 'trysol') trySol(i);
   });
   $('#ltabs').addEventListener('keydown', e => tabKeys(e, 'data-tab', showPane));
@@ -73,15 +72,12 @@ function bindUI() {
     e.preventDefault();
     if (e.shiftKey) submit(); else runCode();
   });
-  const relayout = () => requestAnimationFrame(() => { layoutStones(); drawPaths(); });
-  if (window.ResizeObserver) new ResizeObserver(relayout).observe($('#worlds'));
-  addEventListener('resize', relayout);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { drawPaths(); topH(); });
 }
 function start(hot) {
   S = loadState(hot);
   LANG = S.lang;
   document.documentElement.lang = LANG;
+  applyTheme();
   Sound.on = S.sound;
   applyStatic();
   $('#brandBot').innerHTML = botSVG();

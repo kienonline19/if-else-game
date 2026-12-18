@@ -117,6 +117,7 @@ function syncTabs() {
 
 // ===================== Code editor =====================
 const KW = new Set('if elif else while for in not and or def return break continue pass import from as True False None global lambda is del'.split(' '));
+const KW2 = new Set('True False None def class lambda and or not in is global nonlocal del'.split(' ')); // coloured like constants, as desktop editors do
 const BI = new Set('print input int float str abs len range min max sum round pow list sorted bool divmod map math sqrt isqrt tuple dict set enumerate zip reversed type chr ord any all exit'.split(' '));
 const TOK = /(#.*)|([rRfFbBuU]{0,2}(?:"(?:[^"\\\n]|\\.)*"?|'(?:[^'\\\n]|\\.)*'?))|(\b\d[\d_]*(?:\.\d*)?(?:[eE][+-]?\d+)?|\.\d+)|([A-Za-z_]\w*)/g;
 function highlight(src) {
@@ -128,6 +129,7 @@ function highlight(src) {
     if (m[1]) out += `<span class="t-c">${esc(t)}</span>`;
     else if (m[2]) out += `<span class="t-s">${esc(t)}</span>`;
     else if (m[3]) out += `<span class="t-n">${t}</span>`;
+    else if (KW2.has(t)) out += `<span class="t-v">${t}</span>`;
     else if (KW.has(t)) out += `<span class="t-k">${t}</span>`;
     else if (BI.has(t)) out += `<span class="t-b">${t}</span>`;
     else out += t;

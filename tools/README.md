@@ -41,7 +41,38 @@ Only the first screen's scripts are in `index.html`: `boot.js`, `i18n.js`, `leve
 | `player.js` | on "Watch it step by step" | the step-by-step player |
 | `solutions.js` | on the Solutions tab | every level's ways to solve it |
 
-Until the editor arrives, the level shows the code as highlighted text. The fonts load without holding up the first paint.
+Until the editor arrives, the level shows the code as highlighted text. The page uses the system's own fonts (the UI font, and Menlo or Consolas for code), so nothing is downloaded and nothing reflows.
+
+## The interpreter
+
+`pymini.js` is a Python 3 interpreter written for the page. It runs a program right away on the page's own thread, and stops it after 2 seconds or 12 million steps (time limit) or 200,000 characters of output, so an endless loop can't hang the page for long. The step-by-step player runs the same interpreter with a tracer on top (`pytrace.js`).
+
+It covers the language as of Python 3.14:
+- functions and lambdas with every kind of argument, and decorators;
+- classes with inheritance, metaclasses, descriptors, properties, `__slots__` and the special methods;
+- generators, `yield from`, `async`/`await`, async generators and async comprehensions;
+- `match`, comprehensions, f-strings (with nested quotes), `try`/`except`/`except*`/`finally` and `with`;
+- `global`/`nonlocal`, the walrus operator, big integers, annotations (worked out when asked for);
+- type parameters and `type` aliases.
+
+Its standard library: `math`, `cmath`, `random`, `sys`, `time`, `string`, `re`, `json`, `copy`, `itertools`, `functools`, `operator`, `collections` (and `collections.abc`), `heapq`, `bisect`, `statistics`, `fractions`, `decimal`, `numbers`, `dataclasses`, `enum`, `typing`, `abc`, `datetime`, `calendar`, `textwrap`, `queue`, `contextlib`, `asyncio`, `io`, `pprint`, `keyword`, `types`, `os` and `os.path`.
+
+| File | Holds |
+| --- | --- |
+| `py1.js` | values, numbers, strings and printing |
+| `py2.js` | the tokenizer and the parser |
+| `py3.js` | scopes and the evaluator: statements, expressions, calls, generators, classes |
+| `py4.js` | formatting (`format()`, f-strings, `%`) and the methods of the built-in types |
+| `py5.js` | the built-in types, exceptions and functions |
+| `py6.js` | standard input and output, `sys`, `math`, `cmath`, `time`, imports and the public API |
+| `py7.js`, `py8.js` | modules written in JavaScript |
+| `py9.js`, `py10.js` | modules written in Python itself |
+
+Recursion: Python's default limit of 1,000 nested calls works. A program that raises it with `sys.setrecursionlimit` can go about 1,100 to 1,600 calls deep, depending on the code, before the browser's own stack runs out and the program stops with `RecursionError`. That is why `evalExpr`, `execStmt` and `callFunc` in `py3.js` keep few local variables and run the common cases inline: each JavaScript frame they save is room for more Python calls.
+
+## The look
+
+Dark by default, like a coding-practice site, with a light theme in Settings. Every colour is a CSS variable at the top of `src/style.css` (`:root` for dark, `:root[data-theme=light]` for light), and the code editor takes its colours from the same variables, so switching themes needs no reload.
 
 ## Checks
 
@@ -69,7 +100,7 @@ node tools/difftest.js        # the interpreter against CPython on tricky progra
 | `dump_old.js` | Copies the original levels' English texts out of `src/levels.js`; `gen.py` runs it. |
 | `extract.py` | Prints one level file's English texts compactly, for translating: `python tools/extract.py p_a`. |
 | `src/cm.js` | What `build.js` takes from CodeMirror. |
-| `src/` | The page: `head.html` and `body.html`, `style.css`, the loader (`boot.js`), the map skeleton (`worlds.js`), the screens (`ui1.js`–`ui4.js`, `main.js`), interface texts in both languages (`i18n.js`), the editor (`editor.js`, with the autocomplete engine `ac.js` and its Vietnamese texts `ac_vi.js`), the step-by-step player (`player.js`), sound and effects (`fx.js`), and the Python interpreter (`py1.js`–`py4.js`, `pytrace.js`, `pyend.js`). |
+| `src/` | The page: `head.html` and `body.html`, `style.css`, the loader (`boot.js`), the map skeleton (`worlds.js`), the screens (`ui1.js`–`ui4.js`, `main.js`), interface texts in both languages (`i18n.js`), the editor (`editor.js`, with the autocomplete engine `ac.js` and its Vietnamese texts `ac_vi.js`), the step-by-step player (`player.js`), sound and effects (`fx.js`), and the Python interpreter (`py1.js`–`py10.js`, `pytrace.js`, `pyend.js`). |
 
 ## Changing levels and translations
 

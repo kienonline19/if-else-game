@@ -1,0 +1,3424 @@
+
+// ===================== Standard modules written in Python =====================
+// They run in PyMini itself, each in its own namespace; their lines never show up in errors.
+PY_SRC.collections = String.raw`
+from _collections import deque, defaultdict, OrderedDict, namedtuple, _count_elements
+from _collections_abc import MutableMapping as _MutableMapping, Mapping as _Mapping
+import heapq as _heapq
+from itertools import chain as _chain, repeat as _repeat, starmap as _starmap
+
+def _itemgetter1(pair):
+    return pair[1]
+
+class Counter(dict):
+    def __init__(self, iterable=None, /, **kwds):
+        super().__init__()
+        self.update(iterable, **kwds)
+
+    def __missing__(self, key):
+        return 0
+
+    def total(self):
+        return sum(self.values())
+
+    def most_common(self, n=None):
+        if n is None:
+            return sorted(self.items(), key=_itemgetter1, reverse=True)
+        return _heapq.nlargest(n, self.items(), key=_itemgetter1)
+
+    def elements(self):
+        return _chain.from_iterable(_starmap(_repeat, self.items()))
+
+    @classmethod
+    def fromkeys(cls, iterable, v=None):
+        raise NotImplementedError('Counter.fromkeys() is undefined.  Use Counter(iterable) instead.')
+
+    def update(self, iterable=None, /, **kwds):
+        if iterable is not None:
+            if isinstance(iterable, dict):
+                if self:
+                    self_get = self.get
+                    for elem, count in iterable.items():
+                        self[elem] = count + self_get(elem, 0)
+                else:
+                    dict.update(self, iterable)
+            else:
+                _count_elements(self, iterable)
+        if kwds:
+            self.update(kwds)
+
+    def subtract(self, iterable=None, /, **kwds):
+        if iterable is not None:
+            self_get = self.get
+            if isinstance(iterable, dict):
+                for elem, count in iterable.items():
+                    self[elem] = self_get(elem, 0) - count
+            else:
+                for elem in iterable:
+                    self[elem] = self_get(elem, 0) - 1
+        if kwds:
+            self.subtract(kwds)
+
+    def copy(self):
+        return self.__class__(self)
+
+    def __delitem__(self, elem):
+        if elem in self:
+            super().__delitem__(elem)
+
+    def __repr__(self):
+        if not self:
+            return f'{self.__class__.__name__}()'
+        try:
+            d = dict(self.most_common())
+        except TypeError:
+            d = dict(self)
+        return f'{self.__class__.__name__}({d!r})'
+
+    def __eq__(self, other):
+        if not isinstance(other, Counter):
+            return NotImplemented
+        return all(self[e] == other[e] for c in (self, other) for e in c)
+
+    def __ne__(self, other):
+        if not isinstance(other, Counter):
+            return NotImplemented
+        return not self == other
+
+    def __le__(self, other):
+        if not isinstance(other, Counter):
+            return NotImplemented
+        return all(self[e] <= other[e] for c in (self, other) for e in c)
+
+    def __lt__(self, other):
+        if not isinstance(other, Counter):
+            return NotImplemented
+        return self <= other and self != other
+
+    def __ge__(self, other):
+        if not isinstance(other, Counter):
+            return NotImplemented
+        return all(self[e] >= other[e] for c in (self, other) for e in c)
+
+    def __gt__(self, other):
+        if not isinstance(other, Counter):
+            return NotImplemented
+        return self >= other and self != other
+
+    def __add__(self, other):
+        if not isinstance(other, Counter):
+            return NotImplemented
+        result = Counter()
+        for elem, count in self.items():
+            newcount = count + other[elem]
+            if newcount > 0:
+                result[elem] = newcount
+        for elem, count in other.items():
+            if elem not in self and count > 0:
+                result[elem] = count
+        return result
+
+    def __sub__(self, other):
+        if not isinstance(other, Counter):
+            return NotImplemented
+        result = Counter()
+        for elem, count in self.items():
+            newcount = count - other[elem]
+            if newcount > 0:
+                result[elem] = newcount
+        for elem, count in other.items():
+            if elem not in self and count < 0:
+                result[elem] = 0 - count
+        return result
+
+    def __or__(self, other):
+        if not isinstance(other, Counter):
+            return NotImplemented
+        result = Counter()
+        for elem, count in self.items():
+            other_count = other[elem]
+            newcount = other_count if count < other_count else count
+            if newcount > 0:
+                result[elem] = newcount
+        for elem, count in other.items():
+            if elem not in self and count > 0:
+                result[elem] = count
+        return result
+
+    def __and__(self, other):
+        if not isinstance(other, Counter):
+            return NotImplemented
+        result = Counter()
+        for elem, count in self.items():
+            other_count = other[elem]
+            newcount = count if count < other_count else other_count
+            if newcount > 0:
+                result[elem] = newcount
+        return result
+
+    def __pos__(self):
+        result = Counter()
+        for elem, count in self.items():
+            if count > 0:
+                result[elem] = count
+        return result
+
+    def __neg__(self):
+        result = Counter()
+        for elem, count in self.items():
+            if count < 0:
+                result[elem] = 0 - count
+        return result
+
+    def _keep_positive(self):
+        nonpositive = [elem for elem, count in self.items() if not count > 0]
+        for elem in nonpositive:
+            del self[elem]
+        return self
+
+    def __iadd__(self, other):
+        for elem, count in other.items():
+            self[elem] += count
+        return self._keep_positive()
+
+    def __isub__(self, other):
+        for elem, count in other.items():
+            self[elem] -= count
+        return self._keep_positive()
+
+    def __ior__(self, other):
+        for elem, other_count in other.items():
+            count = self[elem]
+            if other_count > count:
+                self[elem] = other_count
+        return self._keep_positive()
+
+    def __iand__(self, other):
+        for elem, count in list(self.items()):
+            other_count = other[elem]
+            if other_count < count:
+                self[elem] = other_count
+        return self._keep_positive()
+
+
+class ChainMap(_MutableMapping):
+    def __init__(self, *maps):
+        self.maps = list(maps) or [{}]
+
+    def __missing__(self, key):
+        raise KeyError(key)
+
+    def __getitem__(self, key):
+        for mapping in self.maps:
+            if key in mapping:
+                return mapping[key]
+        return self.__missing__(key)
+
+    def get(self, key, default=None):
+        return self[key] if key in self else default
+
+    def __len__(self):
+        return len(set().union(*self.maps))
+
+    def __iter__(self):
+        d = {}
+        for mapping in reversed(self.maps):
+            for k in mapping:
+                d[k] = None
+        return iter(d)
+
+    def __contains__(self, key):
+        return any(key in m for m in self.maps)
+
+    def __bool__(self):
+        return any(self.maps)
+
+    def __repr__(self):
+        inner = ', '.join(map(repr, self.maps))
+        return f'{self.__class__.__name__}({inner})'
+
+    def keys(self):
+        return list(self)
+
+    def items(self):
+        return [(k, self[k]) for k in self]
+
+    def values(self):
+        return [self[k] for k in self]
+
+    def copy(self):
+        return self.__class__(self.maps[0].copy(), *self.maps[1:])
+
+    __copy__ = copy
+
+    def new_child(self, m=None, **kwargs):
+        if m is None:
+            m = kwargs
+        elif kwargs:
+            m.update(kwargs)
+        return self.__class__(m, *self.maps)
+
+    @property
+    def parents(self):
+        return self.__class__(*self.maps[1:])
+
+    def __setitem__(self, key, value):
+        self.maps[0][key] = value
+
+    def __delitem__(self, key):
+        try:
+            del self.maps[0][key]
+        except KeyError:
+            raise KeyError(f'Key not found in the first mapping: {key!r}')
+
+    def popitem(self):
+        try:
+            return self.maps[0].popitem()
+        except KeyError:
+            raise KeyError('No keys found in the first mapping.')
+
+    def pop(self, key, *args):
+        try:
+            return self.maps[0].pop(key, *args)
+        except KeyError:
+            raise KeyError(f'Key not found in the first mapping: {key!r}')
+
+    def clear(self):
+        self.maps[0].clear()
+
+
+class UserDict(_MutableMapping):
+    def __init__(self, dict=None, /, **kwargs):
+        self.data = {}
+        if dict is not None:
+            self.update(dict)
+        if kwargs:
+            self.update(kwargs)
+
+    def __len__(self):
+        return len(self.data)
+
+    def __getitem__(self, key):
+        if key in self.data:
+            return self.data[key]
+        if hasattr(self.__class__, '__missing__'):
+            return self.__class__.__missing__(self, key)
+        raise KeyError(key)
+
+    def __setitem__(self, key, item):
+        self.data[key] = item
+
+    def __delitem__(self, key):
+        del self.data[key]
+
+    def __iter__(self):
+        return iter(self.data)
+
+    def __contains__(self, key):
+        return key in self.data
+
+    def __repr__(self):
+        return repr(self.data)
+
+    def keys(self):
+        return self.data.keys()
+
+    def items(self):
+        return [(k, self[k]) for k in self.data]
+
+    def values(self):
+        return [self[k] for k in self.data]
+
+    def copy(self):
+        c = self.__class__()
+        c.data = self.data.copy()
+        return c
+
+
+class UserList(list):
+    def __init__(self, initlist=None):
+        super().__init__(initlist if initlist is not None else [])
+
+    @property
+    def data(self):
+        return list(self)
+
+
+class UserString(str.__class__ if False else object):
+    def __init__(self, seq):
+        self.data = str(seq)
+
+    def __str__(self):
+        return self.data
+
+    def __repr__(self):
+        return repr(self.data)
+
+    def __len__(self):
+        return len(self.data)
+
+    def __eq__(self, other):
+        return self.data == (other.data if isinstance(other, UserString) else other)
+
+    def __hash__(self):
+        return hash(self.data)
+
+    def __getattr__(self, name):
+        return getattr(self.data, name)
+`;
+PY_SRC.functools = String.raw`
+from _functools import reduce, partial, cmp_to_key, lru_cache, cache
+
+WRAPPER_ASSIGNMENTS = ('__module__', '__name__', '__qualname__', '__doc__')
+WRAPPER_UPDATES = ('__dict__',)
+
+def update_wrapper(wrapper, wrapped, assigned=WRAPPER_ASSIGNMENTS, updated=WRAPPER_UPDATES):
+    for attr in assigned:
+        try:
+            value = getattr(wrapped, attr)
+        except AttributeError:
+            pass
+        else:
+            try:
+                setattr(wrapper, attr, value)
+            except (AttributeError, TypeError):
+                pass
+    for attr in updated:
+        for k, v in getattr(wrapped, attr, {}).items():
+            try:
+                setattr(wrapper, k, v)
+            except (AttributeError, TypeError):
+                pass
+    try:
+        wrapper.__wrapped__ = wrapped
+    except (AttributeError, TypeError):
+        pass
+    return wrapper
+
+def wraps(wrapped, assigned=WRAPPER_ASSIGNMENTS, updated=WRAPPER_UPDATES):
+    return partial(update_wrapper, wrapped=wrapped, assigned=assigned, updated=updated)
+
+def _gt_from_lt(self, other):
+    op_result = type(self).__lt__(self, other)
+    if op_result is NotImplemented:
+        return op_result
+    return not op_result and self != other
+
+def _le_from_lt(self, other):
+    op_result = type(self).__lt__(self, other)
+    if op_result is NotImplemented:
+        return op_result
+    return op_result or self == other
+
+def _ge_from_lt(self, other):
+    op_result = type(self).__lt__(self, other)
+    if op_result is NotImplemented:
+        return op_result
+    return not op_result
+
+def _ge_from_le(self, other):
+    op_result = type(self).__le__(self, other)
+    if op_result is NotImplemented:
+        return op_result
+    return not op_result or self == other
+
+def _lt_from_le(self, other):
+    op_result = type(self).__le__(self, other)
+    if op_result is NotImplemented:
+        return op_result
+    return op_result and self != other
+
+def _gt_from_le(self, other):
+    op_result = type(self).__le__(self, other)
+    if op_result is NotImplemented:
+        return op_result
+    return not op_result
+
+def _lt_from_gt(self, other):
+    op_result = type(self).__gt__(self, other)
+    if op_result is NotImplemented:
+        return op_result
+    return not op_result and self != other
+
+def _ge_from_gt(self, other):
+    op_result = type(self).__gt__(self, other)
+    if op_result is NotImplemented:
+        return op_result
+    return op_result or self == other
+
+def _le_from_gt(self, other):
+    op_result = type(self).__gt__(self, other)
+    if op_result is NotImplemented:
+        return op_result
+    return not op_result
+
+def _le_from_ge(self, other):
+    op_result = type(self).__ge__(self, other)
+    if op_result is NotImplemented:
+        return op_result
+    return not op_result or self == other
+
+def _gt_from_ge(self, other):
+    op_result = type(self).__ge__(self, other)
+    if op_result is NotImplemented:
+        return op_result
+    return op_result and self != other
+
+def _lt_from_ge(self, other):
+    op_result = type(self).__ge__(self, other)
+    if op_result is NotImplemented:
+        return op_result
+    return not op_result
+
+_convert = {
+    '__lt__': [('__gt__', _gt_from_lt), ('__le__', _le_from_lt), ('__ge__', _ge_from_lt)],
+    '__le__': [('__ge__', _ge_from_le), ('__lt__', _lt_from_le), ('__gt__', _gt_from_le)],
+    '__gt__': [('__lt__', _lt_from_gt), ('__ge__', _ge_from_gt), ('__le__', _le_from_gt)],
+    '__ge__': [('__le__', _le_from_ge), ('__gt__', _gt_from_ge), ('__lt__', _lt_from_ge)],
+}
+
+def total_ordering(cls):
+    roots = {op for op in _convert if getattr(cls, op, None) is not getattr(object, op, None)}
+    if not roots:
+        raise ValueError('must define at least one ordering operation: < > <= >=')
+    root = max(roots)
+    for opname, opfunc in _convert[root]:
+        if opname not in roots:
+            setattr(cls, opname, opfunc)
+    return cls
+
+class cached_property:
+    def __init__(self, func):
+        self.func = func
+        self.attrname = None
+        self.__doc__ = func.__doc__
+
+    def __set_name__(self, owner, name):
+        if self.attrname is None:
+            self.attrname = name
+
+    def __get__(self, instance, owner=None):
+        if instance is None:
+            return self
+        if self.attrname is None:
+            raise TypeError('Cannot use cached_property instance without calling __set_name__ on it.')
+        val = self.func(instance)
+        instance.__dict__[self.attrname] = val
+        return val
+
+def singledispatch(func):
+    registry = {}
+
+    def dispatch(cls):
+        for c in cls.__mro__:
+            if c in registry:
+                return registry[c]
+        return func
+
+    def register(cls, func=None):
+        if func is None:
+            if isinstance(cls, type):
+                return lambda f: register(cls, f)
+            ann = {k: v for k, v in getattr(cls, '__annotations__', {}).items() if k != 'return'}
+            if not ann:
+                raise TypeError(f'Invalid first argument to \`register()\`: {cls!r}. Use either \`@register(some_class)\` or plain \`@register\` on an annotated function.')
+            func = cls
+            cls = next(iter(ann.values()))
+        if not isinstance(cls, type) and hasattr(cls, '__args__'):
+            for c in cls.__args__:
+                registry[c] = func
+        else:
+            registry[cls] = func
+        return func
+
+    def wrapper(*args, **kw):
+        if not args:
+            raise TypeError(f'{funcname} requires at least 1 positional argument')
+        return dispatch(args[0].__class__)(*args, **kw)
+
+    funcname = getattr(func, '__name__', 'singledispatch function')
+    registry[object] = func
+    wrapper.register = register
+    wrapper.dispatch = dispatch
+    wrapper.registry = registry
+    update_wrapper(wrapper, func)
+    return wrapper
+
+class partialmethod:
+    def __init__(self, func, /, *args, **keywords):
+        self.func = func
+        self.args = args
+        self.keywords = keywords
+
+    def __get__(self, obj, cls=None):
+        if obj is None:
+            return self
+        return partial(self.func, obj, *self.args, **self.keywords)
+`;
+PY_SRC.abc = String.raw`
+def abstractmethod(funcobj):
+    funcobj.__isabstractmethod__ = True
+    return funcobj
+
+class abstractproperty(property):
+    __isabstractmethod__ = True
+
+def abstractclassmethod(callable):
+    callable.__isabstractmethod__ = True
+    return classmethod(callable)
+
+def abstractstaticmethod(callable):
+    callable.__isabstractmethod__ = True
+    return staticmethod(callable)
+
+class ABCMeta(type):
+    def __new__(mcls, name, bases, namespace, /, **kwargs):
+        cls = super().__new__(mcls, name, bases, namespace, **kwargs)
+        abstracts = {key for key, value in namespace.items() if getattr(value, '__isabstractmethod__', False)}
+        for base in bases:
+            for key in getattr(base, '__abstractmethods__', set()):
+                value = getattr(cls, key, None)
+                if getattr(value, '__isabstractmethod__', False):
+                    abstracts.add(key)
+        cls.__abstractmethods__ = frozenset(abstracts)
+        cls._abc_registry = []
+        return cls
+
+    def register(cls, subclass):
+        cls._abc_registry.append(subclass)
+        return subclass
+
+    def __instancecheck__(cls, instance):
+        return cls.__subclasscheck__(type(instance))
+
+    def __subclasscheck__(cls, subclass):
+        if type.__subclasscheck__(cls, subclass):
+            return True
+        hook = cls.__subclasshook__(subclass)
+        if hook is not NotImplemented:
+            return bool(hook)
+        for r in cls._abc_registry:
+            if issubclass(subclass, r):
+                return True
+        for scls in cls.__subclasses__():
+            if issubclass(subclass, scls):
+                return True
+        return False
+
+class ABC(metaclass=ABCMeta):
+    __slots__ = ()
+
+def get_cache_token():
+    return 0
+
+def update_abstractmethods(cls):
+    return cls
+`;
+PY_SRC.dataclasses = String.raw`
+import copy as _copy
+
+__all__ = ['dataclass', 'field', 'Field', 'FrozenInstanceError', 'InitVar', 'KW_ONLY', 'MISSING',
+           'fields', 'asdict', 'astuple', 'make_dataclass', 'replace', 'is_dataclass']
+
+class _MISSING_TYPE:
+    def __repr__(self):
+        return 'MISSING'
+MISSING = _MISSING_TYPE()
+
+class _HAS_DEFAULT_FACTORY_CLASS:
+    def __repr__(self):
+        return '<factory>'
+_HAS_DEFAULT_FACTORY = _HAS_DEFAULT_FACTORY_CLASS()
+
+class _KW_ONLY_TYPE:
+    def __repr__(self):
+        return 'KW_ONLY'
+KW_ONLY = _KW_ONLY_TYPE()
+
+class FrozenInstanceError(AttributeError):
+    pass
+
+class InitVar:
+    def __init__(self, type):
+        self.type = type
+
+    def __repr__(self):
+        return f'dataclasses.InitVar[{self.type!r}]'
+
+    def __class_getitem__(cls, type):
+        return InitVar(type)
+
+class Field:
+    def __init__(self, default, default_factory, init, repr, hash, compare, metadata, kw_only):
+        self.name = None
+        self.type = None
+        self.default = default
+        self.default_factory = default_factory
+        self.init = init
+        self.repr = repr
+        self.hash = hash
+        self.compare = compare
+        self.metadata = {} if metadata is None else metadata
+        self.kw_only = kw_only
+        self._field_type = 'field'
+
+    def __repr__(self):
+        return (f'Field(name={self.name!r},type={self.type!r},default={self.default!r},'
+                f'default_factory={self.default_factory!r},init={self.init!r},repr={self.repr!r},'
+                f'hash={self.hash!r},compare={self.compare!r},metadata={self.metadata!r},'
+                f'kw_only={self.kw_only!r},_field_type={self._field_type})')
+
+    def __set_name__(self, owner, name):
+        pass
+
+def field(*, default=MISSING, default_factory=MISSING, init=True, repr=True,
+          hash=None, compare=True, metadata=None, kw_only=MISSING):
+    if default is not MISSING and default_factory is not MISSING:
+        raise ValueError('cannot specify both default and default_factory')
+    return Field(default, default_factory, init, repr, hash, compare, metadata, kw_only)
+
+def fields(class_or_instance):
+    try:
+        fs = class_or_instance.__dataclass_fields__
+    except AttributeError:
+        raise TypeError('must be called with a dataclass type or instance') from None
+    return tuple(f for f in fs.values() if f._field_type == 'field')
+
+def is_dataclass(obj):
+    cls = obj if isinstance(obj, type) else type(obj)
+    return hasattr(cls, '__dataclass_fields__')
+
+def _is_dataclass_instance(obj):
+    return hasattr(type(obj), '__dataclass_fields__')
+
+def asdict(obj, *, dict_factory=dict):
+    if not _is_dataclass_instance(obj):
+        raise TypeError('asdict() should be called on dataclass instances')
+    return _asdict_inner(obj, dict_factory)
+
+def _asdict_inner(obj, dict_factory):
+    if _is_dataclass_instance(obj):
+        return dict_factory([(f.name, _asdict_inner(getattr(obj, f.name), dict_factory)) for f in fields(obj)])
+    if isinstance(obj, tuple) and hasattr(obj, '_fields'):
+        return type(obj)(*[_asdict_inner(v, dict_factory) for v in obj])
+    if isinstance(obj, (list, tuple)):
+        return type(obj)(_asdict_inner(v, dict_factory) for v in obj)
+    if isinstance(obj, dict):
+        if hasattr(type(obj), 'default_factory'):
+            result = type(obj)(obj.default_factory)
+            for k, v in obj.items():
+                result[_asdict_inner(k, dict_factory)] = _asdict_inner(v, dict_factory)
+            return result
+        return type(obj)((_asdict_inner(k, dict_factory), _asdict_inner(v, dict_factory)) for k, v in obj.items())
+    return _copy.deepcopy(obj)
+
+def astuple(obj, *, tuple_factory=tuple):
+    if not _is_dataclass_instance(obj):
+        raise TypeError('astuple() should be called on dataclass instances')
+    return _astuple_inner(obj, tuple_factory)
+
+def _astuple_inner(obj, tuple_factory):
+    if _is_dataclass_instance(obj):
+        return tuple_factory([_astuple_inner(getattr(obj, f.name), tuple_factory) for f in fields(obj)])
+    if isinstance(obj, tuple) and hasattr(obj, '_fields'):
+        return type(obj)(*[_astuple_inner(v, tuple_factory) for v in obj])
+    if isinstance(obj, (list, tuple)):
+        return type(obj)(_astuple_inner(v, tuple_factory) for v in obj)
+    if isinstance(obj, dict):
+        return type(obj)((_astuple_inner(k, tuple_factory), _astuple_inner(v, tuple_factory)) for k, v in obj.items())
+    return _copy.deepcopy(obj)
+
+def replace(obj, /, **changes):
+    if not _is_dataclass_instance(obj):
+        raise TypeError('replace() should be called on dataclass instances')
+    for f in obj.__dataclass_fields__.values():
+        if f._field_type == 'classvar':
+            continue
+        if not f.init:
+            if f.name in changes:
+                raise TypeError(f'field {f.name} is declared with init=False, it cannot be specified with replace()')
+            continue
+        if f.name not in changes:
+            if f._field_type == 'initvar' and f.default is MISSING:
+                raise TypeError(f'InitVar {f.name!r} must be specified with replace()')
+            changes[f.name] = getattr(obj, f.name)
+    return obj.__class__(**changes)
+
+def _is_classvar(tp):
+    if isinstance(tp, str):
+        return tp.startswith('ClassVar') or tp.startswith('typing.ClassVar')
+    return repr(tp).startswith('typing.ClassVar')
+
+def _is_initvar(tp):
+    if isinstance(tp, str):
+        return tp.startswith('InitVar') or tp.startswith('dataclasses.InitVar')
+    return isinstance(tp, InitVar) or tp is InitVar
+
+def _make_init(cls, flds, frozen, has_post_init):
+    std = [f for f in flds if f.init and not f.kw_only]
+    kwo = [f for f in flds if f.init and f.kw_only]
+    seen_default = None
+    for f in std:
+        if f.default is MISSING and f.default_factory is MISSING:
+            if seen_default is not None:
+                raise TypeError(f'non-default argument {f.name!r} follows default argument {seen_default.name!r}')
+        else:
+            seen_default = f
+    g = {'__dataclass_MISSING__': MISSING, '__dataclass_HAS_DEFAULT_FACTORY__': _HAS_DEFAULT_FACTORY,
+         '__dataclass_builtins_object__': object}
+    def param(f):
+        if f.default is not MISSING:
+            g[f'__dataclass_dflt_{f.name}__'] = f.default
+            return f'{f.name}=__dataclass_dflt_{f.name}__'
+        if f.default_factory is not MISSING:
+            return f'{f.name}=__dataclass_HAS_DEFAULT_FACTORY__'
+        return f.name
+    params = ['self'] + [param(f) for f in std]
+    if kwo:
+        params += ['*'] + [param(f) for f in kwo]
+    body = []
+    for f in flds:
+        if f._field_type == 'initvar':
+            continue
+        if f.default_factory is not MISSING:
+            g[f'__dataclass_dflt_factory_{f.name}__'] = f.default_factory
+            if f.init:
+                value = f'__dataclass_dflt_factory_{f.name}__() if {f.name} is __dataclass_HAS_DEFAULT_FACTORY__ else {f.name}'
+            else:
+                value = f'__dataclass_dflt_factory_{f.name}__()'
+        elif f.init:
+            value = f.name
+        elif f.default is not MISSING:
+            g[f'__dataclass_dflt_{f.name}__'] = f.default
+            value = f'__dataclass_dflt_{f.name}__'
+        else:
+            continue
+        if frozen:
+            body.append(f'    __dataclass_builtins_object__.__setattr__(self, {f.name!r}, {value})')
+        else:
+            body.append(f'    self.{f.name} = {value}')
+    if has_post_init:
+        initvars = ', '.join(f.name for f in flds if f._field_type == 'initvar')
+        body.append(f'    self.__post_init__({initvars})')
+    if not body:
+        body = ['    pass']
+    src = 'def __init__(' + ', '.join(params) + '):\n' + '\n'.join(body) + '\n'
+    loc = {}
+    exec(src, g, loc)
+    fn = loc['__init__']
+    fn.__qualname__ = f'{cls.__qualname__}.__init__'
+    return fn
+
+def _set_new_attribute(cls, name, value):
+    if name in cls.__dict__:
+        return True
+    setattr(cls, name, value)
+    return False
+
+def _tuple_str(obj, names):
+    return tuple(getattr(obj, n) for n in names)
+
+def _process_class(cls, init, repr, eq, order, unsafe_hash, frozen, match_args, kw_only, slots):
+    all_fields = {}
+    for b in cls.__mro__[-1:0:-1]:
+        base_fields = getattr(b, '__dataclass_fields__', None)
+        if base_fields is not None:
+            for f in base_fields.values():
+                all_fields[f.name] = f
+    own = cls.__dict__
+    ann = cls.__annotations__ if '__annotations__' not in own else own['__annotations__']
+    kw_only_now = kw_only
+    for name, tp in ann.items():
+        if tp is KW_ONLY or (isinstance(tp, str) and tp in ('KW_ONLY', 'dataclasses.KW_ONLY')):
+            kw_only_now = True
+            continue
+        default = own.get(name, MISSING)
+        if isinstance(default, Field):
+            f = default
+        else:
+            f = field(default=default)
+        f.name = name
+        f.type = tp
+        if _is_classvar(tp):
+            f._field_type = 'classvar'
+        elif _is_initvar(tp):
+            f._field_type = 'initvar'
+        if f.kw_only is MISSING:
+            f.kw_only = kw_only_now
+        if f._field_type == 'field' and f.default is not MISSING and f.default.__class__.__hash__ is None:
+            raise ValueError(f'mutable default {type(f.default)} for field {f.name} is not allowed: use default_factory')
+        all_fields[name] = f
+        if isinstance(default, Field):
+            if f.default is MISSING:
+                try:
+                    delattr(cls, name)
+                except AttributeError:
+                    pass
+            else:
+                setattr(cls, name, f.default)
+    for name, value in own.items():
+        if isinstance(value, Field) and name not in ann:
+            raise TypeError(f'{name!r} is a field but has no type annotation')
+    cls.__dataclass_fields__ = all_fields
+    flds = [f for f in all_fields.values() if f._field_type in ('field', 'initvar')]
+    real = [f for f in all_fields.values() if f._field_type == 'field']
+    has_post_init = hasattr(cls, '__post_init__')
+    if init:
+        _set_new_attribute(cls, '__init__', _make_init(cls, flds, frozen, has_post_init))
+    if repr:
+        names = [f.name for f in real if f.repr]
+        def __repr__(self):
+            return self.__class__.__qualname__ + '(' + ', '.join([f'{n}={getattr(self, n)!r}' for n in names]) + ')'
+        __repr__.__qualname__ = f'{cls.__qualname__}.__repr__'
+        _set_new_attribute(cls, '__repr__', __repr__)
+    cmp_names = [f.name for f in real if f.compare]
+    if eq:
+        def __eq__(self, other):
+            if self is other:
+                return True
+            if other.__class__ is self.__class__:
+                return _tuple_str(self, cmp_names) == _tuple_str(other, cmp_names)
+            return NotImplemented
+        __eq__.__qualname__ = f'{cls.__qualname__}.__eq__'
+        _set_new_attribute(cls, '__eq__', __eq__)
+    if order:
+        def _make_cmp(op):
+            def cmp(self, other):
+                if other.__class__ is self.__class__:
+                    a = _tuple_str(self, cmp_names)
+                    b = _tuple_str(other, cmp_names)
+                    if op == '<':
+                        return a < b
+                    if op == '<=':
+                        return a <= b
+                    if op == '>':
+                        return a > b
+                    return a >= b
+                return NotImplemented
+            return cmp
+        for name, op in (('__lt__', '<'), ('__le__', '<='), ('__gt__', '>'), ('__ge__', '>=')):
+            if _set_new_attribute(cls, name, _make_cmp(op)):
+                raise TypeError(f'Cannot overwrite attribute {name} in class {cls.__name__}. Consider using functools.total_ordering')
+    if frozen:
+        field_names = set(f.name for f in real)
+        def __setattr__(self, name, value):
+            if type(self) is cls or name in field_names:
+                raise FrozenInstanceError(f'cannot assign to field {name!r}')
+            super(cls, self).__setattr__(name, value)
+        def __delattr__(self, name):
+            if type(self) is cls or name in field_names:
+                raise FrozenInstanceError(f'cannot delete field {name!r}')
+            super(cls, self).__delattr__(name)
+        _set_new_attribute(cls, '__setattr__', __setattr__)
+        _set_new_attribute(cls, '__delattr__', __delattr__)
+    class_hash = own.get('__hash__', MISSING)
+    has_explicit_hash = not (class_hash is MISSING or (class_hash is None and '__eq__' in own))
+    hash_names = [f.name for f in real if (f.compare if f.hash is None else f.hash)]
+    def __hash__(self):
+        return hash(_tuple_str(self, hash_names))
+    if unsafe_hash:
+        if has_explicit_hash:
+            raise TypeError(f'Cannot overwrite attribute __hash__ in class {cls.__name__}')
+        cls.__hash__ = __hash__
+    elif eq and frozen:
+        if not has_explicit_hash:
+            cls.__hash__ = __hash__
+    elif eq and not frozen:
+        if not has_explicit_hash:
+            cls.__hash__ = None
+    if match_args:
+        _set_new_attribute(cls, '__match_args__', tuple(f.name for f in flds if f.init and not f.kw_only))
+    return cls
+
+def dataclass(cls=None, /, *, init=True, repr=True, eq=True, order=False, unsafe_hash=False, frozen=False,
+              match_args=True, kw_only=False, slots=False, weakref_slot=False):
+    def wrap(cls):
+        return _process_class(cls, init, repr, eq, order, unsafe_hash, frozen, match_args, kw_only, slots)
+    if cls is None:
+        return wrap
+    return wrap(cls)
+
+def make_dataclass(cls_name, fields, *, bases=(), namespace=None, **kwargs):
+    ns = dict(namespace or {})
+    anns = {}
+    for item in fields:
+        if isinstance(item, str):
+            anns[item] = 'typing.Any'
+        elif len(item) == 2:
+            anns[item[0]] = item[1]
+        else:
+            anns[item[0]] = item[1]
+            ns[item[0]] = item[2]
+    cls = type(cls_name, bases, ns)
+    cls.__dataclass_annotations__ = anns
+    return dataclass(cls, **kwargs)
+`;
+PY_SRC.enum = String.raw`
+__all__ = ['EnumType', 'EnumMeta', 'Enum', 'IntEnum', 'StrEnum', 'Flag', 'IntFlag', 'auto', 'unique', 'verify', 'member', 'nonmember', 'property', 'global_enum', 'ReprEnum']
+
+_auto_null = object()
+
+class auto:
+    def __init__(self, value=_auto_null):
+        self.value = value
+
+    def __repr__(self):
+        return 'auto(%r)' % (self.value,)
+
+class member:
+    def __init__(self, value):
+        self.value = value
+
+class nonmember:
+    def __init__(self, value):
+        self.value = value
+
+def _is_dunder(name):
+    return len(name) > 4 and name[:2] == name[-2:] == '__' and name[2] != '_' and name[-3] != '_'
+
+def _is_sunder(name):
+    return len(name) > 2 and name[0] == name[-1] == '_' and name[1] != '_' and name[-2] != '_'
+
+def _is_private(cls_name, name):
+    return name.startswith('_' + cls_name.lstrip('_') + '__') and not name.endswith('__')
+
+def _is_descriptor(obj):
+    return (isinstance(obj, (staticmethod, classmethod, property, type)) or callable(obj) and not isinstance(obj, auto)
+            or hasattr(type(obj), '__get__') or hasattr(type(obj), '__set__'))
+
+class EnumType(type):
+    def __new__(metacls, cls, bases, classdict, **kwds):
+        ignore = classdict.get('_ignore_', [])
+        if isinstance(ignore, str):
+            ignore = ignore.replace(',', ' ').split()
+        member_names = []
+        members = {}
+        body = {}
+        for key, value in classdict.items():
+            if key in ignore or key == '_ignore_':
+                continue
+            if isinstance(value, nonmember):
+                body[key] = value.value
+            elif isinstance(value, member):
+                member_names.append(key)
+                members[key] = value.value
+            elif _is_dunder(key) or _is_sunder(key) or _is_private(cls, key) or _is_descriptor(value):
+                body[key] = value
+            else:
+                if key in members:
+                    raise TypeError(f'{key!r} already defined as {members[key]!r}')
+                member_names.append(key)
+                members[key] = value
+        for base in bases:
+            if getattr(base, '_member_names_', None):
+                raise TypeError(f'<enum {cls!r}> cannot extend {base!r}')
+        enum_class = super().__new__(metacls, cls, bases, body, **kwds)
+        enum_class._member_names_ = []
+        enum_class._member_map_ = {}
+        enum_class._value2member_map_ = {}
+        enum_class._unhashable_values_ = []
+        has_init = False
+        if _EnumReady:
+            for b in enum_class.__mro__[:-1]:
+                if b not in (Enum, IntEnum, StrEnum, Flag, IntFlag, ReprEnum) and '__init__' in b.__dict__:
+                    has_init = True
+        last_values = []
+        for i, name in enumerate(member_names):
+            value = members[name]
+            if isinstance(value, auto):
+                if value.value is _auto_null:
+                    value.value = enum_class._generate_next_value_(name, 1, len(last_values), last_values[:])
+                value = value.value
+            elif isinstance(value, tuple) and any(isinstance(v, auto) for v in value):
+                value = tuple(enum_class._generate_next_value_(name, 1, len(last_values), last_values[:]) if isinstance(v, auto) else v for v in value)
+            obj = object.__new__(enum_class)
+            obj._name_ = name
+            obj._value_ = value
+            obj.__objclass__ = enum_class
+            obj._sort_order_ = i
+            if has_init:
+                args = value if isinstance(value, tuple) else (value,)
+                enum_class.__init__(obj, *args)
+            value = obj._value_
+            existing = None
+            try:
+                existing = enum_class._value2member_map_.get(value)
+            except TypeError:
+                for m in enum_class._unhashable_values_:
+                    if m._value_ == value:
+                        existing = m
+            if existing is not None:
+                enum_class._member_map_[name] = existing
+            else:
+                enum_class._member_names_.append(name)
+                enum_class._member_map_[name] = obj
+                try:
+                    enum_class._value2member_map_[value] = obj
+                except TypeError:
+                    enum_class._unhashable_values_.append(obj)
+            last_values.append(value)
+            type.__setattr__(enum_class, name, enum_class._member_map_[name])
+        return enum_class
+
+    def __call__(cls, value, names=None, *, module=None, qualname=None, type=None, start=1, boundary=None):
+        if names is None:
+            return cls.__new__(cls, value)
+        return cls._create_(value, names, module=module, qualname=qualname, type=type, start=start)
+
+    def _create_(cls, class_name, names, *, module=None, qualname=None, type=None, start=1):
+        bases = (cls,) if type is None else (type, cls)
+        if isinstance(names, str):
+            names = names.replace(',', ' ').split()
+        classdict = {}
+        last_values = []
+        if isinstance(names, (tuple, list)) and names and isinstance(names[0], str):
+            for count, name in enumerate(names):
+                value = cls._generate_next_value_(name, start, count, last_values[:])
+                last_values.append(value)
+                classdict[name] = value
+        else:
+            items = names.items() if isinstance(names, dict) else names
+            for name, value in items:
+                classdict[name] = value
+        return EnumType.__new__(EnumType, class_name, bases, classdict)
+
+    def __iter__(cls):
+        return (cls._member_map_[name] for name in cls._member_names_)
+
+    def __reversed__(cls):
+        return (cls._member_map_[name] for name in reversed(cls._member_names_))
+
+    def __len__(cls):
+        return len(cls._member_names_)
+
+    def __bool__(cls):
+        return True
+
+    def __contains__(cls, value):
+        if isinstance(value, cls):
+            return True
+        try:
+            return value in cls._value2member_map_ or any(m._value_ == value for m in cls._unhashable_values_)
+        except TypeError:
+            return False
+
+    def __getitem__(cls, name):
+        return cls._member_map_[name]
+
+    def __repr__(cls):
+        if Flag is not None and issubclass(cls, Flag):
+            return f"<flag {cls.__name__!r}>"
+        return f"<enum {cls.__name__!r}>"
+
+    @property
+    def __members__(cls):
+        return dict(cls._member_map_)
+
+EnumMeta = EnumType
+_EnumReady = False
+Flag = None
+
+class Enum(metaclass=EnumType):
+    def __new__(cls, value):
+        if type(value) is cls:
+            return value
+        try:
+            return cls._value2member_map_[value]
+        except (KeyError, TypeError):
+            for m in cls._member_map_.values():
+                if m._value_ == value:
+                    return m
+        result = cls._missing_(value)
+        if isinstance(result, cls):
+            return result
+        if result is None:
+            raise ValueError(f'{value!r} is not a valid {cls.__qualname__}')
+        raise TypeError(f'error in {cls.__name__}._missing_: returned {result!r} instead of None or a valid member')
+
+    @staticmethod
+    def _generate_next_value_(name, start, count, last_values):
+        if not last_values:
+            return start
+        try:
+            last_value = sorted(last_values).pop()
+        except TypeError:
+            raise TypeError('unable to sort non-numeric values') from None
+        try:
+            return last_value + 1
+        except TypeError:
+            raise TypeError('unable to increment %r' % (last_value,)) from None
+
+    @classmethod
+    def _missing_(cls, value):
+        return None
+
+    def __repr__(self):
+        return '<%s.%s: %r>' % (self.__class__.__name__, self._name_, self._value_)
+
+    def __str__(self):
+        return '%s.%s' % (self.__class__.__name__, self._name_)
+
+    def __format__(self, format_spec):
+        return format(str(self), format_spec)
+
+    def __hash__(self):
+        return hash(self._name_)
+
+    def __reduce_ex__(self, proto):
+        return self.__class__, (self._value_,)
+
+    def __copy__(self):
+        return self
+
+    def __deepcopy__(self, memo):
+        return self
+
+    def __dir__(self):
+        return ['__class__', '__doc__', '__eq__', '__hash__', '__module__', 'name', 'value']
+
+    @property
+    def name(self):
+        return self._name_
+
+    @property
+    def value(self):
+        return self._value_
+
+class ReprEnum(Enum):
+    pass
+
+def _num_method(op):
+    def method(self, *args):
+        args = [a._value_ if isinstance(a, Enum) else a for a in args]
+        return getattr(self._value_, op)(*args)
+    return method
+
+class IntEnum(ReprEnum):
+    def __str__(self):
+        return str(self._value_)
+
+    def __format__(self, format_spec):
+        return format(self._value_, format_spec)
+
+    def __eq__(self, other):
+        if isinstance(other, Enum):
+            other = other._value_
+        return self._value_ == other
+
+    def __ne__(self, other):
+        return not self == other
+
+    def __hash__(self):
+        return hash(self._value_)
+
+    def __lt__(self, other):
+        return self._value_ < (other._value_ if isinstance(other, Enum) else other)
+
+    def __le__(self, other):
+        return self._value_ <= (other._value_ if isinstance(other, Enum) else other)
+
+    def __gt__(self, other):
+        return self._value_ > (other._value_ if isinstance(other, Enum) else other)
+
+    def __ge__(self, other):
+        return self._value_ >= (other._value_ if isinstance(other, Enum) else other)
+
+    def __int__(self):
+        return self._value_
+
+    def __index__(self):
+        return self._value_
+
+    def __float__(self):
+        return float(self._value_)
+
+    def __bool__(self):
+        return bool(self._value_)
+
+    __add__ = _num_method('__add__')
+    __radd__ = _num_method('__radd__')
+    __sub__ = _num_method('__sub__')
+    __rsub__ = _num_method('__rsub__')
+    __mul__ = _num_method('__mul__')
+    __rmul__ = _num_method('__rmul__')
+    __truediv__ = _num_method('__truediv__')
+    __rtruediv__ = _num_method('__rtruediv__')
+    __floordiv__ = _num_method('__floordiv__')
+    __rfloordiv__ = _num_method('__rfloordiv__')
+    __mod__ = _num_method('__mod__')
+    __rmod__ = _num_method('__rmod__')
+    __pow__ = _num_method('__pow__')
+    __rpow__ = _num_method('__rpow__')
+    __neg__ = _num_method('__neg__')
+    __pos__ = _num_method('__pos__')
+    __abs__ = _num_method('__abs__')
+    __and__ = _num_method('__and__')
+    __or__ = _num_method('__or__')
+    __xor__ = _num_method('__xor__')
+    __lshift__ = _num_method('__lshift__')
+    __rshift__ = _num_method('__rshift__')
+
+class StrEnum(ReprEnum):
+    @staticmethod
+    def _generate_next_value_(name, start, count, last_values):
+        return name.lower()
+
+    def __str__(self):
+        return self._value_
+
+    def __format__(self, format_spec):
+        return format(self._value_, format_spec)
+
+    def __eq__(self, other):
+        if isinstance(other, Enum):
+            other = other._value_
+        return self._value_ == other
+
+    def __ne__(self, other):
+        return not self == other
+
+    def __hash__(self):
+        return hash(self._value_)
+
+    def __lt__(self, other):
+        return self._value_ < (other._value_ if isinstance(other, Enum) else other)
+
+    def __len__(self):
+        return len(self._value_)
+
+    def __add__(self, other):
+        return self._value_ + (other._value_ if isinstance(other, Enum) else other)
+
+    def __radd__(self, other):
+        return other + self._value_
+
+    def __getattr__(self, name):
+        if name.startswith('_'):
+            raise AttributeError(name)
+        return getattr(self._value_, name)
+
+class Flag(Enum):
+    @staticmethod
+    def _generate_next_value_(name, start, count, last_values):
+        if not count:
+            return start if start is not None else 1
+        high_bit = max(last_values).bit_length() - 1
+        return 2 ** (high_bit + 1)
+
+    @classmethod
+    def _missing_(cls, value):
+        if not isinstance(value, int):
+            return None
+        pseudo = object.__new__(cls)
+        names = [m._name_ for m in cls if m._value_ and (value & m._value_) == m._value_]
+        pseudo._name_ = '|'.join(names) if names else None
+        pseudo._value_ = value
+        cls._value2member_map_[value] = pseudo
+        return pseudo
+
+    def _all_bits(self):
+        v = 0
+        for m in self.__class__:
+            v |= m._value_
+        return v
+
+    def __or__(self, other):
+        if isinstance(other, int) and not isinstance(other, Enum):
+            other = self.__class__(other)
+        if not isinstance(other, self.__class__):
+            return NotImplemented
+        return self.__class__(self._value_ | other._value_)
+
+    def __and__(self, other):
+        if isinstance(other, int) and not isinstance(other, Enum):
+            other = self.__class__(other)
+        if not isinstance(other, self.__class__):
+            return NotImplemented
+        return self.__class__(self._value_ & other._value_)
+
+    def __xor__(self, other):
+        if not isinstance(other, self.__class__):
+            return NotImplemented
+        return self.__class__(self._value_ ^ other._value_)
+
+    __ror__ = __or__
+    __rand__ = __and__
+    __rxor__ = __xor__
+
+    def __invert__(self):
+        return self.__class__(self._all_bits() & ~self._value_)
+
+    def __contains__(self, other):
+        if not isinstance(other, self.__class__):
+            raise TypeError(f"unsupported operand type(s) for 'in': {type(other).__qualname__!r} and {self.__class__.__qualname__!r}")
+        return other._value_ & self._value_ == other._value_
+
+    def __iter__(self):
+        return (m for m in self.__class__ if m._value_ and m._value_ & self._value_ == m._value_)
+
+    def __len__(self):
+        return len(list(iter(self)))
+
+    def __bool__(self):
+        return bool(self._value_)
+
+    def __repr__(self):
+        if self._name_ is None:
+            return '<%s: %r>' % (self.__class__.__name__, self._value_)
+        return '<%s.%s: %r>' % (self.__class__.__name__, self._name_, self._value_)
+
+    def __str__(self):
+        if self._name_ is None:
+            return '%s(%r)' % (self.__class__.__name__, self._value_)
+        return '%s.%s' % (self.__class__.__name__, self._name_)
+
+class IntFlag(Flag):
+    def __str__(self):
+        return str(self._value_)
+
+    def __format__(self, format_spec):
+        return format(self._value_, format_spec)
+
+    def __eq__(self, other):
+        if isinstance(other, Enum):
+            other = other._value_
+        return self._value_ == other
+
+    def __hash__(self):
+        return hash(self._value_)
+
+    def __int__(self):
+        return self._value_
+
+    def __index__(self):
+        return self._value_
+
+_EnumReady = True
+
+def unique(enumeration):
+    duplicates = []
+    for name, m in enumeration.__members__.items():
+        if name != m.name:
+            duplicates.append((name, m.name))
+    if duplicates:
+        alias_details = ', '.join(['%s -> %s' % (alias, name) for (alias, name) in duplicates])
+        raise ValueError('duplicate values found in %r: %s' % (enumeration, alias_details))
+    return enumeration
+
+def verify(*checks):
+    return lambda enumeration: enumeration
+
+def _global_enum_repr(self):
+    return '%s.%s' % (self.__class__.__module__.split('.')[-1], self._name_)
+
+def _global_str(self):
+    if self._name_ is None:
+        return '%s(%r)' % (self.__class__.__name__, self._value_)
+    return self._name_
+
+def global_enum(cls, update_str=False):
+    cls.__repr__ = _global_enum_repr
+    if not issubclass(cls, ReprEnum) or update_str:
+        cls.__str__ = _global_str
+    return cls
+
+property = property
+`;
+PY_SRC.fractions = String.raw`
+import math as _math
+import sys as _sys
+
+_PyHASH_MODULUS = 2305843009213693951
+_PyHASH_INF = 314159
+
+class Fraction:
+    __slots__ = ('_numerator', '_denominator')
+
+    def __new__(cls, numerator=0, denominator=None):
+        self = super().__new__(cls)
+        if denominator is None:
+            if type(numerator) is int or isinstance(numerator, bool):
+                self._numerator = int(numerator)
+                self._denominator = 1
+                return self
+            elif isinstance(numerator, Fraction):
+                self._numerator = numerator._numerator
+                self._denominator = numerator._denominator
+                return self
+            elif isinstance(numerator, float):
+                n, d = numerator.as_integer_ratio()
+                self._numerator = n
+                self._denominator = d
+                return self
+            elif isinstance(numerator, str):
+                s = numerator.strip().replace('_', '')
+                if '/' in s:
+                    a, b = s.split('/')
+                    numerator = int(a.strip())
+                    denominator = int(b.strip())
+                    if denominator == 0:
+                        raise ZeroDivisionError(f'Fraction({numerator}, 0)')
+                else:
+                    try:
+                        if 'e' in s.lower() or '.' in s:
+                            sign = -1 if s.startswith('-') else 1
+                            body = s.lstrip('+-')
+                            mant, _, exp = body.lower().partition('e')
+                            ip, _, fp = mant.partition('.')
+                            numerator = int((ip or '0') + fp)
+                            denominator = 10 ** len(fp)
+                            e = int(exp) if exp else 0
+                            if e >= 0:
+                                numerator *= 10 ** e
+                            else:
+                                denominator *= 10 ** -e
+                            numerator *= sign
+                        else:
+                            numerator = int(s)
+                            denominator = 1
+                    except ValueError:
+                        raise ValueError(f'Invalid literal for Fraction: {numerator!r}') from None
+            elif hasattr(numerator, 'as_integer_ratio'):
+                n, d = numerator.as_integer_ratio()
+                self._numerator = n
+                self._denominator = d
+                return self
+            else:
+                raise TypeError('argument should be a string or a Rational instance')
+        elif type(numerator) is int and type(denominator) is int:
+            pass
+        elif isinstance(numerator, (int, Fraction)) and isinstance(denominator, (int, Fraction)):
+            if isinstance(numerator, Fraction) or isinstance(denominator, Fraction):
+                n1 = Fraction(numerator)
+                d1 = Fraction(denominator)
+                numerator = n1._numerator * d1._denominator
+                denominator = d1._numerator * n1._denominator
+        else:
+            raise TypeError('both arguments should be Rational instances')
+        if denominator == 0:
+            raise ZeroDivisionError(f'Fraction({numerator}, 0)')
+        g = _math.gcd(numerator, denominator)
+        if denominator < 0:
+            g = -g
+        self._numerator = numerator // g
+        self._denominator = denominator // g
+        return self
+
+    @classmethod
+    def from_float(cls, f):
+        return cls(f)
+
+    @classmethod
+    def from_decimal(cls, dec):
+        return cls(str(dec))
+
+    @classmethod
+    def _from_coprime_ints(cls, numerator, denominator):
+        obj = super().__new__(cls)
+        obj._numerator = numerator
+        obj._denominator = denominator
+        return obj
+
+    def is_integer(self):
+        return self._denominator == 1
+
+    def as_integer_ratio(self):
+        return (self._numerator, self._denominator)
+
+    def limit_denominator(self, max_denominator=1000000):
+        if max_denominator < 1:
+            raise ValueError('max_denominator should be at least 1')
+        if self._denominator <= max_denominator:
+            return Fraction(self)
+        p0, q0, p1, q1 = 0, 1, 1, 0
+        n, d = self._numerator, self._denominator
+        while True:
+            a = n // d
+            q2 = q0 + a * q1
+            if q2 > max_denominator:
+                break
+            p0, q0, p1, q1 = p1, q1, p0 + a * p1, q2
+            n, d = d, n - a * d
+        k = (max_denominator - q0) // q1
+        if 2 * d * (q0 + k * q1) <= self._denominator:
+            return Fraction._from_coprime_ints(p1, q1)
+        else:
+            return Fraction._from_coprime_ints(p0 + k * p1, q0 + k * q1)
+
+    @property
+    def numerator(self):
+        return self._numerator
+
+    @property
+    def denominator(self):
+        return self._denominator
+
+    def __repr__(self):
+        return '%s(%s, %s)' % (self.__class__.__name__, self._numerator, self._denominator)
+
+    def __str__(self):
+        if self._denominator == 1:
+            return str(self._numerator)
+        return '%s/%s' % (self._numerator, self._denominator)
+
+    def __format__(self, format_spec):
+        if not format_spec:
+            return str(self)
+        if format_spec[-1:] in ('', 'd'):
+            return format(str(self), format_spec)
+        return format(float(self), format_spec)
+
+    def _operands(self, other):
+        if isinstance(other, Fraction):
+            return other
+        if isinstance(other, int):
+            return Fraction._from_coprime_ints(int(other), 1)
+        return None
+
+    def __add__(a, b):
+        b2 = a._operands(b)
+        if b2 is not None:
+            return Fraction(a._numerator * b2._denominator + b2._numerator * a._denominator, a._denominator * b2._denominator)
+        if isinstance(b, float):
+            return float(a) + b
+        if isinstance(b, complex):
+            return complex(a) + b
+        return NotImplemented
+
+    def __radd__(b, a):
+        if isinstance(a, int):
+            return b + a
+        if isinstance(a, float):
+            return a + float(b)
+        if isinstance(a, complex):
+            return a + complex(b)
+        return NotImplemented
+
+    def __sub__(a, b):
+        b2 = a._operands(b)
+        if b2 is not None:
+            return Fraction(a._numerator * b2._denominator - b2._numerator * a._denominator, a._denominator * b2._denominator)
+        if isinstance(b, float):
+            return float(a) - b
+        if isinstance(b, complex):
+            return complex(a) - b
+        return NotImplemented
+
+    def __rsub__(b, a):
+        if isinstance(a, int):
+            return Fraction(a) - b
+        if isinstance(a, float):
+            return a - float(b)
+        if isinstance(a, complex):
+            return a - complex(b)
+        return NotImplemented
+
+    def __mul__(a, b):
+        b2 = a._operands(b)
+        if b2 is not None:
+            return Fraction(a._numerator * b2._numerator, a._denominator * b2._denominator)
+        if isinstance(b, float):
+            return float(a) * b
+        if isinstance(b, complex):
+            return complex(a) * b
+        return NotImplemented
+
+    def __rmul__(b, a):
+        if isinstance(a, int):
+            return b * a
+        if isinstance(a, float):
+            return a * float(b)
+        if isinstance(a, complex):
+            return a * complex(b)
+        return NotImplemented
+
+    def __truediv__(a, b):
+        b2 = a._operands(b)
+        if b2 is not None:
+            if b2._numerator == 0:
+                raise ZeroDivisionError('Fraction(%s, 0)' % (a._numerator * b2._denominator))
+            return Fraction(a._numerator * b2._denominator, a._denominator * b2._numerator)
+        if isinstance(b, float):
+            return float(a) / b
+        if isinstance(b, complex):
+            return complex(a) / b
+        return NotImplemented
+
+    def __rtruediv__(b, a):
+        if isinstance(a, int):
+            return Fraction(a) / b
+        if isinstance(a, float):
+            return a / float(b)
+        if isinstance(a, complex):
+            return a / complex(b)
+        return NotImplemented
+
+    def __floordiv__(a, b):
+        b2 = a._operands(b)
+        if b2 is not None:
+            return (a._numerator * b2._denominator) // (a._denominator * b2._numerator)
+        if isinstance(b, float):
+            return float(a) // b
+        return NotImplemented
+
+    def __rfloordiv__(b, a):
+        if isinstance(a, int):
+            return Fraction(a) // b
+        if isinstance(a, float):
+            return a // float(b)
+        return NotImplemented
+
+    def __mod__(a, b):
+        b2 = a._operands(b)
+        if b2 is not None:
+            da, db = a._denominator, b2._denominator
+            return Fraction((a._numerator * db) % (b2._numerator * da), da * db)
+        if isinstance(b, float):
+            return float(a) % b
+        return NotImplemented
+
+    def __rmod__(b, a):
+        if isinstance(a, int):
+            return Fraction(a) % b
+        if isinstance(a, float):
+            return a % float(b)
+        return NotImplemented
+
+    def __divmod__(a, b):
+        return (a // b, a % b)
+
+    def __pow__(a, b, modulo=None):
+        if modulo is not None:
+            return NotImplemented
+        if isinstance(b, int) or (isinstance(b, Fraction) and b._denominator == 1):
+            power = int(b) if isinstance(b, int) else b._numerator
+            if power >= 0:
+                return Fraction._from_coprime_ints(a._numerator ** power, a._denominator ** power)
+            elif a._numerator > 0:
+                return Fraction._from_coprime_ints(a._denominator ** -power, a._numerator ** -power)
+            elif a._numerator == 0:
+                raise ZeroDivisionError('Fraction(%s, 0)' % (a._denominator ** -power))
+            else:
+                return Fraction._from_coprime_ints((-a._denominator) ** -power, (-a._numerator) ** -power)
+        if isinstance(b, (float, Fraction)):
+            return float(a) ** float(b)
+        if isinstance(b, complex):
+            return complex(a) ** b
+        return NotImplemented
+
+    def __rpow__(b, a, modulo=None):
+        if b._denominator == 1 and b._numerator >= 0:
+            return a ** b._numerator
+        if isinstance(a, int):
+            return Fraction(a) ** b
+        return a ** float(b)
+
+    def __pos__(a):
+        return Fraction._from_coprime_ints(a._numerator, a._denominator)
+
+    def __neg__(a):
+        return Fraction._from_coprime_ints(-a._numerator, a._denominator)
+
+    def __abs__(a):
+        return Fraction._from_coprime_ints(abs(a._numerator), a._denominator)
+
+    def __int__(a):
+        if a._numerator < 0:
+            return -(-a._numerator // a._denominator)
+        return a._numerator // a._denominator
+
+    def __trunc__(a):
+        return a.__int__()
+
+    def __floor__(a):
+        return a._numerator // a._denominator
+
+    def __ceil__(a):
+        return -(-a._numerator // a._denominator)
+
+    def __round__(self, ndigits=None):
+        if ndigits is None:
+            d = self._denominator
+            floor, remainder = divmod(self._numerator, d)
+            if remainder * 2 < d:
+                return floor
+            elif remainder * 2 > d:
+                return floor + 1
+            elif floor % 2 == 0:
+                return floor
+            else:
+                return floor + 1
+        shift = 10 ** abs(ndigits)
+        if ndigits > 0:
+            return Fraction(round(self * shift), shift)
+        else:
+            return Fraction(round(self / shift) * shift)
+
+    def __float__(a):
+        n, d = a._numerator, a._denominator
+        return n / d
+
+    def __complex__(a):
+        return complex(float(a))
+
+    def __hash__(self):
+        try:
+            dinv = pow(self._denominator, -1, _PyHASH_MODULUS)
+        except ValueError:
+            hash_ = _PyHASH_INF
+        else:
+            hash_ = hash(hash(abs(self._numerator)) * dinv)
+        result = hash_ if self._numerator >= 0 else -hash_
+        return -2 if result == -1 else result
+
+    def __eq__(a, b):
+        if type(b) is int or isinstance(b, bool):
+            return a._numerator == b and a._denominator == 1
+        if isinstance(b, Fraction):
+            return a._numerator == b._numerator and a._denominator == b._denominator
+        if isinstance(b, complex) and b.imag == 0:
+            b = b.real
+        if isinstance(b, float):
+            if b != b or b in (float('inf'), float('-inf')):
+                return 0.0 == b
+            return a == a.from_float(b)
+        return NotImplemented
+
+    def _richcmp(self, other, op):
+        if isinstance(other, (int, Fraction)):
+            o = Fraction(other)
+            return op(self._numerator * o._denominator, self._denominator * o._numerator)
+        if isinstance(other, float):
+            if other != other or other in (float('inf'), float('-inf')):
+                return op(0.0, other)
+            return op(self, self.from_float(other))
+        return NotImplemented
+
+    def __lt__(a, b):
+        return a._richcmp(b, lambda x, y: x < y)
+
+    def __gt__(a, b):
+        return a._richcmp(b, lambda x, y: x > y)
+
+    def __le__(a, b):
+        return a._richcmp(b, lambda x, y: x <= y)
+
+    def __ge__(a, b):
+        return a._richcmp(b, lambda x, y: x >= y)
+
+    def __bool__(a):
+        return bool(a._numerator)
+
+    def __copy__(self):
+        return self
+
+    def __deepcopy__(self, memo):
+        return self
+
+import numbers as _numbers
+_numbers.Rational.register(Fraction)
+del _numbers
+`;
+PY_SRC.statistics = String.raw`
+import math as _math
+from fractions import Fraction as _Fraction
+from collections import Counter as _Counter
+
+class StatisticsError(ValueError):
+    pass
+
+def _exact(x):
+    if isinstance(x, (int, _Fraction)):
+        return _Fraction(x)
+    if isinstance(x, float):
+        if x != x or x in (float('inf'), float('-inf')):
+            return x
+        return _Fraction(x)
+    if hasattr(x, 'as_integer_ratio'):
+        n, d = x.as_integer_ratio()
+        return _Fraction(n, d)
+    raise TypeError("can't convert type '%s' to numerator/denominator" % type(x).__name__)
+
+def _kind(data):
+    T = int
+    for x in data:
+        t = type(x)
+        if t is bool:
+            t = int
+        if T is int:
+            T = t
+        elif t is float and T is _Fraction:
+            T = float
+        elif t is _Fraction and T is float:
+            T = float
+        elif t is not int and t is not T:
+            if not (T is float and t is int):
+                raise TypeError("can't convert type '%s' to numerator/denominator" % t.__name__)
+    return T
+
+def _sum(data):
+    total = _Fraction(0)
+    special = None
+    n = 0
+    for x in data:
+        n += 1
+        e = _exact(x)
+        if isinstance(e, float):
+            special = e if special is None else special + e
+        else:
+            total += e
+    return total, n, special
+
+def _convert(value, T):
+    if T is int:
+        if value.denominator != 1:
+            return float(value)
+        return int(value)
+    if T is _Fraction:
+        return value
+    return T(value)
+
+def mean(data):
+    data = list(data)
+    if not data:
+        raise StatisticsError('mean requires at least one data point')
+    T = _kind(data)
+    total, n, special = _sum(data)
+    if special is not None:
+        return special
+    return _convert(total / n, T)
+
+def fmean(data, weights=None):
+    data = list(data)
+    if weights is None:
+        if not data:
+            raise StatisticsError('fmean requires at least one data point')
+        return _math.fsum(data) / len(data)
+    weights = list(weights)
+    if len(weights) != len(data):
+        raise StatisticsError('data and weights must be the same length')
+    total = _math.fsum(weights)
+    if not total:
+        raise StatisticsError('sum of weights must be non-zero')
+    return _math.fsum(x * w for x, w in zip(data, weights)) / total
+
+def geometric_mean(data):
+    data = list(data)
+    if not data:
+        raise StatisticsError('geometric_mean requires a non-empty dataset')
+    try:
+        return _math.exp(fmean(list(map(_math.log, data))))
+    except ValueError:
+        raise StatisticsError('geometric mean requires a non-empty dataset containing positive numbers') from None
+
+def harmonic_mean(data, weights=None):
+    data = list(data)
+    if not data:
+        raise StatisticsError('harmonic_mean requires at least one data point')
+    if weights is None:
+        weights = [1] * len(data)
+    weights = list(weights)
+    T = _kind(data)
+    for x in data:
+        if x < 0:
+            raise StatisticsError('harmonic mean does not support negative values')
+    if any(x == 0 for x in data):
+        return 0
+    total = sum(_Fraction(w) / _exact(x) for x, w in zip(data, weights))
+    return _convert(sum(_Fraction(w) for w in weights) / total, T)
+
+def median(data):
+    data = sorted(data)
+    n = len(data)
+    if n == 0:
+        raise StatisticsError('no median for empty data')
+    if n % 2 == 1:
+        return data[n // 2]
+    i = n // 2
+    return (data[i - 1] + data[i]) / 2
+
+def median_low(data):
+    data = sorted(data)
+    n = len(data)
+    if n == 0:
+        raise StatisticsError('no median for empty data')
+    if n % 2 == 1:
+        return data[n // 2]
+    return data[n // 2 - 1]
+
+def median_high(data):
+    data = sorted(data)
+    n = len(data)
+    if n == 0:
+        raise StatisticsError('no median for empty data')
+    return data[n // 2]
+
+def median_grouped(data, interval=1.0):
+    data = sorted(data)
+    n = len(data)
+    if not n:
+        raise StatisticsError('no median for empty data')
+    x = data[n // 2]
+    L = x - interval / 2
+    cf = data.index(x)
+    f = data.count(x)
+    return L + interval * (n / 2 - cf) / f
+
+def mode(data):
+    pairs = _Counter(iter(data)).most_common(1)
+    try:
+        return pairs[0][0]
+    except IndexError:
+        raise StatisticsError('no mode for empty data') from None
+
+def multimode(data):
+    counts = _Counter(iter(data))
+    if not counts:
+        return []
+    maxcount = max(counts.values())
+    return [value for value, count in counts.items() if count == maxcount]
+
+def _ss(data, c=None):
+    T = _kind(data)
+    total, n, special = _sum(data)
+    if c is None:
+        c = total / n
+    else:
+        c = _exact(c)
+    ss = sum((_exact(x) - c) ** 2 for x in data)
+    return T, ss, n
+
+def variance(data, xbar=None):
+    data = list(data)
+    if len(data) < 2:
+        raise StatisticsError('variance requires at least two data points')
+    T, ss, n = _ss(data, xbar)
+    return _convert(ss / (n - 1), T)
+
+def pvariance(data, mu=None):
+    data = list(data)
+    if len(data) < 1:
+        raise StatisticsError('pvariance requires at least one data point')
+    T, ss, n = _ss(data, mu)
+    return _convert(ss / n, T)
+
+def _sqrt_frac(x):
+    return _math.sqrt(x.numerator / x.denominator) if x.denominator != 1 else _math.sqrt(x.numerator)
+
+def stdev(data, xbar=None):
+    data = list(data)
+    if len(data) < 2:
+        raise StatisticsError('stdev requires at least two data points')
+    T, ss, n = _ss(data, xbar)
+    return float(_sqrt_frac(ss / (n - 1)))
+
+def pstdev(data, mu=None):
+    data = list(data)
+    if len(data) < 1:
+        raise StatisticsError('pstdev requires at least one data point')
+    T, ss, n = _ss(data, mu)
+    return float(_sqrt_frac(ss / n))
+
+def quantiles(data, *, n=4, method='exclusive'):
+    if n < 1:
+        raise StatisticsError('n must be at least 1')
+    data = sorted(data)
+    ld = len(data)
+    if ld < 2:
+        if ld == 1:
+            return data * (n - 1)
+        raise StatisticsError('must have at least one data point')
+    if method == 'inclusive':
+        m = ld - 1
+        result = []
+        for i in range(1, n):
+            j, delta = divmod(i * m, n)
+            interpolated = (data[j] * (n - delta) + data[j + 1] * delta) / n
+            result.append(interpolated)
+        return result
+    if method == 'exclusive':
+        m = ld + 1
+        result = []
+        for i in range(1, n):
+            j = i * m // n
+            j = 1 if j < 1 else ld - 1 if j > ld - 1 else j
+            delta = i * m - j * n
+            interpolated = (data[j - 1] * (n - delta) + data[j] * delta) / n
+            result.append(interpolated)
+        return result
+    raise ValueError(f'Unknown method: {method!r}')
+
+def correlation(x, y):
+    n = len(x)
+    if len(y) != n:
+        raise StatisticsError('correlation requires that both inputs have same number of data points')
+    if n < 2:
+        raise StatisticsError('correlation requires at least two data points')
+    xbar = fmean(x)
+    ybar = fmean(y)
+    sxy = _math.fsum((xi - xbar) * (yi - ybar) for xi, yi in zip(x, y))
+    sxx = _math.fsum((d := xi - xbar) * d for xi in x)
+    syy = _math.fsum((d := yi - ybar) * d for yi in y)
+    try:
+        return sxy / _math.sqrt(sxx * syy)
+    except ZeroDivisionError:
+        raise StatisticsError('at least one of the inputs is constant')
+
+def covariance(x, y):
+    n = len(x)
+    if len(y) != n:
+        raise StatisticsError('covariance requires that both inputs have same number of data points')
+    if n < 2:
+        raise StatisticsError('covariance requires at least two data points')
+    xbar = fmean(x)
+    ybar = fmean(y)
+    sxy = _math.fsum((xi - xbar) * (yi - ybar) for xi, yi in zip(x, y))
+    return sxy / (n - 1)
+
+def linear_regression(x, y, /, *, proportional=False):
+    n = len(x)
+    if len(y) != n:
+        raise StatisticsError('linear regression requires that both inputs have same number of data points')
+    if n < 2:
+        raise StatisticsError('linear regression requires at least two data points')
+    if not proportional:
+        xbar = fmean(x)
+        ybar = fmean(y)
+        x = [xi - xbar for xi in x]
+        y = [yi - ybar for yi in y]
+    sxy = _math.fsum(xi * yi for xi, yi in zip(x, y))
+    sxx = _math.fsum(xi * xi for xi in x)
+    try:
+        slope = sxy / sxx
+    except ZeroDivisionError:
+        raise StatisticsError('x is constant')
+    intercept = 0.0 if proportional else ybar - slope * xbar
+    return LinearRegression(slope=slope, intercept=intercept)
+
+from collections import namedtuple as _nt
+LinearRegression = _nt('LinearRegression', ('slope', 'intercept'), module='statistics')
+`;
+PY_SRC.string = String.raw`
+whitespace = ' \t\n\r\v\f'
+ascii_lowercase = 'abcdefghijklmnopqrstuvwxyz'
+ascii_uppercase = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+ascii_letters = ascii_lowercase + ascii_uppercase
+digits = '0123456789'
+hexdigits = digits + 'abcdef' + 'ABCDEF'
+octdigits = '01234567'
+punctuation = r"""!"#$%&'()*+,-./:;<=>?@[\]^_` + '`' + String.raw`{|}~"""
+printable = digits + ascii_letters + punctuation + whitespace
+
+def capwords(s, sep=None):
+    return (sep or ' ').join(map(str.capitalize, s.split(sep)))
+
+class Template:
+    delimiter = '$'
+    idpattern = r'(?a:[_a-z][_a-z0-9]*)'
+    braceidpattern = None
+
+    def __init__(self, template):
+        self.template = template
+
+    def _scan(self, mapping, safe):
+        out = []
+        s = self.template
+        i = 0
+        n = len(s)
+        while i < n:
+            c = s[i]
+            if c != '$':
+                out.append(c)
+                i += 1
+                continue
+            if i + 1 < n and s[i + 1] == '$':
+                out.append('$')
+                i += 2
+                continue
+            j = i + 1
+            braced = j < n and s[j] == '{'
+            if braced:
+                j += 1
+            k = j
+            while k < n and (s[k].isalnum() or s[k] == '_') and s[k].isascii():
+                k += 1
+            name = s[j:k]
+            if not name or name[0].isdigit() or (braced and (k >= n or s[k] != '}')):
+                if safe:
+                    out.append('$')
+                    i += 1
+                    continue
+                raise ValueError(f'Invalid placeholder in string: line 1, col {i + 1}')
+            end = k + 1 if braced else k
+            if name in mapping:
+                out.append(str(mapping[name]))
+            elif safe:
+                out.append(s[i:end])
+            else:
+                raise KeyError(name)
+            i = end
+        return ''.join(out)
+
+    def substitute(self, mapping=None, /, **kws):
+        m = dict(mapping or {})
+        m.update(kws)
+        return self._scan(m, False)
+
+    def safe_substitute(self, mapping=None, /, **kws):
+        m = dict(mapping or {})
+        m.update(kws)
+        return self._scan(m, True)
+
+    def get_identifiers(self):
+        ids = []
+        s = self.template
+        i = 0
+        while i < len(s):
+            if s[i] == '$' and i + 1 < len(s):
+                if s[i + 1] == '$':
+                    i += 2
+                    continue
+                j = i + 1 + (s[i + 1] == '{')
+                k = j
+                while k < len(s) and (s[k].isalnum() or s[k] == '_'):
+                    k += 1
+                if s[j:k] and s[j:k] not in ids:
+                    ids.append(s[j:k])
+                i = k
+            else:
+                i += 1
+        return ids
+
+    def is_valid(self):
+        try:
+            self._scan({}, True)
+            return True
+        except ValueError:
+            return False
+
+class Formatter:
+    def format(self, format_string, /, *args, **kwargs):
+        return format_string.format(*args, **kwargs)
+`;
+PY_SRC.textwrap = String.raw`
+def _words(text):
+    return text.split()
+
+def wrap(text, width=70, **kwargs):
+    initial_indent = kwargs.get('initial_indent', '')
+    subsequent_indent = kwargs.get('subsequent_indent', '')
+    break_long_words = kwargs.get('break_long_words', True)
+    words = _words(text.expandtabs())
+    lines = []
+    cur = []
+    cur_len = 0
+    indent = initial_indent
+    for w in words:
+        avail = width - len(indent)
+        while break_long_words and len(w) > avail and not cur:
+            lines.append(indent + w[:avail])
+            w = w[avail:]
+            indent = subsequent_indent
+            avail = width - len(indent)
+        if cur and cur_len + 1 + len(w) > avail:
+            lines.append(indent + ' '.join(cur))
+            indent = subsequent_indent
+            avail = width - len(indent)
+            cur = []
+            cur_len = 0
+            while break_long_words and len(w) > avail:
+                lines.append(indent + w[:avail])
+                w = w[avail:]
+        if w:
+            cur_len = cur_len + 1 + len(w) if cur else len(w)
+            cur.append(w)
+    if cur:
+        lines.append(indent + ' '.join(cur))
+    return lines
+
+def fill(text, width=70, **kwargs):
+    return '\n'.join(wrap(text, width, **kwargs))
+
+def shorten(text, width, *, placeholder=' [...]', **kwargs):
+    text = ' '.join(text.split())
+    if len(text) <= width:
+        return text
+    words = text.split()
+    out = ''
+    for w in words:
+        cand = (out + ' ' + w) if out else w
+        if len(cand) + len(placeholder) > width:
+            break
+        out = cand
+    return out + placeholder if out else placeholder.lstrip()
+
+def dedent(text):
+    lines = text.split('\n')
+    margin = None
+    for line in lines:
+        stripped = line.lstrip()
+        if not stripped:
+            continue
+        ind = line[:len(line) - len(stripped)]
+        if margin is None:
+            margin = ind
+        else:
+            k = 0
+            while k < len(margin) and k < len(ind) and margin[k] == ind[k]:
+                k += 1
+            margin = margin[:k]
+    if not margin:
+        return '\n'.join(l if l.strip() else '' for l in lines)
+    return '\n'.join(l[len(margin):] if l.strip() else '' for l in lines)
+
+def indent(text, prefix, predicate=None):
+    if predicate is None:
+        predicate = lambda line: line.strip()
+    return ''.join(prefix + line if predicate(line) else line for line in text.splitlines(True))
+
+class TextWrapper:
+    def __init__(self, width=70, **kwargs):
+        self.width = width
+        self.kwargs = kwargs
+
+    def wrap(self, text):
+        return wrap(text, self.width, **self.kwargs)
+
+    def fill(self, text):
+        return fill(text, self.width, **self.kwargs)
+`;
+PY_SRC.queue = String.raw`
+from collections import deque as _deque
+import heapq as _heapq
+
+class Empty(Exception):
+    pass
+
+class Full(Exception):
+    pass
+
+class Queue:
+    def __init__(self, maxsize=0):
+        self.maxsize = maxsize
+        self._init(maxsize)
+
+    def _init(self, maxsize):
+        self.queue = _deque()
+
+    def _qsize(self):
+        return len(self.queue)
+
+    def _put(self, item):
+        self.queue.append(item)
+
+    def _get(self):
+        return self.queue.popleft()
+
+    def qsize(self):
+        return self._qsize()
+
+    def empty(self):
+        return not self._qsize()
+
+    def full(self):
+        return 0 < self.maxsize <= self._qsize()
+
+    def put(self, item, block=True, timeout=None):
+        if 0 < self.maxsize <= self._qsize():
+            raise Full
+        self._put(item)
+
+    def put_nowait(self, item):
+        return self.put(item, block=False)
+
+    def get(self, block=True, timeout=None):
+        if not self._qsize():
+            raise Empty
+        return self._get()
+
+    def get_nowait(self):
+        return self.get(block=False)
+
+    def task_done(self):
+        pass
+
+    def join(self):
+        pass
+
+class LifoQueue(Queue):
+    def _init(self, maxsize):
+        self.queue = []
+
+    def _get(self):
+        return self.queue.pop()
+
+class PriorityQueue(Queue):
+    def _init(self, maxsize):
+        self.queue = []
+
+    def _put(self, item):
+        _heapq.heappush(self.queue, item)
+
+    def _get(self):
+        return _heapq.heappop(self.queue)
+
+SimpleQueue = Queue
+`;
+PY_SRC.contextlib = String.raw`
+class _GeneratorContextManager:
+    def __init__(self, func, args, kwds):
+        self.gen = func(*args, **kwds)
+        self.func, self.args, self.kwds = func, args, kwds
+
+    def __enter__(self):
+        try:
+            return next(self.gen)
+        except StopIteration:
+            raise RuntimeError("generator didn't yield") from None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+                next(self.gen)
+            except StopIteration:
+                return False
+            else:
+                raise RuntimeError("generator didn't stop")
+        if value is None:
+            value = typ()
+        try:
+            self.gen.throw(value)
+        except StopIteration as exc:
+            return exc is not value
+        except BaseException as exc:
+            if exc is value:
+                return False
+            raise
+        raise RuntimeError("generator didn't stop after throw()")
+
+    def __call__(self, func):
+        def inner(*args, **kwds):
+            with self.__class__(self.func, self.args, self.kwds):
+                return func(*args, **kwds)
+        return inner
+
+def contextmanager(func):
+    def helper(*args, **kwds):
+        return _GeneratorContextManager(func, args, kwds)
+    helper.__name__ = getattr(func, '__name__', 'helper')
+    helper.__doc__ = getattr(func, '__doc__', None)
+    return helper
+
+class suppress:
+    def __init__(self, *exceptions):
+        self._exceptions = exceptions
+
+    def __enter__(self):
+        pass
+
+    def __exit__(self, exctype, excinst, exctb):
+        return exctype is not None and issubclass(exctype, self._exceptions)
+
+class nullcontext:
+    def __init__(self, enter_result=None):
+        self.enter_result = enter_result
+
+    def __enter__(self):
+        return self.enter_result
+
+    def __exit__(self, *excinfo):
+        pass
+
+class closing:
+    def __init__(self, thing):
+        self.thing = thing
+
+    def __enter__(self):
+        return self.thing
+
+    def __exit__(self, *exc_info):
+        self.thing.close()
+
+class redirect_stdout:
+    def __init__(self, new_target):
+        self._new_target = new_target
+
+    def __enter__(self):
+        import sys
+        self._old = sys.stdout
+        sys.stdout = self._new_target
+        return self._new_target
+
+    def __exit__(self, *exc):
+        import sys
+        sys.stdout = self._old
+
+class ExitStack:
+    def __init__(self):
+        self._exit_callbacks = []
+
+    def __enter__(self):
+        return self
+
+    def enter_context(self, cm):
+        result = cm.__enter__()
+        self._exit_callbacks.append(cm.__exit__)
+        return result
+
+    def callback(self, callback, /, *args, **kwds):
+        self._exit_callbacks.append(lambda *exc: callback(*args, **kwds))
+        return callback
+
+    def __exit__(self, *exc_details):
+        suppressed = False
+        while self._exit_callbacks:
+            cb = self._exit_callbacks.pop()
+            if cb(*exc_details):
+                suppressed = True
+                exc_details = (None, None, None)
+        return suppressed
+
+    def close(self):
+        self.__exit__(None, None, None)
+`;
+PY_SRC.numbers = String.raw`
+from abc import ABCMeta, abstractmethod
+
+class Number(metaclass=ABCMeta):
+    __slots__ = ()
+    __hash__ = None
+
+class Complex(Number):
+    pass
+
+class Real(Complex):
+    pass
+
+class Rational(Real):
+    pass
+
+class Integral(Rational):
+    pass
+
+Complex.register(complex)
+Real.register(float)
+Integral.register(int)
+Integral.register(bool)
+`;
+PY_SRC.__future__ = String.raw`
+class _Feature:
+    def __init__(self, name):
+        self.name = name
+
+    def __repr__(self):
+        return '_Feature'
+
+annotations = _Feature('annotations')
+division = _Feature('division')
+print_function = _Feature('print_function')
+absolute_import = _Feature('absolute_import')
+generators = _Feature('generators')
+with_statement = _Feature('with_statement')
+unicode_literals = _Feature('unicode_literals')
+nested_scopes = _Feature('nested_scopes')
+generator_stop = _Feature('generator_stop')
+`;
+PY_SRC.pprint = String.raw`
+def pformat(obj, indent=1, width=80, depth=None, *, compact=False, sort_dicts=True, underscore_numbers=False):
+    return _fmt(obj, indent, width, 0, sort_dicts)
+
+def _fmt(obj, indent, width, level, sort_dicts):
+    r = _repr(obj, sort_dicts)
+    if len(r) + level <= width:
+        return r
+    pad = ' ' * (level + indent)
+    if isinstance(obj, dict) and obj:
+        items = sorted(obj.items(), key=lambda kv: _safe_key(kv[0])) if sort_dicts else list(obj.items())
+        parts = []
+        for i, (k, v) in enumerate(items):
+            kr = _repr(k, sort_dicts) + ': '
+            parts.append((pad if i else '') + kr + _fmt(v, indent, width, level + indent + len(kr), sort_dicts))
+        return '{' + (' ' * (indent - 1)) + (',\n').join(parts) + '}'
+    if isinstance(obj, (list, tuple)) and obj:
+        o, c = ('[', ']') if isinstance(obj, list) else ('(', ')')
+        parts = [(pad if i else '') + _fmt(v, indent, width, level + indent, sort_dicts) for i, v in enumerate(obj)]
+        tail = ',' if isinstance(obj, tuple) and len(obj) == 1 else ''
+        return o + (' ' * (indent - 1)) + (',\n').join(parts) + tail + c
+    return r
+
+def _safe_key(k):
+    return (str(type(k)), k) if not isinstance(k, (int, float, str)) else (0, k) if isinstance(k, (int, float)) else (1, k)
+
+def _repr(obj, sort_dicts):
+    if isinstance(obj, dict) and sort_dicts and type(obj) is dict:
+        try:
+            items = sorted(obj.items())
+        except TypeError:
+            items = list(obj.items())
+        return '{' + ', '.join(_repr(k, sort_dicts) + ': ' + _repr(v, sort_dicts) for k, v in items) + '}'
+    if isinstance(obj, list) and type(obj) is list:
+        return '[' + ', '.join(_repr(v, sort_dicts) for v in obj) + ']'
+    if isinstance(obj, tuple) and type(obj) is tuple:
+        if len(obj) == 1:
+            return '(' + _repr(obj[0], sort_dicts) + ',)'
+        return '(' + ', '.join(_repr(v, sort_dicts) for v in obj) + ')'
+    return repr(obj)
+
+def pprint(obj, stream=None, indent=1, width=80, depth=None, *, compact=False, sort_dicts=True, underscore_numbers=False):
+    print(pformat(obj, indent, width, depth, sort_dicts=sort_dicts), file=stream)
+
+def pp(obj, *args, sort_dicts=False, **kwargs):
+    pprint(obj, *args, sort_dicts=sort_dicts, **kwargs)
+
+def isreadable(obj):
+    return True
+
+def saferepr(obj):
+    return repr(obj)
+
+class PrettyPrinter:
+    def __init__(self, indent=1, width=80, depth=None, stream=None, *, compact=False, sort_dicts=True, underscore_numbers=False):
+        self._indent, self._width, self._sort = indent, width, sort_dicts
+        self._stream = stream
+
+    def pformat(self, obj):
+        return pformat(obj, self._indent, self._width, sort_dicts=self._sort)
+
+    def pprint(self, obj):
+        print(self.pformat(obj), file=self._stream)
+`;
+PY_SRC.decimal = String.raw`
+import math as _math
+
+ROUND_DOWN = 'ROUND_DOWN'
+ROUND_HALF_UP = 'ROUND_HALF_UP'
+ROUND_HALF_EVEN = 'ROUND_HALF_EVEN'
+ROUND_CEILING = 'ROUND_CEILING'
+ROUND_FLOOR = 'ROUND_FLOOR'
+ROUND_UP = 'ROUND_UP'
+ROUND_HALF_DOWN = 'ROUND_HALF_DOWN'
+ROUND_05UP = 'ROUND_05UP'
+
+class DecimalException(ArithmeticError):
+    pass
+
+class InvalidOperation(DecimalException):
+    pass
+
+class DivisionByZero(DecimalException, ZeroDivisionError):
+    pass
+
+class Inexact(DecimalException):
+    pass
+
+class Context:
+    def __init__(self, prec=28, rounding=ROUND_HALF_EVEN, Emin=-999999, Emax=999999, capitals=1, clamp=0, flags=None, traps=None):
+        self.prec = prec
+        self.rounding = rounding
+        self.Emin = Emin
+        self.Emax = Emax
+        self.capitals = capitals
+        self.clamp = clamp
+        self.traps = traps or {}
+        self.flags = flags or {}
+
+    def __repr__(self):
+        return f'Context(prec={self.prec}, rounding={self.rounding}, Emin={self.Emin}, Emax={self.Emax}, capitals={self.capitals}, clamp={self.clamp}, flags=[], traps=[InvalidOperation, DivisionByZero, Overflow])'
+
+    def copy(self):
+        return Context(self.prec, self.rounding, self.Emin, self.Emax, self.capitals, self.clamp)
+
+_context = Context()
+
+def getcontext():
+    return _context
+
+def setcontext(context):
+    global _context
+    _context = context
+
+class localcontext:
+    def __init__(self, ctx=None, **kw):
+        self.new = (ctx or _context).copy()
+        for k, v in kw.items():
+            setattr(self.new, k, v)
+
+    def __enter__(self):
+        global _context
+        self.saved = _context
+        _context = self.new
+        return self.new
+
+    def __exit__(self, *a):
+        global _context
+        _context = self.saved
+
+def _round_int(coeff, drop, rounding, sign):
+    # coeff // 10**drop rounded by the rule
+    if drop <= 0:
+        return coeff * 10 ** (-drop)
+    p = 10 ** drop
+    q, r = divmod(coeff, p)
+    if r == 0:
+        return q
+    half = r * 2
+    if rounding == ROUND_HALF_EVEN:
+        up = half > p or (half == p and q % 2 == 1)
+    elif rounding == ROUND_HALF_UP:
+        up = half >= p
+    elif rounding == ROUND_HALF_DOWN:
+        up = half > p
+    elif rounding == ROUND_UP:
+        up = True
+    elif rounding == ROUND_DOWN:
+        up = False
+    elif rounding == ROUND_CEILING:
+        up = sign == 0
+    elif rounding == ROUND_FLOOR:
+        up = sign == 1
+    else:
+        up = q % 10 in (0, 5)
+    return q + 1 if up else q
+
+class Decimal:
+    __slots__ = ('_sign', '_int', '_exp', '_special')
+
+    def __new__(cls, value='0', context=None):
+        self = object.__new__(cls)
+        self._special = None
+        if isinstance(value, Decimal):
+            self._sign, self._int, self._exp, self._special = value._sign, value._int, value._exp, value._special
+            return self
+        if isinstance(value, bool):
+            value = int(value)
+        if isinstance(value, int):
+            self._sign = 1 if value < 0 else 0
+            self._int = abs(value)
+            self._exp = 0
+            return self
+        if isinstance(value, float):
+            if value != value:
+                self._sign, self._int, self._exp, self._special = 0, 0, 0, 'n'
+                return self
+            if value in (float('inf'), float('-inf')):
+                self._sign, self._int, self._exp, self._special = (1 if value < 0 else 0), 0, 0, 'F'
+                return self
+            n, d = abs(value).as_integer_ratio()
+            k = d.bit_length() - 1
+            self._sign = 1 if (value < 0 or (value == 0 and str(value).startswith('-'))) else 0
+            self._int = n * 5 ** k
+            self._exp = -k
+            return self
+        if isinstance(value, (tuple, list)):
+            sign, digits, exp = value
+            self._sign = sign
+            self._int = int(''.join(map(str, digits)) or '0')
+            self._exp = exp
+            return self
+        if isinstance(value, str):
+            s = value.strip().replace('_', '')
+            low = s.lower()
+            sign = 0
+            if low[:1] in ('+', '-'):
+                sign = 1 if low[0] == '-' else 0
+                low = low[1:]
+            if low in ('inf', 'infinity'):
+                self._sign, self._int, self._exp, self._special = sign, 0, 0, 'F'
+                return self
+            if low in ('nan', 'snan'):
+                self._sign, self._int, self._exp, self._special = sign, 0, 0, 'n'
+                return self
+            mant, _, ex = low.partition('e')
+            ip, dot, fp = mant.partition('.')
+            digits = ip + fp
+            if not digits or not digits.isdigit() or (ex and not ex.lstrip('+-').isdigit()):
+                raise InvalidOperation([InvalidOperation])
+            self._sign = sign
+            self._int = int(digits)
+            self._exp = (int(ex) if ex else 0) - len(fp)
+            return self
+        raise TypeError(f'conversion from {type(value).__name__} to Decimal is not supported')
+
+    @classmethod
+    def from_float(cls, f):
+        return cls(f)
+
+    def _ndigits(self):
+        return len(str(self._int)) if self._int else 1
+
+    def __str__(self):
+        return self.to_eng(False)
+
+    def to_eng(self, eng):
+        if self._special == 'n':
+            return 'NaN'
+        if self._special == 'F':
+            return '-Infinity' if self._sign else 'Infinity'
+        sign = '-' if self._sign else ''
+        digits = str(self._int)
+        exp = self._exp
+        leftdigits = exp + len(digits)
+        if exp <= 0 and leftdigits > -6:
+            dotplace = leftdigits
+        elif not eng:
+            dotplace = 1
+        else:
+            dotplace = (leftdigits - 1) % 3 + 1 if self._int else (leftdigits - 1) % 3 + 1
+        if dotplace <= 0:
+            intpart = '0'
+            fracpart = '.' + '0' * (-dotplace) + digits
+        elif dotplace >= len(digits):
+            intpart = digits + '0' * (dotplace - len(digits))
+            fracpart = ''
+        else:
+            intpart = digits[:dotplace]
+            fracpart = '.' + digits[dotplace:]
+        if leftdigits == dotplace:
+            e = ''
+        else:
+            e = 'E' + ('%+d' % (leftdigits - dotplace))
+        return sign + intpart + fracpart + e
+
+    def to_eng_string(self, context=None):
+        return self.to_eng(True)
+
+    def __repr__(self):
+        return "Decimal('%s')" % str(self)
+
+    def __format__(self, spec):
+        if not spec:
+            return str(self)
+        t = spec[-1]
+        if t in 'fF%':
+            import re
+            m = re.match(r'(.*?)\.(\d+)', spec)
+            if m:
+                prec = int(m.group(2))
+                v = self * 100 if t == '%' else self
+                q = v.quantize(Decimal((0, (1,), -prec)) if prec else Decimal(1))
+                s = str(q) if 'E' not in str(q) else format(float(q), '.' + str(prec) + 'f')
+                fill = m.group(1)
+                return format(s + ('%' if t == '%' else ''), fill.replace('+', '').replace(',', '') if fill else '')
+        return format(float(self), spec)
+
+    def __float__(self):
+        if self._special == 'n':
+            return float('nan')
+        if self._special == 'F':
+            return float('-inf') if self._sign else float('inf')
+        return float(str(self))
+
+    def __int__(self):
+        if self._special:
+            raise ValueError('Cannot convert infinity or NaN to integer')
+        v = self._int * 10 ** self._exp if self._exp >= 0 else self._int // 10 ** (-self._exp)
+        return -v if self._sign else v
+
+    __trunc__ = __int__
+
+    def __floor__(self):
+        q = self.to_integral_value(ROUND_FLOOR)
+        return int(q)
+
+    def __ceil__(self):
+        q = self.to_integral_value(ROUND_CEILING)
+        return int(q)
+
+    def __bool__(self):
+        return bool(self._int) or bool(self._special)
+
+    def _fraction(self):
+        from fractions import Fraction
+        n = -self._int if self._sign else self._int
+        return Fraction(n * 10 ** self._exp) if self._exp >= 0 else Fraction(n, 10 ** (-self._exp))
+
+    def as_integer_ratio(self):
+        f = self._fraction()
+        return f.numerator, f.denominator
+
+    def as_tuple(self):
+        return (self._sign, tuple(int(c) for c in str(self._int)), self._exp)
+
+    def _fix(self, prec=None, rounding=None):
+        ctx = _context
+        prec = ctx.prec if prec is None else prec
+        rounding = ctx.rounding if rounding is None else rounding
+        if self._special:
+            return self
+        nd = self._ndigits()
+        if nd <= prec:
+            return self
+        drop = nd - prec
+        c = _round_int(self._int, drop, rounding, self._sign)
+        exp = self._exp + drop
+        if len(str(c)) > prec:
+            c //= 10
+            exp += 1
+        return Decimal((self._sign, [int(d) for d in str(c)], exp))
+
+    @staticmethod
+    def _make(sign, coeff, exp):
+        d = object.__new__(Decimal)
+        d._special = None
+        d._sign = sign
+        d._int = coeff
+        d._exp = exp
+        return d
+
+    def _signed(self):
+        return -self._int if self._sign else self._int
+
+    @staticmethod
+    def _conv(other):
+        if isinstance(other, Decimal):
+            return other
+        if isinstance(other, int):
+            return Decimal(other)
+        return None
+
+    def __add__(self, other):
+        o = Decimal._conv(other)
+        if o is None:
+            if isinstance(other, float):
+                raise TypeError("unsupported operand type(s) for +: 'decimal.Decimal' and 'float'")
+            return NotImplemented
+        if self._special or o._special:
+            return Decimal(float(self) + float(o))
+        e = min(self._exp, o._exp)
+        a = self._signed() * 10 ** (self._exp - e)
+        b = o._signed() * 10 ** (o._exp - e)
+        s = a + b
+        sign = 1 if s < 0 else 0
+        if s == 0:
+            sign = 1 if (self._sign and o._sign) or (_context.rounding == ROUND_FLOOR and (self._sign or o._sign)) else 0
+        return Decimal._make(sign, abs(s), e)._fix()
+
+    __radd__ = __add__
+
+    def __neg__(self):
+        r = Decimal(self)
+        r._sign = 1 - self._sign if (self._int or self._special) else 0
+        return r
+
+    def __pos__(self):
+        r = Decimal(self)
+        if not r._int and not r._special:
+            r._sign = 0
+        return r._fix()
+
+    def __abs__(self):
+        r = Decimal(self)
+        r._sign = 0
+        return r._fix()
+
+    def __sub__(self, other):
+        o = Decimal._conv(other)
+        if o is None:
+            if isinstance(other, float):
+                raise TypeError("unsupported operand type(s) for -: 'decimal.Decimal' and 'float'")
+            return NotImplemented
+        return self + (-o)
+
+    def __rsub__(self, other):
+        o = Decimal._conv(other)
+        if o is None:
+            return NotImplemented
+        return o - self
+
+    def __mul__(self, other):
+        o = Decimal._conv(other)
+        if o is None:
+            if isinstance(other, float):
+                raise TypeError("unsupported operand type(s) for *: 'decimal.Decimal' and 'float'")
+            return NotImplemented
+        if self._special or o._special:
+            return Decimal(float(self) * float(o))
+        return Decimal._make(self._sign ^ o._sign, self._int * o._int, self._exp + o._exp)._fix()
+
+    __rmul__ = __mul__
+
+    def __truediv__(self, other):
+        o = Decimal._conv(other)
+        if o is None:
+            if isinstance(other, float):
+                raise TypeError("unsupported operand type(s) for /: 'decimal.Decimal' and 'float'")
+            return NotImplemented
+        if not o._int and not o._special:
+            if not self._int:
+                raise InvalidOperation([InvalidOperation])
+            raise DivisionByZero([DivisionByZero])
+        sign = self._sign ^ o._sign
+        if not self._int:
+            return Decimal._make(sign, 0, self._exp - o._exp)
+        prec = _context.prec
+        ideal = self._exp - o._exp
+        shift = len(str(o._int)) - len(str(self._int)) + prec + 1
+        if shift >= 0:
+            q, r = divmod(self._int * 10 ** shift, o._int)
+        else:
+            q, r = divmod(self._int, o._int * 10 ** (-shift))
+        exp = ideal - shift
+        if r == 0:
+            while q % 10 == 0 and exp < ideal:
+                q //= 10
+                exp += 1
+            return Decimal._make(sign, q, exp)._fix()
+        q = q * 10 + 1
+        exp -= 1
+        return Decimal._make(sign, q, exp)._fix()
+
+    def __rtruediv__(self, other):
+        o = Decimal._conv(other)
+        if o is None:
+            return NotImplemented
+        return o / self
+
+    def __floordiv__(self, other):
+        o = Decimal._conv(other)
+        if o is None:
+            return NotImplemented
+        q = abs(self._fraction()) // abs(o._fraction())
+        return Decimal(-q if self._sign ^ o._sign else q)
+
+    def __mod__(self, other):
+        o = Decimal._conv(other)
+        if o is None:
+            return NotImplemented
+        q = self // o
+        return self - o * q
+
+    def __divmod__(self, other):
+        return (self // other, self % other)
+
+    def __pow__(self, other, modulo=None):
+        o = Decimal._conv(other)
+        if o is None:
+            return NotImplemented
+        if o._exp >= 0 and not o._special:
+            n = int(o)
+            if n >= 0:
+                return Decimal._make(self._sign if n % 2 else 0, self._int ** n, self._exp * n)._fix()
+            return Decimal(1) / (self ** -n)
+        return Decimal(str(float(self) ** float(o)))
+
+    def _cmp(self, other):
+        if isinstance(other, float):
+            other = Decimal(other)
+        o = Decimal._conv(other)
+        if o is None:
+            return None
+        if self._special or o._special:
+            a, b = float(self), float(o)
+            return (a > b) - (a < b)
+        a, b = self._fraction(), o._fraction()
+        return (a > b) - (a < b)
+
+    def __eq__(self, other):
+        c = self._cmp(other)
+        return NotImplemented if c is None else c == 0
+
+    def __lt__(self, other):
+        c = self._cmp(other)
+        return NotImplemented if c is None else c < 0
+
+    def __le__(self, other):
+        c = self._cmp(other)
+        return NotImplemented if c is None else c <= 0
+
+    def __gt__(self, other):
+        c = self._cmp(other)
+        return NotImplemented if c is None else c > 0
+
+    def __ge__(self, other):
+        c = self._cmp(other)
+        return NotImplemented if c is None else c >= 0
+
+    def __hash__(self):
+        if self._special:
+            return hash(float(self))
+        f = self._fraction()
+        return hash(f.numerator) if f.denominator == 1 else hash(f)
+
+    def quantize(self, exp, rounding=None, context=None):
+        exp = Decimal(exp)
+        rounding = rounding or _context.rounding
+        drop = exp._exp - self._exp
+        c = _round_int(self._int, drop, rounding, self._sign)
+        return Decimal._make(self._sign, c, exp._exp)
+
+    def to_integral_value(self, rounding=None, context=None):
+        if self._exp >= 0 or self._special:
+            return Decimal(self)
+        return self.quantize(Decimal(1), rounding)
+
+    to_integral = to_integral_value
+
+    def __round__(self, n=None):
+        if n is None:
+            return int(self.to_integral_value(ROUND_HALF_EVEN))
+        return self.quantize(Decimal((0, (1,), -n)), ROUND_HALF_EVEN)
+
+    def sqrt(self, context=None):
+        if self._sign and self._int:
+            raise InvalidOperation([InvalidOperation])
+        prec = _context.prec
+        n = self._int
+        e = self._exp
+        if e % 2:
+            n *= 10
+            e -= 1
+        shift = max(0, prec + 1 - (len(str(n)) + 1) // 2)
+        n *= 10 ** (2 * shift)
+        e -= 2 * shift
+        r = _math.isqrt(n)
+        exact = r * r == n
+        exp = e // 2
+        if not exact:
+            r = r * 10 + 1
+            exp -= 1
+        d = Decimal._make(0, r, exp)._fix()
+        if exact:
+            ideal = self._exp // 2
+            while d._exp < ideal and d._int % 10 == 0 and d._int:
+                d = Decimal._make(0, d._int // 10, d._exp + 1)
+        return d
+
+    def normalize(self, context=None):
+        d = self._fix()
+        if not d._int:
+            return Decimal._make(d._sign, 0, 0)
+        c, e = d._int, d._exp
+        while c % 10 == 0:
+            c //= 10
+            e += 1
+        return Decimal._make(d._sign, c, e)
+
+    def is_nan(self):
+        return self._special == 'n'
+
+    def is_infinite(self):
+        return self._special == 'F'
+
+    def is_finite(self):
+        return not self._special
+
+    def is_zero(self):
+        return not self._int and not self._special
+
+    def is_signed(self):
+        return bool(self._sign)
+
+    def copy_abs(self):
+        return abs(self)
+
+    def copy_negate(self):
+        return -self
+
+    def adjusted(self):
+        return self._exp + self._ndigits() - 1
+
+    def exp(self, context=None):
+        return Decimal(str(_math.exp(float(self))))
+
+    def ln(self, context=None):
+        return Decimal(str(_math.log(float(self))))
+
+    def log10(self, context=None):
+        return Decimal(str(_math.log10(float(self))))
+
+    def max(self, other, context=None):
+        return self if self >= other else Decimal(other)
+
+    def min(self, other, context=None):
+        return self if self <= other else Decimal(other)
+
+    def compare(self, other, context=None):
+        return Decimal(self._cmp(other))
+
+    def __copy__(self):
+        return self
+
+    def __deepcopy__(self, memo):
+        return self
+
+DefaultContext = Context()
+BasicContext = Context(prec=9)
+ExtendedContext = Context(prec=9)
+
+import numbers as _numbers
+_numbers.Number.register(Decimal)
+del _numbers
+`;
+PY_SRC.calendar = String.raw`
+import datetime as _datetime
+from enum import IntEnum as _IntEnum
+
+class IllegalMonthError(ValueError):
+    def __init__(self, month):
+        self.month = month
+
+    def __str__(self):
+        return 'bad month number %r; must be 1-12' % self.month
+
+class IllegalWeekdayError(ValueError):
+    def __init__(self, weekday):
+        self.weekday = weekday
+
+    def __str__(self):
+        return 'bad weekday number %r; must be 0 (Monday) to 6 (Sunday)' % self.weekday
+
+class Month(_IntEnum):
+    JANUARY = 1
+    FEBRUARY = 2
+    MARCH = 3
+    APRIL = 4
+    MAY = 5
+    JUNE = 6
+    JULY = 7
+    AUGUST = 8
+    SEPTEMBER = 9
+    OCTOBER = 10
+    NOVEMBER = 11
+    DECEMBER = 12
+
+    def __repr__(self):
+        return 'calendar.' + self._name_
+
+class Day(_IntEnum):
+    MONDAY = 0
+    TUESDAY = 1
+    WEDNESDAY = 2
+    THURSDAY = 3
+    FRIDAY = 4
+    SATURDAY = 5
+    SUNDAY = 6
+
+    def __repr__(self):
+        return 'calendar.' + self._name_
+
+JANUARY, FEBRUARY, MARCH, APRIL, MAY, JUNE, JULY, AUGUST, SEPTEMBER, OCTOBER, NOVEMBER, DECEMBER = Month
+MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY, SUNDAY = Day
+
+day_name = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+day_abbr = [d[:3] for d in day_name]
+month_name = ['', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+month_abbr = [m[:3] for m in month_name]
+mdays = [0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+
+def _validate_month(month):
+    if not 1 <= month <= 12:
+        raise IllegalMonthError(month)
+
+def isleap(year):
+    return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
+
+def leapdays(y1, y2):
+    y1 -= 1
+    y2 -= 1
+    return (y2 // 4 - y1 // 4) - (y2 // 100 - y1 // 100) + (y2 // 400 - y1 // 400)
+
+def weekday(year, month, day):
+    _validate_month(month)
+    if month < 3:
+        month += 12
+        year -= 1
+    k = year % 100
+    j = year // 100
+    h = (day + 13 * (month + 1) // 5 + k + k // 4 + j // 4 + 5 * j) % 7
+    return Day((h + 5) % 7)
+
+def _monthlen(year, month):
+    return mdays[month] + (month == 2 and isleap(year))
+
+def _prevmonth(year, month):
+    return (year - 1, 12) if month == 1 else (year, month - 1)
+
+def _nextmonth(year, month):
+    return (year + 1, 1) if month == 12 else (year, month + 1)
+
+def monthrange(year, month):
+    _validate_month(month)
+    return weekday(year, month, 1), _monthlen(year, month)
+
+class Calendar:
+    def __init__(self, firstweekday=0):
+        self.firstweekday = firstweekday
+
+    def getfirstweekday(self):
+        return self._firstweekday % 7
+
+    def setfirstweekday(self, firstweekday):
+        self._firstweekday = firstweekday
+
+    firstweekday = property(getfirstweekday, setfirstweekday)
+
+    def iterweekdays(self):
+        for i in range(self.firstweekday, self.firstweekday + 7):
+            yield i % 7
+
+    def itermonthdays(self, year, month):
+        day1, ndays = monthrange(year, month)
+        days_before = (day1 - self.firstweekday) % 7
+        yield from [0] * days_before
+        yield from range(1, ndays + 1)
+        yield from [0] * ((self.firstweekday - day1 - ndays) % 7)
+
+    def itermonthdays2(self, year, month):
+        for i, d in enumerate(self.itermonthdays(year, month), self.firstweekday):
+            yield d, i % 7
+
+    def itermonthdays3(self, year, month):
+        day1, ndays = monthrange(year, month)
+        days_before = (day1 - self.firstweekday) % 7
+        days_after = (self.firstweekday - day1 - ndays) % 7
+        y, m = _prevmonth(year, month)
+        end = _monthlen(y, m) + 1
+        for d in range(end - days_before, end):
+            yield y, m, d
+        for d in range(1, ndays + 1):
+            yield year, month, d
+        y, m = _nextmonth(year, month)
+        for d in range(1, days_after + 1):
+            yield y, m, d
+
+    def itermonthdays4(self, year, month):
+        for i, (y, m, d) in enumerate(self.itermonthdays3(year, month)):
+            yield y, m, d, (self.firstweekday + i) % 7
+
+    def itermonthdates(self, year, month):
+        for y, m, d in self.itermonthdays3(year, month):
+            yield _datetime.date(y, m, d)
+
+    def monthdatescalendar(self, year, month):
+        dates = list(self.itermonthdates(year, month))
+        return [dates[i:i + 7] for i in range(0, len(dates), 7)]
+
+    def monthdays2calendar(self, year, month):
+        days = list(self.itermonthdays2(year, month))
+        return [days[i:i + 7] for i in range(0, len(days), 7)]
+
+    def monthdayscalendar(self, year, month):
+        days = list(self.itermonthdays(year, month))
+        return [days[i:i + 7] for i in range(0, len(days), 7)]
+
+    def yeardatescalendar(self, year, width=3):
+        months = [self.monthdatescalendar(year, m) for m in range(1, 13)]
+        return [months[i:i + width] for i in range(0, len(months), width)]
+
+    def yeardays2calendar(self, year, width=3):
+        months = [self.monthdays2calendar(year, m) for m in range(1, 13)]
+        return [months[i:i + width] for i in range(0, len(months), width)]
+
+    def yeardayscalendar(self, year, width=3):
+        months = [self.monthdayscalendar(year, m) for m in range(1, 13)]
+        return [months[i:i + width] for i in range(0, len(months), width)]
+
+class TextCalendar(Calendar):
+    def prweek(self, theweek, width):
+        print(self.formatweek(theweek, width), end='')
+
+    def formatday(self, day, weekday, width):
+        s = '' if day == 0 else '%2i' % day
+        return s.center(width)
+
+    def formatweek(self, theweek, width):
+        return ' '.join(self.formatday(d, wd, width) for (d, wd) in theweek)
+
+    def formatweekday(self, day, width):
+        names = day_name if width >= 9 else day_abbr
+        return names[day][:width].center(width)
+
+    def formatweekheader(self, width):
+        return ' '.join(self.formatweekday(i, width) for i in self.iterweekdays())
+
+    def formatmonthname(self, theyear, themonth, width, withyear=True):
+        _validate_month(themonth)
+        s = month_name[themonth]
+        if withyear:
+            s = '%s %r' % (s, theyear)
+        return s.center(width)
+
+    def prmonth(self, theyear, themonth, w=0, l=0):
+        print(self.formatmonth(theyear, themonth, w, l), end='')
+
+    def formatmonth(self, theyear, themonth, w=0, l=0):
+        w = max(2, w)
+        l = max(1, l)
+        s = self.formatmonthname(theyear, themonth, 7 * (w + 1) - 1)
+        s = s.rstrip()
+        s += '\n' * l
+        s += self.formatweekheader(w).rstrip()
+        s += '\n' * l
+        for week in self.monthdays2calendar(theyear, themonth):
+            s += self.formatweek(week, w).rstrip()
+            s += '\n' * l
+        return s
+
+    def formatyear(self, theyear, w=2, l=1, c=6, m=3):
+        w = max(2, w)
+        l = max(1, l)
+        c = max(2, c)
+        colwidth = (w + 1) * 7 - 1
+        v = []
+        a = v.append
+        a(repr(theyear).center(colwidth * m + c * (m - 1)).rstrip())
+        a('\n' * l)
+        header = self.formatweekheader(w)
+        for (i, row) in enumerate(self.yeardays2calendar(theyear, m)):
+            months = range(m * i + 1, min(m * (i + 1) + 1, 13))
+            a('\n' * l)
+            names = (self.formatmonthname(theyear, k, colwidth, False) for k in months)
+            a(formatstring(names, colwidth, c).rstrip())
+            a('\n' * l)
+            headers = (header for k in months)
+            a(formatstring(headers, colwidth, c).rstrip())
+            a('\n' * l)
+            height = max(len(cal) for cal in row)
+            for j in range(height):
+                weeks = []
+                for cal in row:
+                    if j >= len(cal):
+                        weeks.append('')
+                    else:
+                        weeks.append(self.formatweek(cal[j], w))
+                a(formatstring(weeks, colwidth, c).rstrip())
+                a('\n' * l)
+        return ''.join(v)
+
+    def pryear(self, theyear, w=0, l=0, c=6, m=3):
+        print(self.formatyear(theyear, w, l, c, m), end='')
+
+c = TextCalendar()
+firstweekday = c.getfirstweekday
+
+def setfirstweekday(firstweekday):
+    if not MONDAY <= firstweekday <= SUNDAY:
+        raise IllegalWeekdayError(firstweekday)
+    c.firstweekday = firstweekday
+
+monthcalendar = c.monthdayscalendar
+prweek = c.prweek
+week = c.formatweek
+weekheader = c.formatweekheader
+prmonth = c.prmonth
+month = c.formatmonth
+calendar = c.formatyear
+prcal = c.pryear
+
+_colwidth = 7 * 3 - 1
+_spacing = 6
+
+def format(cols, colwidth=_colwidth, spacing=_spacing):
+    print(formatstring(cols, colwidth, spacing))
+
+def formatstring(cols, colwidth=_colwidth, spacing=_spacing):
+    spacing *= ' '
+    return spacing.join(c.center(colwidth) for c in cols)
+
+EPOCH = 1970
+
+def timegm(tuple):
+    year, month, day, hour, minute, second = tuple[:6]
+    days = _datetime.date(year, month, 1).toordinal() - _datetime.date(EPOCH, 1, 1).toordinal() + day - 1
+    return ((days * 24 + hour) * 60 + minute) * 60 + second
+`;

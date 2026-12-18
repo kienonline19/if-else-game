@@ -1,6 +1,204 @@
 
+// ===================== Scopes =====================
+// After parsing, every Name gets sc (where it lives) and, for free variables, up (how many frames up):
+// global (module) names, locals of the running function, variables of an enclosing function, class bodies,
+// and names in exec/eval code, which are looked up at run time.
+const SC_G = 0, SC_L = 1, SC_F = 2, SC_C = 3, SC_D = 4;
+class Scope {
+  constructor(kind, parent) { this.kind = kind; this.parent = parent; this.bound = new Set(); this.globals = new Set(); this.nonlocals = new Set(); this.names = []; this.locals = null; }
+}
+const nameNode = (id, line) => ({ k: 'Name', id, line });
+function resolveProgram(body, dynamic) {
+  const top = new Scope(dynamic ? 'dyn' : 'module', null), all = [top];
+  walkStmts(top, body, all);
+  for (const S of all) S.locals = new Set([...S.bound].filter(n => !S.globals.has(n) && !S.nonlocals.has(n)));
+  for (const S of all) for (const node of S.names) resolveName(S, node);
+  return body;
+}
+function bindName(S, node) { S.bound.add(node.id); S.names.push(node); }
+function walkStmts(S, body, all) { for (const s of body) walkStmt(S, s, all); }
+function walkStmt(S, s, all) {
+  switch (s.k) {
+    case 'Expr': walkExpr(S, s.e, all); break;
+    case 'Assign': walkExpr(S, s.value, all); for (const t of s.targets) walkTarget(S, t, all); break;
+    case 'AugAssign': walkTarget(S, s.target, all); walkExpr(S, s.value, all); break;
+    case 'AnnAssign':
+      if (s.value) walkExpr(S, s.value, all);
+      if (s.target.k === 'Name') { if (s.value || S.kind !== 'module') bindName(S, s.target); } else walkTarget(S, s.target, all);
+      break;
+    case 'If': case 'While': walkExpr(S, s.test, all); walkStmts(S, s.body, all); walkStmts(S, s.orelse, all); break;
+    case 'For': walkExpr(S, s.iter, all); walkTarget(S, s.target, all); walkStmts(S, s.body, all); walkStmts(S, s.orelse, all); break;
+    case 'Return': if (s.value) walkExpr(S, s.value, all); break;
+    case 'Def': {
+      for (const d of s.decorators) walkExpr(S, d, all);
+      const A = s.tparams ? typeScope(S, s.tparams, all) : S;
+      walkParams(S, s.params, all, A);
+      s.target = nameNode(s.name, s.line); bindName(S, s.target);
+      const F = new Scope('function', A); all.push(F);
+      paramNames(s.params).forEach(n => F.bound.add(n));
+      walkStmts(F, s.body, all);
+      s.scope = F;
+      break;
+    }
+    case 'Class': {
+      for (const d of s.decorators) walkExpr(S, d, all);
+      const A = s.tparams ? typeScope(S, s.tparams, all) : S;
+      for (const b of s.bases) walkExpr(A, b.e, all);
+      for (const k of s.keywords) walkExpr(A, k.e, all);
+      s.target = nameNode(s.name, s.line); bindName(S, s.target);
+      const C = new Scope('class', A); all.push(C);
+      walkStmts(C, s.body, all);
+      break;
+    }
+    case 'Global': for (const n of s.names) S.globals.add(n); break;
+    case 'Nonlocal': for (const n of s.names) S.nonlocals.add(n); break;
+    case 'Import': for (const a of s.names) { a.target = nameNode(a.as || a.name.split('.')[0], s.line); bindName(S, a.target); } break;
+    case 'ImportFrom':
+      for (const a of s.names) {
+        if (a.name === '*') { if (S.kind !== 'module' && S.kind !== 'dyn') throw err('SyntaxError', "'import *' is only allowed at the top level of a program", s.line); continue; }
+        a.target = nameNode(a.as || a.name, s.line); bindName(S, a.target);
+      }
+      break;
+    case 'Try':
+      walkStmts(S, s.body, all);
+      for (const h of s.handlers) {
+        if (h.type) walkExpr(S, h.type, all);
+        if (h.name) { h.target = nameNode(h.name, h.line); bindName(S, h.target); }
+        walkStmts(S, h.body, all);
+      }
+      walkStmts(S, s.orelse, all); walkStmts(S, s.finalbody, all);
+      break;
+    case 'Raise': if (s.exc) walkExpr(S, s.exc, all); if (s.cause) walkExpr(S, s.cause, all); break;
+    case 'Del': for (const t of s.targets) walkTarget(S, t, all); break;
+    case 'Assert': walkExpr(S, s.test, all); if (s.msg) walkExpr(S, s.msg, all); break;
+    case 'With': for (const it of s.items) { walkExpr(S, it.ctx, all); if (it.target) walkTarget(S, it.target, all); } walkStmts(S, s.body, all); break;
+    case 'Match':
+      walkExpr(S, s.subject, all);
+      for (const c of s.cases) { walkPattern(S, c.pattern, all); if (c.guard) walkExpr(S, c.guard, all); walkStmts(S, c.body, all); }
+      break;
+    case 'TypeAlias': { // the value is worked out when first used, in a scope of its own
+      s.target = nameNode(s.name, s.line); bindName(S, s.target);
+      const V = new Scope('function', s.tparams ? typeScope(S, s.tparams, all) : S); all.push(V);
+      walkExpr(V, s.value, all);
+      break;
+    }
+  }
+}
+function paramNames(P) {
+  const out = P.args.map(a => a.name);
+  if (P.vararg) out.push(P.vararg);
+  for (const a of P.kwonly) out.push(a.name);
+  if (P.kwarg) out.push(P.kwarg);
+  return out;
+}
+// The scope that holds a definition's type parameters (Python 3.12), between the definition and the code around it.
+function typeScope(S, tps, all) {
+  const A = new Scope('function', S); all.push(A);
+  for (const p of tps) { A.bound.add(p.name); if (p.bound) walkExpr(A, p.bound, all); if (p.dflt) walkExpr(A, p.dflt, all); }
+  return A;
+}
+function walkParams(S, P, all, AS) {
+  for (const a of P.args) if (a.def) walkExpr(S, a.def, all);
+  for (const a of P.kwonly) if (a.def) walkExpr(S, a.def, all);
+  if (P.ann) for (const a of P.ann) walkExpr(AS || S, a.e, all); // annotations see the type parameters
+  P.simple = !P.vararg && !P.kwarg && !P.kwonly.length;
+}
+function walkTarget(S, t, all) {
+  switch (t.k) {
+    case 'Name': bindName(S, t); break;
+    case 'Tuple': case 'List': for (const x of t.items) walkTarget(S, x, all); break;
+    case 'Starred': walkTarget(S, t.e, all); break;
+    case 'Attr': walkExpr(S, t.obj, all); break;
+    case 'Index': walkExpr(S, t.obj, all); walkExpr(S, t.idx, all); break;
+    default: walkExpr(S, t, all);
+  }
+}
+function walkPattern(S, p, all) {
+  switch (p.p) {
+    case 'capture': p.target = nameNode(p.name, 0); bindName(S, p.target); break;
+    case 'star': if (p.name) { p.target = nameNode(p.name, 0); bindName(S, p.target); } break;
+    case 'as': walkPattern(S, p.pat, all); p.target = nameNode(p.name, 0); bindName(S, p.target); break;
+    case 'or': for (const a of p.alts) walkPattern(S, a, all); break;
+    case 'seq': for (const x of p.items) walkPattern(S, x, all); break;
+    case 'map': for (const k of p.keys) walkExpr(S, k, all); for (const x of p.pats) walkPattern(S, x, all); if (p.rest) { p.target = nameNode(p.rest, 0); bindName(S, p.target); } break;
+    case 'class': walkExpr(S, p.cls, all); for (const x of p.args) walkPattern(S, x, all); for (const x of p.kwargs) walkPattern(S, x.pat, all); break;
+    case 'lit': case 'value': walkExpr(S, p.e, all); break;
+  }
+}
+function walkExpr(S, e, all) {
+  if (e === null || typeof e !== 'object') return;
+  if (Array.isArray(e)) { for (const x of e) walkExpr(S, x, all); return; }
+  switch (e.k) {
+    case 'Name': S.names.push(e); return;
+    case 'Num': case 'Str': case 'Const': case 'Bytes': case 'Imag': return;
+    case 'NamedExpr': {
+      walkExpr(S, e.value, all);
+      let P = S;
+      while (P.kind === 'comp') P = P.parent;
+      if (P.kind === 'class') throw err('SyntaxError', 'assignment expression within a comprehension cannot be used in a class body', e.line);
+      P.bound.add(e.target.id);
+      S.names.push(e.target);
+      return;
+    }
+    case 'Lambda': {
+      walkParams(S, e.params, all);
+      const F = new Scope('function', S); all.push(F);
+      paramNames(e.params).forEach(n => F.bound.add(n));
+      walkExpr(F, e.body, all);
+      e.lbody = [{ k: 'Return', value: e.body, line: e.line }];
+      e.scope = F;
+      return;
+    }
+    case 'Comp': {
+      walkExpr(S, e.gens[0].iter, all);
+      const C = new Scope('comp', S); all.push(C);
+      e.gens.forEach((g, i) => { if (i) walkExpr(C, g.iter, all); walkTarget(C, g.target, all); for (const c of g.ifs) walkExpr(C, c, all); });
+      walkExpr(C, e.elt, all);
+      if (e.value) walkExpr(C, e.value, all);
+      return;
+    }
+    case 'List': case 'Tuple': case 'Set': e.st = e.items.some(x => x.k === 'Starred'); break;
+    case 'Call': e.simple = !e.args.some(a => a.star) && !e.kwargs.some(k => k.name === null); break;
+  }
+  for (const key in e) {
+    if (key === 'line' || key === 'k' || key === 'y') continue;
+    const v = e[key];
+    if (v !== null && typeof v === 'object') walkExpr(S, v, all);
+  }
+}
+function findFree(P, n, d) {
+  for (; P; P = P.parent) {
+    if (P.kind === 'class') continue;
+    if (P.kind === 'module' || P.kind === 'dyn' || P.globals.has(n)) return -1;
+    if (P.locals.has(n)) return d;
+    d++;
+  }
+  return -1;
+}
+function resolveName(S, node) {
+  const n = node.id;
+  if (S.kind === 'module') { node.sc = SC_G; return; }
+  if (S.kind === 'dyn') { node.sc = SC_D; return; }
+  if (S.globals.has(n)) { node.sc = SC_G; return; }
+  if (S.kind === 'class') {
+    node.sc = SC_C; node.up = S.nonlocals.has(n) || !S.locals.has(n) ? findFree(S.parent, n, 1) : -1;
+    return;
+  }
+  if (S.nonlocals.has(n)) {
+    const up = findFree(S.parent, n, 1);
+    if (up < 0) throw err('SyntaxError', `no binding for nonlocal '${n}' found`, node.line);
+    node.sc = SC_F; node.up = up; return;
+  }
+  if (S.locals.has(n)) { node.sc = SC_L; return; }
+  const up = findFree(S.parent, n, 1);
+  if (up >= 0) { node.sc = SC_F; node.up = up; } else node.sc = SC_G;
+}
+
 // ===================== Evaluator =====================
 const BRK = 1, CNT = 2, RET = 3;
+const EMPTY_KW = new NS();
+// A frame: vars (a namespace), parent (the frame of the enclosing function), isClass, ret (the return value), f.
+const frame = (vars, parent, isClass, f) => ({ vars, parent, isClass, ret: null, f });
 
 function write(s) {
   CTX.outLen += s.length;
@@ -18,147 +216,353 @@ function editDistance(a, b) {
 const SPECIAL_NAMES = { true: 'True', false: 'False', none: 'None', null: 'None', TRUE: 'True', FALSE: 'False', NONE: 'None', Print: 'print', PRINT: 'print', Input: 'input', INPUT: 'input', Int: 'int', INT: 'int', elseif: 'elif', elsif: 'elif' };
 function nameError(name, env, line) {
   let msg = `name '${name}' is not defined`;
-  if (SPECIAL_NAMES[name]) msg += `. Did you mean '${SPECIAL_NAMES[name]}'?`;
+  if (SPECIAL_NAMES[name]) msg += `. Did you mean: '${SPECIAL_NAMES[name]}'?`;
   else {
     const cands = new Set([...Object.keys(CTX.globals), ...Object.keys(BUILTINS)]);
-    for (let v = env.vars; v && v !== CTX.globals; v = Object.getPrototypeOf(v)) for (const k of Object.keys(v)) cands.add(k);
+    for (let f = env; f; f = f.parent) for (const k in f.vars) cands.add(k);
     let best = null, bd = name.length > 3 ? 3 : 2;
     for (const c of cands) { if (c.startsWith('__')) continue; const dd = editDistance(name, c); if (dd < bd) { bd = dd; best = c; } }
-    if (best) msg += `. Did you mean '${best}'?`;
+    if (best) msg += `. Did you mean: '${best}'?`;
   }
-  return err('NameError', msg, line);
+  const e = err('NameError', msg, line);
+  e.name = name;
+  return e;
 }
-function lookup(name, env, line) {
-  let v = env.vars[name];
+const frameUp = (env, n) => { let f = env; for (; n > 0; n--) f = f.parent; return f; };
+function loadName(e, env) {
+  const id = e.id;
+  let v;
+  switch (e.sc) {
+    case SC_L:
+      v = env.vars[id];
+      if (v !== undefined) return v;
+      throw err('UnboundLocalError', `cannot access local variable '${id}' where it is not associated with a value`, e.line);
+    case SC_G:
+      v = CTX.globals[id];
+      if (v !== undefined) return v;
+      v = BUILTINS[id];
+      if (v !== undefined) return v;
+      throw nameError(id, env, e.line);
+    case SC_F:
+      v = frameUp(env, e.up).vars[id];
+      if (v !== undefined) return v;
+      throw err('NameError', `cannot access free variable '${id}' where it is not associated with a value in enclosing scope`, e.line);
+    case SC_C:
+      v = env.vars[id];
+      if (v !== undefined) return v;
+      if (e.up > 0) { v = frameUp(env, e.up).vars[id]; if (v !== undefined) return v; }
+      break;
+    default:
+      v = env.vars[id];
+      if (v !== undefined) return v;
+  }
+  v = CTX.globals[id];
   if (v !== undefined) return v;
-  if (env.vars !== CTX.globals) { v = CTX.globals[name]; if (v !== undefined) return v; }
-  v = BUILTINS[name];
+  v = BUILTINS[id];
   if (v !== undefined) return v;
-  throw nameError(name, env, line);
+  throw nameError(id, env, e.line);
 }
-function setVar(env, name, v) {
-  if (env.globalsDecl && env.globalsDecl.has(name)) CTX.globals[name] = v;
-  else env.vars[name] = v;
+function storeName(t, v, env) {
+  switch (t.sc) {
+    case SC_G: CTX.globals[t.id] = v; return;
+    case SC_F: frameUp(env, t.up).vars[t.id] = v; return;
+    default: env.vars[t.id] = v;
+  }
+}
+function deleteName(t, env) {
+  const vars = t.sc === SC_G ? CTX.globals : t.sc === SC_F ? frameUp(env, t.up).vars : env.vars;
+  if (vars[t.id] === undefined) {
+    if (t.sc === SC_L) throw err('UnboundLocalError', `cannot access local variable '${t.id}' where it is not associated with a value`, t.line);
+    throw nameError(t.id, env, t.line);
+  }
+  delete vars[t.id];
 }
 const evalOpt = (e, env) => (e ? evalExpr(e, env) : null);
 
+// Deep recursion runs on the browser's own stack (about 1 MB), so the functions a Python call passes through
+// (evalExpr, execStmt, callFunc) are kept small: few locals, no closures, and the common cases inline.
+// Every frame saved here is room for more Python calls (Python's own limit of 1000 must fit).
 function evalExpr(e, env) {
+  let a, b, c;
   switch (e.k) {
-    case 'Num': case 'Str': case 'Const': return e.v;
-    case 'Name': return lookup(e.id, env, e.line);
+    case 'Num': case 'Str': case 'Const': case 'Val': return e.v;
+    case 'Name': return loadName(e, env);
     case 'BinOp': return binop(e.op, evalExpr(e.l, env), evalExpr(e.r, env));
-    case 'Unary': {
-      const v = evalExpr(e.e, env);
-      if (e.op === 'not') return !truthy(v);
-      if (e.op === '-') {
-        if (typeof v === 'bigint' || typeof v === 'number') return -v;
-        if (typeof v === 'boolean') return v ? -1n : 0n;
-      } else if (e.op === '+') {
-        if (isNumber(v)) return toBig(v);
-      } else if (isIntLike(v)) return ~toBig(v);
-      throw err('TypeError', `bad operand type for unary ${e.op}: '${typeName(v)}'`);
-    }
-    case 'BoolOp': {
-      const l = evalExpr(e.l, env);
-      if (e.op === 'and') return truthy(l) ? evalExpr(e.r, env) : l;
-      return truthy(l) ? l : evalExpr(e.r, env);
-    }
-    case 'Compare': {
-      let left = evalExpr(e.first, env);
-      for (let i = 0; i < e.ops.length; i++) {
-        const right = evalExpr(e.rest[i], env);
-        if (!compareOp(e.ops[i], left, right)) return false;
-        left = right;
+    case 'Call':
+      a = e.fn;
+      if (a.k === 'Attr') {
+        b = evalExpr(a.obj, env);
+        if (b instanceof PyInstance && b.cls.user && !b.cls.ga && b.d[a.name] === undefined) {
+          c = classLookup(b.cls, a.name);
+          if (c instanceof PyFunc) { a = evalArgs(e, env); a.unshift(b); return callFunc(c, a, evalKw(e, env)); }
+        }
+        return attrCall(e, b, env);
+      }
+      b = evalExpr(a, env);
+      if (b instanceof PyFunc) return callFunc(b, evalArgs(e, env), evalKw(e, env));
+      if (b instanceof PyBuiltin) return b.fn(evalArgs(e, env), evalKw(e, env));
+      return callValue(b, evalArgs(e, env), evalKw(e, env));
+    case 'Compare':
+      a = evalExpr(e.first, env);
+      for (c = 0; c < e.ops.length; c++) {
+        b = evalExpr(e.rest[c], env);
+        if (!compareOp(e.ops[c], a, b)) return false;
+        a = b;
       }
       return true;
-    }
-    case 'IfExp': return truthy(evalExpr(e.test, env)) ? evalExpr(e.body, env) : evalExpr(e.orelse, env);
-    case 'List': return e.items.map(x => evalExpr(x, env));
-    case 'Tuple': return new PyTuple(e.items.map(x => evalExpr(x, env)));
-    case 'Dict': {
-      const d = new PyDict();
-      for (let i = 0; i < e.keys.length; i++) dictSet(d, evalExpr(e.keys[i], env), evalExpr(e.vals[i], env));
-      return d;
-    }
-    case 'FStr': return evalFStr(e.parts, env);
-    case 'Index': {
-      const obj = evalExpr(e.obj, env);
-      if (e.idx.k === 'Slice') return getSlice(obj, evalOpt(e.idx.lo, env), evalOpt(e.idx.hi, env), evalOpt(e.idx.step, env));
-      return getItem(obj, evalExpr(e.idx, env));
-    }
     case 'Attr': return getAttr(evalExpr(e.obj, env), e.name);
-    case 'Call': {
-      const fn = evalExpr(e.fn, env), args = [];
-      for (const a of e.args) { if (a.star) args.push(...toArray(evalExpr(a.e, env))); else args.push(evalExpr(a.e, env)); }
-      let kw = null;
-      if (e.kwargs.length) { kw = Object.create(null); for (const k of e.kwargs) kw[k.name] = evalExpr(k.e, env); }
-      return callValue(fn, args, kw);
-    }
-    case 'Comp': {
-      const out = [];
-      compLoop(e, 0, { vars: Object.create(env.vars), globalsDecl: null, isFunc: env.isFunc }, out);
-      if (e.kind === 'list') return out;
-      let i = 0;
-      return new PyIter(() => (i < out.length ? out[i++] : DONE), 'generator');
-    }
-    case 'Lambda': return makeFunc('<lambda>', e.params, [{ k: 'Return', value: e.body, line: e.line }], env);
+    case 'Index':
+      a = evalExpr(e.obj, env); b = e.idx;
+      if (b.k === 'Slice') return getSlice(a, evalOpt(b.lo, env), evalOpt(b.hi, env), evalOpt(b.step, env));
+      return getItem(a, evalExpr(b, env));
+    case 'BoolOp':
+      a = evalExpr(e.l, env);
+      if (e.op === 'and') return truthy(a) ? evalExpr(e.r, env) : a;
+      return truthy(a) ? a : evalExpr(e.r, env);
+    case 'Unary': return unaryOp(e.op, evalExpr(e.e, env));
+    case 'IfExp': return truthy(evalExpr(e.test, env)) ? evalExpr(e.body, env) : evalExpr(e.orelse, env);
+    case 'NamedExpr': a = evalExpr(e.value, env); storeName(e.target, a, env); return a;
+  }
+  return evalOther(e, env);
+}
+function evalOther(e, env) {
+  switch (e.k) {
+    case 'List': return e.st ? evalItems(e.items, env) : e.items.map(x => evalExpr(x, env));
+    case 'Tuple': return new PyTuple(e.st ? evalItems(e.items, env) : e.items.map(x => evalExpr(x, env)));
+    case 'Dict': return evalDict(e, env);
+    case 'Set': return setDisplay(e.st ? evalItems(e.items, env) : e.items.map(x => evalExpr(x, env)), e.allConst === undefined ? (e.allConst = e.items.every(isConstNode)) : e.allConst);
+    case 'FStr': return evalFStr(e.parts, env);
+    case 'Comp': return evalComp(e, env);
+    case 'Lambda': return makeFunc(e, env, '<lambda>');
+    case 'Imag': return new PyComplex(0, e.v);
+    case 'Bytes': return new PyBytes(e.v, false);
+    case 'Slice': return new PySlice(evalOpt(e.lo, env), evalOpt(e.hi, env), evalOpt(e.step, env));
+    case 'Starred': throw err('SyntaxError', "can't use starred expression here", e.line);
+    case 'Yield': case 'YieldFrom': throw err('SyntaxError', "'yield' outside function", e.line);
+    case 'Await': throw err('SyntaxError', "'await' outside async function", e.line);
   }
   throw err('SyntaxError', 'unsupported expression', e.line);
+}
+const isConstNode = n => n.k === 'Num' || n.k === 'Str' || n.k === 'Const' || n.k === 'Bytes' || n.k === 'Imag' ||
+  (n.k === 'Unary' && (n.op === '-' || n.op === '+') && (n.e.k === 'Num' || n.e.k === 'Imag')) || (n.k === 'Tuple' && !n.st && n.items.every(isConstNode));
+function evalItems(items, env) {
+  const out = [];
+  for (const x of items) {
+    if (x.k === 'Starred') { const v = evalExpr(x.e, env); for (const y of seqItems(v)) out.push(y); }
+    else out.push(evalExpr(x, env));
+  }
+  return out;
+}
+function evalDict(e, env) {
+  const d = new PyDict();
+  for (let i = 0; i < e.keys.length; i++) {
+    const kn = e.keys[i];
+    if (kn === null) { mergeMapping(d, evalExpr(e.vals[i], env)); continue; }
+    const k = evalExpr(kn, env);
+    dictSet(d, k, evalExpr(e.vals[i], env));
+  }
+  return d;
+}
+// d.update(m) for a dict or any object with keys() and __getitem__.
+function mergeMapping(d, m) {
+  if (m instanceof PyDict && !(m.cls && userLookup(m.cls, 'keys'))) { for (const e of m.m.values()) dictSet(d, e[0], e[1]); return; }
+  if (m instanceof PyDict || userish(m)) {
+    const ks = toArray(callMethod(m, 'keys', [], null));
+    for (const k of ks) dictSet(d, k, getItem(m, k));
+    return;
+  }
+  throw err('TypeError', `'${typeName(m)}' object is not a mapping`);
 }
 function evalFStr(parts, env) {
   let s = '';
   for (const p of parts) {
     if (typeof p === 'string') { s += p; continue; }
     let v = evalExpr(p.e, env);
-    if (p.conv === 'r') v = pyRepr(v); else if (p.conv === 's') v = pyStr(v);
+    if (p.conv === 'r') v = pyRepr(v); else if (p.conv === 's') v = pyStr(v); else if (p.conv === 'a') v = asciiRepr(v);
     s += formatValue(v, typeof p.spec === 'string' ? p.spec : evalFStr(p.spec, env));
   }
   return s;
 }
-function compLoop(e, gi, env, out) {
-  if (gi === e.gens.length) { out.push(evalExpr(e.elt, env)); return; }
-  const g = e.gens[gi];
-  const next = getIter(evalExpr(g.iter, env));
+const asciiRepr = v => (typeof v === 'string' ? strRepr(v, true) : pyRepr(v).replace(/[^\x00-\x7e]/gu, ch => escapeChar(ch, true)));
+function evalArgs(e, env) {
+  const a = e.args, out = [];
+  if (e.simple) { for (let i = 0; i < a.length; i++) out.push(evalExpr(a[i].e, env)); return out; }
+  for (const x of a) {
+    if (x.star) { for (const y of seqItems(evalExpr(x.e, env))) out.push(y); }
+    else out.push(evalExpr(x.e, env));
+  }
+  return out;
+}
+function evalKw(e, env) {
+  const ks = e.kwargs;
+  if (!ks.length) return null;
+  const kw = new NS();
+  for (const k of ks) {
+    if (k.name !== null) { kw[k.name] = evalExpr(k.e, env); continue; }
+    const m = evalExpr(k.e, env), d = new PyDict();
+    mergeMapping(d, m);
+    for (const [name, v] of d.m.values()) {
+      if (typeof name !== 'string') throw err('TypeError', 'keywords must be strings');
+      if (kw[name] !== undefined) throw err('TypeError', `got multiple values for keyword argument '${name}'`);
+      kw[name] = v;
+    }
+  }
+  return kw;
+}
+// obj.name(...) once obj is known; evalExpr has already tried a method of a user class.
+function attrCall(e, obj, env) {
+  const name = e.fn.name;
+  if (obj instanceof PyInstance) {
+    const ca = obj.cls.user ? classLookup(obj.cls, name) : undefined;
+    if (ca instanceof PyFunc && obj.d[name] === undefined && !obj.cls.ga) {
+      const args = evalArgs(e, env);
+      args.unshift(obj);
+      return callFunc(ca, args, evalKw(e, env));
+    }
+    if (ca instanceof PyBuiltin && ca.meth && obj.d[name] === undefined && !obj.cls.ga) {
+      const args = evalArgs(e, env);
+      args.unshift(obj);
+      return ca.fn(args, evalKw(e, env));
+    }
+  } else if (!(obj !== null && typeof obj === 'object' && obj.cls)) {
+    const tbl = methodsOf(obj), m = tbl !== null ? tbl[name] : undefined;
+    if (m !== undefined) return m(obj, evalArgs(e, env), evalKw(e, env) || EMPTY_KW);
+  }
+  const fn = getAttr(obj, name);
+  return callValue(fn, evalArgs(e, env), evalKw(e, env));
+}
+// obj.name(*args, **kw) from JavaScript.
+function callMethod(obj, name, args, kw) {
+  if (!(obj !== null && typeof obj === 'object' && obj.cls)) {
+    const tbl = methodsOf(obj), m = tbl !== null ? tbl[name] : undefined;
+    if (m !== undefined) return m(obj, args, kw || EMPTY_KW);
+  }
+  return callValue(getAttr(obj, name), args, kw);
+}
+function evalComp(e, env) {
+  const it0 = getIter(evalExpr(e.gens[0].iter, env));
+  const cenv = frame(new NS(), env.isClass ? env.parent : env, false, null);
+  if (e.kind === 'gen') return new PyGen(null, cenv, 'gen', () => genExpBody(e, cenv, it0), '<genexpr>');
+  const acc = e.kind === 'list' ? [] : e.kind === 'set' ? new PySet(false) : new PyDict();
+  compLoop(e, 0, cenv, it0, acc);
+  return acc;
+}
+function compLoop(e, gi, env, next, acc) {
+  const g = e.gens[gi], last = gi + 1 === e.gens.length, ifs = g.ifs;
   outer: for (let x = next(); x !== DONE; x = next()) {
     tick();
     assignTarget(g.target, x, env);
-    for (const c of g.ifs) if (!truthy(evalExpr(c, env))) continue outer;
-    compLoop(e, gi + 1, env, out);
+    for (let i = 0; i < ifs.length; i++) if (!truthy(evalExpr(ifs[i], env))) continue outer;
+    if (!last) compLoop(e, gi + 1, env, getIter(evalExpr(e.gens[gi + 1].iter, env)), acc);
+    else if (e.kind === 'list') acc.push(evalExpr(e.elt, env));
+    else if (e.kind === 'set') setAdd(acc, evalExpr(e.elt, env));
+    else { const k = evalExpr(e.elt, env); dictSet(acc, k, evalExpr(e.value, env)); }
   }
 }
-function unpack(v, n) {
-  let arr;
-  if (Array.isArray(v)) arr = v;
-  else if (v instanceof PyTuple) arr = v.items;
-  else if (isNumber(v) || v === null) throw err('TypeError', `cannot unpack non-iterable ${typeName(v)} object`);
-  else arr = toArray(v);
-  if (arr.length > n) throw err('ValueError', `too many values to unpack (expected ${n}, got ${arr.length})`);
-  if (arr.length < n) throw err('ValueError', `not enough values to unpack (expected ${n}, got ${arr.length})`);
-  return arr;
+
+// ---------- assignment ----------
+function unpackItems(v, n) {
+  if (v !== null && typeof v === 'object' && !v.cls) {
+    if (Array.isArray(v)) return v;
+    if (v instanceof PyTuple) return v.items;
+  }
+  if (isNumber(v) || v === null || v === undefined) throw err('TypeError', `cannot unpack non-iterable ${typeName(v)} object`);
+  if (n < 0) return toArray(v);
+  const next = getIter(v), out = [];
+  for (let x = next(); x !== DONE; x = next()) {
+    out.push(x);
+    if (out.length > n) throw err('ValueError', `too many values to unpack (expected ${n})`);
+  }
+  return out;
+}
+function unpackTo(items, v, env) {
+  let star = -1;
+  for (let i = 0; i < items.length; i++) if (items[i].k === 'Starred') { star = i; break; }
+  const n = items.length;
+  if (star < 0) {
+    const arr = unpackItems(v, n);
+    if (arr.length !== n) {
+      if (arr.length > n) throw err('ValueError', `too many values to unpack (expected ${n}, got ${arr.length})`);
+      throw err('ValueError', `not enough values to unpack (expected ${n}, got ${arr.length})`);
+    }
+    for (let i = 0; i < n; i++) assignTarget(items[i], arr[i], env);
+    return;
+  }
+  const arr = unpackItems(v, -1), after = n - star - 1;
+  if (arr.length < n - 1) throw err('ValueError', `not enough values to unpack (expected at least ${n - 1}, got ${arr.length})`);
+  for (let i = 0; i < star; i++) assignTarget(items[i], arr[i], env);
+  assignTarget(items[star].e, arr.slice(star, arr.length - after), env);
+  for (let i = 0; i < after; i++) assignTarget(items[star + 1 + i], arr[arr.length - after + i], env);
 }
 function assignTarget(t, v, env) {
   switch (t.k) {
-    case 'Name': setVar(env, t.id, v); return;
-    case 'Tuple': case 'List': {
-      const vals = unpack(v, t.items.length);
-      for (let i = 0; i < t.items.length; i++) assignTarget(t.items[i], vals[i], env);
-      return;
-    }
+    case 'Name': storeName(t, v, env); return;
+    case 'Tuple': case 'List': unpackTo(t.items, v, env); return;
     case 'Index': {
-      const obj = evalExpr(t.obj, env);
-      if (t.idx.k === 'Slice') throw err('TypeError', 'slice assignment is not available in this game');
-      setItem(obj, evalExpr(t.idx, env), v);
+      const obj = evalExpr(t.obj, env), ix = t.idx;
+      if (ix.k === 'Slice') setSlice(obj, evalOpt(ix.lo, env), evalOpt(ix.hi, env), evalOpt(ix.step, env), v);
+      else setItem(obj, evalExpr(ix, env), v);
       return;
     }
-    case 'Attr': throw err('AttributeError', `can't set attribute '${t.name}'`);
+    case 'Attr': setAttr(evalExpr(t.obj, env), t.name, v); return;
   }
   throw err('SyntaxError', 'cannot assign here', t.line);
 }
+function delTarget(t, env) {
+  switch (t.k) {
+    case 'Name': deleteName(t, env); return;
+    case 'Tuple': case 'List': for (const x of t.items) delTarget(x, env); return;
+    case 'Index': {
+      const obj = evalExpr(t.obj, env), ix = t.idx;
+      if (ix.k === 'Slice') delItem(obj, new PySlice(evalOpt(ix.lo, env), evalOpt(ix.hi, env), evalOpt(ix.step, env)));
+      else delItem(obj, evalExpr(ix, env));
+      return;
+    }
+    case 'Attr': delAttr(evalExpr(t.obj, env), t.name); return;
+  }
+  throw err('SyntaxError', 'cannot delete this', t.line);
+}
+const INPLACE = { '+': '__iadd__', '-': '__isub__', '*': '__imul__', '/': '__itruediv__', '//': '__ifloordiv__', '%': '__imod__', '**': '__ipow__', '@': '__imatmul__', '&': '__iand__', '|': '__ior__', '^': '__ixor__', '<<': '__ilshift__', '>>': '__irshift__' };
 function augOp(op, cur, v) {
-  if (op === '+' && Array.isArray(cur)) { for (const x of toArray(v)) cur.push(x); return cur; }
+  if (cur !== null && typeof cur === 'object') {
+    if (cur.cls) {
+      const f = userLookup(cur.cls, INPLACE[op]);
+      if (f !== undefined) { const r = callDunder(f, cur, [v]); if (r !== NOTIMPL) return r; }
+    }
+    if (Array.isArray(cur)) {
+      if (op === '+') { const add = seqItems(v); for (let i = 0, n = add.length; i < n; i++) cur.push(add[i]); return cur; }
+      if (op === '*' && isIntLike(v)) { const r = repeatSeq(cur, toBig(v)); cur.length = 0; for (const x of r) cur.push(x); return cur; }
+    } else if (cur instanceof PySet && !cur.frozen && (v instanceof PySet)) {
+      switch (op) {
+        case '|': setMerge(cur, v); return cur;
+        case '&': { const r = setIntersect(cur, v, false); cur.m = r.m; cur.t = r.t; cur.mask = r.mask; cur.fill = r.fill; return cur; }
+        case '-': setDiffUpdate(cur, v); return cur;
+        case '^': setSymDiffUpdate(cur, v); return cur;
+      }
+    } else if (cur instanceof PyDict && op === '|') { mergeMapping(cur, v); return cur; }
+    else if (cur instanceof PyBytes && cur.mut && op === '+') { for (const b of bytesOf(v)) cur.a.push(b); return cur; }
+  }
   return binop(op, cur, v);
 }
+function execAug(s, env) {
+  const t = s.target;
+  if (t.k === 'Name') { const cur = loadName(t, env); storeName(t, augOp(s.op, cur, evalExpr(s.value, env)), env); return; }
+  if (t.k === 'Attr') { const obj = evalExpr(t.obj, env), cur = getAttr(obj, t.name); setAttr(obj, t.name, augOp(s.op, cur, evalExpr(s.value, env))); return; }
+  if (t.k === 'Index') {
+    const obj = evalExpr(t.obj, env), ix = t.idx;
+    if (ix.k === 'Slice') {
+      const lo = evalOpt(ix.lo, env), hi = evalOpt(ix.hi, env), st = evalOpt(ix.step, env);
+      setSlice(obj, lo, hi, st, augOp(s.op, getSlice(obj, lo, hi, st), evalExpr(s.value, env)));
+      return;
+    }
+    const key = evalExpr(ix, env);
+    setItem(obj, key, augOp(s.op, getItem(obj, key), evalExpr(s.value, env)));
+    return;
+  }
+  throw err('SyntaxError', "'+=' and the like need a variable, an item or an attribute on the left", s.line);
+}
 
+// ---------- statements ----------
 function execBlock(body, env) {
   for (let i = 0; i < body.length; i++) {
     const r = execStmt(body[i], env);
@@ -169,274 +573,1677 @@ function execBlock(body, env) {
 function execStmt(s, env) {
   tick();
   CTX.line = s.line;
+  let a, b, i, r;
   switch (s.k) {
     case 'Expr': evalExpr(s.e, env); return 0;
-    case 'Assign': { const v = evalExpr(s.value, env); for (const t of s.targets) assignTarget(t, v, env); return 0; }
-    case 'AugAssign': {
-      const t = s.target;
-      if (t.k === 'Name') { const cur = lookup(t.id, env, s.line); setVar(env, t.id, augOp(s.op, cur, evalExpr(s.value, env))); }
-      else if (t.k === 'Index' && t.idx.k !== 'Slice') {
-        const obj = evalExpr(t.obj, env), key = evalExpr(t.idx, env);
-        setItem(obj, key, augOp(s.op, getItem(obj, key), evalExpr(s.value, env)));
-      } else throw err('SyntaxError', "can't use this kind of assignment here", s.line);
+    case 'Assign':
+      a = evalExpr(s.value, env); b = s.targets;
+      for (i = 0; i < b.length; i++) assignTarget(b[i], a, env);
       return 0;
-    }
-    case 'If': return truthy(evalExpr(s.test, env)) ? execBlock(s.body, env) : execBlock(s.orelse, env);
-    case 'While':
-      while (truthy(evalExpr(s.test, env))) {
-        const r = execBlock(s.body, env);
-        if (r === BRK) return 0;
-        if (r === RET) return RET;
-        CTX.line = s.line;
-      }
-      return execBlock(s.orelse, env);
-    case 'For': {
-      const next = getIter(evalExpr(s.iter, env));
-      for (let x = next(); x !== DONE; x = next()) {
-        assignTarget(s.target, x, env);
-        const r = execBlock(s.body, env);
+    case 'If':
+      b = truthy(evalExpr(s.test, env)) ? s.body : s.orelse;
+      for (i = 0; i < b.length; i++) if ((r = execStmt(b[i], env)) !== 0) return r;
+      return 0;
+    case 'Return': env.ret = s.value ? evalExpr(s.value, env) : null; return RET;
+    case 'For':
+      a = getIter(evalExpr(s.iter, env)); b = s.body;
+      for (let x = a(); x !== DONE; x = a()) {
+        if (s.target.k === 'Name') storeName(s.target, x, env); else assignTarget(s.target, x, env);
+        r = 0;
+        for (i = 0; i < b.length; i++) if ((r = execStmt(b[i], env)) !== 0) break;
         if (r === BRK) return 0;
         if (r === RET) return RET;
         tick();
       }
-      return execBlock(s.orelse, env);
-    }
+      return s.orelse.length ? execBlock(s.orelse, env) : 0;
+    case 'While':
+      b = s.body;
+      while (truthy(evalExpr(s.test, env))) {
+        r = 0;
+        for (i = 0; i < b.length; i++) if ((r = execStmt(b[i], env)) !== 0) break;
+        if (r === BRK) return 0;
+        if (r === RET) return RET;
+        CTX.line = s.line;
+      }
+      return s.orelse.length ? execBlock(s.orelse, env) : 0;
+    case 'AugAssign': execAug(s, env); return 0;
     case 'Break': return BRK;
     case 'Continue': return CNT;
-    case 'Pass': return 0;
-    case 'Return': env.ret = s.value ? evalExpr(s.value, env) : null; return RET;
-    case 'Def': setVar(env, s.name, makeFunc(s.name, s.params, s.body, env)); return 0;
-    case 'Global': if (env.globalsDecl) for (const nm of s.names) env.globalsDecl.add(nm); return 0;
-    case 'Import': for (const { name, as } of s.names) setVar(env, as || name, getModule(name)); return 0;
-    case 'ImportFrom': {
-      const m = getModule(s.mod);
-      for (const { name, as } of s.names) {
-        if (name === '*') { for (const key in m.attrs) setVar(env, key, m.attrs[key]); continue; }
-        if (!(name in m.attrs)) throw err('ImportError', `cannot import name '${name}' from '${s.mod}'`);
-        setVar(env, as || name, m.attrs[name]);
+    case 'Pass': case 'Global': case 'Nonlocal': return 0;
+  }
+  return execRare(s, env);
+}
+function execRare(s, env) {
+  switch (s.k) {
+    case 'AnnAssign':
+      if (s.value) assignTarget(s.target, evalExpr(s.value, env), env);
+      else if (s.target.k !== 'Name') evalExpr(s.target.obj, env);
+      if (env.isClass && s.target.k === 'Name') (env.ann || (env.ann = [])).push({ name: s.target.id, node: s.ann, has: !!s.value });
+      return 0;
+    case 'Def': {
+      const decs = s.decorators.map(d => evalExpr(d, env));
+      let f = makeFunc(s, env, s.name);
+      if (s.tparams) { const te = typeParamEnv(s.tparams, f.parent, s.line); f.parent = te; f.annEnv = te; f.tparams = te.tparams; }
+      for (let i = decs.length - 1; i >= 0; i--) f = callValue(decs[i], [f], null);
+      storeName(s.target, f, env);
+      return 0;
+    }
+    case 'Class': execClass(s, env); return 0;
+    case 'Try': return execTry(s, env);
+    case 'Raise': throw raiseError(s, env);
+    case 'Del': for (const t of s.targets) delTarget(t, env); return 0;
+    case 'Assert':
+      if (!truthy(evalExpr(s.test, env))) {
+        if (!s.msg) throw err('AssertionError', '', s.line);
+        const m = evalExpr(s.msg, env), e = err('AssertionError', pyStr(m), s.line);
+        e.args = [m];
+        throw e;
       }
+      return 0;
+    case 'With': return withItems(s, 0, env);
+    case 'Match': return execMatch(s, env);
+    case 'Import':
+      for (const a of s.names) {
+        const m = importModule(a.name, s.line);
+        storeName(a.target, a.as ? m : importModule(a.name.split('.')[0], s.line), env);
+      }
+      return 0;
+    case 'ImportFrom': {
+      if (s.level) throw err('ImportError', 'attempted relative import with no known parent package', s.line);
+      const m = importModule(s.mod, s.line);
+      for (const a of s.names) {
+        if (a.name === '*') {
+          const all = m.attrs.__all__;
+          const names = all !== undefined ? toArray(all) : Object.keys(m.attrs).filter(k => !k.startsWith('_'));
+          for (const k of names) CTX.globals[k] = m.attrs[k];
+          continue;
+        }
+        let v = m.attrs[a.name];
+        if (v === undefined) {
+          try { v = importModule(s.mod + '.' + a.name, s.line); }
+          catch (x) { throw err('ImportError', `cannot import name '${a.name}' from '${s.mod}'`, s.line); }
+        }
+        storeName(a.target, v, env);
+      }
+      return 0;
+    }
+    case 'TypeAlias': {
+      const outer = env.isClass ? env.parent : env, te = s.tparams ? typeParamEnv(s.tparams, outer, s.line) : null;
+      storeName(s.target, makeTypeAlias(s.name, () => evalExpr(s.value, frame(new NS(), te || outer, false, null)), te ? te.tparams : new PyTuple([])), env);
       return 0;
     }
   }
   throw err('SyntaxError', 'unsupported statement', s.line);
 }
 
-function makeFunc(name, params, body, env) {
-  const defaults = params.map(p => (p.def ? evalExpr(p.def, env) : undefined));
-  return new PyFunc(name, params.map(p => p.name), defaults, body, env.isFunc ? env.vars : null);
+// ---------- exceptions ----------
+// Errors raised inside the interpreter are PyErrors that know only their type name; the exception object
+// that Python code sees (except E as e) is made when it is needed.
+function excClassOf(pe) { return pe.exc ? pe.exc.cls : (T[pe.pyType] instanceof PyClass && T[pe.pyType].layout === 'exc' ? T[pe.pyType] : T.Exception); }
+function excMatches(pe, cls) { return isSubclass(excClassOf(pe), cls); }
+const isStopIteration = pe => excMatches(pe, T.StopIteration);
+function newExc(cls, args) {
+  const e = new PyInstance(cls);
+  e.args = new PyTuple(args); e.cause = null; e.context = null; e.notes = null;
+  return e;
 }
-const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
-function callFunc(f, args, kw) {
-  const n = f.params.length;
-  if (args.length > n) throw err('TypeError', `${f.name}() takes ${n} positional argument${n === 1 ? '' : 's'} but ${args.length} ${args.length === 1 ? 'was' : 'were'} given`);
-  const vars = Object.create(f.closure || null);
-  for (let i = 0; i < args.length; i++) vars[f.params[i]] = args[i];
-  if (kw) for (const k in kw) {
-    if (!f.params.includes(k)) throw err('TypeError', `${f.name}() got an unexpected keyword argument '${k}'`);
-    if (own(vars, k)) throw err('TypeError', `${f.name}() got multiple values for argument '${k}'`);
-    vars[k] = kw[k];
+function excOf(pe) {
+  if (!pe.exc) pe.exc = newExc(excClassOf(pe), pe.args ? pe.args : pe.message ? [pe.message] : []);
+  return pe.exc;
+}
+function pyErrOf(exc, line) {
+  const pe = new PyError(exc.cls.name, '', line);
+  pe.exc = exc;
+  return pe;
+}
+function excMessage(pe) {
+  if (!pe.exc) return pe.message;
+  try { return pyStr(pe.exc); } catch (x) { return '<exception str() failed>'; }
+}
+// Turns what a JavaScript catch got into a Python exception, or null when Python code must not catch it
+// (time and output limits, and bugs in the interpreter itself).
+function catchable(x) {
+  if (x instanceof PyError) return x;
+  // A full JavaScript stack is Python's RecursionError. No regular expressions here: the stack may still be
+  // nearly full, and compiling one can fail with a SyntaxError of its own (which this check also catches).
+  if (x instanceof Error && !(x instanceof TimeLimit) && !(x instanceof OutputLimit)) {
+    const m = typeof x.message === 'string' ? x.message : '';
+    if (m.indexOf('call stack') >= 0 || m.indexOf('too much recursion') >= 0) { const pe = err('RecursionError', 'maximum recursion depth exceeded'); pe.line = CTX.line; return pe; }
+    if (x instanceof RangeError) { const pe = err('MemoryError', 'a value got too big'); pe.line = CTX.line; return pe; }
   }
-  const missing = [];
-  for (let i = 0; i < n; i++) {
-    const p = f.params[i];
-    if (!own(vars, p)) { if (f.defaults[i] !== undefined) vars[p] = f.defaults[i]; else missing.push(`'${p}'`); }
+  return null;
+}
+function raiseError(s, env) {
+  if (!s.exc) {
+    const cur = CTX.excStack[CTX.excStack.length - 1];
+    if (!cur) return err('RuntimeError', 'No active exception to reraise', s.line);
+    return cur;
   }
-  if (missing.length) throw err('TypeError', `${f.name}() missing ${missing.length} required positional argument${missing.length > 1 ? 's' : ''}: ${missing.join(' and ')}`);
-  if (++CTX.depth > 200) { CTX.depth--; throw err('RecursionError', 'maximum recursion depth exceeded'); }
-  const env = { vars, globalsDecl: new Set(), isFunc: true, ret: null };
-  const savedLine = CTX.line;
+  let v = evalExpr(s.exc, env);
+  if (v instanceof PyClass) {
+    if (!isSubclass(v, T.BaseException)) return err('TypeError', 'exceptions must derive from BaseException', s.line);
+    v = callValue(v, [], null);
+  }
+  if (!(v instanceof PyInstance && isSubclass(v.cls, T.BaseException))) return err('TypeError', 'exceptions must derive from BaseException', s.line);
+  if (s.cause) {
+    let c = evalExpr(s.cause, env);
+    if (c instanceof PyClass) c = callValue(c, [], null);
+    v.cause = c;
+  }
+  const cur = CTX.excStack[CTX.excStack.length - 1];
+  if (cur && cur.exc !== v && !v.context) v.context = excOf(cur);
+  return pyErrOf(v, s.line);
+}
+function handlerMatches(h, pe, env) {
+  if (!h.type) return true;
+  const t = evalExpr(h.type, env);
+  const types = t instanceof PyTuple ? t.items : [t];
+  const cls = excClassOf(pe);
+  for (const c of types) {
+    if (!(c instanceof PyClass) || !isSubclass(c, T.BaseException)) throw err('TypeError', 'catching classes that do not inherit from BaseException is not allowed', h.line);
+    if (isSubclass(cls, c)) return true;
+  }
+  return false;
+}
+function runHandler(h, pe, env) {
+  if (h.target) storeName(h.target, excOf(pe), env);
+  CTX.excStack.push(pe);
+  try { return execBlock(h.body, env); }
+  finally {
+    CTX.excStack.pop();
+    if (h.target) { const vars = h.target.sc === SC_G ? CTX.globals : h.target.sc === SC_F ? frameUp(env, h.target.up).vars : env.vars; delete vars[h.target.id]; }
+  }
+}
+// except*: each clause takes the part of an exception group that matches it; the rest goes on.
+function makeGroup(cls, msg, items) {
+  if (cls === T.BaseExceptionGroup && items.every(e => isSubclass(e.cls, T.Exception))) cls = T.ExceptionGroup;
+  const g = newExc(cls, [msg, items]);
+  g.d.message = msg; g.d.exceptions = new PyTuple(items);
+  return g;
+}
+function splitGroup(exc, types) {
+  const hit = e => types.some(c => isSubclass(e.cls, c));
+  if (hit(exc)) return [exc, null];
+  if (!isSubclass(exc.cls, T.BaseExceptionGroup)) return [null, exc];
+  const ms = [], rs = [];
+  for (const sub of exc.d.exceptions.items) { const [m, r] = splitGroup(sub, types); if (m) ms.push(m); if (r) rs.push(r); }
+  const part = items => { const g = makeGroup(exc.cls, exc.d.message, items); g.cause = exc.cause; g.context = exc.context; return g; };
+  return [ms.length ? (rs.length ? part(ms) : exc) : null, rs.length ? (ms.length ? part(rs) : exc) : null];
+}
+function runStarHandlers(s, pe, env) {
+  const exc = excOf(pe), naked = !isSubclass(exc.cls, T.BaseExceptionGroup);
+  let rest = naked ? makeGroup(T.BaseExceptionGroup, '', [exc]) : exc;
+  const raised = [];
+  for (const h of s.handlers) {
+    if (!rest) break;
+    const t = evalExpr(h.type, env), types = t instanceof PyTuple ? t.items : [t];
+    for (const c of types) {
+      if (!(c instanceof PyClass) || !isSubclass(c, T.BaseException)) throw err('TypeError', 'catching classes that do not inherit from BaseException is not allowed', h.line);
+      if (isSubclass(c, T.BaseExceptionGroup)) throw err('TypeError', 'catching ExceptionGroup with except* is not allowed. Use except instead.', h.line);
+    }
+    const [m, r] = splitGroup(rest, types);
+    if (!m) continue;
+    rest = r;
+    const mpe = pyErrOf(m, pe.line);
+    try { runHandler(h, mpe, env); }
+    catch (x) { const p2 = catchable(x); if (!p2) throw x; const e2 = excOf(p2); if (e2 !== m) raised.push(e2); else rest = rest ? makeGroup(exc.cls, exc.d ? exc.d.message : '', [m, ...rest.d.exceptions.items]) : m; }
+  }
+  if (raised.length) throw pyErrOf(makeGroup(T.BaseExceptionGroup, '', rest ? [...raised, rest] : raised), pe.line);
+  if (rest) throw naked && rest.d.exceptions.items.length === 1 && rest.d.exceptions.items[0] === exc ? pe : pyErrOf(rest, pe.line);
+  return 0;
+}
+function execTry(s, env) {
+  let r = 0, fatal = false;
   try {
-    return execBlock(f.body, env) === RET ? env.ret : null;
+    let pe = null;
+    try { r = execBlock(s.body, env); }
+    catch (x) { pe = catchable(x); if (!pe) { fatal = true; throw x; } }
+    if (pe && s.handlers.length && s.handlers[0].star) r = runStarHandlers(s, pe, env);
+    else if (pe) {
+      let h = null;
+      for (const cand of s.handlers) if (handlerMatches(cand, pe, env)) { h = cand; break; }
+      if (!h) throw pe;
+      r = runHandler(h, pe, env);
+    } else if (r === 0 && s.orelse.length) r = execBlock(s.orelse, env);
   } catch (x) {
-    if (x instanceof PyError && !x.line) x.line = CTX.line;
+    if (!catchable(x)) fatal = true;
     throw x;
-  } finally { CTX.depth--; CTX.line = savedLine; }
+  } finally {
+    if (s.finalbody.length && !fatal) {
+      const fr = execBlock(s.finalbody, env);
+      if (fr !== 0) return fr; // a return/break/continue in 'finally' wins
+    }
+  }
+  return r;
 }
-function callValue(fn, args, kw) {
-  if (fn instanceof PyBuiltin || fn instanceof PyBound) return fn.fn(args, kw);
-  if (fn instanceof PyFunc) return callFunc(fn, args, kw);
-  throw err('TypeError', `'${typeName(fn)}' object is not callable`);
+function lookupSpecial(obj, name) {
+  if (obj !== null && typeof obj === 'object' && obj.cls) return classLookup(obj.cls, name);
+  return undefined;
+}
+function withItems(s, i, env) {
+  if (i === s.items.length) return execBlock(s.body, env);
+  const item = s.items[i], mgr = evalExpr(item.ctx, env);
+  const enter = lookupSpecial(mgr, '__enter__'), exit = lookupSpecial(mgr, '__exit__');
+  if (enter === undefined || exit === undefined) throw err('TypeError', `'${typeName(mgr)}' object does not support the context manager protocol`, s.line);
+  const val = callDunder(enter, mgr, []);
+  if (item.target) assignTarget(item.target, val, env);
+  let r;
+  try { r = withItems(s, i + 1, env); }
+  catch (x) {
+    const pe = catchable(x);
+    if (!pe) throw x;
+    const exc = excOf(pe);
+    CTX.excStack.push(pe);
+    let suppress;
+    try { suppress = truthy(callDunder(exit, mgr, [exc.cls, exc, null])); } finally { CTX.excStack.pop(); }
+    if (suppress) return 0;
+    throw pe;
+  }
+  callDunder(exit, mgr, [null, null, null]);
+  return r;
 }
 
-// ---------- items, slices, attributes ----------
-function seqOf(obj) { return Array.isArray(obj) ? obj : obj instanceof PyTuple ? obj.items : null; }
-function normIndex(key, len, what) {
-  if (!isIntLike(key)) throw err('TypeError', `${what} indices must be integers or slices, not ${typeName(key)}`);
-  let i = toBig(key);
-  if (i < 0n) i += BigInt(len);
-  if (i < 0n || i >= BigInt(len)) throw err('IndexError', `${what} index out of range`);
-  return Number(i);
-}
-function getItem(obj, key) {
-  const seq = seqOf(obj);
-  if (seq) return seq[normIndex(key, seq.length, typeName(obj))];
-  if (typeof obj === 'string') return obj[normIndex(key, obj.length, 'string')];
-  if (obj instanceof PyDict) {
-    const e = obj.m.get(hashKey(key));
-    if (!e) throw err('KeyError', pyRepr(key));
-    return e[1];
+// ---------- match / case ----------
+function execMatch(s, env) {
+  const v = evalExpr(s.subject, env);
+  for (const c of s.cases) {
+    if (matchPattern(c.pattern, v, env) && (!c.guard || truthy(evalExpr(c.guard, env)))) return execBlock(c.body, env);
   }
-  if (obj instanceof PyRange) { const i = normIndex(key, Number(obj.length), 'range object'); return obj.start + obj.step * BigInt(i); }
+  return 0;
+}
+const SELF_MATCH = new Set(['bool', 'bytearray', 'bytes', 'dict', 'float', 'frozenset', 'int', 'list', 'set', 'str', 'tuple']);
+function matchSeqItems(v) {
+  if (typeof v === 'string' || v instanceof PyBytes || v instanceof PyDict) return null;
+  if (Array.isArray(v)) return v;
+  if (v instanceof PyTuple) return v.items;
+  if (v instanceof PyRange) return toArray(v);
+  if (v instanceof PyInstance && v.cls.seqMatch) return toArray(v);
+  return null;
+}
+function matchPattern(p, v, env) {
+  switch (p.p) {
+    case 'wild': return true;
+    case 'capture': storeName(p.target, v, env); return true;
+    case 'lit': return pyEq(v, evalExpr(p.e, env));
+    case 'single': return v === p.v;
+    case 'value': return pyEq(v, evalExpr(p.e, env));
+    case 'as': if (!matchPattern(p.pat, v, env)) return false; storeName(p.target, v, env); return true;
+    case 'or': for (const a of p.alts) if (matchPattern(a, v, env)) return true; return false;
+    case 'seq': {
+      const items = matchSeqItems(v);
+      if (!items) return false;
+      const star = p.items.findIndex(x => x.p === 'star'), n = p.items.length;
+      if (star < 0) {
+        if (items.length !== n) return false;
+        for (let i = 0; i < n; i++) if (!matchPattern(p.items[i], items[i], env)) return false;
+        return true;
+      }
+      if (items.length < n - 1) return false;
+      const after = n - star - 1;
+      for (let i = 0; i < star; i++) if (!matchPattern(p.items[i], items[i], env)) return false;
+      for (let i = 0; i < after; i++) if (!matchPattern(p.items[star + 1 + i], items[items.length - after + i], env)) return false;
+      if (p.items[star].target) storeName(p.items[star].target, items.slice(star, items.length - after), env);
+      return true;
+    }
+    case 'map': {
+      if (!(v instanceof PyDict)) return false;
+      const used = [];
+      for (let i = 0; i < p.keys.length; i++) {
+        const k = evalExpr(p.keys[i], env);
+        let x = dictGet(v, k);
+        if (x === undefined && v.cls) { try { x = getItem(v, k); } catch (e) { x = undefined; } }
+        if (x === undefined || !matchPattern(p.pats[i], x, env)) return false;
+        used.push(k);
+      }
+      if (p.target) {
+        const rest = dictCopy(v);
+        for (const k of used) dictDel(rest, k);
+        storeName(p.target, rest, env);
+      }
+      return true;
+    }
+    case 'class': {
+      const cls = evalExpr(p.cls, env);
+      if (!(cls instanceof PyClass)) throw err('TypeError', 'called match pattern must be a class');
+      if (!isSubclass(typeOf(v), cls)) return false;
+      if (p.args.length) {
+        if (!cls.user && SELF_MATCH.has(cls.name) && !userLookup(typeOf(v), '__match_args__')) {
+          if (p.args.length > 1) throw err('TypeError', `${cls.name}() accepts 1 positional sub-pattern (${p.args.length} given)`);
+          if (!matchPattern(p.args[0], v, env)) return false;
+        } else {
+          const ma = classLookup(cls, '__match_args__');
+          const names = ma === undefined ? [] : seqItems(ma);
+          if (p.args.length > names.length) throw err('TypeError', `${cls.name}() accepts ${names.length} positional sub-pattern${names.length === 1 ? '' : 's'} (${p.args.length} given)`);
+          for (let i = 0; i < p.args.length; i++) {
+            let x;
+            try { x = getAttr(v, names[i]); } catch (e) { if (e instanceof PyError && excMatches(e, T.AttributeError)) return false; throw e; }
+            if (!matchPattern(p.args[i], x, env)) return false;
+          }
+        }
+      }
+      for (const { name, pat } of p.kwargs) {
+        let x;
+        try { x = getAttr(v, name); } catch (e) { if (e instanceof PyError && excMatches(e, T.AttributeError)) return false; throw e; }
+        if (!matchPattern(pat, x, env)) return false;
+      }
+      return true;
+    }
+  }
+  return false;
+}
+
+// ---------- functions ----------
+function makeFunc(node, env, name) {
+  const P = node.params, defaults = [];
+  let kwd = null;
+  for (const a of P.args) if (a.def) defaults.push(evalExpr(a.def, env));
+  for (const a of P.kwonly) if (a.def) (kwd || (kwd = new NS()))[a.name] = evalExpr(a.def, env);
+  const parent = env.isClass ? env.parent : env;
+  const f = new PyFunc(name, P, defaults, kwd, node.k === 'Lambda' ? node.lbody : node.body, parent, node);
+  f.g = CTX.globals;
+  if (env.isClass) { f.qualname = (env.vars.__qualname__ || '') + '.' + name; f.ce = env; }
+  else if (env.f) f.qualname = env.f.qualname + '.<locals>.' + name;
+  f.doc = node.doc === undefined ? null : node.doc;
+  if (P.ann) { f.annP = P.ann; f.annEnv = env; } // worked out when first asked for, as in Python 3.14
+  return f;
+}
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+function nameList(ns) {
+  const q = ns.map(n => `'${n}'`);
+  return q.length === 1 ? q[0] : q.length === 2 ? q.join(' and ') : q.slice(0, -1).join(', ') + ', and ' + q[q.length - 1];
+}
+function bindArgs(f, args, kw, vars) {
+  const P = f.P, ps = P.args, n = ps.length, fname = f.qualname + '()';
+  const np = Math.min(args.length, n);
+  for (let i = 0; i < np; i++) vars[ps[i].name] = args[i];
+  if (args.length > n) {
+    if (P.vararg === null) {
+      const nd = f.defaults.length, given = args.length;
+      const takes = nd ? `from ${n - nd} to ${n}` : String(n);
+      throw err('TypeError', `${fname} takes ${takes} positional argument${n === 1 && !nd ? '' : 's'} but ${given} ${given === 1 ? 'was' : 'were'} given`);
+    }
+    vars[P.vararg] = new PyTuple(args.slice(n));
+  } else if (P.vararg !== null) vars[P.vararg] = new PyTuple([]);
+  let kwd = P.kwarg !== null ? new PyDict() : null;
+  if (kw !== null) {
+    for (const k in kw) {
+      let i = -1;
+      for (let j = 0; j < n; j++) if (ps[j].name === k) { i = j; break; }
+      if (i >= P.posonly) {
+        if (i < np) throw err('TypeError', `${fname} got multiple values for argument '${k}'`);
+        vars[k] = kw[k]; continue;
+      }
+      if (P.kwonly.some(q => q.name === k)) { vars[k] = kw[k]; continue; }
+      if (kwd !== null) { dictSet(kwd, k, kw[k]); continue; }
+      if (i >= 0) throw err('TypeError', `${fname} got some positional-only arguments passed as keyword arguments: '${ps.slice(0, P.posonly).map(q => q.name).filter(q => q in kw).join(', ')}'`);
+      throw err('TypeError', `${fname} got an unexpected keyword argument '${k}'`);
+    }
+  }
+  const firstDef = n - f.defaults.length;
+  let missing = null;
+  for (let i = np; i < n; i++) {
+    const p = ps[i].name;
+    if (vars[p] === undefined) {
+      if (i >= firstDef) vars[p] = f.defaults[i - firstDef];
+      else (missing || (missing = [])).push(p);
+    }
+  }
+  if (missing) throw err('TypeError', `${fname} missing ${plural(missing.length, 'required positional argument')}: ${nameList(missing)}`);
+  for (const q of P.kwonly) {
+    if (vars[q.name] === undefined) {
+      const dv = f.kwdefaults !== null ? f.kwdefaults[q.name] : undefined;
+      if (dv !== undefined) vars[q.name] = dv;
+      else (missing || (missing = [])).push(q.name);
+    }
+  }
+  if (missing) throw err('TypeError', `${fname} missing ${plural(missing.length, 'required keyword-only argument')}: ${nameList(missing)}`);
+  if (kwd !== null) vars[P.kwarg] = kwd;
+}
+function argVars(f, args, kw) {
+  const P = f.P, vars = new NS();
+  if (P.simple && kw === null && args.length === P.args.length) {
+    const ps = P.args;
+    for (let i = 0; i < ps.length; i++) vars[ps[i].name] = args[i];
+  } else bindArgs(f, args, kw, vars);
+  return vars;
+}
+function genCall(f, args, kw) {
+  const env = frame(argVars(f, args, kw), f.parent, false, f), node = f.node;
+  if (node.isAsync && node.agen === undefined) node.agen = !!node.isGen && hasYield(node);
+  return new PyGen(f, env, node.isAsync ? (node.agen ? 'agen' : 'coro') : 'gen', () => genFuncBody(f, env), f.name);
+}
+function callFunc(f, args, kw) {
+  if (f.node.isGen || f.node.isAsync) return genCall(f, args, kw);
+  const env = frame(argVars(f, args, kw), f.parent, false, f), body = f.body;
+  if (++CTX.depth >= CTX.recLimit) { CTX.depth--; throw err('RecursionError', 'maximum recursion depth exceeded'); }
+  const saved = CTX.frame, savedLine = CTX.line, savedG = CTX.globals;
+  CTX.frame = env;
+  CTX.globals = f.g;
+  try {
+    for (let i = 0, r; i < body.length; i++) if ((r = execStmt(body[i], env)) !== 0) return r === RET ? env.ret : null;
+    return null;
+  } catch (x) {
+    if (x instanceof RangeError) throw catchable(x);
+    if (x instanceof PyError && !x.line) x.line = CTX.line;
+    throw x;
+  } finally { CTX.depth--; CTX.frame = saved; CTX.line = savedLine; CTX.globals = savedG; }
+}
+function hasYield(node) { // an 'async def' with a 'yield' is an async generator
+  let found = false;
+  const walk = x => {
+    if (found || x === null || typeof x !== 'object') return;
+    if (Array.isArray(x)) { x.forEach(walk); return; }
+    if (x.k === 'Yield' || x.k === 'YieldFrom') { found = true; return; }
+    if (SCOPE_KINDS.has(x.k)) return;
+    for (const k in x) if (k !== 'line') walk(x[k]);
+  };
+  node.body.forEach(walk);
+  return found;
+}
+function callValue(fn, args, kw) {
+  if (fn instanceof PyFunc) return callFunc(fn, args, kw);
+  if (fn instanceof PyBuiltin || fn instanceof PyBound) return fn.fn(args, kw);
+  if (fn instanceof PyMethod) {
+    const f = fn.f, a = [fn.self];
+    for (let i = 0; i < args.length; i++) a.push(args[i]);
+    return f instanceof PyFunc ? callFunc(f, a, kw) : callValue(f, a, kw);
+  }
+  if (fn instanceof PyClass) return fn.fast !== null ? fn.fast(args, kw) : callClass(fn, args, kw);
+  if (fn instanceof PyGenericAlias) {
+    const r = callValue(fn.origin, args, kw);
+    if (r instanceof PyInstance && r.d) r.d.__orig_class__ = fn;
+    return r;
+  }
+  if (fn !== null && typeof fn === 'object') {
+    if (fn.cls) { const c = userLookup(fn.cls, '__call__'); if (c !== undefined) return callDunder(c, fn, args, kw); }
+    if (fn instanceof PyStaticMethod) return callValue(fn.f, args, kw);
+  }
+  throw err('TypeError', `'${typeName(fn)}' object is not callable`);
+}
+// Calls a method found in a class (a dunder, usually) on self.
+function callDunder(f, self, args, kw) {
+  if (f instanceof PyFunc) { const a = [self]; for (let i = 0; i < args.length; i++) a.push(args[i]); return callFunc(f, a, kw || null); }
+  if (f instanceof PyBuiltin) {
+    if (!f.meth) return f.fn(args, kw || null);
+    const a = [self]; for (let i = 0; i < args.length; i++) a.push(args[i]);
+    return f.fn(a, kw || null);
+  }
+  return callValue(descGet(f, self, typeOf(self)), args, kw || null);
+}
+
+// ---------- generators and coroutines ----------
+// A Python generator runs as a JavaScript generator. Only the statements and expressions that contain a
+// yield (marked .y by the parser) run step by step; everything else runs at full speed.
+class PyGen {
+  constructor(f, env, kind, start, name) { this.f = f; this.env = env; this.kind = kind; this.start = start; this.name = name; this.it = null; this.state = 0; this.ret = null; this.g = f ? f.g : CTX.globals; }
+  typ() { return this.kind === 'coro' ? T.coroutine : this.kind === 'agen' ? T.async_generator : T.generator; }
+}
+const GEN_NEW = 0, GEN_SUSPENDED = 1, GEN_RUNNING = 2, GEN_DONE = 3;
+// Resumes g (mode 0: send val, 1: throw val) until its next yield; returns the yielded value, or DONE.
+function genStep(g, mode, val) {
+  if (g.state === GEN_DONE) { if (mode === 1) throw val; return DONE; }
+  if (g.state === GEN_RUNNING) throw err('ValueError', `${g.kind === 'coro' ? 'coroutine' : 'generator'} already executing`);
+  if (g.it === null) {
+    if (mode === 0 && val !== null && val !== undefined) throw err('TypeError', "can't send non-None value to a just-started generator");
+    if (mode === 1) { g.state = GEN_DONE; throw val; }
+    g.it = g.start();
+  }
+  if (++CTX.depth >= CTX.recLimit) { CTX.depth--; throw err('RecursionError', 'maximum recursion depth exceeded'); }
+  g.state = GEN_RUNNING;
+  const saved = CTX.frame, savedLine = CTX.line, savedG = CTX.globals;
+  CTX.frame = g.env;
+  CTX.globals = g.g;
+  let r;
+  try {
+    r = mode === 1 ? g.it.throw(val) : g.it.next(val);
+  } catch (x) {
+    g.state = GEN_DONE;
+    if (x instanceof PyError && isStopIteration(x) && !(mode === 1 && x === val)) {
+      throw err('RuntimeError', `${g.kind === 'coro' ? 'coroutine' : 'generator'} raised StopIteration`);
+    }
+    if (x instanceof RangeError) throw catchable(x);
+    throw x;
+  } finally {
+    CTX.depth--; CTX.frame = saved; CTX.line = savedLine; CTX.globals = savedG;
+    if (g.state === GEN_RUNNING) g.state = GEN_SUSPENDED;
+  }
+  if (r.done) { g.state = GEN_DONE; g.ret = r.value; return DONE; }
+  return r.value;
+}
+const genNext = g => genStep(g, 0, null);
+function stopIteration(value) {
+  const e = err('StopIteration', '');
+  if (value !== null && value !== undefined) e.args = [value];
+  return e;
+}
+function genSend(g, v) { const r = genStep(g, 0, v); if (r === DONE) throw stopIteration(g.ret); return r; }
+function genThrow(g, exc) { const r = genStep(g, 1, exc); if (r === DONE) throw stopIteration(g.ret); return r; }
+function genClose(g) {
+  if (g.state === GEN_NEW || g.state === GEN_DONE) { g.state = GEN_DONE; return null; }
+  const ge = pyErrOf(newExc(T.GeneratorExit, []), CTX.line);
+  try { genStep(g, 1, ge); }
+  catch (x) {
+    if (x === ge || (x instanceof PyError && (excMatches(x, T.GeneratorExit) || isStopIteration(x)))) return null;
+    throw x;
+  }
+  if (g.state !== GEN_DONE) throw err('RuntimeError', 'generator ignored GeneratorExit');
+  return null;
+}
+function* genAsyncComp(e, gi, env, src, acc) {
+  const g = e.gens[gi], last = gi + 1 === e.gens.length;
+  const ait = g.isAsync ? callMethod(src, '__aiter__', [], null) : null, next = g.isAsync ? null : getIter(src);
+  for (;;) {
+    let x;
+    if (ait !== null) {
+      try { x = yield* awaitValue(callMethod(ait, '__anext__', [], null)); }
+      catch (y) { if (y instanceof PyError && excMatches(y, T.StopAsyncIteration)) break; throw y; }
+    } else if ((x = next()) === DONE) break;
+    tick();
+    assignTarget(g.target, x, env);
+    let ok = true;
+    for (const c of g.ifs) if (!truthy(yield* gval(c, env))) { ok = false; break; }
+    if (!ok) continue;
+    if (!last) yield* genAsyncComp(e, gi + 1, env, yield* gval(e.gens[gi + 1].iter, env), acc);
+    else if (e.kind === 'list') acc.push(yield* gval(e.elt, env));
+    else if (e.kind === 'set') setAdd(acc, yield* gval(e.elt, env));
+    else { const k = yield* gval(e.elt, env); dictSet(acc, k, yield* gval(e.value, env)); }
+  }
+}
+function* genFuncBody(f, env) {
+  const r = yield* genBlock(f.body, env);
+  return r === RET ? env.ret : null;
+}
+function* genExpBody(e, env, it0) { yield* genCompLoop(e, 0, env, it0); }
+function* genCompLoop(e, gi, env, next) {
+  const g = e.gens[gi], last = gi + 1 === e.gens.length;
+  outer: for (let x = next(); x !== DONE; x = next()) {
+    tick();
+    assignTarget(g.target, x, env);
+    for (const c of g.ifs) if (!truthy(evalExpr(c, env))) continue outer;
+    if (last) yield evalExpr(e.elt, env);
+    else yield* genCompLoop(e, gi + 1, env, getIter(evalExpr(e.gens[gi + 1].iter, env)));
+  }
+}
+function* genBlock(body, env) {
+  for (let i = 0; i < body.length; i++) {
+    const s = body[i];
+    const r = s.y ? yield* genStmt(s, env) : execStmt(s, env);
+    if (r !== 0) return r;
+  }
+  return 0;
+}
+const gval = function* (e, env) { return e.y ? yield* genEval(e, env) : evalExpr(e, env); };
+function* genStmt(s, env) {
+  tick();
+  CTX.line = s.line;
+  switch (s.k) {
+    case 'Expr': yield* genEval(s.e, env); return 0;
+    case 'Assign': { const v = yield* gval(s.value, env); for (const t of s.targets) assignTarget(t, v, env); return 0; }
+    case 'AnnAssign': if (s.value) assignTarget(s.target, yield* gval(s.value, env), env); return 0;
+    case 'AugAssign': {
+      const t = s.target;
+      if (t.k === 'Name') { const cur = loadName(t, env); storeName(t, augOp(s.op, cur, yield* gval(s.value, env)), env); return 0; }
+      if (t.k === 'Attr') { const obj = evalExpr(t.obj, env), cur = getAttr(obj, t.name); setAttr(obj, t.name, augOp(s.op, cur, yield* gval(s.value, env))); return 0; }
+      const obj = evalExpr(t.obj, env), key = evalExpr(t.idx, env);
+      setItem(obj, key, augOp(s.op, getItem(obj, key), yield* gval(s.value, env)));
+      return 0;
+    }
+    case 'Return': env.ret = s.value ? yield* gval(s.value, env) : null; return RET;
+    case 'If': return truthy(yield* gval(s.test, env)) ? yield* genBlock(s.body, env) : yield* genBlock(s.orelse, env);
+    case 'While':
+      while (truthy(yield* gval(s.test, env))) {
+        const r = yield* genBlock(s.body, env);
+        if (r === BRK) return 0;
+        if (r === RET) return RET;
+        tick();
+      }
+      return yield* genBlock(s.orelse, env);
+    case 'For': {
+      const src = yield* gval(s.iter, env);
+      if (s.isAsync) {
+        const ait = callMethod(src, '__aiter__', [], null);
+        for (;;) {
+          let x;
+          try { x = yield* awaitValue(callMethod(ait, '__anext__', [], null)); }
+          catch (e) { if (e instanceof PyError && excMatches(e, T.StopAsyncIteration)) break; throw e; }
+          assignTarget(s.target, x, env);
+          const r = yield* genBlock(s.body, env);
+          if (r === BRK) return 0;
+          if (r === RET) return RET;
+        }
+        return yield* genBlock(s.orelse, env);
+      }
+      const next = getIter(src);
+      for (let x = next(); x !== DONE; x = next()) {
+        assignTarget(s.target, x, env);
+        const r = yield* genBlock(s.body, env);
+        if (r === BRK) return 0;
+        if (r === RET) return RET;
+        tick();
+      }
+      return yield* genBlock(s.orelse, env);
+    }
+    case 'Try': {
+      let r = 0, fatal = false;
+      try {
+        let pe = null;
+        try { r = yield* genBlock(s.body, env); }
+        catch (x) { pe = catchable(x); if (!pe) { fatal = true; throw x; } }
+        if (pe) {
+          let h = null;
+          for (const cand of s.handlers) if (handlerMatches(cand, pe, env)) { h = cand; break; }
+          if (!h) throw pe;
+          if (h.target) storeName(h.target, excOf(pe), env);
+          CTX.excStack.push(pe);
+          try { r = yield* genBlock(h.body, env); } finally { CTX.excStack.splice(CTX.excStack.lastIndexOf(pe), 1); }
+        } else if (r === 0 && s.orelse.length) r = yield* genBlock(s.orelse, env);
+      } catch (x) {
+        if (!catchable(x)) fatal = true;
+        throw x;
+      } finally {
+        if (s.finalbody.length && !fatal) {
+          const fr = yield* genBlock(s.finalbody, env);
+          if (fr !== 0) return fr; // eslint-disable-line no-unsafe-finally
+        }
+      }
+      return r;
+    }
+    case 'With': return yield* genWith(s, 0, env);
+    case 'Match': {
+      const v = yield* gval(s.subject, env);
+      for (const c of s.cases) if (matchPattern(c.pattern, v, env) && (!c.guard || truthy(evalExpr(c.guard, env)))) return yield* genBlock(c.body, env);
+      return 0;
+    }
+    case 'Raise': {
+      if (s.exc && s.exc.y) { const v = yield* genEval(s.exc, env); throw raiseError({ exc: { k: 'Val', v }, cause: s.cause, line: s.line }, env); }
+      throw raiseError(s, env);
+    }
+    case 'Assert': if (!truthy(yield* gval(s.test, env))) throw err('AssertionError', s.msg ? pyStr(evalExpr(s.msg, env)) : '', s.line); return 0;
+    case 'Del': return execStmt(s, env);
+  }
+  return execStmt(s, env);
+}
+function* genWith(s, i, env) {
+  if (i === s.items.length) return yield* genBlock(s.body, env);
+  const item = s.items[i], mgr = yield* gval(item.ctx, env);
+  const aw = s.isAsync;
+  const enter = lookupSpecial(mgr, aw ? '__aenter__' : '__enter__'), exit = lookupSpecial(mgr, aw ? '__aexit__' : '__exit__');
+  if (enter === undefined || exit === undefined) throw err('TypeError', `'${typeName(mgr)}' object does not support the ${aw ? 'asynchronous ' : ''}context manager protocol`, s.line);
+  let val = callDunder(enter, mgr, []);
+  if (aw) val = yield* awaitValue(val);
+  if (item.target) assignTarget(item.target, val, env);
+  let r;
+  try { r = yield* genWith(s, i + 1, env); }
+  catch (x) {
+    const pe = catchable(x);
+    if (!pe) throw x;
+    const exc = excOf(pe);
+    let res = callDunder(exit, mgr, [exc.cls, exc, null]);
+    if (aw) res = yield* awaitValue(res);
+    if (truthy(res)) return 0;
+    throw pe;
+  }
+  const res = callDunder(exit, mgr, [null, null, null]);
+  if (aw) yield* awaitValue(res);
+  return r;
+}
+// yield from / await: runs the inner generator, passing what is sent and thrown in, and returns its value.
+function* delegate(sub) {
+  if (!(sub instanceof PyGen)) {
+    const next = getIter(sub);
+    for (let x = next(); x !== DONE; x = next()) yield x;
+    return null;
+  }
+  let mode = 0, val = null;
+  for (;;) {
+    let r;
+    try { r = genStep(sub, mode, val); }
+    catch (x) { throw x; }
+    if (r === DONE) return sub.ret;
+    try { val = yield r; mode = 0; }
+    catch (x) {
+      if (x instanceof PyError && excMatches(x, T.GeneratorExit)) { genClose(sub); throw x; }
+      mode = 1; val = x;
+    }
+  }
+}
+function* awaitValue(v) {
+  if (v instanceof PyGen && v.kind === 'coro') return yield* delegate(v);
+  if (v !== null && typeof v === 'object' && v.cls) {
+    const f = userLookup(v.cls, '__await__');
+    if (f !== undefined) return yield* delegate(callDunder(f, v, []));
+  }
+  if (v instanceof PyGen && v.isIterCoro) return yield* delegate(v);
+  throw err('TypeError', `'${typeName(v)}' object can't be awaited`);
+}
+// Async generators: their yields reach whoever drives them as an AgenYield, so __anext__ can tell the values
+// they yield from the awaits inside them, which go on up to the event loop.
+class AgenYield { constructor(v) { this.v = v; } }
+function* agenStep(ag, mode, val) {
+  for (;;) {
+    const r = genStep(ag, mode, val);
+    if (r === DONE) throw err('StopAsyncIteration', '');
+    if (r instanceof AgenYield) return r.v;
+    try { val = yield r; mode = 0; } catch (x) { mode = 1; val = x; }
+  }
+}
+const agenAwait = (ag, mode, val, name) => new PyGen(null, ag.env, 'coro', () => agenStep(ag, mode, val), name);
+function* agenClose(ag) {
+  if (ag.state === GEN_NEW || ag.state === GEN_DONE) { ag.state = GEN_DONE; return null; }
+  let mode = 1, val = pyErrOf(newExc(T.GeneratorExit, []), CTX.line);
+  for (;;) {
+    let r;
+    try { r = genStep(ag, mode, val); }
+    catch (x) { if (x instanceof PyError && (excMatches(x, T.GeneratorExit) || excMatches(x, T.StopAsyncIteration))) return null; throw x; }
+    if (r === DONE) return null;
+    if (r instanceof AgenYield) throw err('RuntimeError', 'async generator ignored GeneratorExit');
+    try { val = yield r; mode = 0; } catch (x) { mode = 1; val = x; }
+  }
+}
+// The children of an expression node, in the order Python evaluates them.
+function slotsOf(e) {
+  switch (e.k) {
+    case 'BinOp': return ['l', 'r'];
+    case 'Unary': case 'Starred': return ['e'];
+    case 'Attr': return ['obj'];
+    case 'Index': return e.idx.k === 'Slice' ? ['obj'] : ['obj', 'idx'];
+    case 'NamedExpr': return ['value'];
+  }
+  return null;
+}
+// An expression with a yield (or await) somewhere inside it.
+function* genEval(e, env) {
+  switch (e.k) {
+    case 'Yield': {
+      const v = e.e ? yield* gval(e.e, env) : null;
+      return yield (env.f !== null && env.f.node.isAsync ? new AgenYield(v) : v);
+    }
+    case 'YieldFrom': {
+      const src = yield* gval(e.e, env);
+      if (src instanceof PyGen && src.kind === 'coro') throw err('TypeError', "cannot 'yield from' a coroutine object in a non-coroutine generator");
+      return yield* delegate(src instanceof PyGen ? src : src);
+    }
+    case 'Await': return yield* awaitValue(yield* gval(e.e, env));
+    case 'BoolOp': {
+      const l = yield* gval(e.l, env);
+      if (e.op === 'and') return truthy(l) ? yield* gval(e.r, env) : l;
+      return truthy(l) ? l : yield* gval(e.r, env);
+    }
+    case 'IfExp': return truthy(yield* gval(e.test, env)) ? yield* gval(e.body, env) : yield* gval(e.orelse, env);
+    case 'Compare': {
+      let left = yield* gval(e.first, env);
+      for (let i = 0; i < e.ops.length; i++) {
+        const right = yield* gval(e.rest[i], env);
+        if (!compareOp(e.ops[i], left, right)) return false;
+        left = right;
+      }
+      return true;
+    }
+    case 'List': case 'Tuple': case 'Set': {
+      const out = [];
+      for (const x of e.items) {
+        if (x.k === 'Starred') { for (const y of seqItems(yield* gval(x.e, env))) out.push(y); }
+        else out.push(yield* gval(x, env));
+      }
+      return e.k === 'List' ? out : e.k === 'Tuple' ? new PyTuple(out) : setDisplay(out, false);
+    }
+    case 'Dict': {
+      const d = new PyDict();
+      for (let i = 0; i < e.keys.length; i++) {
+        if (e.keys[i] === null) { mergeMapping(d, yield* gval(e.vals[i], env)); continue; }
+        const k = yield* gval(e.keys[i], env);
+        dictSet(d, k, yield* gval(e.vals[i], env));
+      }
+      return d;
+    }
+    case 'Call': {
+      const fnode = e.fn;
+      let fn;
+      if (fnode.k === 'Attr') fn = getAttr(yield* gval(fnode.obj, env), fnode.name);
+      else fn = yield* gval(fnode, env);
+      const args = [];
+      for (const a of e.args) {
+        const v = yield* gval(a.e, env);
+        if (a.star) for (const y of seqItems(v)) args.push(y); else args.push(v);
+      }
+      let kw = null;
+      for (const k of e.kwargs) {
+        const v = yield* gval(k.e, env);
+        if (!kw) kw = new NS();
+        if (k.name !== null) kw[k.name] = v;
+        else { const d = new PyDict(); mergeMapping(d, v); for (const [n, x] of d.m.values()) kw[n] = x; }
+      }
+      return callValue(fn, args, kw);
+    }
+    case 'Comp': { // an async comprehension, or one with await inside
+      const src = yield* gval(e.gens[0].iter, env);
+      const cenv = frame(new NS(), env.isClass ? env.parent : env, false, null);
+      const acc = e.kind === 'list' ? [] : e.kind === 'set' ? new PySet(false) : new PyDict();
+      yield* genAsyncComp(e, 0, cenv, src, acc);
+      return acc;
+    }
+    case 'FStr': {
+      let s = '';
+      for (const p of e.parts) {
+        if (typeof p === 'string') { s += p; continue; }
+        let v = yield* gval(p.e, env);
+        if (p.conv === 'r') v = pyRepr(v); else if (p.conv === 's') v = pyStr(v); else if (p.conv === 'a') v = asciiRepr(v);
+        s += formatValue(v, typeof p.spec === 'string' ? p.spec : evalFStr(p.spec, env));
+      }
+      return s;
+    }
+  }
+  const slots = slotsOf(e);
+  if (slots) {
+    const c = Object.assign({}, e);
+    for (const k of slots) c[k] = { k: 'Val', v: yield* gval(e[k], env) };
+    return evalExpr(c, env);
+  }
+  throw err('SyntaxError', "'yield' can't be used in this part of an expression in this game", e.line);
+}
+
+// ---------- classes ----------
+function classLookup(cls, name) {
+  const mro = cls.mro;
+  for (let i = 0; i < mro.length; i++) { const v = mro[i].d[name]; if (v !== undefined) return v; }
+  return undefined;
+}
+// Like classLookup, but only what Python code (or a library class) defined, not the built-in defaults.
+function userLookup(cls, name) {
+  if (!cls.user) return undefined;
+  const mro = cls.mro;
+  for (let i = 0; i < mro.length; i++) {
+    const c = mro[i];
+    if (!c.user) continue;
+    const v = c.d[name];
+    if (v !== undefined) return v;
+  }
+  return undefined;
+}
+function isSubclass(a, b) {
+  if (a === b) return true;
+  if (b instanceof PyTuple) return b.items.some(x => isSubclass(a, x));
+  if (b instanceof PyUnion) return b.args.some(x => isSubclass(a, x === null ? T.NoneType : x));
+  if (b instanceof PyClass && b.subhook) { const r = b.subhook(a); if (r !== undefined) return r; }
+  return a.mro.includes(b);
+}
+const isInstance = (v, cls) => isSubclass(typeOf(v), cls);
+function c3(cls) {
+  const seqs = cls.bases.map(b => b.mro.slice()).concat([cls.bases.slice()]);
+  const out = [cls];
+  for (;;) {
+    const ne = seqs.filter(s => s.length);
+    if (!ne.length) return out;
+    let cand = null;
+    for (const s of ne) { const c = s[0]; if (!ne.some(t => t.indexOf(c) > 0)) { cand = c; break; } }
+    if (!cand) throw err('TypeError', `Cannot create a consistent method resolution order (MRO) for bases ${cls.bases.map(b => b.name).join(', ')}`);
+    out.push(cand);
+    for (const s of ne) if (s[0] === cand) s.shift();
+  }
+}
+function layoutOf(bases) {
+  let lay = 'object';
+  for (const b of bases) {
+    if (b.layout === 'object') continue;
+    if (lay !== 'object' && lay !== b.layout && !(lay === 'exc' && b.layout === 'exc')) {
+      throw err('TypeError', 'multiple bases have instance lay-out conflict');
+    }
+    lay = b.layout;
+  }
+  return lay;
+}
+function execClass(s, env) {
+  const decs = s.decorators.map(d => evalExpr(d, env));
+  const te = s.tparams ? typeParamEnv(s.tparams, env.isClass ? env.parent : env, s.line) : null, benv = te || env;
+  const bases = [];
+  for (const b of s.bases) { if (b.star) bases.push(...seqItems(evalExpr(b.e, benv))); else bases.push(evalExpr(b.e, benv)); }
+  const kw = new NS();
+  for (const k of s.keywords) {
+    if (k.name === null) { const d = new PyDict(); mergeMapping(d, evalExpr(k.e, benv)); for (const [n, v] of d.m.values()) kw[n] = v; }
+    else kw[k.name] = evalExpr(k.e, benv);
+  }
+  const ns = new NS();
+  ns.__module__ = CTX.globals.__name__ !== undefined ? CTX.globals.__name__ : '__main__';
+  ns.__qualname__ = env.isClass ? env.vars.__qualname__ + '.' + s.name : env.f ? env.f.qualname + '.<locals>.' + s.name : s.name;
+  if (s.doc !== null && s.doc !== undefined) ns.__doc__ = s.doc;
+  const cenv = frame(ns, te || (env.isClass ? env.parent : env), true, null);
+  cenv.ann = null;
+  const realBases = resolveBases(bases);
+  let meta = kw.metaclass;
+  delete kw.metaclass;
+  if (meta === undefined) for (const b of realBases) if (b.meta && b.meta.user && (meta === undefined || isSubclass(b.meta, meta))) meta = b.meta;
+  const savedLine = CTX.line;
+  execBlock(s.body, cenv);
+  CTX.line = savedLine;
+  let cls;
+  if (meta !== undefined && !(meta instanceof PyClass && !meta.user)) cls = callValue(meta, [s.name, new PyTuple(bases), nsDictLive(ns, cenv)], hasKeys(kw) ? kw : null);
+  else cls = makeClass(s.name, realBases, ns, meta instanceof PyClass && meta !== T.type ? meta : null, kw, cenv);
+  if (te && cls instanceof PyClass) { cls.tparams = te.tparams; cls.generic = true; }
+  for (let i = decs.length - 1; i >= 0; i--) cls = callValue(decs[i], [cls], null);
+  storeName(s.target, cls, env);
+}
+function resolveBases(bases) {
+  const out = [];
+  for (const b of bases) {
+    if (b instanceof PyClass) out.push(b);
+    else if (b instanceof PyGenericAlias && b.origin instanceof PyClass) out.push(b.origin);
+    else if (b !== null && typeof b === 'object' && b.mroEntry) out.push(b.mroEntry);
+    else throw err('TypeError', `bases must be types, not ${typeName(b)}`);
+  }
+  return out;
+}
+// Creates a class: from a class statement, from type(name, bases, dict), and for the library's classes.
+function makeClass(name, bases, ns, meta, kw, cenv) {
+  if (!bases.length) bases = [T.object];
+  for (const b of bases) if (b.final) throw err('TypeError', `type '${b.name}' is not an acceptable base type`);
+  if (!meta) for (const b of bases) { const m = b.meta; if (m && (!meta || isSubclass(m, meta))) meta = m; }
+  const cls = new PyClass(name, bases, ns, meta && meta !== T.type ? meta : null);
+  cls.module = ns.__module__ || '__main__';
+  cls.qualname = ns.__qualname__ || name;
+  delete ns.__qualname__;
+  cls.user = true;
+  for (const b of bases) if (b.user) (b.subs || (b.subs = [])).push(cls); // for __subclasses__(); built-in classes are shared between runs
+  cls.mro = c3(cls);
+  cls.layout = layoutOf(bases);
+  if (own(ns, '__slots__')) { // instances get only these attributes, unless some class above has a __dict__
+    const sv = ns.__slots__, names = typeof sv === 'string' ? [sv] : toArray(sv).map(x => pyStr(x));
+    const all = new Set(names);
+    let dict = false;
+    for (const b of cls.mro.slice(1)) { if (!b.user) continue; if (b.slots) for (const n of b.slots) all.add(n); else dict = true; }
+    if (!dict) cls.slots = all;
+  }
+  if (ns.__doc__ !== undefined) cls.doc = ns.__doc__;
+  cls.ann = cenv ? cenv.ann : null;
+  if (ns.__new__ instanceof PyFunc) ns.__new__ = new PyStaticMethod(ns.__new__);
+  for (const k of ['__init_subclass__', '__class_getitem__']) if (ns[k] instanceof PyFunc) ns[k] = new PyClassMethod(ns[k]);
+  if (own(ns, '__eq__') && !own(ns, '__hash__')) ns.__hash__ = null;
+  for (const k in ns) {
+    let v = ns[k];
+    if (v instanceof PyStaticMethod || v instanceof PyClassMethod) v = v.f;
+    if (v instanceof PyProperty) { if (v.name === null) v.name = k; for (const g of [v.fget, v.fset, v.fdel]) if (g instanceof PyFunc && cenv && g.ce === cenv) g.owner = cls; }
+    if (v instanceof PyFunc && cenv && v.ce === cenv) v.owner = cls;
+  }
+  cls.ga = !!userLookup(cls, '__getattribute__') || !!userLookup(cls, '__getattr__');
+  if (bases.some(b => b.seqMatch)) cls.seqMatch = true;
+  for (const b of bases) if (b.onSubclass) b.onSubclass(cls);
+  for (const k in ns) {
+    const v = ns[k];
+    if (v !== null && typeof v === 'object' && v.cls) { const sn = userLookup(v.cls, '__set_name__'); if (sn !== undefined) callDunder(sn, v, [cls, k]); }
+  }
+  const isc = superLookup(cls, cls, '__init_subclass__');
+  if (isc !== undefined && isc !== T.object.d.__init_subclass__) callValue(isc instanceof PyClassMethod ? new PyMethod(cls, isc.f) : isc, [], hasKeys(kw) ? kw : null);
+  else if (hasKeys(kw)) throw err('TypeError', `${name}.__init_subclass__() takes no keyword arguments`);
+  return cls;
+}
+const hasKeys = o => { for (const k in o) return true; return false; }; // eslint-disable-line no-unreachable-loop
+function nsToDict(ns) { const d = new PyDict(); for (const k in ns) if (ns[k] !== undefined) dictSet(d, k, ns[k]); return d; }
+// The namespace of a class body as a dict for a metaclass, which may hand it back to type.__new__.
+function nsDictLive(ns, cenv) { const d = nsToDict(ns); d.cenv = cenv; return d; }
+// Calls a class: a metaclass's __call__, or __new__ makes the object, then __init__ sets it up (py5.js).
+function callClass(cls, args, kw) {
+  if (cls.meta && cls.meta.user) {
+    const mc = userLookup(cls.meta, '__call__');
+    if (mc !== undefined) return callDunder(mc, cls, args, kw);
+  }
+  return constructInstance(cls, args, kw);
+}
+// The class attribute `name` in the MRO of the type of obj, after `start` (what super() finds).
+function superLookup(start, cls, name) {
+  const mro = cls.mro;
+  let i = mro.indexOf(start);
+  for (i++; i > 0 && i < mro.length; i++) { const v = mro[i].d[name]; if (v !== undefined) return v; }
+  return undefined;
+}
+function makeSuper(args) {
+  if (args.length >= 1) {
+    const start = args[0], obj = args.length > 1 ? args[1] : null;
+    if (!(start instanceof PyClass)) throw err('TypeError', `super() argument 1 must be a type, not ${typeName(start)}`);
+    return new PySuper(start, obj);
+  }
+  for (let f = CTX.frame; f; f = f.parent) {
+    const fn = f.f;
+    if (fn && fn.owner) {
+      const first = fn.P.args.length ? fn.P.args[0].name : fn.P.vararg;
+      let self = first ? f.vars[first] : undefined;
+      if (self instanceof PyTuple && !fn.P.args.length) self = self.items[0];
+      if (self === undefined) throw err('RuntimeError', 'super(): no arguments');
+      return new PySuper(fn.owner, self);
+    }
+  }
+  throw err('RuntimeError', 'super(): no arguments');
+}
+function superGetAttr(s, name) {
+  const obj = s.obj, isCls = obj instanceof PyClass && isSubclass(obj, s.start);
+  const cls = isCls ? obj : typeOf(obj);
+  const v = superLookup(s.start, cls, name);
+  if (v === undefined) {
+    if (name === '__class__') return T.super;
+    throw err('AttributeError', `'super' object has no attribute '${name}'`);
+  }
+  if (isCls) {
+    if (v instanceof PyClassMethod) return new PyMethod(obj, v.f);
+    if (v instanceof PyStaticMethod) return v.f;
+    return v;
+  }
+  return descGet(v, obj, cls);
+}
+
+// ---------- attributes ----------
+function isDataDesc(a) {
+  if (a instanceof PyProperty) return true;
+  if (a !== null && typeof a === 'object' && a.cls && a.cls.user) return userLookup(a.cls, '__set__') !== undefined || userLookup(a.cls, '__delete__') !== undefined;
+  return false;
+}
+function descGet(a, obj, cls) {
+  if (a instanceof PyFunc) return new PyMethod(obj, a);
+  if (a instanceof PyBuiltin) return a.meth || a.bind ? new PyMethod(obj, a) : a;
+  if (a instanceof PyProperty) {
+    if (a.fget === null) throw err('AttributeError', `property '${a.name}' of '${cls.name}' object has no getter`);
+    return callValue(a.fget, [obj], null);
+  }
+  if (a instanceof PyStaticMethod) return a.f;
+  if (a instanceof PyClassMethod) return new PyMethod(cls, a.f);
+  if (a !== null && typeof a === 'object' && a.cls && a.cls.user) {
+    const g = userLookup(a.cls, '__get__');
+    if (g !== undefined) return callDunder(g, a, [obj, cls]);
+  }
+  return a;
+}
+function attrError(obj, name) {
+  const e = err('AttributeError', `'${typeName(obj)}' object has no attribute '${name}'`);
+  e.name = name;
+  return e;
+}
+function instGetAttr(obj, name) {
+  const cls = obj.cls;
+  if (cls.ga) {
+    const gab = userLookup(cls, '__getattribute__');
+    if (gab !== undefined) {
+      try { return callDunder(gab, obj, [name]); }
+      catch (x) {
+        const ga = userLookup(cls, '__getattr__');
+        if (ga !== undefined && x instanceof PyError && excMatches(x, T.AttributeError)) return callDunder(ga, obj, [name]);
+        throw x;
+      }
+    }
+  }
+  const ca = classLookup(cls, name);
+  if (ca !== undefined && ca !== null && isDataDesc(ca)) return descGet(ca, obj, cls);
+  const d = obj.d;
+  if (d !== null && d !== undefined) { const v = d[name]; if (v !== undefined) return v; }
+  if (ca !== undefined) return descGet(ca, obj, cls);
+  const sp = instSpecial(obj, name);
+  if (sp !== undefined) return sp;
+  if (cls.ga) { const ga = userLookup(cls, '__getattr__'); if (ga !== undefined) return callDunder(ga, obj, [name]); }
+  throw attrError(obj, name);
+}
+// object.__getattribute__ for code that calls it directly.
+function genericGetAttr(obj, name) {
+  const cls = typeOf(obj);
+  const ca = classLookup(cls, name);
+  if (ca !== undefined && ca !== null && isDataDesc(ca)) return descGet(ca, obj, cls);
+  const d = obj.d;
+  if (d !== null && d !== undefined) { const v = d[name]; if (v !== undefined) return v; }
+  if (ca !== undefined) return descGet(ca, obj, cls);
+  const sp = instSpecial(obj, name);
+  if (sp !== undefined) return sp;
+  throw attrError(obj, name);
+}
+function instSpecial(obj, name) {
+  switch (name) {
+    case '__class__': return obj.cls;
+    case '__dict__': return instDict(obj);
+    case '__doc__': return obj.cls.doc;
+    case '__module__': return obj.cls.module;
+  }
+  if (obj.cls.layout === 'exc') {
+    switch (name) {
+      case 'args': return obj.args;
+      case '__cause__': return obj.cause === undefined ? null : obj.cause;
+      case '__context__': return obj.context === undefined ? null : obj.context;
+      case '__traceback__': return null;
+      case '__suppress_context__': return !!obj.cause;
+      case '__notes__': if (obj.notes) return obj.notes; break;
+    }
+    if (name === 'value' && isSubclass(obj.cls, T.StopIteration)) return obj.args.items.length ? obj.args.items[0] : null;
+    if (name === 'code' && isSubclass(obj.cls, T.SystemExit)) return obj.args.items.length === 1 ? obj.args.items[0] : obj.args.items.length ? obj.args : null;
+    if (name === 'name' && isSubclass(obj.cls, T.NameError)) return null;
+  }
+  return undefined;
+}
+// The __dict__ of an object, as a dict that writes through to the object.
+function instDict(obj) {
+  if (obj.d === null || obj.d === undefined) obj.d = new NS();
+  const d = new PyDict(), ns = obj.d;
+  for (const k in ns) if (ns[k] !== undefined) dictSet(d, k, ns[k]);
+  d.ns = ns;
+  return d;
+}
+function getAttr(obj, name) {
+  if (obj instanceof PyInstance) return instGetAttr(obj, name);
+  if (obj instanceof PyModule) {
+    const v = obj.attrs[name];
+    if (v !== undefined) return v;
+    if (name === '__name__') return obj.name;
+    if (name === '__dict__') return nsToDict(obj.attrs);
+    const e = err('AttributeError', `module '${obj.name}' has no attribute '${name}'`);
+    e.name = name;
+    throw e;
+  }
+  if (obj instanceof PyClass) return classGetAttr(obj, name);
+  if (obj !== null && typeof obj === 'object' && obj.cls) return instGetAttr(obj, name);
+  const tbl = methodsOf(obj);
+  if (tbl !== null) { const m = tbl[name]; if (m !== undefined) return new PyBound(obj, name, (a, kw) => m(obj, a, kw || EMPTY_KW)); }
+  if (obj instanceof PySuper) return superGetAttr(obj, name);
+  return builtinAttr(obj, name);
+}
+function classGetAttr(cls, name) {
+  const v = classLookup(cls, name);
+  if (v !== undefined) {
+    if (v instanceof PyStaticMethod) return v.f;
+    if (v instanceof PyClassMethod) return new PyMethod(cls, v.f);
+    if (v !== null && typeof v === 'object' && v.cls && v.cls.user) {
+      const g = userLookup(v.cls, '__get__');
+      if (g !== undefined) return callDunder(g, v, [null, cls]);
+    }
+    return v;
+  }
+  switch (name) {
+    case '__name__': return cls.name;
+    case '__qualname__': return cls.qualname;
+    case '__module__': return cls.module;
+    case '__mro__': return new PyTuple(cls.mro.slice());
+    case '__bases__': return new PyTuple(cls.bases.slice());
+    case '__base__': return cls.bases.length ? cls.bases[0] : null;
+    case '__dict__': return nsToDict(cls.d);
+    case '__doc__': return cls.doc;
+    case '__class__': return typeOf(cls);
+    case '__annotations__': return classAnnotations(cls);
+    case '__type_params__': return cls.tparams || new PyTuple([]);
+    case 'mro': return new PyBuiltin('mro', () => cls.mro.slice());
+    case '__subclasses__': return new PyBuiltin('__subclasses__', () => (cls.subs || []).slice());
+    case '__members__': if (cls.members) return cls.members(); break;
+  }
+  const mv = classLookup(cls.meta || T.type, name);
+  if (mv !== undefined) return descGet(mv, cls, cls.meta || T.type);
+  const e = err('AttributeError', `type object '${cls.name}' has no attribute '${name}'`);
+  e.name = name;
+  throw e;
+}
+function classAnnotations(cls) {
+  const d = new PyDict();
+  for (const c of cls.mro.slice().reverse()) {
+    if (c !== cls || !c.ann) continue;
+    for (const a of c.ann) {
+      let v;
+      try { v = evalExpr(a.node, frame(c.d, null, true, null)); } catch (x) { v = a.node.k === 'Name' ? a.node.id : '?'; }
+      dictSet(d, a.name, v);
+    }
+  }
+  return d;
+}
+function setAttr(obj, name, v) {
+  if (obj instanceof PyInstance || (obj !== null && typeof obj === 'object' && obj.cls && !(obj instanceof PyClass))) {
+    const sa = obj.cls.user ? userLookup(obj.cls, '__setattr__') : undefined;
+    if (sa !== undefined) { callDunder(sa, obj, [name, v]); return; }
+    objectSetAttr(obj, name, v);
+    return;
+  }
+  if (obj instanceof PyClass) {
+    if (!obj.user) throw err('TypeError', `cannot set '${name}' attribute of immutable type '${obj.name}'`);
+    if (name === '__name__') obj.name = v;
+    else if (name === '__qualname__') obj.qualname = v;
+    else if (name === '__doc__') obj.doc = v;
+    else obj.d[name] = v;
+    if (name === '__getattr__' || name === '__getattribute__') obj.ga = true;
+    return;
+  }
+  if (obj instanceof PyFunc) {
+    if (name === '__name__') obj.name = v;
+    else if (name === '__qualname__') obj.qualname = v;
+    else if (name === '__doc__') obj.doc = v;
+    else if (name === '__defaults__') obj.defaults = v === null ? [] : seqItems(v).slice();
+    else (obj.d || (obj.d = new NS()))[name] = v;
+    return;
+  }
+  if (obj instanceof PyModule) { obj.attrs[name] = v; return; }
+  if (obj instanceof PyBuiltin && obj.d) { obj.d[name] = v; return; }
+  throw err('AttributeError', `'${typeName(obj)}' object has no attribute '${name}' and no __dict__ for setting new attributes`);
+}
+function objectSetAttr(obj, name, v) {
+  const cls = obj.cls, ca = classLookup(cls, name);
+  if (ca instanceof PyProperty) {
+    if (ca.fset === null) throw err('AttributeError', `property '${ca.name}' of '${cls.name}' object has no setter`);
+    callValue(ca.fset, [obj, v], null);
+    return;
+  }
+  if (ca !== null && typeof ca === 'object' && ca !== undefined && ca.cls && ca.cls.user) {
+    const st = userLookup(ca.cls, '__set__');
+    if (st !== undefined) { callDunder(st, ca, [obj, v]); return; }
+  }
+  if (cls.layout === 'exc') {
+    if (name === 'args') { obj.args = new PyTuple(toArray(v)); return; }
+    if (name === '__cause__') { obj.cause = v; return; }
+    if (name === '__context__') { obj.context = v; return; }
+    if (name === '__traceback__' || name === '__suppress_context__') return;
+  }
+  if (name === '__class__') { if (!(v instanceof PyClass)) throw err('TypeError', '__class__ must be set to a class'); obj.cls = v; return; }
+  if (cls.slots && !cls.slots.has(name) && !cls.slots.has('__dict__')) throw err('AttributeError', `'${cls.name}' object has no attribute '${name}' and no __dict__ for setting new attributes`);
+  if (obj.d === null || obj.d === undefined) obj.d = new NS();
+  obj.d[name] = v;
+}
+function delAttr(obj, name) {
+  if (obj instanceof PyInstance || (obj !== null && typeof obj === 'object' && obj.cls && !(obj instanceof PyClass))) {
+    const da = obj.cls.user ? userLookup(obj.cls, '__delattr__') : undefined;
+    if (da !== undefined) { callDunder(da, obj, [name]); return; }
+    objectDelAttr(obj, name);
+    return;
+  }
+  if (obj instanceof PyClass && obj.user && obj.d[name] !== undefined) { delete obj.d[name]; return; }
+  if (obj instanceof PyFunc && obj.d && obj.d[name] !== undefined) { delete obj.d[name]; return; }
+  if (obj instanceof PyModule && obj.attrs[name] !== undefined) { delete obj.attrs[name]; return; }
+  throw attrError(obj, name);
+}
+function objectDelAttr(obj, name) {
+  const ca = classLookup(obj.cls, name);
+  if (ca instanceof PyProperty) {
+    if (ca.fdel === null) throw err('AttributeError', `property '${ca.name}' of '${obj.cls.name}' object has no deleter`);
+    callValue(ca.fdel, [obj], null);
+    return;
+  }
+  if (!obj.d || obj.d[name] === undefined) throw attrError(obj, name);
+  delete obj.d[name];
+}
+function hasAttr(obj, name) {
+  try { getAttr(obj, name); return true; }
+  catch (x) { if (x instanceof PyError && excMatches(x, T.AttributeError)) return false; throw x; }
+}
+// Attributes of built-in values that are not methods.
+function builtinAttr(obj, name) {
+  if (name === '__class__') return typeOf(obj);
+  if (typeof obj === 'bigint' || typeof obj === 'boolean') {
+    switch (name) { case 'real': case 'numerator': return toBig(obj); case 'imag': return 0n; case 'denominator': return 1n; }
+  } else if (typeof obj === 'number') {
+    if (name === 'real') return obj;
+    if (name === 'imag') return 0;
+  } else if (obj instanceof PyComplex) {
+    if (name === 'real') return obj.re;
+    if (name === 'imag') return obj.im;
+  } else if (obj instanceof PyRange || obj instanceof PySlice) {
+    if (name === 'start' || name === 'stop' || name === 'step') return obj[name];
+  } else if (obj instanceof PyFunc) {
+    switch (name) {
+      case '__name__': return obj.name;
+      case '__qualname__': return obj.qualname;
+      case '__doc__': return obj.doc;
+      case '__module__': return obj.g && obj.g.__name__ !== undefined ? obj.g.__name__ : '__main__';
+      case '__globals__': return nsDict(obj.g || CTX.globals);
+      case '__wrapped__': if (obj.d && obj.d.__wrapped__ !== undefined) return obj.d.__wrapped__; break;
+      case '__defaults__': return obj.defaults.length ? new PyTuple(obj.defaults.slice()) : null;
+      case '__kwdefaults__': return obj.kwdefaults ? nsToDict(obj.kwdefaults) : null;
+      case '__dict__': return nsToDict(obj.d || new NS());
+      case '__annotations__':
+        if (obj.d && obj.d.__annotations__ !== undefined) return obj.d.__annotations__;
+        if (!obj.annDict) { const d = new PyDict(); if (obj.annP) for (const a of obj.annP) dictSet(d, a.name, evalExpr(a.e, obj.annEnv)); obj.annDict = d; }
+        return obj.annDict;
+      case '__closure__': return null;
+      case '__type_params__': return obj.tparams || new PyTuple([]);
+      case '__code__': return new PyModule('code', Object.assign(new NS(), { co_name: obj.name, co_argcount: BigInt(obj.P.args.length), co_varnames: new PyTuple(paramNames(obj.P)) }));
+      case '__get__': return new PyBuiltin('__get__', a => (a[0] === null ? obj : new PyMethod(a[0], obj)));
+      case '__call__': return new PyBuiltin('__call__', (a, kw) => callFunc(obj, a, kw));
+    }
+    if (obj.d) { const v = obj.d[name]; if (v !== undefined) return v; }
+  } else if (obj instanceof PyBuiltin) {
+    if (name === '__name__' || name === '__qualname__') return obj.name;
+    if (name === '__doc__') return null;
+    if (name === '__module__') return 'builtins';
+    if (name === '__self__') return null;
+    if (name === '__call__') return obj;
+    if (obj.d) { const v = obj.d[name]; if (v !== undefined) return v; }
+  } else if (obj instanceof PyMethod) {
+    if (name === '__self__') return obj.self;
+    if (name === '__func__') return obj.f;
+    if (name === '__call__') return obj;
+    return getAttr(obj.f, name);
+  } else if (obj instanceof PyBound) {
+    if (name === '__self__') return obj.self;
+    if (name === '__name__' || name === '__qualname__') return obj.name;
+    if (name === '__call__') return obj;
+  } else if (obj instanceof PyProperty) {
+    if (name === 'fget' || name === 'fset' || name === 'fdel') return obj[name];
+    if (name === '__doc__') return obj.doc;
+    if (name === '__isabstractmethod__') return [obj.fget, obj.fset, obj.fdel].some(f => f !== null && hasAttr(f, name) && truthy(getAttr(f, name)));
+    if (name === 'getter' || name === 'setter' || name === 'deleter') return new PyBuiltin(name, a => new PyProperty(name === 'getter' ? a[0] : obj.fget, name === 'setter' ? a[0] : obj.fset, name === 'deleter' ? a[0] : obj.fdel, obj.doc));
+  } else if (obj instanceof PyStaticMethod || obj instanceof PyClassMethod) {
+    if (name === '__func__' || name === '__wrapped__') return obj.f;
+    if (name === '__isabstractmethod__') return hasAttr(obj.f, name) && truthy(getAttr(obj.f, name));
+  } else if (obj instanceof PyGen) {
+    if (name === '__name__' || name === '__qualname__') return obj.name;
+    if (name === 'gi_running' || name === 'cr_running') return obj.state === GEN_RUNNING;
+    if (name === 'gi_frame' || name === 'cr_frame') return obj.state === GEN_DONE ? null : ELLIPSIS;
+  } else if (obj instanceof PyGenericAlias) {
+    if (name === '__origin__') return obj.origin;
+    if (name === '__args__') return new PyTuple(obj.args);
+    return getAttr(obj.origin, name);
+  } else if (obj instanceof PyUnion) {
+    if (name === '__args__') return new PyTuple(obj.args);
+  }
+  if (name === '__doc__') return null;
+  const dm = DUNDER_METHOD(obj, name);
+  if (dm !== null) return dm;
+  throw attrError(obj, name);
+}
+// Dunder methods of built-in values, for code that calls them by name: (5).__add__(3), 'ab'.__len__().
+function DUNDER_METHOD(obj, name) {
+  const m = /^__(r?)(add|sub|mul|truediv|floordiv|mod|pow|and|or|xor|lshift|rshift|matmul)__$/.exec(name);
+  const ops = { add: '+', sub: '-', mul: '*', truediv: '/', floordiv: '//', mod: '%', pow: '**', and: '&', or: '|', xor: '^', lshift: '<<', rshift: '>>', matmul: '@' };
+  const B = fn => new PyBound(obj, name, fn);
+  if (m) {
+    const op = ops[m[2]];
+    return B(a => {
+      try { return m[1] ? binop(op, a[0], obj) : binop(op, obj, a[0]); }
+      catch (x) { if (x instanceof PyError && x.pyType === 'TypeError') return NOTIMPL; throw x; }
+    });
+  }
+  const c = { __eq__: '==', __ne__: '!=', __lt__: '<', __le__: '<=', __gt__: '>', __ge__: '>=' }[name];
+  if (c) return B(a => { try { return compareOp(c, obj, a[0]); } catch (x) { if (x instanceof PyError && x.pyType === 'TypeError') return NOTIMPL; throw x; } });
+  switch (name) {
+    case '__len__': return B(() => lenOf(obj));
+    case '__str__': return B(() => pyStr(obj));
+    case '__repr__': return B(() => pyRepr(obj));
+    case '__hash__': return B(() => pyHash(obj));
+    case '__bool__': return B(() => truthy(obj));
+    case '__iter__': return B(() => iterOf(obj));
+    case '__next__': if (obj instanceof PyIter || obj instanceof PyGen) return B(() => nextOf(obj, undefined)); break;
+    case '__contains__': return B(a => contains(obj, a[0]));
+    case '__getitem__': return B(a => getItem(obj, a[0]));
+    case '__setitem__': return B(a => { setItem(obj, a[0], a[1]); return null; });
+    case '__delitem__': return B(a => { delItem(obj, a[0]); return null; });
+    case '__neg__': return B(() => unaryOp('-', obj));
+    case '__pos__': return B(() => unaryOp('+', obj));
+    case '__abs__': return B(() => callValue(BUILTINS.abs, [obj], null));
+    case '__int__': return B(() => callValue(T.int, [obj], null));
+    case '__float__': return B(() => callValue(T.float, [obj], null));
+    case '__index__': if (isIntLike(obj)) return B(() => toBig(obj)); break;
+    case '__format__': return B(a => formatValue(obj, a[0]));
+    case '__sizeof__': return B(() => 64n);
+    case '__init__': return B(() => null);
+    case '__reversed__': return B(() => callValue(T.reversed, [obj], null));
+  }
+  return null;
+}
+function iterOf(v) {
+  if (v instanceof PyIter || v instanceof PyGen) return v;
+  if (userish(v) && userLookup(v.cls, '__next__') !== undefined && userLookup(v.cls, '__iter__') !== undefined) {
+    const it = callDunder(userLookup(v.cls, '__iter__'), v, []);
+    if (it !== null && typeof it === 'object' && it.cls) return it;
+  }
+  return new PyIter(getIter(v), iterName(v));
+}
+function iterName(v) {
+  if (typeof v === 'string') return 'str_ascii_iterator';
+  if (Array.isArray(v)) return 'list_iterator';
+  if (v instanceof PyTuple) return 'tuple_iterator';
+  if (v instanceof PyRange) return 'range_iterator';
+  if (v instanceof PyDict) return 'dict_keyiterator';
+  if (v instanceof PySet) return 'set_iterator';
+  if (v instanceof PyBytes) return 'bytes_iterator';
+  if (v instanceof PyDictView) return v.kind === 'items' ? 'dict_itemiterator' : v.kind === 'values' ? 'dict_valueiterator' : 'dict_keyiterator';
+  return 'iterator';
+}
+// next(it): the next item, the default when there is none, or StopIteration.
+function nextOf(it, dflt) {
+  let x;
+  if (it instanceof PyIter) x = it.next();
+  else if (it instanceof PyGen) x = genStep(it, 0, null);
+  else if (userish(it)) {
+    const nx = userLookup(it.cls, '__next__');
+    if (nx === undefined) throw err('TypeError', `'${typeName(it)}' object is not an iterator`);
+    if (dflt === undefined) return callDunder(nx, it, []);
+    try { return callDunder(nx, it, []); }
+    catch (e) { if (e instanceof PyError && isStopIteration(e)) return dflt; throw e; }
+  } else throw err('TypeError', `'${typeName(it)}' object is not an iterator`);
+  if (x === DONE) {
+    if (dflt !== undefined) return dflt;
+    throw stopIteration(it instanceof PyGen ? it.ret : null);
+  }
+  return x;
+}
+
+// ---------- items, slices, len ----------
+function toIndex(v) {
+  if (typeof v === 'bigint') return v;
+  if (typeof v === 'boolean') return v ? 1n : 0n;
+  if (userish(v)) {
+    const f = userLookup(v.cls, '__index__');
+    if (f !== undefined) { const r = callDunder(f, v, []); if (isIntLike(r)) return toBig(r); }
+  }
+  return null;
+}
+function normIndex(key, len, what) {
+  let i;
+  if (typeof key === 'bigint') i = Number(key);
+  else {
+    const b = toIndex(key);
+    if (b === null) throw err('TypeError', `${what} indices must be integers or slices, not ${typeName(key)}`);
+    i = Number(b);
+  }
+  if (i < 0) i += len;
+  if (i < 0 || i >= len || !Number.isSafeInteger(i)) throw err('IndexError', `${what} index out of range`);
+  return i;
+}
+function keyError(k) { const e = err('KeyError', pyRepr(k)); e.args = [k]; return e; }
+function getItem(obj, key) {
+  if (Array.isArray(obj) && !obj.cls) {
+    if (typeof key === 'bigint') {
+      let i = Number(key);
+      if (i < 0) i += obj.length;
+      if (i >= 0 && i < obj.length) return obj[i];
+      throw err('IndexError', 'list index out of range');
+    }
+    if (key instanceof PySlice) return getSlice(obj, key.start, key.stop, key.step);
+    return obj[normIndex(key, obj.length, 'list')];
+  }
+  if (obj instanceof PyDict && !obj.cls) {
+    const v = dictGet(obj, key);
+    if (v !== undefined) return v;
+    throw keyError(key);
+  }
+  if (typeof obj === 'string') {
+    if (key instanceof PySlice) return getSlice(obj, key.start, key.stop, key.step);
+    const a = cpArr(obj);
+    return a ? a[normIndex(key, a.length, 'string')] : obj[normIndex(key, obj.length, 'string')];
+  }
+  return getItemSlow(obj, key);
+}
+function getItemSlow(obj, key) {
+  if (obj !== null && typeof obj === 'object' && obj.cls) {
+    const f = userLookup(obj.cls, '__getitem__');
+    if (f !== undefined) return callDunder(f, obj, [key]);
+    if (obj instanceof PyDict) {
+      const v = dictGet(obj, key);
+      if (v !== undefined) return v;
+      const ms = userLookup(obj.cls, '__missing__');
+      if (ms !== undefined) return callDunder(ms, obj, [key]);
+      throw keyError(key);
+    }
+    if (Array.isArray(obj)) return key instanceof PySlice ? getSlice(obj, key.start, key.stop, key.step) : obj[normIndex(key, obj.length, 'list')];
+  }
+  if (obj instanceof PyTuple) return key instanceof PySlice ? getSlice(obj, key.start, key.stop, key.step) : obj.items[normIndex(key, obj.items.length, 'tuple')];
+  if (obj instanceof PyRange) {
+    if (key instanceof PySlice) return getSlice(obj, key.start, key.stop, key.step);
+    const i = normIndex(key, Number(obj.length), 'range object');
+    return obj.start + obj.step * BigInt(i);
+  }
+  if (obj instanceof PyBytes) return key instanceof PySlice ? getSlice(obj, key.start, key.stop, key.step) : BigInt(obj.a[normIndex(key, obj.a.length, obj.mut ? 'bytearray' : 'index')]);
+  if (obj instanceof PyClass) {
+    const cg = classLookup(obj, '__class_getitem__');
+    if (cg !== undefined) return callValue(cg instanceof PyClassMethod ? new PyMethod(obj, cg.f) : cg, [key], null);
+    if (!obj.user || obj.generic) return new PyGenericAlias(obj, key instanceof PyTuple ? key.items : [key]);
+    throw err('TypeError', `type '${obj.name}' is not subscriptable`);
+  }
+  if (obj instanceof PyGenericAlias) return new PyGenericAlias(obj.origin, key instanceof PyTuple ? key.items : [key]);
+  if (obj instanceof PyDictView) throw err('TypeError', `'${typeName(obj)}' object is not subscriptable`);
+  if (obj instanceof PyBuiltin && obj.getitem) return obj.getitem(key);
   throw err('TypeError', `'${typeName(obj)}' object is not subscriptable`);
 }
 function setItem(obj, key, v) {
-  if (Array.isArray(obj)) { obj[normIndex(key, obj.length, 'list assignment')] = v; return; }
-  if (obj instanceof PyDict) { dictSet(obj, key, v); return; }
+  if (Array.isArray(obj) && !obj.cls) {
+    if (key instanceof PySlice) { setSlice(obj, key.start, key.stop, key.step, v); return; }
+    obj[normIndex(key, obj.length, 'list assignment')] = v;
+    return;
+  }
+  if (obj instanceof PyDict && !obj.cls) { dictSet(obj, key, v); if (obj.ns && typeof key === 'string') obj.ns[key] = v; return; }
+  if (obj !== null && typeof obj === 'object' && obj.cls) {
+    const f = userLookup(obj.cls, '__setitem__');
+    if (f !== undefined) { callDunder(f, obj, [key, v]); return; }
+    if (obj instanceof PyDict) { dictSet(obj, key, v); return; }
+    if (Array.isArray(obj)) { if (key instanceof PySlice) setSlice(obj, key.start, key.stop, key.step, v); else obj[normIndex(key, obj.length, 'list assignment')] = v; return; }
+  }
+  if (obj instanceof PyBytes && obj.mut) {
+    if (key instanceof PySlice) { setSlice(obj, key.start, key.stop, key.step, v); return; }
+    const b = toIndex(v);
+    if (b === null || b < 0n || b > 255n) throw err(b === null ? 'TypeError' : 'ValueError', b === null ? `'${typeName(v)}' object cannot be interpreted as an integer` : 'byte must be in range(0, 256)');
+    obj.a[normIndex(key, obj.a.length, 'bytearray')] = Number(b);
+    return;
+  }
   throw err('TypeError', `'${typeName(obj)}' object does not support item assignment`);
 }
-function sliceIdx(v, len, lo, hi) {
-  if (!isIntLike(v)) throw err('TypeError', 'slice indices must be integers or None');
-  let i = Number(toBig(v));
+function delItem(obj, key) {
+  if (obj !== null && typeof obj === 'object' && obj.cls) {
+    const f = userLookup(obj.cls, '__delitem__');
+    if (f !== undefined) { callDunder(f, obj, [key]); return; }
+  }
+  if (Array.isArray(obj) || (obj instanceof PyBytes && obj.mut)) {
+    const a = Array.isArray(obj) ? obj : obj.a;
+    if (key instanceof PySlice) {
+      const [start, stop, step, n] = sliceIndices(a.length, key.start, key.stop, key.step);
+      if (step === 1) { if (n > 0) a.splice(start, n); return; }
+      const idx = [];
+      for (let i = 0, j = start; i < n; i++, j += step) idx.push(j);
+      idx.sort((x, y) => y - x).forEach(j => a.splice(j, 1));
+      return;
+    }
+    a.splice(normIndex(key, a.length, Array.isArray(obj) ? 'list assignment' : 'bytearray'), 1);
+    return;
+  }
+  if (obj instanceof PyDict) { if (!dictDel(obj, key)) throw keyError(key); if (obj.ns && typeof key === 'string') delete obj.ns[key]; return; }
+  throw err('TypeError', `'${typeName(obj)}' object doesn't support item deletion`);
+}
+function clampIndex(v, len, lo, hi) {
+  const b = toIndex(v);
+  if (b === null) throw err('TypeError', 'slice indices must be integers or None or have an __index__ method');
+  let i = b < -9007199254740991n ? -Infinity : b > 9007199254740991n ? Infinity : Number(b);
   if (i < 0) { i += len; if (i < lo) i = lo; } else if (i > hi) i = hi;
   return i;
 }
+// [start, stop, step, count] for seq[lo:hi:st] on a sequence of length len.
+function sliceIndices(len, lo, hi, st) {
+  let step = 1;
+  if (st !== null && st !== undefined) {
+    const b = toIndex(st);
+    if (b === null) throw err('TypeError', 'slice indices must be integers or None or have an __index__ method');
+    if (b === 0n) throw err('ValueError', 'slice step cannot be zero');
+    step = b > 9007199254740991n ? 9007199254740991 : b < -9007199254740991n ? -9007199254740991 : Number(b);
+  }
+  let start, stop;
+  if (step > 0) {
+    start = lo === null || lo === undefined ? 0 : clampIndex(lo, len, 0, len);
+    stop = hi === null || hi === undefined ? len : clampIndex(hi, len, 0, len);
+  } else {
+    start = lo === null || lo === undefined ? len - 1 : clampIndex(lo, len, -1, len - 1);
+    stop = hi === null || hi === undefined ? -1 : clampIndex(hi, len, -1, len - 1);
+  }
+  const n = step > 0 ? (stop > start ? Math.floor((stop - start - 1) / step) + 1 : 0) : (start > stop ? Math.floor((start - stop - 1) / -step) + 1 : 0);
+  return [start, stop, step, n];
+}
 function getSlice(obj, lo, hi, step) {
-  let seq = seqOf(obj);
-  if (!seq && typeof obj === 'string') seq = obj;
-  if (!seq && obj instanceof PyRange) seq = toArray(obj);
-  if (!seq) throw err('TypeError', `'${typeName(obj)}' object is not subscriptable`);
-  const len = seq.length;
-  const st = step === null ? 1 : Number(toBig(step));
-  if (st === 0) throw err('ValueError', 'slice step cannot be zero');
-  let a, b;
-  if (st > 0) { a = lo === null ? 0 : sliceIdx(lo, len, 0, len); b = hi === null ? len : sliceIdx(hi, len, 0, len); }
-  else { a = lo === null ? len - 1 : sliceIdx(lo, len, -1, len - 1); b = hi === null ? -1 : sliceIdx(hi, len, -1, len - 1); }
-  const out = [];
-  for (let i = a; st > 0 ? i < b : i > b; i += st) out.push(seq[i]);
-  if (typeof obj === 'string') return out.join('');
-  return obj instanceof PyTuple ? new PyTuple(out) : out;
-}
-function getAttr(obj, name) {
-  if (obj instanceof PyModule) {
-    if (name in obj.attrs) return obj.attrs[name];
-    throw err('AttributeError', `module '${obj.name}' has no attribute '${name}'`);
+  if (typeof obj === 'string') {
+    const a = cpArr(obj), len = a ? a.length : obj.length;
+    const [start, stop, st, n] = sliceIndices(len, lo, hi, step);
+    if (st === 1) return a ? a.slice(start, stop).join('') : obj.slice(start, Math.max(start, stop));
+    let s = '';
+    for (let i = 0, j = start; i < n; i++, j += st) s += a ? a[j] : obj[j];
+    return s;
   }
-  const table = typeof obj === 'string' ? STR_M : Array.isArray(obj) ? LIST_M : obj instanceof PyDict ? DICT_M
-    : obj instanceof PyTuple ? TUPLE_M : typeof obj === 'number' ? FLOAT_M : isIntLike(obj) ? INT_M : null;
-  if (table && own(table, name)) { const m = table[name]; return new PyBound(obj, name, (args, kw) => m(obj, args, kw || {})); }
-  throw err('AttributeError', `'${typeName(obj)}' object has no attribute '${name}'`);
+  if (obj !== null && typeof obj === 'object' && obj.cls) {
+    const f = userLookup(obj.cls, '__getitem__');
+    if (f !== undefined) return callDunder(f, obj, [new PySlice(lo, hi, step)]);
+  }
+  return rawSlice(obj, lo, hi, step);
 }
-
-// ---------- string / list / dict methods ----------
-const reqStr = (v, what) => { if (typeof v !== 'string') throw err('TypeError', `${what} must be str, not ${typeName(v)}`); return v; };
-const argInt = (v, what) => { if (!isIntLike(v)) throw err('TypeError', `'${typeName(v)}' object cannot be interpreted as an integer${what ? ' (' + what + ')' : ''}`); return Number(toBig(v)); };
-const WS = ' \t\n\r\x0b\x0c';
-function stripChars(s, chars, left, right) {
-  const set = chars === null || chars === undefined ? WS : reqStr(chars, 'strip arg');
-  let a = 0, b = s.length;
-  if (left) while (a < b && set.includes(s[a])) a++;
-  if (right) while (b > a && set.includes(s[b - 1])) b--;
-  return s.slice(a, b);
+function rawSlice(obj, lo, hi, step) {
+  if (typeof obj === 'string') return getSlice(obj, lo, hi, step);
+  let seq = Array.isArray(obj) ? obj : obj instanceof PyTuple ? obj.items : obj instanceof PyBytes ? obj.a : null;
+  if (obj instanceof PyRange) {
+    const [start, , st, n] = sliceIndices(Number(obj.length), lo, hi, step);
+    const s0 = obj.start + obj.step * BigInt(start), sst = obj.step * BigInt(st);
+    return new PyRange(s0, s0 + sst * BigInt(n), sst);
+  }
+  if (!seq) {
+    if (obj instanceof PyDict || obj instanceof PySet) throw err('TypeError', `unhashable type: 'slice'`);
+    throw err('TypeError', `'${typeName(obj)}' object is not subscriptable`);
+  }
+  const [start, stop, st, n] = sliceIndices(seq.length, lo, hi, step);
+  let out;
+  if (st === 1) out = seq.slice(start, Math.max(start, stop));
+  else { out = new Array(n); for (let i = 0, j = start; i < n; i++, j += st) out[i] = seq[j]; }
+  if (Array.isArray(obj)) return out;
+  if (obj instanceof PyBytes) return new PyBytes(out, obj.mut);
+  return new PyTuple(out);
 }
-function splitStr(s, sep, maxsplit) {
-  const max = maxsplit === undefined || maxsplit === null ? -1 : argInt(maxsplit);
-  if (sep === null || sep === undefined) {
-    const out = []; let i = 0;
-    while (i < s.length) {
-      while (i < s.length && WS.includes(s[i])) i++;
-      if (i >= s.length) break;
-      if (max >= 0 && out.length === max) { out.push(stripChars(s.slice(i), null, false, true)); break; }
-      let j = i; while (j < s.length && !WS.includes(s[j])) j++;
-      out.push(s.slice(i, j)); i = j;
+function setSlice(obj, lo, hi, step, v) {
+  if (obj !== null && typeof obj === 'object' && obj.cls) {
+    const f = userLookup(obj.cls, '__setitem__');
+    if (f !== undefined) { callDunder(f, obj, [new PySlice(lo, hi, step), v]); return; }
+  }
+  rawSetSlice(obj, lo, hi, step, v);
+}
+function rawSetSlice(obj, lo, hi, step, v) {
+  const a = Array.isArray(obj) ? obj : obj instanceof PyBytes && obj.mut ? obj.a : null;
+  if (!a) throw err('TypeError', `'${typeName(obj)}' object does not support item assignment`);
+  const vals = obj instanceof PyBytes ? bytesOf(v) : toArray(v);
+  const [start, stop, st, n] = sliceIndices(a.length, lo, hi, step);
+  if (st === 1) {
+    const cnt = Math.max(0, stop - start);
+    if (vals.length > 100000) { const tail = a.splice(start, cnt); tail.length = 0; const rest = a.splice(start); for (const x of vals) a.push(x); for (const x of rest) a.push(x); }
+    else a.splice(start, cnt, ...vals);
+    return;
+  }
+  if (vals.length !== n) throw err('ValueError', `attempt to assign sequence of size ${vals.length} to extended slice of size ${n}`);
+  for (let i = 0, j = start; i < n; i++, j += st) a[j] = vals[i];
+}
+function lenOf(v) {
+  if (typeof v === 'string') return BigInt(strLen(v));
+  if (v !== null && typeof v === 'object') {
+    if (v.cls) {
+      const f = userLookup(v.cls, '__len__');
+      if (f !== undefined) {
+        const r = callDunder(f, v, []);
+        if (!isIntLike(r)) throw err('TypeError', `'${typeName(r)}' object cannot be interpreted as an integer`);
+        const n = toBig(r);
+        if (n < 0n) throw err('ValueError', '__len__() should return >= 0');
+        return n;
+      }
     }
-    return out;
+    if (Array.isArray(v)) return BigInt(v.length);
+    if (v instanceof PyTuple) return BigInt(v.items.length);
+    if (v instanceof PyDict || v instanceof PySet) return BigInt(v.m.size);
+    if (v instanceof PyRange) return v.length;
+    if (v instanceof PyBytes) return BigInt(v.a.length);
+    if (v instanceof PyDictView) return BigInt(v.d.m.size);
+    if (v instanceof PyClass && v.iterMembers) return BigInt(v.iterMembers().length);
   }
-  reqStr(sep, 'separator');
-  if (sep === '') throw err('ValueError', 'empty separator');
-  const parts = s.split(sep);
-  if (max >= 0 && parts.length > max + 1) return parts.slice(0, max).concat([parts.slice(max).join(sep)]);
-  return parts;
+  throw err('TypeError', `object of type '${typeName(v)}' has no len()`);
 }
-function strFormat(fmt, args, kw) {
-  let auto = 0;
-  return fmt.replace(/\{\{|\}\}|\{([^{}]*)\}/g, (m, field) => {
-    if (m === '{{') return '{';
-    if (m === '}}') return '}';
-    let spec = '', conv = '', name = field;
-    const ci = field.indexOf(':'); if (ci >= 0) { spec = field.slice(ci + 1); name = field.slice(0, ci); }
-    const bi = name.indexOf('!'); if (bi >= 0) { conv = name[bi + 1]; name = name.slice(0, bi); }
-    let v;
-    if (name === '') { if (auto >= args.length) throw err('IndexError', 'Replacement index out of range for positional args tuple'); v = args[auto++]; }
-    else if (/^\d+$/.test(name)) { const i = +name; if (i >= args.length) throw err('IndexError', 'Replacement index out of range for positional args tuple'); v = args[i]; }
-    else { if (!(name in kw)) throw err('KeyError', strRepr(name)); v = kw[name]; }
-    if (conv === 'r') v = pyRepr(v);
-    return formatValue(v, spec);
+// The bytes of a bytes-like value (bytes, bytearray, or an iterable of ints).
+function bytesOf(v) {
+  if (v instanceof PyBytes) return v.a.slice();
+  if (typeof v === 'string') throw err('TypeError', "can't concat str to bytes");
+  return toArray(v).map(x => {
+    const b = toIndex(x);
+    if (b === null) throw err('TypeError', `'${typeName(x)}' object cannot be interpreted as an integer`);
+    if (b < 0n || b > 255n) throw err('ValueError', 'bytes must be in range(0, 256)');
+    return Number(b);
   });
-}
-const STR_M = {
-  split: (s, a, kw) => splitStr(s, a.length > 0 ? a[0] : kw.sep, a.length > 1 ? a[1] : kw.maxsplit),
-  rsplit: (s, a, kw) => splitStr(s, a.length > 0 ? a[0] : kw.sep, a.length > 1 ? a[1] : kw.maxsplit),
-  splitlines: s => s.split(/\r?\n/).filter((x, i, arr) => i < arr.length - 1 || x !== ''),
-  strip: (s, a) => stripChars(s, a[0], true, true),
-  lstrip: (s, a) => stripChars(s, a[0], true, false),
-  rstrip: (s, a) => stripChars(s, a[0], false, true),
-  lower: s => s.toLowerCase(),
-  upper: s => s.toUpperCase(),
-  title: s => s.toLowerCase().replace(/(^|[^a-zA-Z])([a-z])/g, (m, p, c) => p + c.toUpperCase()),
-  capitalize: s => s.charAt(0).toUpperCase() + s.slice(1).toLowerCase(),
-  swapcase: s => [...s].map(c => (c === c.toUpperCase() ? c.toLowerCase() : c.toUpperCase())).join(''),
-  isdigit: s => /^[0-9]+$/.test(s),
-  isnumeric: s => /^[0-9]+$/.test(s),
-  isdecimal: s => /^[0-9]+$/.test(s),
-  isalpha: s => /^[A-Za-zÀ-￿]+$/.test(s),
-  isalnum: s => /^[A-Za-z0-9À-￿]+$/.test(s),
-  isspace: s => /^\s+$/.test(s),
-  isupper: s => /[A-Z]/.test(s) && s === s.toUpperCase(),
-  islower: s => /[a-z]/.test(s) && s === s.toLowerCase(),
-  startswith: (s, a) => (a[0] instanceof PyTuple ? a[0].items : [a[0]]).some(p => s.startsWith(reqStr(p, 'prefix'))),
-  endswith: (s, a) => (a[0] instanceof PyTuple ? a[0].items : [a[0]]).some(p => s.endsWith(reqStr(p, 'suffix'))),
-  replace: (s, a) => {
-    const old = reqStr(a[0], 'old'), nw = reqStr(a[1], 'new');
-    let cnt = a.length > 2 ? argInt(a[2]) : -1;
-    if (cnt < 0) return s.split(old).join(nw);
-    const parts = s.split(old);
-    if (parts.length - 1 <= cnt) return parts.join(nw);
-    return parts.slice(0, cnt + 1).join(nw) + old + parts.slice(cnt + 1).join(old);
-  },
-  find: (s, a) => BigInt(s.indexOf(reqStr(a[0], 'sub'), a.length > 1 ? argInt(a[1]) : 0)),
-  rfind: (s, a) => BigInt(s.lastIndexOf(reqStr(a[0], 'sub'))),
-  index: (s, a) => { const i = s.indexOf(reqStr(a[0], 'sub'), a.length > 1 ? argInt(a[1]) : 0); if (i < 0) throw err('ValueError', 'substring not found'); return BigInt(i); },
-  count: (s, a) => { const sub = reqStr(a[0], 'sub'); if (sub === '') return BigInt(s.length + 1); return BigInt(s.split(sub).length - 1); },
-  join: (s, a) => toArray(a[0]).map((x, i) => { if (typeof x !== 'string') throw err('TypeError', `sequence item ${i}: expected str instance, ${typeName(x)} found`); return x; }).join(s),
-  zfill: (s, a) => { const w = argInt(a[0]); if (s.length >= w) return s; const sg = /^[+-]/.test(s) ? s[0] : ''; return sg + '0'.repeat(w - s.length) + s.slice(sg.length); },
-  rjust: (s, a) => { const w = argInt(a[0]), f = a.length > 1 ? a[1] : ' '; return s.length >= w ? s : f.repeat(w - s.length) + s; },
-  ljust: (s, a) => { const w = argInt(a[0]), f = a.length > 1 ? a[1] : ' '; return s.length >= w ? s : s + f.repeat(w - s.length); },
-  center: (s, a) => formatValue(s, (a.length > 1 ? a[1] : ' ') + '^' + argInt(a[0])),
-  format: (s, a, kw) => strFormat(s, a, kw),
-};
-const LIST_M = {
-  append: (l, a) => { if (a.length !== 1) throw err('TypeError', `list.append() takes exactly one argument (${a.length} given)`); l.push(a[0]); return null; },
-  extend: (l, a) => { for (const x of toArray(a[0])) l.push(x); return null; },
-  insert: (l, a) => { let i = argInt(a[0]); if (i < 0) i = Math.max(0, i + l.length); l.splice(Math.min(i, l.length), 0, a[1]); return null; },
-  pop: (l, a) => { if (!l.length) throw err('IndexError', 'pop from empty list'); const i = a.length ? normIndex(a[0], l.length, 'pop') : l.length - 1; return l.splice(i, 1)[0]; },
-  remove: (l, a) => { const i = l.findIndex(x => pyEq(x, a[0])); if (i < 0) throw err('ValueError', 'list.remove(x): x not in list'); l.splice(i, 1); return null; },
-  index: (l, a) => { const i = l.findIndex(x => pyEq(x, a[0])); if (i < 0) throw err('ValueError', `${pyRepr(a[0])} is not in list`); return BigInt(i); },
-  count: (l, a) => BigInt(l.filter(x => pyEq(x, a[0])).length),
-  sort: (l, a, kw) => { const s = sortValues(l, kw.key, kw.reverse); for (let i = 0; i < s.length; i++) l[i] = s[i]; return null; },
-  reverse: l => { l.reverse(); return null; },
-  clear: l => { l.length = 0; return null; },
-  copy: l => l.slice(),
-};
-const TUPLE_M = {
-  index: (t, a) => LIST_M.index(t.items, a),
-  count: (t, a) => LIST_M.count(t.items, a),
-};
-const DICT_M = {
-  get: (d, a) => { const e = d.m.get(hashKey(a[0])); return e ? e[1] : (a.length > 1 ? a[1] : null); },
-  keys: d => [...d.m.values()].map(e => e[0]),
-  values: d => [...d.m.values()].map(e => e[1]),
-  items: d => [...d.m.values()].map(e => new PyTuple([e[0], e[1]])),
-  pop: (d, a) => { const h = hashKey(a[0]), e = d.m.get(h); if (!e) { if (a.length > 1) return a[1]; throw err('KeyError', pyRepr(a[0])); } d.m.delete(h); return e[1]; },
-  setdefault: (d, a) => { const h = hashKey(a[0]); if (!d.m.has(h)) d.m.set(h, [a[0], a.length > 1 ? a[1] : null]); return d.m.get(h)[1]; },
-  update: (d, a) => { if (a[0] instanceof PyDict) for (const [h, e] of a[0].m) d.m.set(h, e); return null; },
-  clear: d => { d.m.clear(); return null; },
-  copy: d => { const c = new PyDict(); for (const [h, e] of d.m) c.m.set(h, e.slice()); return c; },
-};
-const INT_M = { bit_length: v => BigInt(toBig(v) === 0n ? 0 : absBig(toBig(v)).toString(2).length) };
-const FLOAT_M = { is_integer: v => Number.isInteger(v) };
-function sortValues(arr, key, reverse) {
-  const keyed = arr.map(x => [key && key !== null ? callValue(key, [x]) : x, x]);
-  const rev = truthy(reverse === undefined ? false : reverse);
-  keyed.sort((p, q) => { const c = order(p[0], q[0], '<'); return rev ? -c : c; });
-  return keyed.map(p => p[1]);
 }

@@ -31,53 +31,58 @@ const edLangExt = () => [
   C.EditorView.contentAttributes.of({ 'aria-label': t('codeAria'), spellcheck: 'false', autocapitalize: 'off', autocorrect: 'off', translate: 'no' }),
 ];
 
+// Colours come from the page's CSS variables, so the editor follows the dark or light theme with no rebuild.
 const edHighlight = () => C.HighlightStyle.define([
-  { tag: [C.tags.keyword, C.tags.controlKeyword, C.tags.definitionKeyword, C.tags.moduleKeyword, C.tags.operatorKeyword, C.tags.bool, C.tags.null], color: '#ff7ab6', fontWeight: '600' },
-  { tag: [C.tags.string, C.tags.special(C.tags.string)], color: '#ffe17a' },
-  { tag: [C.tags.number, C.tags.escape], color: '#ffb070' },
-  { tag: [C.tags.comment, C.tags.lineComment], color: '#8a93b8', fontStyle: 'italic' },
-  { tag: [C.tags.function(C.tags.variableName), C.tags.function(C.tags.propertyName), C.tags.function(C.tags.definition(C.tags.variableName))], color: '#7fd8ff' },
-  { tag: C.tags.propertyName, color: '#c6cbf0' },
-  { tag: C.tags.invalid, color: '#ff5d73' },
+  { tag: [C.tags.keyword, C.tags.controlKeyword, C.tags.moduleKeyword], color: 'var(--sx-ctl)' },
+  { tag: [C.tags.definitionKeyword, C.tags.operatorKeyword, C.tags.bool, C.tags.null, C.tags.self], color: 'var(--sx-kw)' },
+  { tag: [C.tags.string, C.tags.special(C.tags.string)], color: 'var(--sx-str)' },
+  { tag: [C.tags.number, C.tags.escape], color: 'var(--sx-num)' },
+  { tag: [C.tags.comment, C.tags.lineComment], color: 'var(--sx-com)' },
+  { tag: [C.tags.function(C.tags.variableName), C.tags.function(C.tags.propertyName), C.tags.function(C.tags.definition(C.tags.variableName))], color: 'var(--sx-fn)' },
+  { tag: [C.tags.className, C.tags.definition(C.tags.className)], color: 'var(--sx-type)' },
+  { tag: C.tags.propertyName, color: 'var(--sx-var)' },
+  { tag: C.tags.invalid, color: 'var(--red)' },
 ]);
 
 const edTheme = () => C.EditorView.theme({
-  '&': { height: '100%', color: '#e6e8f5', backgroundColor: 'var(--code)' },
+  '&': { height: '100%', color: 'var(--t1)', backgroundColor: 'var(--code)' },
   '&.cm-focused': { outline: 'none' },
-  '.cm-scroller': { fontFamily: 'var(--mono)', lineHeight: '24px', fontVariantLigatures: 'none', overscrollBehavior: 'contain' },
-  '.cm-content': { padding: '10px 0 40px', caretColor: '#ffd23f' },
+  '.cm-scroller': { fontFamily: 'var(--mono)', lineHeight: '22px', fontVariantLigatures: 'none', overscrollBehavior: 'contain' },
+  '.cm-content': { padding: '8px 0 40px', caretColor: 'var(--caret)' },
   '.cm-line': { padding: '0 18px 0 12px' },
-  '.cm-cursor, .cm-dropCursor': { borderLeft: '2px solid #ffd23f' },
-  '&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection': { backgroundColor: '#4f5aa0' },
-  '.cm-selectionMatch': { backgroundColor: '#ffffff22' },
-  '.cm-searchMatch': { backgroundColor: '#ffd23f40', outline: '1px solid #ffd23f90' },
-  '.cm-searchMatch.cm-searchMatch-selected': { backgroundColor: '#ff9a4d80' },
-  '.cm-gutters': { backgroundColor: '#22253c', color: '#6f77a6', border: 'none' },
+  '.cm-cursor, .cm-dropCursor': { borderLeft: '2px solid var(--caret)' },
+  '&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection': { backgroundColor: 'var(--sel)' },
+  '.cm-selectionMatch': { backgroundColor: 'var(--fill)' },
+  '.cm-searchMatch': { backgroundColor: 'var(--yellow-bg)', outline: '1px solid var(--yellow)' },
+  '.cm-searchMatch.cm-searchMatch-selected': { backgroundColor: 'var(--blue-bg)', outline: '1px solid var(--blue)' },
+  '.cm-gutters': { backgroundColor: 'var(--gutter)', color: 'var(--ln)', border: 'none' },
   '.cm-lineNumbers .cm-gutterElement': { padding: '0 10px 0 12px', minWidth: '3.1em' },
-  '.cm-activeLineGutter': { backgroundColor: '#2c3052', color: '#e6e8f5' },
-  '.cm-activeLine': { backgroundColor: '#ffffff09' },
-  '.cm-matchingBracket, &.cm-focused .cm-matchingBracket': { backgroundColor: '#ffd23f2e', outline: '1px solid #ffd23f99', color: 'inherit' },
-  '.cm-nonmatchingBracket, &.cm-focused .cm-nonmatchingBracket': { color: '#ff5d73', backgroundColor: 'transparent' },
-  '.cm-errLine': { backgroundColor: '#ff5d7330', boxShadow: 'inset 4px 0 0 #ff5d73' },
-  '.cm-tooltip': { backgroundColor: '#262a47', color: '#e6e8f5', border: '2px solid #1f2140', borderRadius: '12px', boxShadow: '4px 4px 0 #1f2140', overflow: 'hidden' },
-  '.cm-tooltip.cm-tooltip-autocomplete > ul': { fontFamily: 'var(--mono)', maxHeight: '16.5em', padding: '4px', minWidth: '240px' },
-  '.cm-tooltip.cm-tooltip-autocomplete > ul > li': { display: 'flex', alignItems: 'center', gap: '8px', padding: '2px 8px', borderRadius: '8px', lineHeight: '26px' },
-  '.cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected]': { backgroundColor: '#4f5aa0', color: '#fff' },
-  '.cm-completionLabel': { fontSize: '15px' },
-  '.cm-completionMatchedText': { color: '#ffd23f', fontWeight: '700', textDecoration: 'none' },
-  '.cm-completionDetail': { marginLeft: 'auto', paddingLeft: '14px', fontStyle: 'normal', font: '600 12px var(--disp)', color: '#a3abdb' },
+  '.cm-activeLineGutter': { backgroundColor: 'transparent', color: 'var(--ln-on)' },
+  '.cm-activeLine': { backgroundColor: 'var(--act)' },
+  '.cm-matchingBracket, &.cm-focused .cm-matchingBracket': { backgroundColor: 'var(--fill)', outline: '1px solid var(--line2)', color: 'inherit' },
+  '.cm-nonmatchingBracket, &.cm-focused .cm-nonmatchingBracket': { color: 'var(--red)', backgroundColor: 'transparent' },
+  '.cm-errLine': { backgroundColor: 'var(--red-bg)', boxShadow: 'inset 3px 0 0 var(--red)' },
+  '.cm-tooltip': { backgroundColor: 'var(--pop)', color: 'var(--t1)', border: '1px solid var(--line2)', borderRadius: '8px', boxShadow: 'var(--shadow)', overflow: 'hidden' },
+  '.cm-tooltip.cm-tooltip-autocomplete > ul': { fontFamily: 'var(--mono)', maxHeight: '15em', padding: '4px', minWidth: '240px' },
+  '.cm-tooltip.cm-tooltip-autocomplete > ul > li': { display: 'flex', alignItems: 'center', gap: '8px', padding: '1px 8px', borderRadius: '5px', lineHeight: '24px' },
+  '.cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected]': { backgroundColor: 'var(--ac-sel)', color: 'var(--t1)' },
+  '.cm-completionLabel': { fontSize: '14px' },
+  '.cm-completionMatchedText': { color: 'var(--blue-t)', fontWeight: '600', textDecoration: 'none' },
+  '.cm-completionDetail': { marginLeft: 'auto', paddingLeft: '14px', fontStyle: 'normal', font: '400 12px var(--font)', color: 'var(--t3)' },
   '.cm-tooltip.cm-completionInfo': { padding: '0', maxWidth: '320px' },
   '.cm-tooltip-hover, .cm-tooltip-lint': { maxWidth: 'min(440px, 90vw)' },
-  '.cm-diagnostic': { padding: '8px 12px', font: '600 14px/1.45 Nunito, system-ui, sans-serif', whiteSpace: 'pre-wrap' },
-  '.cm-diagnostic-error': { borderLeft: '5px solid #ff5d73' },
-  '.cm-panels': { backgroundColor: '#2a2e4b', color: '#e6e8f5' },
-  '.cm-panels.cm-panels-top': { borderBottom: '3px solid #1f2140' },
-  '.cm-panels.cm-panels-bottom': { borderTop: '3px solid #1f2140' },
-  '.cm-panel.cm-search, .cm-panel.cm-gotoLine': { padding: '6px 34px 6px 10px', font: '600 14px var(--disp)' },
-  '.cm-panel input, .cm-panel button, .cm-panel label': { fontSize: '14px' },
-  '.cm-textfield': { backgroundColor: '#14162a', border: '2px solid #555c8a', borderRadius: '8px', color: '#fff', padding: '3px 8px' },
-  '.cm-button': { backgroundImage: 'none', backgroundColor: '#353a5e', border: '2px solid #555c8a', borderRadius: '8px', color: '#fff', padding: '2px 10px' },
-  '.cm-panel.cm-search [name=close]': { color: '#fff', fontSize: '22px', top: '4px', right: '8px' },
+  '.cm-diagnostic': { padding: '8px 12px', font: '400 13px/1.5 var(--font)', whiteSpace: 'pre-wrap' },
+  '.cm-diagnostic-error': { borderLeft: '3px solid var(--red)' },
+  '.cm-panels': { backgroundColor: 'var(--l2)', color: 'var(--t1)' },
+  '.cm-panels.cm-panels-top': { borderBottom: '1px solid var(--line)' },
+  '.cm-panels.cm-panels-bottom': { borderTop: '1px solid var(--line)' },
+  '.cm-panel.cm-search, .cm-panel.cm-gotoLine': { padding: '6px 34px 6px 10px', font: '400 13px var(--font)' },
+  '.cm-panel input, .cm-panel button, .cm-panel label': { fontSize: '13px' },
+  '.cm-textfield': { backgroundColor: 'var(--fill)', border: '1px solid transparent', borderRadius: '6px', color: 'var(--t1)', padding: '3px 8px' },
+  '.cm-textfield:focus': { borderColor: 'var(--blue)', outline: 'none' },
+  '.cm-button': { backgroundImage: 'none', backgroundColor: 'var(--fill)', border: 'none', borderRadius: '6px', color: 'var(--t1)', padding: '3px 10px' },
+  '.cm-button:hover': { backgroundColor: 'var(--hover)' },
+  '.cm-panel.cm-search [name=close]': { color: 'var(--t2)', fontSize: '20px', top: '4px', right: '8px' },
 }, { dark: true });
 
 // ---------- suggestions: the engine in ac.js, shown in CodeMirror's list ----------
@@ -186,13 +191,18 @@ const edKeys = () => [
 // ---------- live checks: syntax problems underlined as you type, help when hovering a built-in ----------
 function edLint(view) {
   if (typeof PyMini === 'undefined') return [];
-  const doc = view.state.doc;
+  const st = view.state, doc = st.doc;
   try { PyMini.compile(doc.toString()); return []; } catch (x) {
     const n = Math.min(Math.max(1, x.line || 1), doc.lines), L = doc.line(n), from = L.from + (L.text.length - L.text.trimStart().length);
+    // A line still being typed (the caret at its end) is not marked yet: the mark waits until the caret moves on.
+    const head = st.selection.main.head;
+    if (view.hasFocus && st.selection.main.empty && head >= L.from && head <= L.to && !L.text.slice(head - L.from).trim()) return [];
     const e = explain({ status: 'ce', error: { type: x.pyType || 'SyntaxError', msg: x.message, line: n } });
     return [{ from, to: Math.max(from, L.to), severity: 'error', message: `${e.title} ${e.msg}` + (e.tip ? '\n' + plainText(e.tip) : '') }];
   }
 }
+// Check again when the caret goes to another line or the editor loses focus, since a held-back mark may now be due.
+const edLineMoved = u => u.focusChanged || (u.selectionSet && u.startState.doc.lineAt(u.startState.selection.main.head).number !== u.state.doc.lineAt(u.state.selection.main.head).number);
 const plainText = html => { const d = document.createElement('div'); d.innerHTML = html; return d.textContent; };
 const AC_HOVER = new Map([...AC_KW, ...AC_FN, ...AC_MODS].map(it => [it.w, it]));
 function edHover(view, pos) {
@@ -219,8 +229,8 @@ function edExtensions() {
     C.EditorState.allowMultipleSelections.of(true), C.indentOnInput(), C.syntaxHighlighting(edHighlight()), C.bracketMatching(),
     C.closeBrackets(), C.rectangularSelection(), C.crosshairCursor(), C.highlightActiveLine(), C.highlightSelectionMatches(),
     C.search({ top: true }), C.python(), C.indentUnit.of('    '), C.EditorState.tabSize.of(4),
-    C.autocompletion({ override: [edComplete], icons: false, addToOptions: [{ render: edBadge, position: 20 }], maxRenderedOptions: 40 }),
-    C.linter(edLint, { delay: 700 }),
+    C.autocompletion({ override: [edComplete], icons: false, addToOptions: [{ render: edBadge, position: 20 }], maxRenderedOptions: 24 }),
+    C.linter(edLint, { delay: 800, needsRefresh: edLineMoved }),
     C.hoverTooltip(edHover, { hideOnChange: true }),
     C.EditorView.clickAddsSelectionRange.of(e => e.altKey), // Alt+click adds a cursor, as in VS Code
     C.Prec.highest(C.EditorView.inputHandler.of(edOvertype)),

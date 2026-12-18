@@ -11,13 +11,15 @@ function openPlayer(L, k) {
   if (!tc || !canWatch(L)) return;
   let tr;
   try { tr = PyMini.trace(solOf(L.k), tc.i); } catch (e) { tr = { status: 're' }; }
-  Object.assign(PL, { L, k, tc, tr, playing: false, busy: false, at: 0 });
+  // Before the level is solved, Bit's program stays secret: the player shows only what it reads and prints.
+  Object.assign(PL, { L, k, tc, tr, playing: false, busy: false, at: 0, hide: !S.solved[L.k] });
   if (tr.status !== 'ok') {
     openModal({ html: closeX() + `<h2 id="mTitle">${t('plTitle', k + 1)}</h2><p>${t('plLong')}</p>`, focus: '[data-close]' });
     return;
   }
   while (tr.src.length && !tr.src[tr.src.length - 1].trim()) tr.src.pop();
-  PL.steps = [{ k: 'start' }, ...tr.steps, { k: 'end' }];
+  const steps = PL.hide ? tr.steps.filter(s => s.i || s.o).map(s => ({ k: s.i ? 'read' : 'print', i: s.i, o: s.o, io: true })) : tr.steps;
+  PL.steps = [{ k: 'start' }, ...steps, { k: 'end' }];
   PL.states = [];
   const mem = new Map();
   let out = '', used = 0;
@@ -40,13 +42,14 @@ function stopPlayer() {
 const plBtn = (act, icon, label, cls = '') => `<button class="btn sm ${cls}" data-pl="${act}" aria-label="${esc(label)}" title="${esc(label)}"><svg class="i"><use href="#${icon}"/></svg></button>`;
 function playerHTML() {
   const n = PL.steps.length;
-  return closeX() + `<h2 id="mTitle">${t('plTitle', PL.k + 1)}</h2><div class="pl">` +
-    `<section class="pl-code"><h4>${t('plCode')}</h4>` +
-    `<ol class="pl-src">${PL.tr.src.map(l => `<li><span>${highlight(l) || ' '}</span></li>`).join('')}</ol></section>` +
+  return closeX() + `<h2 id="mTitle">${t('plTitle', PL.k + 1)}</h2><div class="pl${PL.hide ? ' pl-hidden' : ''}">` +
+    (PL.hide ? `<section class="pl-code pl-secret"><h4>${t('plCode')}</h4>${lockSVG()}<p class="note">${t('plSecret')}</p></section>`
+      : `<section class="pl-code"><h4>${t('plCode')}</h4>` +
+        `<ol class="pl-src">${PL.tr.src.map(l => `<li><span>${highlight(l) || ' '}</span></li>`).join('')}</ol></section>`) +
     `<section class="pl-card" aria-live="polite"></section>` +
     `<div class="pl-board">` +
     `<section class="pl-box pl-in"><h4>${t('plIn')}</h4><ol class="tape"></ol></section>` +
-    `<section class="pl-box pl-mem"><h4>${t('plMem')} <small>${t('plMemSub')}</small></h4><div class="vars"></div></section>` +
+    (PL.hide ? '' : `<section class="pl-box pl-mem"><h4>${t('plMem')} <small>${t('plMemSub')}</small></h4><div class="vars"></div></section>`) +
     `<section class="pl-box pl-out"><h4>${t('plOut')}</h4><ol class="tape"></ol></section></div>` +
     `<p class="note pl-keys">${t('plKeys')}</p>` +
     `<div class="pl-ctrl">` + plBtn('restart', 'i-reset', t('plRestart')) + plBtn('prev', 'i-prev', t('plPrev')) +
@@ -123,6 +126,11 @@ function capOf(s, j) {
   const and = LANG === 'vi' ? 'và' : 'and';
   const vlist = () => andList(Object.entries(s.v || {}).map(([n, [v]]) => C('isVal', esc(n), esc(v))), and);
   const valOf = (m, n) => (m.get(n) || ['?'])[0];
+  if (s.io) { // the secret-program mode: only what is read and printed
+    const read = s.i ? C('hRead', Array.from({ length: s.i[1] - s.i[0] }, (_, x) => s.i[0] + x + 1), esc(PL.tr.lines.slice(s.i[0], s.i[1]).join(' · '))) : '';
+    const o = (s.o || '').replace(/\n$/, '');
+    return read + (s.o ? (read ? ' ' : '') + (o ? C('hPrint', esc(o)) : C('printEmpty')) : '');
+  }
   switch (s.k) {
     case 'start': return C('start', PL.tr.lines.length);
     case 'read': {
@@ -187,12 +195,11 @@ function cardHTML(s, j) {
   let html = `<div class="pl-head"><span class="pl-kind k-${s.k}">${esc(t2('plKind', s.k))}</span>` +
     (s.ln ? `<span class="pl-ln">${t('plLine', s.ln)}</span>` : '') + `</div>` +
     (src ? `<pre class="pl-line">${highlight(src.trim())}</pre>` : '') + rowsHTML(s) + `<p class="pl-cap">${capOf(s, j)}</p>`;
-  if (s.k === 'start' && !S.solved[PL.L.k]) html += `<p class="pl-heads"><svg class="i"><use href="#i-bulb"/></svg><span>${t('plHeads')}</span></p>`;
   if (s.k === 'end') {
     const box = (lab, txt) => `<div><span>${lab}</span><pre>${esc(txt.replace(/\n$/, '')) || `<i>${t('plNoOut')}</i>`}</pre></div>`;
     const why = testWhy(PL.tc);
     html += `<div class="pl-final">${box(t('plOut'), PL.tr.out)}${box(t('plExpected'), PL.tc.o)}</div>` +
-      (why ? `<p class="whyt"><b>${t('whyQ')}</b> ${esc(why)}</p>` : '') + `<p class="note" style="margin:0">${t('plNote')}</p>`;
+      (why ? `<p class="whyt"><b>${t('whyQ')}</b> ${esc(why)}</p>` : '') + `<p class="note" style="margin:0">${t(PL.hide ? 'plNoteSecret' : 'plNote')}</p>`;
   }
   return html;
 }
@@ -207,7 +214,7 @@ function renderStep(j, moving) {
   const box = c.querySelector('.pl-code');
   c.querySelectorAll('.pl-src li').forEach((li, x) => li.classList.toggle('cur', x + 1 === s.ln));
   const li = s.ln && c.querySelectorAll('.pl-src li')[s.ln - 1];
-  if (li && box.scrollHeight > box.clientHeight) {
+  if (li && box && box.scrollHeight > box.clientHeight) {
     const top = li.offsetTop - box.clientHeight / 2 + li.offsetHeight / 2;
     box.scrollTo({ top: Math.max(0, top), behavior: moving ? 'smooth' : 'auto' });
   }
@@ -226,7 +233,8 @@ function renderStep(j, moving) {
     const cls = isNew ? (moving ? ' new wait' : ' new') : isChg ? (moving ? ' chg-wait' : ' chg') : '';
     return `<div class="var${cls}" data-n="${esc(n)}"><b>${esc(n)}</b><span>${esc(shown)}</span><small>${esc(ty)}</small></div>`;
   });
-  c.querySelector('.vars').innerHTML = vars.length ? vars.join('') : `<p class="note pl-empty">${t('plMemEmpty')}</p>`;
+  const varBox = c.querySelector('.vars');
+  if (varBox) varBox.innerHTML = vars.length ? vars.join('') : `<p class="note pl-empty">${t('plMemEmpty')}</p>`;
   // the output tape
   const outs = outLinesOf(st.out), before = j ? outLinesOf(pv.out).length : 0;
   c.querySelector('.pl-out .tape').innerHTML = outs.length ? outs.map((l, x) => {
@@ -280,8 +288,9 @@ async function animateStep(j, g) {
     if (from) from.classList.add('pulse');
     Sound.pop();
     await plWait(450); if (!ok()) return;
-    if (rows[0]) {
-      await fly(from && from.querySelector('code'), rows[0].querySelector('code'), PL.tr.lines[s.i[0]] || '');
+    const to = rows[0] ? rows[0].querySelector('code') : s.io ? card.querySelector('.pl-head') : null;
+    if (to) {
+      await fly(from && from.querySelector('code'), to, PL.tr.lines[s.i[0]] || '');
       if (!ok()) return;
     }
   }
@@ -308,7 +317,7 @@ async function animateStep(j, g) {
   }
   const newOut = [...c.querySelectorAll('.pl-out .tape li.new')];
   if (newOut.length) {
-    const from = lastCode || card.querySelector('.pl-line');
+    const from = lastCode || card.querySelector('.pl-line') || card.querySelector('.pl-head');
     landing.push(fly(from, newOut[0], (s.o || '').replace(/\n$/, '')).then(() => { if (ok()) newOut.forEach(reveal); }));
   }
   if (landing.length) { await Promise.all(landing); if (!ok()) return; Sound.pop(); }

@@ -10,7 +10,7 @@ let S = null;
 // so adding levels to the map never mixes up anybody's stars, code or passwords.
 function freshState() {
   return { v: 2, unlocked: ['1'], solved: {}, tries: {}, code: {}, hint: {}, subs: {}, peek: {}, sound: true, seenHelp: false, view: 'map', cur: '1',
-    lang: pickLang(), speed: 1, ws: { x: 44, y: 36 } };
+    lang: pickLang(), speed: 1, ws: { x: 44, y: 36 }, theme: 'dark' };
 }
 // Version 1 had only the 30 original levels and used their numbers 1..30, which are exactly their keys now.
 function fromV1(s) {
@@ -112,6 +112,11 @@ function botSVG(cls = '', id = '') {
 <path class="m2" d="M41 60q9-7 18 0" fill="none" stroke="#7fe8ff" stroke-width="3.5" stroke-linecap="round"/>
 <ellipse class="m3" cx="50" cy="58" rx="5" ry="5.5" fill="#7fe8ff"/></svg>`;
 }
+// Dark like a coding site by default; light when the player picks it in Settings.
+function applyTheme() {
+  if (S.theme !== 'light') S.theme = 'dark';
+  document.documentElement.dataset.theme = S.theme;
+}
 function mood(el, m) { if (!el) return; el.classList.remove('sad', 'wow'); if (m) el.classList.add(m); }
 
 // ===================== Header =====================
@@ -127,55 +132,16 @@ function updateHeader() {
   $$('#langBtn [data-l]').forEach(el => el.classList.toggle('on', el.dataset.l === LANG));
 }
 
-// ===================== Quest map =====================
-function sceneSVG(key, w) {
-  const r = rng(7777 + w * 131), X = () => (r() * 1600) | 0;
-  const use = (id, x, y, wd, ht, extra = '') => `<use href="#${id}" x="${x | 0}" y="${y | 0}" width="${wd}" height="${ht}"${extra}/>`;
-  const ink = 'stroke="#1f2140" stroke-width="4" stroke-linejoin="round"';
-  let s = '';
-  if (key === 'meadow') {
-    s += `<path d="M0 104Q200 78 400 98T800 94T1200 100T1600 92V140H0Z" fill="#5cbf45" ${ink}/>`;
-    for (let i = 0; i < 9; i++) { const x = 20 + i * 180 + r() * 70; s += r() < 0.55 ? use('s-tree', x, 20 + r() * 12, 60, 90) : use('s-bush', x, 76, 70, 40); }
-    for (let i = 0; i < 28; i++) s += `<circle cx="${X()}" cy="${(116 + r() * 18) | 0}" r="4" fill="${r() < 0.5 ? '#fff' : '#ff5d73'}" stroke="#1f2140" stroke-width="1.5"/>`;
-  } else if (key === 'desert') {
-    s += `<path d="M1120 104L1215 24L1310 104Z" fill="#e9b450" ${ink}/><path d="M1215 24L1250 104H1310Z" fill="#d39a37"/>`;
-    s += `<path d="M1280 104L1340 52L1400 104Z" fill="#e9b450" ${ink}/>`;
-    s += `<path d="M0 110Q260 74 520 104T1040 100T1600 96V140H0Z" fill="#f2a23c" ${ink}/>`;
-    for (let i = 0; i < 7; i++) { const x = 30 + i * 230 + r() * 80; if (x < 1100 || x > 1420) s += use('s-cactus', x, 26 + r() * 10, 60, 90); }
-    for (let i = 0; i < 14; i++) s += `<ellipse cx="${X()}" cy="${(120 + r() * 14) | 0}" rx="${(6 + r() * 8) | 0}" ry="4" fill="#c97d2a"/>`;
-  } else if (key === 'sea') {
-    let wave = 'M0 100';
-    for (let x = 50; x <= 1600; x += 50) wave += `Q${x - 25} ${x % 100 ? 90 : 110} ${x} 100`;
-    s += `<path d="${wave}V140H0Z" fill="#1f9fd6" ${ink}/>`;
-    for (const cx of [170, 640, 1110, 1480]) {
-      s += use('s-palm', cx - 46 + r() * 20, 8 + r() * 6, 80, 100);
-      s += `<ellipse cx="${cx}" cy="112" rx="${(80 + r() * 30) | 0}" ry="20" fill="#ffe29a" ${ink}/>`;
-    }
-    for (let i = 0; i < 16; i++) { const x = X(), y = (122 + r() * 12) | 0; s += `<path d="M${x} ${y}q8-6 16 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`; }
-  } else if (key === 'space') {
-    s += `<g transform="translate(1330 46)"><circle r="30" fill="#ff9a4d" ${ink}/><ellipse rx="54" ry="12" fill="none" stroke="#ffd23f" stroke-width="5" transform="rotate(-18)"/></g>`;
-    s += `<circle cx="250" cy="40" r="20" fill="#cfd4e4" ${ink}/><circle cx="243" cy="36" r="4" fill="#9aa1c0"/><circle cx="257" cy="46" r="3" fill="#9aa1c0"/>`;
-    s += use('i-rocket', 760, 6, 56, 56, ' fill="#ff5d73" transform="rotate(32 788 34)"');
-    s += `<path d="M0 112Q300 92 600 108T1200 104T1600 100V140H0Z" fill="#4b3f9e" ${ink}/>`;
-    for (let i = 0; i < 12; i++) s += `<ellipse cx="${X()}" cy="${(120 + r() * 12) | 0}" rx="${(10 + r() * 14) | 0}" ry="5" fill="#3a2f85"/>`;
-    s += `<path d="M1000 104V66" stroke="#1f2140" stroke-width="4"/><path d="M1000 66h30l-8 8 8 8h-30z" fill="#3ddc84" ${ink}/>`;
-  } else {
-    s += `<path d="M0 106Q240 80 480 100T960 96T1600 98V140H0Z" fill="#e8874f" ${ink}/>`;
-    s += use('s-castle', 640, 2, 230, 140);
-    for (let i = 0; i < 8; i++) { const x = 30 + i * 200 + r() * 60; if (x < 590 || x > 900) s += r() < 0.5 ? use('s-tree', x, 22 + r() * 8, 60, 90) : use('s-bush', x, 78, 70, 40); }
-  }
-  return `<svg class="scene" viewBox="0 0 1600 140" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${s}</svg>`;
-}
-
+// ===================== Home: one card per world, its levels as rows =====================
 function stoneHTML(L, here) {
-  const id = L.id, stars = S.solved[L.k] || 0, st = stars ? 'done' : isOpen(id) ? 'open' : 'locked';
-  const badge = st === 'done' ? 'i-check' : st === 'locked' ? (prevSolved(id) ? 'i-key' : 'i-lock') : '';
-  const label = st === 'done' ? t('stStars', stars) : st === 'open' ? t('stOpen') : prevSolved(id) ? t('stHavePw') : t('stLocked');
-  return `<button class="stone ${st}${L.boss ? ' boss' : ''}" data-id="${id}" aria-label="${esc(t('stoneAria', id, lt(L, 't'), label))}">` +
-    (here ? `<span class="here">${botSVG()}</span>` : '') +
-    `<span class="rock">${L.boss ? '<svg class="crown"><use href="#i-crown"/></svg>' : ''}${id}` +
-    (badge ? `<span class="badge"><svg class="i"><use href="#${badge}"/></svg></span>` : '') + `</span>` +
-    `<span class="lab">${esc(lt(L, 't')).replace(/-/g, '‑')}</span>` +
+  const id = L.id, stars = S.solved[L.k] || 0, st = stars ? 'done' : isOpen(id) ? 'open' : 'locked', key = st === 'locked' && prevSolved(id);
+  const icon = st === 'done' ? 'i-check' : st === 'locked' ? (key ? 'i-key' : 'i-lock') : '';
+  const label = st === 'done' ? t('stStars', stars) : st === 'open' ? t('stOpen') : key ? t('stHavePw') : t('stLocked');
+  return `<button class="stone ${st}${key ? ' key' : ''}${L.boss ? ' boss' : ''}${here ? ' cur' : ''}" data-id="${id}" aria-label="${esc(t('stoneAria', id, lt(L, 't'), label))}">` +
+    `<span class="st-ico">${icon ? `<svg class="i"><use href="#${icon}"/></svg>` : ''}</span>` +
+    `<span class="st-t"><span class="st-n">${id}.</span> ${esc(lt(L, 't'))}</span>` +
+    (here ? `<span class="here">${botSVG()}<span>${t('hereTag')}</span></span>` : '') +
+    (L.boss ? `<span class="st-boss"><svg class="i"><use href="#i-crown"/></svg>${t('bossTag')}</span>` : '') +
     `<span class="mini">${[1, 2, 3].map(k => `<svg class="${k <= stars ? 'on' : ''}"><use href="#i-star"/></svg>`).join('')}</span></button>`;
 }
 
@@ -200,53 +166,11 @@ function renderMap() {
   $('#wjump').innerHTML = WORLDS.map((W, w) =>
     `<button data-w="${w}"><i class="w-${W.key}"></i>${esc(wname(W))}<b>${per[w].filter(L => S.solved[L.k]).length}/${per[w].length}</b></button>`).join('');
   $('#worlds').innerHTML = WORLDS.map((W, w) => {
-    const lv = per[w];
-    return `<section class="world w-${W.key}" id="world-${w}">${sceneSVG(W.key, w)}<div class="world-in">` +
-      `<div class="wlabel"><span class="wnum">${t('worldN', w + 1)}</span><h2>${esc(wname(W))}</h2>` +
-      `<span class="count">${t('solvedOf', lv.filter(L => S.solved[L.k]).length, lv.length)}</span><p>${esc(wsub(W))}</p></div>` +
-      `<div class="track"><svg class="path" aria-hidden="true"></svg><div class="stones">${lv.map(L => stoneHTML(L, L.id === (nx || NL))).join('')}</div></div>` +
-      `</div></section>`;
+    const lv = per[w], n = lv.filter(L => S.solved[L.k]).length;
+    return `<section class="world w-${W.key}" id="world-${w}"><div class="wlabel"><span class="wnum">${t('worldN', w + 1)}</span><h2>${esc(wname(W))}</h2>` +
+      `<span class="count">${t('solvedOf', n, lv.length)}</span><p>${esc(wsub(W))}</p><span class="wbar"><i style="width:${(n / lv.length) * 100}%"></i></span></div>` +
+      `<div class="stones">${lv.map(L => stoneHTML(L, L.id === (nx || NL))).join('')}</div></section>`;
   }).join('');
-  layoutStones(true);
-  requestAnimationFrame(drawPaths);
-}
-
-// Lay the stones out as a winding snake: left to right, then right to left on the next row, and so on.
-const WOBBLE = [4, -8, 6, -6, 8, -4, 2, -8, 6];
-function layoutStones(force) {
-  for (const st of $$('.stones')) {
-    const w = st.clientWidth;
-    if (!w) continue;
-    const cols = Math.max(4, Math.min(9, Math.floor(w / 112)));
-    if (!force && +st.dataset.cols === cols) continue;
-    st.dataset.cols = cols;
-    st.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`;
-    $$('.stone', st).forEach((el, i) => {
-      const row = Math.floor(i / cols), j = i % cols, col = row % 2 ? cols - 1 - j : j;
-      el.style.gridRow = row + 1;
-      el.style.gridColumn = col + 1;
-      el.style.setProperty('--y', `${WOBBLE[col % WOBBLE.length]}px`);
-    });
-  }
-}
-
-function drawPaths() {
-  for (const tr of $$('.track')) {
-    const svg = tr.querySelector('svg.path'), box = tr.getBoundingClientRect();
-    if (!box.width) continue;
-    const pts = $$('.rock', tr).map(el => { const b = el.getBoundingClientRect(); return [b.left + b.width / 2 - box.left, b.top + b.height / 2 - box.top]; });
-    if (pts.length < 2) continue;
-    let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
-    for (let i = 1; i < pts.length; i++) {
-      const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], dx = x1 - x0, dy = y1 - y0;
-      let c1, c2;
-      if (Math.abs(dy) > Math.abs(dx)) { const side = x0 > box.width / 2 ? 1 : -1; c1 = [x0 + side * 46, y0 + dy * 0.3]; c2 = [x1 + side * 46, y1 - dy * 0.3]; }
-      else { c1 = [x0 + dx * 0.5, y0 - 10]; c2 = [x1 - dx * 0.5, y1 + 10]; }
-      d += ` C${c1.map(v => v.toFixed(1))} ${c2.map(v => v.toFixed(1))} ${x1.toFixed(1)} ${y1.toFixed(1)}`;
-    }
-    svg.innerHTML = `<path d="${d}" fill="none" stroke="#1f2140" stroke-width="11" stroke-linecap="round" opacity=".16"/>` +
-      `<path d="${d}" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="1 14" stroke-linecap="round"/>`;
-  }
 }
 
 // ===================== Modal dialog (in-page, no browser popups) =====================

@@ -5,7 +5,7 @@
 // In a long loop the first two rounds and the last one stay; the rounds between become one 'skip' step.
 class TraceLong extends Error {}
 const isData = v => v === null || typeof v === 'bigint' || typeof v === 'number' || typeof v === 'string' || typeof v === 'boolean' ||
-  Array.isArray(v) || v instanceof PyTuple || v instanceof PyDict || v instanceof PyRange;
+  Array.isArray(v) || v instanceof PyTuple || v instanceof PyDict || v instanceof PyRange || (v instanceof PySet && !v.cls);
 // Values as the player shows them: like Python's repr, with strings in double quotes, as kids write them.
 function showVal(v, room = 120) {
   if (typeof v === 'string') return '"' + v.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, '\\n').replace(/\t/g, '\\t') + '"';
@@ -17,6 +17,16 @@ function showVal(v, room = 120) {
       s += (i ? ', ' : '') + showVal(items[i], room);
     }
     return Array.isArray(v) ? `[${s}]` : `(${s}${items.length === 1 ? ',' : ''})`;
+  }
+  if (v instanceof PySet && !v.frozen && !v.cls) {
+    const items = setItems(v);
+    if (!items.length) return 'set()';
+    let s = '';
+    for (let i = 0; i < items.length; i++) {
+      if (s.length > room) { s += ', …'; break; }
+      s += (i ? ', ' : '') + showVal(items[i], room);
+    }
+    return `{${s}}`;
   }
   if (v instanceof PyDict) {
     let s = '', i = 0;
@@ -34,7 +44,9 @@ function kidsOf(e) {
     case 'Unary': return [e.e];
     case 'Compare': return [e.first, ...e.rest];
     case 'IfExp': return [e.test, e.body, e.orelse];
-    case 'List': case 'Tuple': return e.items;
+    case 'List': case 'Tuple': case 'Set': return e.items;
+    case 'Starred': return [e.e];
+    case 'NamedExpr': return [e.value];
     case 'Dict': return [...e.keys, ...e.vals];
     case 'FStr': return e.parts.filter(p => typeof p !== 'string').map(p => p.e);
     case 'Index': return e.idx.k === 'Slice' ? [e.obj, e.idx.lo, e.idx.hi, e.idx.step].filter(Boolean) : [e.obj, e.idx];
@@ -55,6 +67,12 @@ function unparse(e, rep) {
   switch (e.k) {
     case 'Num': { const s = showVal(e.v); return [s, s[0] === '-' ? 11 : 14]; }
     case 'Str': case 'Const': return [showVal(e.v), 14];
+    case 'Imag': return [pyRepr(new PyComplex(0, e.v)), 14];
+    case 'Bytes': return [Array.isArray(e.v) ? pyRepr(new PyBytes(e.v, false)) : 'b\'…\'', 14];
+    case 'Set': return [`{${e.items.map(x => sub(x, 1)).join(', ')}}`, 14];
+    case 'Starred': return ['*' + opd(e.e, 9), 9];
+    case 'NamedExpr': return [`${e.target.id} := ${sub(e.value, 1)}`, 0.4];
+    case 'Await': return ['await ' + opd(e.e, 14), 11];
     case 'Name': return [e.id, 14];
     case 'BinOp': {
       const p = PREC[e.op];
@@ -77,12 +95,12 @@ function unparse(e, rep) {
     }
     case 'Attr': return [`${opd(e.obj, 14)}.${e.name}`, 14];
     case 'Call': return [`${sub(e.fn, 14)}(${[...e.args.map(a => (a.star ? '*' : '') + sub(a.e, 1)),
-      ...e.kwargs.map(a => `${a.name}=${sub(a.e, 1)}`)].join(', ')})`, 14];
+      ...e.kwargs.map(a => (a.name === null ? `**${sub(a.e, 1)}` : `${a.name}=${sub(a.e, 1)}`))].join(', ')})`, 14];
   }
   return ['…', 14];
 }
 const tgtText = t => (t.k === 'Tuple' || t.k === 'List') ? t.items.map(tgtText).join(', ') : unparse(t, null)[0];
-const isLit = n => n.k === 'Num' || n.k === 'Str' || n.k === 'Const';
+const isLit = n => n.k === 'Num' || n.k === 'Str' || n.k === 'Const' || n.k === 'Imag' || n.k === 'Bytes';
 // The stages of working out one expression: first the variables become their values,
 // then, round by round, every part whose pieces are all known becomes its value.
 function stagesOf(root, vals, keepRoot) {
@@ -116,13 +134,8 @@ function stagesOf(root, vals, keepRoot) {
 function trace(code, stdin, opts = {}) {
   const ast = compile(code);
   const SRC = String(code).replace(/\r\n?/g, '\n').split('\n');
-  const lines = String(stdin).replace(/\r\n?/g, '\n').split('\n');
-  if (lines.length && lines[lines.length - 1] === '') lines.pop();
-  const ctx = {
-    lines, lineIdx: 0, out: [], outLen: 0, steps: 0, depth: 0, line: 0, usedPrompt: false,
-    maxSteps: opts.maxSteps || 3000000, maxMs: opts.maxMs || 4000, t0: now(),
-    globals: Object.create(null), modules: Object.create(null),
-  };
+  const ctx = makeCtx(stdin, { maxSteps: opts.maxSteps || 3000000, maxMs: opts.maxMs || 4000 });
+  const lines = ctx.lines;
   const EV = [], LS = [], seen = new Map();
   let vals = null, outMark = 0, inMark = 0;
   const plainEval = evalExpr, plainExec = execStmt;
@@ -132,10 +145,10 @@ function trace(code, stdin, opts = {}) {
   function changed() {
     let d = null;
     for (const name in ctx.globals) {
-      if (name === '__name__') continue;
+      if (name.startsWith('__') && name.endsWith('__')) continue;
       const v = ctx.globals[name];
       if (!isData(v)) continue;
-      const p = seen.get(name), mut = Array.isArray(v) || v instanceof PyDict;
+      const p = seen.get(name), mut = Array.isArray(v) || v instanceof PyDict || v instanceof PySet;
       if (p && !mut && p.v === v) continue;
       const s = showVal(v);
       if (p && p.s === s) continue;
@@ -245,7 +258,7 @@ function trace(code, stdin, opts = {}) {
     const v = (vals = new Map());
     let aug = null, old;
     if (s.k === 'AugAssign' && s.target.k === 'Name') {
-      old = lookup(s.target.id, env, s.line);
+      old = loadName(s.target, env);
       v.set(s.target, keep(old));
       aug = { k: 'BinOp', op: s.op, l: s.target, r: s.value, line: s.line };
     }
@@ -256,7 +269,7 @@ function trace(code, stdin, opts = {}) {
       case 'Assign': ev.k = 'set'; ev.tgt = s.targets.map(tgtText).join(' = '); ev._r = s.value; break;
       case 'AugAssign':
         ev.k = 'aug'; ev.tgt = tgtText(s.target); ev.op = s.op;
-        if (aug) { v.set(aug, keep(lookup(s.target.id, env, s.line))); ev._r = aug; ev.old = showVal(old); } else ev._r = s.value;
+        if (aug) { v.set(aug, keep(loadName(s.target, env))); ev._r = aug; ev.old = showVal(old); } else ev._r = s.value;
         break;
       case 'Expr': {
         const f = s.e.k === 'Call' ? s.e.fn : null;
@@ -274,22 +287,18 @@ function trace(code, stdin, opts = {}) {
     if (ev.i && (ev.k === 'set' || ev.k === 'expr')) ev.k = 'read';
     return r;
   }
-  const tExec = (s, env) => (s.k === 'If' ? tIf(s, env, 'if') : s.k === 'While' ? tWhile(s, env) : s.k === 'For' ? tFor(s, env) : tSimple(s, env));
+  // Statements of library modules (line 0) run without steps of their own.
+  const tExec = (s, env) => (!s.line ? plainExec(s, env) : s.k === 'If' ? tIf(s, env, 'if') : s.k === 'While' ? tWhile(s, env) : s.k === 'For' ? tFor(s, env) : tSimple(s, env));
 
   const prev = CTX;
   CTX = ctx;
   evalExpr = recEval; execStmt = tExec;
   let status = 'ok', error = null;
   try {
-    ctx.globals.__name__ = '__main__';
-    execBlock(ast, { vars: ctx.globals, globalsDecl: null, isFunc: false });
+    execBlock(ast, startProgram(ctx));
   } catch (x) {
-    if (x instanceof SysExit) { /* the program stopped itself */ }
-    else if (x instanceof TraceLong) status = 'long';
-    else if (x instanceof TimeLimit) status = 'tle';
-    else if (x instanceof OutputLimit) status = 'ole';
-    else if (x instanceof PyError) { status = 're'; error = { type: x.pyType, msg: x.message, line: x.line || ctx.line }; }
-    else { status = 're'; error = { type: 'InternalError', msg: String((x && x.message) || x), line: ctx.line }; }
+    if (x instanceof TraceLong) status = 'long';
+    else ({ status, error } = endWith(x, ctx));
   } finally { evalExpr = plainEval; execStmt = plainExec; CTX = prev; }
   for (const ev of EV) {
     if (ev._r) ev.st = stagesOf(ev._r, ev._v, ev._keep);

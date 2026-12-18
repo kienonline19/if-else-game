@@ -197,9 +197,9 @@ let solsTok = 0;
 async function renderSols() {
   const L = cur, box = $('#sols'), tok = ++solsTok;
   const head = note => `<div class="sechead"><h2>${t('solsTitle')}</h2>${note ? `<p class="note">${note}</p>` : ''}</div>`;
-  if (!S.solved[L.k] && !S.peek[L.k]) {
-    box.innerHTML = head() + `<div class="lockcard">${lockSVG()}<div><p><b>${t('solsLocked')}</b></p><p class="note">${t('solsLockedText')}</p>` +
-      `<button class="btn sm" data-act="peek"><svg class="i"><use href="#i-spark"/></svg>${t('peek')}</button></div></div>`;
+  // Solutions open only once the level is solved; there is no way to peek before.
+  if (!S.solved[L.k]) {
+    box.innerHTML = head() + `<div class="lockcard">${lockSVG()}<div><p><b>${t('solsLocked')}</b></p><p class="note">${t('solsLockedText')}</p></div></div>`;
     return;
   }
   if (typeof SOLX === 'undefined') {
@@ -209,19 +209,12 @@ async function renderSols() {
   }
   const list = solsOf(L), vi = LANG === 'vi';
   box.innerHTML = head(t('solsNote', list.length)) +
-    (S.peek[L.k] && !S.solved[L.k] ? `<p class="warnline">${t('peeked')}</p>` : '') +
     list.map((a, i) => `<section class="appr"><h3><span class="num">${i + 1}</span><span>${esc(vi && a.tv || a.t)}</span>` +
       `<span class="speed ${a.s}">${t('speed_' + a.s)}</span>${a.o ? `<code class="big-o">${esc(vi && a.ov || a.o)}</code>` : ''}</h3>` +
       ((vi && a.dv) || a.d ? `<p>${vi && a.dv || a.d}</p>` : '') +
       `<p class="passline ${a.s === 'slow' ? 'slow' : 'ok'}"><svg class="i"><use href="#i-${a.s === 'slow' ? 'clock' : 'check'}"/></svg><span>${a.s === 'slow' ? t('solSlow') : t('solPass', L.tests.length)}</span></p>` +
       `<pre class="codeblk">${preHTML(a.c.replace(/\n+$/, ''))}</pre>` +
       `<button class="btn sm" data-act="trysol" data-i="${i}"><svg class="i"><use href="#i-play"/></svg>${t('trySol')}</button></section>`).join('');
-}
-function peek() {
-  if (S.solved[cur.k]) return;
-  S.peek[cur.k] = 1; save();
-  Sound.pop();
-  renderSols();
 }
 function trySol(i) {
   const a = solsOf(cur)[i];

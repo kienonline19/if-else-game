@@ -1,6 +1,6 @@
 # If-Else Quest: sources and tools
 
-The game at the repo root (`index.html`, `css/`, `js/`) is built from this folder. Edit the files here, rebuild, and commit the rebuilt site together with the change. The Pages workflow publishes only `index.html`, `css/` and `js/`, never this folder.
+The game at the repo root (`index.html`, `css/`, `js/`) is built from this folder. Edit the files here, rebuild, and commit the rebuilt site together with the change. The Pages workflow publishes only `index.html`, `css/` and `js/`, never this folder; `_config.yml` at the repo root keeps this folder out too if Pages builds the site from the branch instead (Settings → Pages → Source).
 
 You need Python 3.8 or newer and Node.js 18 or newer. Install the build tools once (esbuild and the CodeMirror editor packages, into `tools/node_modules`):
 
@@ -38,14 +38,13 @@ Only the first screen's scripts are in `index.html`: `boot.js`, `i18n.js`, `leve
 | `data.js` | when a level opens | every level's texts, tests and hints |
 | `pymini.js` | on Run or Submit | the Python interpreter |
 | `codemirror.js`, `editor.js` | when a level opens | the code editor (CodeMirror 6, with autocomplete, hover help and error marks) |
-| `player.js` | on "Watch it step by step" | the step-by-step player |
 | `solutions.js` | on the Solutions tab | every level's ways to solve it |
 
 Until the editor arrives, the level shows the code as highlighted text. The page uses the system's own fonts (the UI font, and Menlo or Consolas for code), so nothing is downloaded and nothing reflows.
 
 ## The interpreter
 
-`pymini.js` is a Python 3 interpreter written for the page. It runs a program right away on the page's own thread, and stops it after 2 seconds or 12 million steps (time limit) or 200,000 characters of output, so an endless loop can't hang the page for long. The step-by-step player runs the same interpreter with a tracer on top (`pytrace.js`).
+`pymini.js` is a Python 3 interpreter written for the page. It runs a program right away on the page's own thread, and stops it after 2 seconds or 12 million steps (time limit) or 200,000 characters of output, so an endless loop can't hang the page for long. Run uses it twice for each test case: once for the player's program, and, for an input that is not one of the examples, once for the level's correct program (`SOLS` in `data.js`), to work out the expected output.
 
 It covers the language as of Python 3.14:
 - functions and lambdas with every kind of argument, and decorators;
@@ -74,13 +73,18 @@ Recursion: Python's default limit of 1,000 nested calls works. A program that ra
 
 Dark by default, like a coding-practice site, with a light theme in Settings. Every colour is a CSS variable at the top of `src/style.css` (`:root` for dark, `:root[data-theme=light]` for light), and the code editor takes its colours from the same variables, so switching themes needs no reload.
 
+Settings also has a font size, from 12px to 20px (14px by default), for the whole page. `src/style.css` is written in px; `build.js` turns those sizes into rem (16px = 1rem), leaving hairlines of 2px or less and media queries in px, and the editor's theme in `editor.js` does the same. The setting changes the page's root font size, so everything grows or shrinks together.
+
+## Addresses
+
+Every level has its own link: `#/levels/<its English title>`, such as `#/levels/sign-spotter`, and `/solutions` or `/submissions` after it for those tabs (`#/levels/12` works too). The address follows what is on screen: opening a level adds a page to the browser's history, so Back returns to the list of levels, while switching tabs only rewrites the address. A link to a locked level shows its password gate. The list of levels is the plain address. The part after `#` never reaches the server, so GitHub Pages needs no setup for it.
+
 ## Checks
 
 From `tools/`, `npm run check` runs them all after a rebuild:
 
 ```
 node tools/verify.js          # the browser's Python interpreter gives CPython's answer on all 1235 tests
-node tools/test_trace.js all  # the step-by-step player can trace every test ("samples" checks only the examples)
 node tools/test_ac.js         # autocomplete suggestions and what accepting one inserts
 node tools/fuzz_ac.js         # autocomplete at every caret position of every program
 node tools/test_sols.js       # every way to solve every level, in the browser's interpreter, as the judge runs it
@@ -100,7 +104,7 @@ node tools/difftest.js        # the interpreter against CPython on tricky progra
 | `dump_old.js` | Copies the original levels' English texts out of `src/levels.js`; `gen.py` runs it. |
 | `extract.py` | Prints one level file's English texts compactly, for translating: `python tools/extract.py p_a`. |
 | `src/cm.js` | What `build.js` takes from CodeMirror. |
-| `src/` | The page: `head.html` and `body.html`, `style.css`, the loader (`boot.js`), the map skeleton (`worlds.js`), the screens (`ui1.js`–`ui4.js`, `main.js`), interface texts in both languages (`i18n.js`), the editor (`editor.js`, with the autocomplete engine `ac.js` and its Vietnamese texts `ac_vi.js`), the step-by-step player (`player.js`), sound and effects (`fx.js`), and the Python interpreter (`py1.js`–`py10.js`, `pytrace.js`, `pyend.js`). |
+| `src/` | The page: `head.html` and `body.html`, `style.css`, the loader (`boot.js`), the map skeleton (`worlds.js`), the screens (`ui1.js`–`ui4.js`, `main.js`), interface texts in both languages (`i18n.js`), the editor (`editor.js`, with the autocomplete engine `ac.js` and its Vietnamese texts `ac_vi.js`), sound and effects (`fx.js`), and the Python interpreter (`py1.js`–`py10.js`, `pyend.js`). |
 
 ## Changing levels and translations
 

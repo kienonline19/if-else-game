@@ -2,12 +2,14 @@
 // ===================== Screens =====================
 let cur = null, samples = [];
 
-function showMap(scrollToNext) {
+// nav says what happens to the address: 'push' (a new page in the browser's history), 'replace' or 'none' (see ui4.js).
+function showMap(scrollToNext, nav = 'push') {
   closeModal(true);
   cancelWait();
   $('#levelView').hidden = true; $('#mapView').hidden = false; $('#mapBtn').hidden = true;
   document.body.classList.remove('lv');
   S.view = 'map'; save();
+  setURL(nav);
   renderMap();
   if (scrollToNext) requestAnimationFrame(() => {
     const h = $('.stone .here');
@@ -16,15 +18,15 @@ function showMap(scrollToNext) {
   else window.scrollTo(0, 0);
 }
 
-// Open a level. Its texts and tests are in js/data.js, which loads after the map: wait for it if it is not here yet.
-// At start-up (shell), show the level page's frame right away instead of the map.
-function openLevel(id, shell) {
+// Open a level, on one of its tabs. Its texts and tests are in js/data.js, which loads after the map: wait for it if
+// it is not here yet. At start-up (shell), show the level page's frame right away instead of the map.
+function openLevel(id, shell, nav = 'push', tab = 'desc') {
   const L = LV(id);
   if (!L) return;
   if (!isOpen(id)) { gate(id); return; }
   if (!DATA) {
     if (shell) showView('level');
-    waitFor(need('data'), () => openLevel(id));
+    waitFor(need('data'), () => openLevel(id, false, nav, tab));
     return;
   }
   cancelWait();
@@ -38,10 +40,11 @@ function openLevel(id, shell) {
   subCount();
   const mine = S.code[L.k];
   setCode(mine != null && !isStarter(L, mine) ? mine : lt(L, 'code'), true);
-  renderTabs(0);
+  initCases();
   showDock('run');
-  showOut(() => [`<span class="dim">${t('pressRun')}</span>`, '']);
   resetJudge();
+  if (tab !== 'desc') showPane(tab);
+  setURL(nav);
   $('#pbody').scrollTop = 0;
   window.scrollTo(0, 0);
   loadEditor().catch(() => {});
@@ -52,19 +55,8 @@ function showView(v) {
   $('#mapView').hidden = lv; $('#levelView').hidden = !lv; $('#mapBtn').hidden = !lv;
   document.body.classList.toggle('lv', lv);
 }
-// The examples player needs a correct program for the level (in js/data.js).
-const canWatch = L => typeof SOLS !== 'undefined' && !!SOLS[L.k];
 // Starter code the player has not changed follows the language; code they wrote is kept as it is.
 const isStarter = (L, v) => v === L.code || (L.vi != null && L.vi.code != null && v === L.vi.code);
-// What the Output box and the run time show, kept as a function of the language so switching languages redraws it.
-let outView = null;
-function showOut(fn) { outView = fn; drawOut(); }
-function drawOut() {
-  if (!outView) return;
-  const [html, info] = outView();
-  $('#console').innerHTML = html;
-  $('#runInfo').textContent = info;
-}
 // Go to the level before or after this one (through its gate if it is still locked).
 function stepLevel(dir) {
   const id = cur && cur.id + dir;
@@ -90,11 +82,10 @@ function renderProblem(L) {
     `<dl class="io"><dt>${t('input')}</dt><dd>${lt(L, 'inp')}</dd><dt>${t('output')}</dt><dd>${lt(L, 'out')}</dd><dt>${t('limits')}</dt><dd>${lt(L, 'lim')}</dd></dl>` +
     `<h3>${t('examples')}</h3><div class="exs">` +
     samples.map((tc, k) => `<div class="exc"><div class="exio"><div><span>${t('exInput', k + 1)}</span><pre>${esc(tc.i.replace(/\n$/, ''))}</pre></div>` +
-      `<div><span>${t('output')}</span><pre>${esc(tc.o)}</pre></div></div><p class="whyt"><b>${t('whyQ')}</b> ${esc(testWhy(tc) || ex[k] || '')}</p>` +
-      (canWatch(L) ? `<button class="btn sm watch" data-act="watch" data-k="${k}"><svg class="i"><use href="#i-play"/></svg>${t('watch')}</button>` : '') + `</div>`).join('') +
+      `<div><span>${t('output')}</span><pre>${esc(tc.o)}</pre></div></div><p class="whyt"><b>${t('whyQ')}</b> ${esc(testWhy(tc) || ex[k] || '')}</p></div>`).join('') +
     `</div><p class="note">${t('moreTests', more)}</p>` +
     `<h3>${t('stuck')}</h3><div class="hints" id="hints">${hints.slice(0, shown).map(hintHTML).join('')}</div>` +
-    `<div class="row" style="margin-top:8px">${shown < hints.length ? `<button class="btn sm" data-act="hint"><svg class="i"><use href="#i-bulb"/></svg><span>${hintLabel(L, shown)}</span></button>` : ''}</div>`;
+    `<div class="row" style="margin-top:.5rem">${shown < hints.length ? `<button class="btn sm" data-act="hint"><svg class="i"><use href="#i-bulb"/></svg><span>${hintLabel(L, shown)}</span></button>` : ''}</div>`;
 }
 function showHint() {
   const L = cur, n = S.hint[L.k] || 0, hints = lt(L, 'hints');
@@ -104,15 +95,6 @@ function showHint() {
   const b = $('[data-act="hint"]');
   if (b) { if (n + 1 >= hints.length) b.remove(); else b.lastChild.textContent = hintLabel(L, n + 1); }
   Sound.pop();
-}
-function renderTabs(sel) {
-  $('#sampleTabs').innerHTML = samples.map((tc, k) => `<button class="tab${k === sel ? ' on' : ''}" data-s="${k}">${t('exampleN', k + 1)}</button>`).join('');
-  if (samples[sel]) $('#stdin').value = samples[sel].i.replace(/\n$/, '');
-  syncTabs();
-}
-function syncTabs() {
-  const v = $('#stdin').value.trim();
-  $$('#sampleTabs .tab').forEach((b, k) => b.classList.toggle('on', samples[k].i.trim() === v));
 }
 
 // ===================== Code editor =====================
@@ -159,6 +141,6 @@ function resetCode() {
   if (!cur) return;
   setCode(lt(cur, 'code'), false);
   if (ED.view) ED.view.focus();
-  showOut(() => [`<span class="dim">${t('starterBack')}</span>`, '']);
+  setRunMsg(() => t('starterBack'));
   Sound.pop();
 }

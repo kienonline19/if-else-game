@@ -2,8 +2,8 @@
 // First run python tools/gen.py, and once npm ci in tools/ (esbuild and CodeMirror).
 // The site is index.html + css/style.css + js/*.js, ready for GitHub Pages. The map needs only the scripts
 // index.html lists, all deferred and minified. The other parts load when the game needs them, and in the background
-// once the map is up (see src/boot.js): the level data, the Python interpreter, the code editor (CodeMirror),
-// the step-by-step player and the ways to solve each level.
+// once the map is up (see src/boot.js): the level data, the Python interpreter, the code editor (CodeMirror)
+// and the ways to solve each level.
 // Each file is linked with ?v=<hash of its content>, so a new deploy never mixes old and new files in a browser cache.
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const dir = __dirname, read = p => fs.readFileSync(path.join(dir, p), 'utf8');
@@ -22,10 +22,11 @@ for (const k of G.ORDER.flat()) {
   IDX[k] = [b.t, (G.VI[k] && G.VI[k].t) || b.t, b.boss ? 1 : 0];
 }
 // Answers are stored reversed and in base64, so they do not show up when someone reads or searches the page's files:
-// SOLS, the correct program the examples player runs, and SOLX, the ways to solve each level (see gen.py).
+// SOLS, one correct program per level (Run uses it to work out the right answer for an input the player types),
+// and SOLX, the ways to solve each level (see gen.py).
 const enc = s => Buffer.from(s, 'utf8').reverse().toString('base64');
 const sols = JSON.parse(read('sols.json'));
-const solsJs = '// Correct programs for the examples player (reversed UTF-8, base64).\nconst SOLS = {\n' +
+const solsJs = '// One correct program per level (reversed UTF-8, base64).\nconst SOLS = {\n' +
   Object.keys(sols).map(k => `  ${J(k)}: ${J(enc(sols[k]))},`).join('\n') + '\n};\n';
 fs.writeFileSync(path.join(dir, 'sols.js'), solsJs);
 const solx = fs.existsSync(path.join(dir, 'solx.json')) ? JSON.parse(read('solx.json')) : {};
@@ -53,11 +54,11 @@ const cmJs = '/*\n * The code editor: CodeMirror 6 (https://codemirror.net), bun
 const SRC = {
   boot: ['src/boot.js'], i18n: ['src/i18n.js'], levels: ['src/worlds.js'], fx: ['src/fx.js'],
   ui: ['src/ui1.js', 'src/ui2.js'], app: ['src/ui3.js', 'src/ui4.js', 'src/main.js'],
-  data: ['src/levels.js'], pymini: ['src/py1.js', 'src/py2.js', 'src/py3.js', 'src/py4.js', 'src/py5.js', 'src/py6.js', 'src/py7.js', 'src/py8.js', 'src/py9.js', 'src/py10.js', 'src/pytrace.js', 'src/pyend.js'],
-  codemirror: [], editor: ['src/ac.js', 'src/ac_vi.js', 'src/editor.js'], player: ['src/player.js'], solutions: [],
+  data: ['src/levels.js'], pymini: ['src/py1.js', 'src/py2.js', 'src/py3.js', 'src/py4.js', 'src/py5.js', 'src/py6.js', 'src/py7.js', 'src/py8.js', 'src/py9.js', 'src/py10.js', 'src/pyend.js'],
+  codemirror: [], editor: ['src/ac.js', 'src/ac_vi.js', 'src/editor.js'], solutions: [],
 };
 const FIRST = ['boot', 'i18n', 'levels', 'fx', 'ui', 'app'];
-const DEPS = { editor: ['codemirror'], player: ['data', 'pymini'], solutions: ['data'] };
+const DEPS = { editor: ['codemirror'], solutions: ['data'] };
 const before = {
   levels: `const ORDER = ${J(G.ORDER)};\nconst IDX = ${J(IDX)};\n`,
   data: `const TESTS = ${J(G.TESTS)};\nconst NEWL = ${J(G.NEWL)};\nconst VI = ${J(G.VI)};\n` + solsJs,
@@ -71,7 +72,11 @@ const put = (file, text) => { out.set(file, text); return `${file}?v=${hash(text
 for (const name of Object.keys(SRC).filter(n => !FIRST.includes(n))) url[name] = put(`js/${name}.js`, name === 'codemirror' ? cmJs : minJS(plain(name), name));
 before.boot = `const ASSETS = ${J(url)};\nconst DEPS = ${J(DEPS)};\n`;
 for (const name of FIRST) url[name] = put(`js/${name}.js`, minJS(plain(name), name));
-const css = put('css/style.css', esbuild.transformSync(read('src/style.css'), { loader: 'css', minify: true, charset: 'utf8' }).code);
+// The stylesheet is written in px. Turn those into rem (16px = 1rem), so the font size picked in Settings, which sets
+// the page's root font size, scales the whole page. Hairlines (2px or less) and media queries stay in px.
+const remify = src => src.split(/(@(?:media|supports|container)[^{]*)/).map((part, i) => i % 2 ? part :
+  part.replace(/(-?(?:\d+\.?\d*|\.\d+))px\b/g, (m, n) => Math.abs(+n) <= 2 ? m : `${+(n / 16).toFixed(4)}rem`)).join('');
+const css = put('css/style.css', esbuild.transformSync(remify(read('src/style.css')), { loader: 'css', minify: true, charset: 'utf8' }).code);
 
 let html = read('src/head.html') + read('src/body.html') + '</body>\n</html>\n';
 html = html.replace('<link rel="stylesheet" href="css/style.css">', `<link rel="stylesheet" href="${css}">`)

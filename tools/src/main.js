@@ -24,10 +24,10 @@ function bindUI() {
     const id = +st.dataset.id;
     if (isOpen(id)) openLevel(id); else gate(id);
   });
-  // Everything clickable on the left of the level page: tabs, level arrows, hints, examples, submissions, solutions.
+  // Everything clickable on the left of the level page: tabs, level arrows, hints, submissions, solutions.
   $('#lpane').addEventListener('click', e => {
     const tab = e.target.closest('[data-tab]');
-    if (tab) { if (tab.dataset.tab !== pane) { Sound.click(); showPane(tab.dataset.tab); } return; }
+    if (tab) { if (tab.dataset.tab !== pane) { Sound.click(); showPane(tab.dataset.tab); setURL('replace'); } return; }
     const a = e.target.closest('[data-act]');
     if (!a || a.disabled) return;
     const act = a.dataset.act, i = +a.dataset.i;
@@ -35,13 +35,13 @@ function bindUI() {
     else if (act === 'hint') showHint();
     else if (act === 'prev') stepLevel(-1);
     else if (act === 'next') stepLevel(1);
-    else if (act === 'watch') { Sound.click(); const k = +a.dataset.k, L = cur; waitFor(need('player'), () => { if (cur === L) openPlayer(L, k); }); }
     else if (act === 'retry') { Sound.click(); askRetry(); }
     else if (act === 'sub') { Sound.click(); toggleSub(a); }
     else if (act === 'loadsub') loadSub(i);
     else if (act === 'trysol') trySol(i);
+    else if (act === 'copy') copyCode(a);
   });
-  $('#ltabs').addEventListener('keydown', e => tabKeys(e, 'data-tab', showPane));
+  $('#ltabs').addEventListener('keydown', e => tabKeys(e, 'data-tab', name => { showPane(name); setURL('replace'); }));
   $('#dtabs').addEventListener('keydown', e => tabKeys(e, 'data-dock', showDock));
   $('#dtabs').addEventListener('click', e => { const b = e.target.closest('[data-dock]'); if (b && b.dataset.dock !== dock) { Sound.click(); showDock(b.dataset.dock); } });
   initSplit('x');
@@ -62,8 +62,17 @@ function bindUI() {
   $('#submitBtn').onclick = submit;
   $('#resetBtn').onclick = resetCode;
   $('#keysBtn').onclick = () => { Sound.click(); showKeys(); };
-  $('#sampleTabs').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) { Sound.click(); renderTabs(+b.dataset.s); } });
-  $('#stdin').addEventListener('input', syncTabs);
+  // The test cases: pick one, add one, remove one, put the examples back, or change the chosen one's input.
+  $('#cases').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    Sound.click();
+    if (b.dataset.c != null) selectCase(+b.dataset.c);
+    else if (b.dataset.cdel != null) delCase(+b.dataset.cdel);
+    else if (b.hasAttribute('data-cadd')) addCase();
+    else if (b.hasAttribute('data-creset')) resetCases();
+  });
+  $('#stdin').addEventListener('input', editCase);
   $('#modal').addEventListener('click', e => { if (e.target.id === 'modal' || e.target.closest('[data-close]')) { Sound.click(); closeModal(); } });
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && !$('#modal').hidden) { e.preventDefault(); closeModal(); return; }
@@ -78,6 +87,7 @@ function start(hot) {
   LANG = S.lang;
   document.documentElement.lang = LANG;
   applyTheme();
+  applyFontSize();
   Sound.on = S.sound;
   applyStatic();
   $('#brandBot').innerHTML = botSVG();
@@ -85,8 +95,13 @@ function start(hot) {
   $('#judgeBot').outerHTML = botSVG('', 'judgeBot');
   bindUI();
   updateHeader();
-  const L = KEY[S.cur];
-  if (S.view === 'level' && L && isOpen(L.id)) openLevel(L.id, true); else showMap();
+  // A link to a level opens it. Otherwise the game comes back where the player left it, on top of the list of
+  // levels, so the browser's Back button goes to the list.
+  const L = KEY[S.cur], resume = S.view === 'level' && L && isOpen(L.id);
+  if (!followURL(true)) {
+    showMap(false, 'replace');
+    if (resume) openLevel(L.id, true);
+  }
   prefetchRest();
 }
 try { window.claude?.hot?.snapshot?.(() => S); } catch (e) { /* not running inside Claude */ }

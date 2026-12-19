@@ -44,7 +44,12 @@ const edHighlight = () => C.HighlightStyle.define([
   { tag: C.tags.invalid, color: 'var(--red)' },
 ]);
 
-const edTheme = () => C.EditorView.theme({
+// Sizes in rem, like the stylesheet, so the editor follows the font size picked in Settings (hairlines stay in px).
+const edRem = spec => {
+  const one = v => typeof v !== 'string' ? v : v.replace(/(-?(?:\d+\.?\d*|\.\d+))px\b/g, (m, n) => Math.abs(+n) <= 2 ? m : `${+(n / 16).toFixed(4)}rem`);
+  return Object.fromEntries(Object.entries(spec).map(([sel, st]) => [sel, Object.fromEntries(Object.entries(st).map(([k, v]) => [k, one(v)]))]));
+};
+const edTheme = () => C.EditorView.theme(edRem({
   '&': { height: '100%', color: 'var(--t1)', backgroundColor: 'var(--code)' },
   '&.cm-focused': { outline: 'none' },
   '.cm-scroller': { fontFamily: 'var(--mono)', lineHeight: '22px', fontVariantLigatures: 'none', overscrollBehavior: 'contain' },
@@ -83,7 +88,7 @@ const edTheme = () => C.EditorView.theme({
   '.cm-button': { backgroundImage: 'none', backgroundColor: 'var(--fill)', border: 'none', borderRadius: '6px', color: 'var(--t1)', padding: '3px 10px' },
   '.cm-button:hover': { backgroundColor: 'var(--hover)' },
   '.cm-panel.cm-search [name=close]': { color: 'var(--t2)', fontSize: '20px', top: '4px', right: '8px' },
-}, { dark: true });
+}), { dark: true });
 
 // ---------- suggestions: the engine in ac.js, shown in CodeMirror's list ----------
 const AC_TYPE = { kw: 'keyword', fn: 'function', var: 'variable', m: 'method', c: 'constant', mod: 'namespace', sn: 'text', arg: 'property' };

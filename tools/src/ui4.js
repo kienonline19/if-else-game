@@ -1,6 +1,6 @@
 // ===================== Level workspace: tabs, resizable panes, submissions, solutions, re-attempt =====================
 // The level screen works like a coding site: the puzzle, its solutions and your submissions on the left,
-// the editor on the right, and under it a dock with Try it (input and output) and Result (the judge).
+// the editor on the right, and under it a dock with Try it (the test cases Run uses) and Result (the judge).
 
 // Wait for a part of the game before doing something with it. Only the latest wait counts, so a click on
 // another level (or going back to the map) cancels an earlier one. Says "Loading…" only if it takes a while.
@@ -18,7 +18,7 @@ function cancelWait() { waitTok++; document.body.classList.remove('busy'); }
 function prefetchRest() {
   const c = navigator.connection;
   if (c && c.saveData) return;
-  const go = () => ['data', 'pymini', 'editor', 'player', 'solutions'].reduce((p, n) => p.then(() => need(n)), Promise.resolve()).catch(() => {});
+  const go = () => ['data', 'pymini', 'editor', 'solutions'].reduce((p, n) => p.then(() => need(n)), Promise.resolve()).catch(() => {});
   if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 2500 }); else setTimeout(go, 600);
 }
 // Correct programs and solutions are stored reversed and in base64 (see build.js).
@@ -164,7 +164,7 @@ function renderSubs() {
         `<b>#${s.i}</b><span class="vchip ${cls}"><svg class="i"><use href="#${icon}"/></svg>${t(key)}</span>` +
         `<span class="meta">${s.v === 'ce' ? '' : `<span>${t('testsOf', s.p, s.n)}</span>`}<time datetime="${new Date(s.t).toISOString()}">${ago(s.t)}</time></span>` +
         `<svg class="i chev"><use href="#i-back"/></svg></button>` +
-        `<div class="subcode"${isOpen ? '' : ' hidden'}><pre class="codeblk">${preHTML(s.c.replace(/\n+$/, ''))}</pre>` +
+        `<div class="subcode"${isOpen ? '' : ' hidden'}>${codeBox(s.c, 'sub', i)}` +
         `<button class="btn sm" data-act="loadsub" data-i="${i}"><svg class="i"><use href="#i-reset"/></svg>${t('loadCode')}</button></div></li>`;
     }).join('') + `</ol>`);
 }
@@ -179,9 +179,30 @@ function loadSub(i) {
   if (!s || judging) return;
   setCode(s.c, false);
   showDock('run');
-  showOut(() => [`<span class="dim">${t('loadedSub')}</span>`, '']);
+  setRunMsg(() => t('loadedSub'));
   if (ED.view) edFocus();
   Sound.pop();
+}
+
+// ---------- code blocks: the program with line numbers, under a bar with a Copy button ----------
+const codeBox = (code, from, i) => `<div class="codebox"><div class="codebar"><span>Python</span>` +
+  `<button class="cpy" data-act="copy" data-from="${from}" data-i="${i}" aria-label="${esc(t('copyCode'))}"><svg class="i"><use href="#i-copy"/></svg><span>${t('copy')}</span></button></div>` +
+  `<pre class="codeblk">${preHTML(code.replace(/\n+$/, ''))}</pre></div>`;
+async function copyCode(btn) {
+  const i = +btn.dataset.i, item = btn.dataset.from === 'sub' ? (S.subs[cur.k] || [])[i] : solsOf(cur)[i];
+  if (!item) return;
+  const ok = await copyText(item.c.replace(/\n+$/, '') + '\n'), lab = btn.querySelector('span'), use = btn.querySelector('use');
+  if (!btn.isConnected) return;
+  btn.classList.toggle('done', ok);
+  use.setAttribute('href', ok ? '#i-check' : '#i-copy');
+  lab.textContent = ok ? t('copied') : t('selectCopy');
+  if (ok) Sound.pop();
+  else { // select the code, so Ctrl+C copies it (the line numbers are not selectable)
+    const pre = btn.closest('.codebox').querySelector('pre');
+    try { const rg = document.createRange(); rg.selectNodeContents(pre); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(rg); } catch (e) { /* ignore */ }
+  }
+  clearTimeout(btn.tm);
+  btn.tm = setTimeout(() => { btn.classList.remove('done'); use.setAttribute('href', '#i-copy'); lab.textContent = t('copy'); }, 1800);
 }
 
 // ---------- ways to solve the level ----------
@@ -213,7 +234,7 @@ async function renderSols() {
       `<span class="speed ${a.s}">${t('speed_' + a.s)}</span>${a.o ? `<code class="big-o">${esc(vi && a.ov || a.o)}</code>` : ''}</h3>` +
       ((vi && a.dv) || a.d ? `<p>${vi && a.dv || a.d}</p>` : '') +
       `<p class="passline ${a.s === 'slow' ? 'slow' : 'ok'}"><svg class="i"><use href="#i-${a.s === 'slow' ? 'clock' : 'check'}"/></svg><span>${a.s === 'slow' ? t('solSlow') : t('solPass', L.tests.length)}</span></p>` +
-      `<pre class="codeblk">${preHTML(a.c.replace(/\n+$/, ''))}</pre>` +
+      codeBox(a.c, 'sol', i) +
       `<button class="btn sm" data-act="trysol" data-i="${i}"><svg class="i"><use href="#i-play"/></svg>${t('trySol')}</button></section>`).join('');
 }
 function trySol(i) {
@@ -221,7 +242,7 @@ function trySol(i) {
   if (!a || judging) return;
   setCode(a.c, false);
   showDock('run');
-  showOut(() => [`<span class="dim">${t('loadedSol', i + 1)}</span>`, '']);
+  setRunMsg(() => t('loadedSol', i + 1));
   if (ED.view) edFocus();
   Sound.pop();
 }
@@ -245,10 +266,11 @@ function retry(L) {
   save();
   setCode(lt(L, 'code'), false); // Ctrl+Z still brings the old code back
   showPane('desc');
+  setURL('replace');
   renderProblem(L);
   resetJudge();
   showDock('run');
-  showOut(() => [`<span class="dim">${t('retryOut')}</span>`, '']);
+  setRunMsg(() => t('retryOut'));
   toast(t('retryToast'));
   Sound.pop();
 }
@@ -276,3 +298,54 @@ function renderSide() {
   if (pane === 'sols') renderSols();
   else if (pane === 'subs') renderSubs();
 }
+
+// ===================== Addresses: every level and tab has its own link =====================
+// #/levels/sign-spotter opens a level (its gate, if it is still locked), #/levels/sign-spotter/solutions and
+// /submissions open those tabs, and #/levels/12 works too. The address follows what is on screen, so a level can be
+// shared as a link and the browser's Back button goes back to the list of levels. GitHub Pages serves only files,
+// so the level goes after the #. The list of levels is the plain address.
+const slugOf = L => L.t.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+const SLUG = {};
+LEVELS.forEach(L => { SLUG[slugOf(L)] = L; });
+const TAB_PATH = { desc: '', sols: '/solutions', subs: '/submissions' };
+const pageTitle = () => S.view === 'level' && cur ? `${lt(cur, 't')} · If-Else Quest` : 'If-Else Quest';
+// Make the address match the screen: 'push' adds a page to the browser's history, 'replace' rewrites this one.
+function setURL(nav) {
+  document.title = pageTitle();
+  if (nav === 'none') return;
+  const h = S.view === 'level' && cur ? `#/levels/${slugOf(cur)}${TAB_PATH[pane] || ''}` : '';
+  if (h === (location.hash === '#/' ? '' : location.hash)) return;
+  try { history[nav === 'replace' ? 'replaceState' : 'pushState'](null, '', h || location.pathname + location.search); }
+  catch (e) { /* a sandboxed frame may not allow it */ }
+}
+function routeOf(hash) {
+  const m = /^#\/levels\/([^/?#]+)(?:\/(solutions|submissions))?\/?$/i.exec(hash || '');
+  if (!m) return null;
+  let key;
+  try { key = decodeURIComponent(m[1]).toLowerCase(); } catch (e) { return null; }
+  const L = /^\d+$/.test(key) ? LV(+key) : SLUG[key];
+  return L ? { L, tab: !m[2] ? 'desc' : m[2].toLowerCase() === 'solutions' ? 'sols' : 'subs' } : null;
+}
+// Show what the address asks for: at start-up, and when Back or Forward (or a typed address) changes it.
+// Returns false if the address names no level.
+function followURL(start) {
+  const r = routeOf(location.hash);
+  if (!r) {
+    if (start) return false;
+    const other = location.hash && location.hash !== '#/'; // an address the game does not know: tidy it up
+    if (S.view === 'level' || $('#mapView').hidden) showMap(true, other ? 'replace' : 'none');
+    else if (other) setURL('replace');
+    return false;
+  }
+  if (!isOpen(r.L.id)) { // the gate asks for the password, over the list of levels
+    if (start || S.view === 'level') showMap(false, 'replace'); else setURL('replace');
+    gate(r.L.id);
+    return true;
+  }
+  if (S.view !== 'level' || cur !== r.L || $('#levelView').hidden) openLevel(r.L.id, start, 'replace', r.tab);
+  else { if (pane !== r.tab) showPane(r.tab); setURL('replace'); } // #/levels/1 becomes #/levels/sign-spotter
+  return true;
+}
+// Back and Forward fire popstate; an address typed by hand fires hashchange too. Showing the same thing twice does nothing.
+addEventListener('popstate', () => followURL(false));
+addEventListener('hashchange', () => followURL(false));

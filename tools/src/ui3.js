@@ -1,5 +1,9 @@
 
-// ===================== Run & judge =====================
+// ===================== Test cases & Run =====================
+// The Try it tab holds test cases, as on coding sites: Case 1, Case 2… start as the puzzle's examples. The player can
+// change any of them, add more (+) and remove some (×). Run runs the program on every case and marks each one right,
+// wrong or crashed, next to the output it should print. When a case's input is an example's, that example's output is
+// the right one; for any other input Bit's correct program (SOLS, in js/data.js) works it out, without showing its code.
 const normIn = s => { s = String(s).replace(/\r\n?/g, '\n'); return !s || s.endsWith('\n') ? s : s + '\n'; };
 const words = s => String(s).trim().split(/\s+/).join(' ');
 const sameOut = (a, b) => words(a) === words(b);
@@ -12,6 +16,114 @@ function explain(r) {
 }
 // The Python interpreter (js/pymini.js) loads after the map. Run and Submit wait for it the first time.
 const havePy = () => typeof PyMini !== 'undefined' ? Promise.resolve() : need('pymini');
+const MAX_CASES = 8;
+// cases: the inputs, as typed. csel: the case on show. runs[i]: what case i did in the latest Run: null when its input
+// changed since, undefined when it is new. runSum: the latest Run's verdict and time. runMsg: a note for the output box until
+// the next Run (after Reset, say). refOut: the answers Bit's program worked out, by input.
+let cases = [], csel = 0, runs = [], runSum = null, runMsg = null, refProg = null;
+const refOut = new Map();
+const inKey = s => normIn(s).trim();
+const exampleOf = s => samples.findIndex(tc => tc.i.trim() === inKey(s));
+const exampleInputs = () => samples.map(tc => tc.i.replace(/\n$/, ''));
+// What case s should print: { o } (the right output), { bad: true } (Bit's program can't read this input), or null (not worked out yet).
+function expected(s) {
+  const k = exampleOf(s);
+  return k >= 0 ? { o: samples[k].o } : refOut.get(inKey(s)) || null;
+}
+function workOut(L, s) {
+  const key = inKey(s);
+  if (exampleOf(s) >= 0 || refOut.has(key)) return;
+  let e = { bad: true };
+  try {
+    if (!refProg || refProg.k !== L.k) refProg = { k: L.k, ast: PyMini.compile(unpack(SOLS[L.k])) };
+    const r = PyMini.execute(refProg.ast, normIn(s), { maxMs: 1000 });
+    if (r.status === 'ok') e = { o: r.stdout.replace(/\n+$/, '') };
+  } catch (x) { /* no correct program for this level: leave the answer unknown */ }
+  refOut.set(key, e);
+}
+function initCases() {
+  cases = exampleInputs();
+  csel = 0; runs = []; runSum = null; runMsg = null; refOut.clear();
+  drawCases();
+}
+// A note in the output box, for instance after the code was swapped: the results of the last Run no longer apply.
+function setRunMsg(fn) { runs = []; runSum = null; runMsg = fn; drawCases(); }
+const dim = s => `<span class="dim">${s}</span>`;
+// The row of cases with a dot for each result, the verdict, then the chosen case (keepInput: the player is typing in it).
+function drawCases(keepInput) {
+  if (!cur) return;
+  const n = cases.length, ex = exampleInputs(), edited = n !== ex.length || cases.some((c, i) => c !== ex[i]);
+  const icon = (id, cls = '') => `<svg class="i${cls}"><use href="#${id}"/></svg>`;
+  $('#cases').innerHTML = cases.map((c, i) => {
+    const x = runs[i], dot = !x ? '' : x.skip ? 'skip' : x.ok === true ? 'ok' : x.ok === false ? 'bad' : 'none';
+    const b = `<button class="case${i === csel ? ' on' : ''}" data-c="${i}" aria-pressed="${i === csel}">` +
+      `${dot ? `<i class="cdot ${dot}"></i>` : ''}${t('caseN', i + 1)}</button>`;
+    return n < 2 ? b : `<span class="cwrap">${b}<button class="cdel" data-cdel="${i}" aria-label="${esc(t('delCase', i + 1))}" title="${esc(t('delCase', i + 1))}">${icon('i-close')}</button></span>`;
+  }).join('') +
+    (n < MAX_CASES ? `<button class="cbtn" data-cadd aria-label="${esc(t('addCase'))}" title="${esc(t('addCase'))}">${icon('i-plus')}</button>` : '') +
+    (edited ? `<button class="cbtn" data-creset aria-label="${esc(t('resetCases'))}" title="${esc(t('resetCases'))}">${icon('i-reset')}</button>` : '');
+  const sum = $('#runSum');
+  if (!runSum) { sum.className = 'rsum'; sum.innerHTML = ''; }
+  else {
+    const [cls, key, ic] = runSum.v === 'done' ? ['', 'runDone', 'i-check'] : VERDICT[runSum.v];
+    sum.className = 'rsum ' + cls;
+    sum.innerHTML = icon(ic) + `<span>${t(key)}</span>` + (runSum.ms != null ? `<small>${t('ms', runSum.ms)}</small>` : '');
+  }
+  if (!keepInput) $('#stdin').value = cases[csel];
+  drawCase();
+}
+function drawCase() {
+  const s = cases[csel], e = expected(s), x = runs[csel], r = x && !x.skip ? x.r : null;
+  const d = r && r.status === 'ok' && e && !e.bad && !sameOut(r.stdout, e.o) ? diagnose(r.stdout, e.o) : null;
+  $('#expOut').innerHTML = !e ? dim(t('expRun')) : e.bad ? dim(t('expBad')) : e.o ? markWord(e.o, d ? d.at : -1, 'ok') : dim(t('nothing'));
+  let out, note = '';
+  if (!x) out = dim(runMsg ? runMsg() : x === null && runSum ? t('caseStale') : t('pressRun'));
+  else if (x.skip) out = dim(t('caseSkipped'));
+  else if (r.status === 'ok') {
+    const mine = r.stdout.replace(/\n$/, '');
+    out = mine ? markWord(mine, d ? d.at : -1, '') : dim(t('printedNothing'));
+    if (r.inputLeft > 0) out += '\n' + dim(t('inputLeft', r.inputLeft));
+    if (d) note = `<div class="diag"><svg class="i"><use href="#i-close"/></svg><span>${d.msg}</span></div>`;
+  } else {
+    const xp = explain(r);
+    out = (r.stdout ? esc(r.stdout.replace(/\n$/, '')) + '\n' : '') + `<span class="err">${esc(xp.title)} ${esc(xp.msg)}</span>`;
+    note = tipHTML(xp.tip);
+  }
+  if (r && r.usedPrompt) note += tipHTML(t('promptTip'));
+  if (!note && x && runSum && runSum.v === 'ac') note = `<p class="note">${t('allCasesPass', cur.tests.length)}</p>`;
+  $('#console').innerHTML = out;
+  $('#runNote').innerHTML = note;
+}
+function selectCase(i) {
+  if (i === csel || cases[i] == null) return;
+  csel = i;
+  drawCases();
+}
+function addCase() {
+  if (cases.length >= MAX_CASES) return;
+  cases.push(cases[csel]);
+  runs.length = cases.length; // the new case has not run
+  csel = cases.length - 1;
+  drawCases();
+  $('#stdin').focus();
+}
+function delCase(i) {
+  if (cases.length < 2 || cases[i] == null) return;
+  cases.splice(i, 1); runs.splice(i, 1);
+  if (i < csel || csel >= cases.length) csel = Math.max(0, csel - 1);
+  drawCases();
+  const b = $(`#cases [data-c="${csel}"]`);
+  if (b) b.focus();
+}
+function resetCases() {
+  cases = exampleInputs(); csel = 0; runs = []; runSum = null;
+  drawCases();
+}
+function editCase() {
+  cases[csel] = $('#stdin').value;
+  runs[csel] = null;
+  drawCases(true);
+}
 async function runCode() {
   if (!cur || judging) return;
   const L = cur;
@@ -19,30 +131,35 @@ async function runCode() {
   if (cur !== L || judging) return;
   Sound.run();
   showDock('run');
-  const stdin = normIn($('#stdin').value), r = PyMini.run(edText(), stdin);
-  const k = r.status === 'ok' ? samples.findIndex(tc => tc.i.trim() === stdin.trim()) : -1;
-  const ex = k >= 0 ? samples[k] : null, ms = Math.max(1, Math.round(r.ms));
-  showOut(() => [runHTML(r, ex, k), r.status === 'ce' ? '' : t('took', ms)]);
-  if (r.status === 'ok') mood($('#judgeBot'), null);
-  else { markLine(r.error && r.error.line); Sound.error(); }
-}
-// The Output box after a Run: what the program printed, then notes in the chosen language.
-function runHTML(r, ex, k) {
-  let html = r.stdout ? esc(r.stdout) : '';
-  if (html && !html.endsWith('\n')) html += '\n';
-  if (r.status === 'ok') {
-    if (!r.stdout) html = `<span class="dim">${t('printedNothing')}</span>\n`;
-    if (r.inputLeft > 0) html += `<span class="dim">${t('inputLeft', r.inputLeft)}</span>\n`;
-    if (ex) html += sameOut(r.stdout, ex.o) ? `<span class="dim">${t('matchesEx', k + 1)}</span>`
-      : `<span class="err">${t('exExpects', k + 1)} ${esc(ex.o)}</span>` + (testWhy(ex) ? `\n<span class="dim">${t('whyColon')} ${esc(testWhy(ex))}</span>` : '');
-  } else {
-    const x = explain(r);
-    html += `<span class="err">${esc(x.title)} ${esc(x.msg)}</span>` + (x.tip ? `\n<span class="dim">${t('tipColon')} ${x.tip}</span>` : '');
-  }
-  if (r.usedPrompt) html += `\n<span class="dim">${t('tipColon')} ${t('promptTip')}</span>`;
-  return html;
+  markLine(0);
+  let ast = null, ce = null, ms = 0, slow = false;
+  try { ast = PyMini.compile(edText()); }
+  catch (x) { ce = { status: 'ce', stdout: '', error: { type: x.pyType || 'SyntaxError', msg: x.message, line: x.line || 0 } }; }
+  runs = cases.map(s => {
+    workOut(L, s);
+    if (ce) return { r: ce, ok: false };
+    if (slow) return { skip: true, ok: null }; // one case ran out of time: the next ones would too
+    const r = PyMini.execute(ast, normIn(s)), e = expected(s);
+    ms += r.ms;
+    if (r.status === 'tle') slow = true;
+    // An input the puzzle does not allow (Bit's program fails on it too) is shown but not judged.
+    return { r, ok: !e || e.bad ? null : r.status !== 'ok' ? false : sameOut(r.stdout, e.o) };
+  });
+  const bad = runs.findIndex(x => x.ok === false);
+  const v = bad >= 0 ? (runs[bad].r.status === 'ok' ? 'wa' : runs[bad].r.status) : runs.some(x => x.ok) ? 'ac' : 'done';
+  runSum = { v, ms: ce ? null : Math.max(1, Math.round(ms)) };
+  runMsg = null;
+  if (bad >= 0) csel = bad; // show the first case that went wrong
+  drawCases();
+  const err = bad >= 0 && runs[bad].r.error;
+  if (err && err.line) markLine(err.line);
+  if (v === 'ac') Sound.pass(10); else if (v === 'wa') Sound.fail(); else if (v !== 'done') Sound.error();
+  // On a phone the results are below the editor: bring them into view (at once: the editor's own scrolling would
+  // cut a smooth scroll short).
+  $('#dock').scrollIntoView({ block: 'nearest' });
 }
 
+// ===================== Judge =====================
 // results[k] = { r, ok } once test k has run in the latest submission; shownK is the test on display.
 // The judge keeps what it shows as functions of the language, so switching languages redraws it.
 let judging = false, results = [], shownK = -1, summary = null, judgeView = 'idle', lastCompile = null, judgeTitle = () => '';
@@ -155,7 +272,7 @@ function showCompileError(r) {
 function renderCompile(r) {
   const x = explain(r), v = $('#verdict');
   v.className = 'verdict bad';
-  v.innerHTML = `<b>${t('cantRead')}</b><p style="margin:6px 0 0">${esc(x.title)} ${esc(x.msg)}</p>` + tipHTML(x.tip) +
+  v.innerHTML = `<b>${t('cantRead')}</b><p style="margin:.375rem 0 0">${esc(x.title)} ${esc(x.msg)}</p>` + tipHTML(x.tip) +
     `<p class="sum">${t('noTestsRan')}</p>`;
 }
 const tipHTML = x => x ? `<div class="tip"><svg class="i"><use href="#i-bulb"/></svg><span>${x}</span></div>` : '';
@@ -225,7 +342,7 @@ function showTest(k) {
   } else {
     const x = explain(r);
     head = r.status === 'tle' ? t('tSlow', name) : r.status === 'ole' ? t('tMuch', name) : t('tCrash', name);
-    body = `<p style="margin:6px 0 0">${esc(x.title)} ${esc(x.msg)}</p>` + diffHTML(tc, r.stdout || '', -1) + whyHTML(tc);
+    body = `<p style="margin:.375rem 0 0">${esc(x.title)} ${esc(x.msg)}</p>` + diffHTML(tc, r.stdout || '', -1) + whyHTML(tc);
     tips.push(x.tip);
     if (r.error && r.error.line) markLine(r.error.line);
   }
@@ -276,18 +393,33 @@ async function typewrite(el, text) {
     await sleep(55);
   }
 }
-async function copyPw(text, btn, el) {
+// Copy text to the clipboard. Where the page may not use the clipboard (an embedded frame, an old browser),
+// copy it the old way, through a hidden text box. Says whether it worked.
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* not allowed here: try the old way */ }
+  const back = document.activeElement, ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0';
+  document.body.append(ta);
+  ta.select();
   let ok = false;
-  try { await navigator.clipboard.writeText(text); ok = true; } catch (e) { ok = false; }
-  if (!ok) {
-    try { const rg = document.createRange(); rg.selectNodeContents(el); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(rg); ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  ta.remove();
+  if (back && back.focus) try { back.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+  return ok;
+}
+async function copyPw(text, btn, el) {
+  const ok = await copyText(text);
+  if (!ok) { // select it, so Ctrl+C copies it
+    try { const rg = document.createRange(); rg.selectNodeContents(el); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(rg); } catch (e) { /* ignore */ }
   }
   const lab = btn.lastChild;
   lab.textContent = ok ? t('copied') : t('selectCopy');
   if (ok) Sound.pop();
   setTimeout(() => { if (btn.isConnected) lab.textContent = t('copy'); }, 1800);
 }
-const certHTML = () => `<div class="cert" style="margin-top:16px">${botSVG('wow')}<div class="champ">${t('champ')}</div>` +
+const certHTML = () => `<div class="cert" style="margin-top:1rem">${botSVG('wow')}<div class="champ">${t('champ')}</div>` +
   `<p style="margin:0">${t('champLine', NL, totalStars(), NL * 3)}</p></div>`;
 async function showWin(L, stars, first) {
   const id = L.id, final = id === NL, pw = final ? PW.champ : PW[LV(id + 1).k], champ = first && solvedCount() === NL;
@@ -410,15 +542,22 @@ function settingsHTML() {
   return closeX() + `<h2 id="mTitle">${t('settingsTitle')}</h2>` +
     `<h3 id="setLang">${t('language')}</h3>` + seg('data-lang', Object.entries(LANGS).map(([k, name]) => [k, k === LANG, name, '', k])).replace('role="group"', 'role="group" aria-labelledby="setLang"') +
     `<h3 id="setThm">${t('theme')}</h3>` + seg('data-thm', [['dark', S.theme !== 'light', t('dark'), 'i-moon'], ['light', S.theme === 'light', t('light'), 'i-sun']]).replace('role="group"', 'role="group" aria-labelledby="setThm"') +
+    `<h3 id="setFs">${t('fontSize')}</h3><div class="fsrow"><select class="sel" data-fs aria-labelledby="setFs" aria-describedby="fsNote">` +
+    FONT_SIZES.map(n => `<option value="${n}"${n === S.fs ? ' selected' : ''}>${n}px${n === 14 ? ` (${t('fsDefault')})` : ''}</option>`).join('') +
+    `</select><span class="note" id="fsNote">${t('fontSizeNote')}</span></div>` +
     `<h3 id="setSnd">${t('sound')}</h3>` + seg('data-snd', [['1', S.sound, t('on'), 'i-sound'], ['0', !S.sound, t('off'), 'i-mute']]).replace('role="group"', 'role="group" aria-labelledby="setSnd"') +
     `<h3>${t('howToPlay')}</h3><button class="btn sm" data-help><svg class="i"><use href="#i-help"/></svg>${t('howToPlay')}</button>` +
-    `<h3>${t('startOver')}</h3><p class="note" style="margin:0 0 4px">${t('startOverText')}</p>` +
-    `<p class="note" style="margin:0 0 10px">${any ? t('progressNow', solved, stars, codes) : t('nothingSaved')}</p>` +
+    `<h3>${t('startOver')}</h3><p class="note" style="margin:0 0 .25rem">${t('startOverText')}</p>` +
+    `<p class="note" style="margin:0 0 .625rem">${any ? t('progressNow', solved, stars, codes) : t('nothingSaved')}</p>` +
     `<div class="resetbox"><button class="btn sm coral" data-reset${any ? '' : ' disabled'}><svg class="i"><use href="#i-reset"/></svg>${t('resetBtn')}</button></div>`;
 }
 function showSettings(focusSel) {
   if (!DATA) { waitFor(need('data'), () => showSettings(focusSel)); return; }
   const c = openModal({ html: settingsHTML(), focus: focusSel || '[data-close]' });
+  c.onchange = e => {
+    const fs = e.target.closest('[data-fs]');
+    if (fs) { S.fs = +fs.value; applyFontSize(); save(); Sound.click(); }
+  };
   c.onclick = e => {
     const lb = e.target.closest('[data-lang]'), sb = e.target.closest('[data-snd]'), tb = e.target.closest('[data-thm]');
     if (tb) { S.theme = tb.dataset.thm; applyTheme(); save(); Sound.click(); c.innerHTML = settingsHTML(); c.querySelector(`[data-thm="${S.theme}"]`).focus(); return; }
@@ -440,13 +579,13 @@ function askReset(c) {
 }
 function resetProgress() {
   const before = JSON.parse(JSON.stringify(S));
-  S = Object.assign(freshState(), { sound: S.sound, lang: S.lang, speed: S.speed, ws: S.ws, theme: S.theme, seenHelp: true });
+  S = Object.assign(freshState(), { sound: S.sound, lang: S.lang, ws: S.ws, theme: S.theme, fs: S.fs, seenHelp: true });
   save(true);
   closeModal(true);
   showMap();
   Sound.pop();
   toast(t('erased'), t('undo'), () => {
-    S = Object.assign(before, { view: 'map', sound: S.sound, lang: S.lang, speed: S.speed, theme: S.theme });
+    S = Object.assign(before, { view: 'map', sound: S.sound, lang: S.lang, theme: S.theme, fs: S.fs });
     save(true); showMap(); Sound.pop(); toast(t('restored'));
   });
 }
@@ -455,13 +594,14 @@ function setLang(l) {
   if (!LANGS[l]) return;
   LANG = l; S.lang = l; save();
   document.documentElement.lang = l;
+  document.title = pageTitle();
   applyStatic();
   if (ED.view) edRelabel();
   updateHeader();
   if (!$('#levelView').hidden && cur && DATA) {
     const v = edText();
     if (isStarter(cur, v) && v !== lt(cur, 'code')) setCode(lt(cur, 'code'), true);
-    renderProblem(cur); renderTabs(-1); drawOut(); renderSide();
+    renderProblem(cur); drawCases(); renderSide();
     if (!judging) relabelJudge();
   }
   else renderMap();

@@ -4,15 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>If-Else Quest</title>
-<meta name="claude:search" content="A kids' coding adventure game with 130 Python puzzles about if-else logic, divisibility and arithmetic and geometric progressions, across five worlds on a bright island map with a robot guide. Players write programs that read standard input and submit them against hidden tests, like a youth programming contest; the judge explains every failed test, and each solved level gives the password for the next. A step-by-step player animates how a program turns an example's input into its output. In English or Vietnamese, similar to LeetCode and OverTheWire Bandit.">
+<meta name="description" content="130 Python puzzles about if-else for young coders: write a program, run it on test cases, submit it to the judge and win the password for the next level. In English and Vietnamese.">
+<meta name="claude:search" content="A kids' coding game with 130 Python puzzles about if-else logic, divisibility and arithmetic and geometric progressions, in five worlds with a robot guide. Players write programs that read standard input, run them on test cases that show the expected output next to theirs, and submit them against hidden tests, like a youth programming contest; the judge explains every failed test, and each solved level gives the password for the next. Every level has its own link. Dark and light themes, a font size setting, and English or Vietnamese; similar to LeetCode and OverTheWire Bandit.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Cpath%20d='M50%2022V11'%20stroke='%231f2140'%20stroke-width='6'/%3E%3Ccircle%20cx='50'%20cy='10'%20r='8'%20fill='%23ff5d73'%20stroke='%231f2140'%20stroke-width='4'/%3E%3Crect%20x='7'%20y='22'%20width='86'%20height='70'%20rx='24'%20fill='%23fffaf0'%20stroke='%231f2140'%20stroke-width='6'/%3E%3Crect%20x='19'%20y='34'%20width='62'%20height='46'%20rx='14'%20fill='%231f2140'/%3E%3Cellipse%20cx='37'%20cy='52'%20rx='7.5'%20ry='8.5'%20fill='%237fe8ff'/%3E%3Cellipse%20cx='63'%20cy='52'%20rx='7.5'%20ry='8.5'%20fill='%237fe8ff'/%3E%3Cpath%20d='M41%2066q9%207%2018%200'%20fill='none'%20stroke='%237fe8ff'%20stroke-width='5'%20stroke-linecap='round'/%3E%3C/svg%3E">
 <meta name="color-scheme" content="dark light">
-<link rel="stylesheet" href="css/style.css?v=ce6bcf6a46">
-<script defer src="js/boot.js?v=411d43fee5"></script>
-<script defer src="js/i18n.js?v=57e29a91e6"></script>
+<link rel="stylesheet" href="css/style.css?v=bfd10ea60f">
+<script defer src="js/boot.js?v=dafd972fed"></script>
+<script defer src="js/i18n.js?v=47ff3e1eef"></script>
 <script defer src="js/levels.js?v=1f66903f8e"></script>
 <script defer src="js/fx.js?v=bf767d280e"></script>
-<script defer src="js/ui.js?v=7076710014"></script>
-<script defer src="js/app.js?v=624547f24c"></script>
+<script defer src="js/ui.js?v=8482ef0c16"></script>
+<script defer src="js/app.js?v=fa120f97da"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -33,9 +35,7 @@
   <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M10.6 2h2.8l.5 2.6c.7.2 1.3.5 1.9.9l2.2-1.5 2 2-1.5 2.2c.4.6.7 1.2.9 1.9l2.6.5v2.8l-2.6.5c-.2.7-.5 1.3-.9 1.9l1.5 2.2-2 2-2.2-1.5c-.6.4-1.2.7-1.9.9l-.5 2.6h-2.8l-.5-2.6c-.7-.2-1.3-.5-1.9-.9L6 20l-2-2 1.5-2.2c-.4-.6-.7-1.2-.9-1.9L2 13.4v-2.8l2.6-.5c.2-.7.5-1.3.9-1.9L4 6l2-2 2.2 1.5c.6-.4 1.2-.7 1.9-.9zM12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z"/></symbol>
   <symbol id="i-globe" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.4 2.1C9.4 5.6 8.6 7.7 8.4 11H4.1a8 8 0 0 1 6.5-6.9zm2.8 0A8 8 0 0 1 19.9 11h-4.3c-.2-3.3-1-5.4-2.2-6.9zM10.4 11c.2-3.2 1-5.2 1.6-6.1.6.9 1.4 2.9 1.6 6.1zm-6.3 2h4.3c.2 3.3 1 5.4 2.2 6.9A8 8 0 0 1 4.1 13zm6.3 0h3.2c-.2 3.2-1 5.2-1.6 6.1-.6-.9-1.4-2.9-1.6-6.1zm5.2 0h4.3a8 8 0 0 1-6.5 6.9c1.2-1.5 2-3.6 2.2-6.9z"/></symbol>
-  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 4.5h4v15H6zm8 0h4v15h-4z"/></symbol>
-  <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 5.5v13l9-6.5zm10 0h3v13h-3z"/></symbol>
-  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M19 5.5v13l-9-6.5zM9 5.5H6v13h3z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M11 4.5h2v6.5h6.5v2H13v6.5h-2V13H4.5v-2H11z"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.4 4.6 12 10.2l5.6-5.6 1.8 1.8-5.6 5.6 5.6 5.6-1.8 1.8-5.6-5.6-5.6 5.6-1.8-1.8 5.6-5.6-5.6-5.6z"/></symbol>
   <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 1.6V8h4.4zM7.5 11.5h9v2h-9zm0 4h9v2h-9z"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2.2a7.8 7.8 0 1 1 0 15.6 7.8 7.8 0 0 1 0-15.6zM11 6.5h2v5.1l3.6 2.2-1 1.7-4.6-2.8z"/></symbol>
@@ -49,7 +49,7 @@
   <button class="brand" id="homeBtn" data-ta="aria-label:brandAria"><span id="brandBot"></span><b>If-Else Quest</b></button>
   <span class="sp"></span>
   <span class="pill" data-ta="title:starsTitle"><svg class="i"><use href="#i-star"/></svg><span id="starCount">0 / 390</span></span>
-  <button class="ib" id="mapBtn" hidden data-ta="aria-label:mapAria;title:mapAria"><svg class="i"><use href="#i-map"/></svg><span data-t="map">Map</span></button>
+  <button class="ib" id="mapBtn" hidden data-ta="aria-label:mapAria;title:mapAria"><svg class="i"><use href="#i-map"/></svg><span data-t="map">Levels</span></button>
   <button class="ib" id="bookBtn" data-ta="aria-label:bookAria;title:bookAria"><svg class="i"><use href="#i-key"/></svg><span data-t="book">Passwords</span></button>
   <button class="ib hide-sm" id="helpBtn" data-ta="aria-label:helpAria;title:helpAria"><svg class="i"><use href="#i-help"/></svg><span data-t="help">Help</span></button>
   <button class="ib lang hide-sm" id="langBtn"><svg class="i"><use href="#i-globe"/></svg><b data-l="en">EN</b><b data-l="vi">VI</b></button>
@@ -62,7 +62,7 @@
       <span id="bannerBot"></span>
       <div class="bubble">
         <h1 id="bannerTitle">Hi, I’m Bit! Ready for a quest?</h1>
-        <p id="bannerText">130 coding puzzles wait across five worlds. Write a Python program, pass every test, and you win the password that opens the next stone.</p>
+        <p id="bannerText">130 coding puzzles wait across five worlds. Write a Python program, pass every test, and you win the password that opens the next level.</p>
         <div class="prog"><span id="progText">0 of 130 solved</span><div class="bar"><i id="progBar" style="width:0%"></i></div></div>
       </div>
       <div class="acts">
@@ -79,7 +79,7 @@
       <section class="pane lpane" id="lpane">
         <div class="tabs">
           <div class="tlist" role="tablist" id="ltabs" data-ta="aria-label:paneTabs">
-          <button class="ptab on" role="tab" id="tab-desc" data-tab="desc" aria-controls="prob" aria-selected="true"><svg class="i"><use href="#i-doc"/></svg><span data-t="tabDesc">Description</span></button>
+          <button class="ptab on" role="tab" id="tab-desc" data-tab="desc" aria-controls="prob" aria-selected="true"><svg class="i"><use href="#i-doc"/></svg><span data-t="tabDesc">Puzzle</span></button>
           <button class="ptab" role="tab" id="tab-sols" data-tab="sols" aria-controls="sols" aria-selected="false" tabindex="-1"><svg class="i"><use href="#i-spark"/></svg><span data-t="tabSols">Solutions</span></button>
           <button class="ptab" role="tab" id="tab-subs" data-tab="subs" aria-controls="subs" aria-selected="false" tabindex="-1"><svg class="i"><use href="#i-clock"/></svg><span data-t="tabSubs">Submissions</span><b class="cnt" id="subCount" hidden></b></button>
           </div>
@@ -120,16 +120,25 @@
           </div>
           <div class="dbody">
             <div class="drun" id="dockRun" role="tabpanel" aria-labelledby="tab-run">
-              <div class="io2">
+              <div class="cbar">
+                <div class="cases" id="cases" role="group" data-ta="aria-label:casesAria"></div>
+                <span class="rsum" id="runSum" role="status"></span>
+              </div>
+              <div class="io3">
                 <div class="panel">
-                  <h3><span data-t="input">Input</span> <small data-t="inputSmall">what your program reads</small><span class="sp"></span><span class="row" id="sampleTabs"></span></h3>
-                  <textarea id="stdin" spellcheck="false" data-ta="aria-label:stdinAria"></textarea>
+                  <h3><span data-t="input">Input</span> <small data-t="inputSmall">what your program reads</small></h3>
+                  <textarea id="stdin" spellcheck="false" autocomplete="off" autocapitalize="off" data-ta="aria-label:stdinAria"></textarea>
                 </div>
                 <div class="panel">
-                  <h3><span data-t="output">Output</span> <small id="runInfo"></small></h3>
-                  <pre class="console" id="console" aria-live="polite"><span class="dim" data-t="pressRun">Press Run to see what your program prints.</span></pre>
+                  <h3 data-t="expOut">Expected output</h3>
+                  <pre class="console" id="expOut"></pre>
+                </div>
+                <div class="panel">
+                  <h3 data-t="yourOut">Your output</h3>
+                  <pre class="console" id="console" aria-live="polite"></pre>
                 </div>
               </div>
+              <div class="rnote" id="runNote"></div>
             </div>
             <div class="judge" id="dockJudge" role="tabpanel" aria-labelledby="tab-judge" hidden>
               <span id="judgeBot"></span>
@@ -186,10 +195,10 @@
     <div class="pw" aria-live="polite"></div>
     <p class="note center" data-t="remember"></p>
   </div>
-  <div class="row" style="justify-content:center;margin-top:14px">
+  <div class="row" style="justify-content:center;margin-top:.875rem">
     <button class="btn wCopy"><svg class="i"><use href="#i-copy"/></svg><span data-t="copy">Copy</span></button>
     <button class="btn sun wNext"><svg class="i"><use href="#i-key"/></svg><span data-t="openNextGate">Open the next gate</span></button>
-    <button class="btn wMap"><svg class="i"><use href="#i-map"/></svg><span data-t="map">Map</span></button>
+    <button class="btn wMap"><svg class="i"><use href="#i-map"/></svg><span data-t="map">Levels</span></button>
   </div>
 </template>
 </body>

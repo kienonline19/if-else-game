@@ -6,11 +6,13 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const NL = LEVELS.length;
 let S = null;
 
+// The font sizes Settings offers (px of body text), as on coding sites. 14 is the game's own size.
+const FONT_SIZES = [12, 13, 14, 15, 16, 17, 18, 19, 20];
 // Progress is keyed by level key ('1'..'30' for the original levels, 'a1'..'e20' for the newer ones),
 // so adding levels to the map never mixes up anybody's stars, code or passwords.
 function freshState() {
   return { v: 2, unlocked: ['1'], solved: {}, tries: {}, code: {}, hint: {}, subs: {}, peek: {}, sound: true, seenHelp: false, view: 'map', cur: '1',
-    lang: pickLang(), speed: 1, ws: { x: 44, y: 36 }, theme: 'dark' };
+    lang: pickLang(), ws: { x: 44, y: 36 }, theme: 'dark', fs: 14 };
 }
 // Version 1 had only the 30 original levels and used their numbers 1..30, which are exactly their keys now.
 function fromV1(s) {
@@ -39,7 +41,7 @@ function loadState(hot) {
   if (s.migrated) LEVELS.forEach((L, i) => { if (i && f.solved[LEVELS[i - 1].k] && !f.unlocked.includes(L.k)) f.unlocked.push(L.k); });
   if (!KEY[f.cur]) f.cur = '1';
   if (!LANGS[f.lang]) f.lang = 'en';
-  if (![0.5, 1, 2].includes(f.speed)) f.speed = 1;
+  if (!FONT_SIZES.includes(f.fs)) f.fs = 14;
   return f;
 }
 let saveTimer = 0;
@@ -116,6 +118,13 @@ function botSVG(cls = '', id = '') {
 function applyTheme() {
   if (S.theme !== 'light') S.theme = 'dark';
   document.documentElement.dataset.theme = S.theme;
+}
+// The stylesheet is sized in rem (build.js turns its px into rem), so the page's root font size scales all of it:
+// text, buttons, gaps and the code editor. 14 (the default) leaves the browser's own text size, 16px.
+function applyFontSize() {
+  if (!FONT_SIZES.includes(S.fs)) S.fs = 14;
+  document.documentElement.style.fontSize = S.fs === 14 ? '' : `${+((S.fs / 14) * 100).toFixed(4)}%`;
+  if (ED.view) ED.view.requestMeasure();
 }
 function mood(el, m) { if (!el) return; el.classList.remove('sad', 'wow'); if (m) el.classList.add(m); }
 

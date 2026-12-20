@@ -59,10 +59,11 @@ function showDock(name) {
   selectTab($('#dtabs'), 'data-dock', name);
   $('#dockRun').hidden = name !== 'run';
   $('#dockJudge').hidden = name !== 'judge';
+  $('#dockDbg').hidden = name !== 'dbg';
 }
 // Arrow keys move along a row of tabs, as in every tab list.
 function tabKeys(e, attr, show) {
-  const tabs = $$(`[${attr}]`, e.currentTarget), i = tabs.indexOf(document.activeElement);
+  const tabs = $$(`[${attr}]`, e.currentTarget).filter(b => !b.hidden), i = tabs.indexOf(document.activeElement);
   if (i < 0) return;
   const j = e.key === 'ArrowRight' ? (i + 1) % tabs.length : e.key === 'ArrowLeft' ? (i - 1 + tabs.length) % tabs.length
     : e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : -1;
@@ -287,9 +288,11 @@ function showKeys() {
     ['Ctrl+D', 'kNextMatch'], ['Ctrl+Shift+L', 'kAllMatches'], ['Alt+Click', 'kCursor'], ['Tab / Shift+Tab', 'kIndent'],
     ['Ctrl+F / Ctrl+H', 'kFind'], ['Ctrl+G', 'kGoto'], ['Ctrl+Z / Ctrl+Shift+Z', 'kUndo'], ['Ctrl+Shift+\\', 'kBracket'],
     ['Ctrl+L', 'kSelLine']];
+  const dbg = [['↓', 'kDbgOver'], ['→', 'kDbgInto'], ['↑', 'kDbgOut'], ['←', 'kDbgBack'], ['F8', 'kDbgResume'], ['F9', 'kDbgBp']];
+  const list = rs => rs.map(([k, d]) => `<dt>${kbd(k)}</dt><dd>${t(d)}</dd>`).join('');
   openModal({ wide: true, focus: '[data-close]', html: closeX() + `<h2 id="mTitle">${t('keysTitle')}</h2><p class="note">${t('keysNote')}</p>` +
-    `<dl class="kbd-list">${rows.map(([k, d]) => `<dt>${kbd(k)}</dt><dd>${t(d)}</dd>`).join('')}` +
-    `<dt><kbd>Esc</kbd> → <kbd>Tab</kbd></dt><dd>${t('kLeave')}</dd></dl>` });
+    `<dl class="kbd-list">${list(rows)}<dt><kbd>Esc</kbd> → <kbd>Tab</kbd></dt><dd>${t('kLeave')}</dd></dl>` +
+    `<h3>${t('keysDbg')}</h3><p class="note">${t('keysDbgNote')}</p><dl class="kbd-list">${list(dbg)}</dl>` });
 }
 
 // What the level page shows besides the puzzle: the submissions count, and the open side tab.

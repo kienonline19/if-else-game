@@ -54,8 +54,8 @@ const cmJs = '/*\n * The code editor: CodeMirror 6 (https://codemirror.net), bun
 const SRC = {
   boot: ['src/boot.js'], i18n: ['src/i18n.js'], levels: ['src/worlds.js'], fx: ['src/fx.js'],
   ui: ['src/ui1.js', 'src/ui2.js'], app: ['src/ui3.js', 'src/ui4.js', 'src/main.js'],
-  data: ['src/levels.js'], pymini: ['src/py1.js', 'src/py2.js', 'src/py3.js', 'src/py4.js', 'src/py5.js', 'src/py6.js', 'src/py7.js', 'src/py8.js', 'src/py9.js', 'src/py10.js', 'src/pyend.js'],
-  codemirror: [], editor: ['src/ac.js', 'src/ac_vi.js', 'src/editor.js'], solutions: [],
+  data: ['src/levels.js'], pymini: ['src/py1.js', 'src/py2.js', 'src/py3.js', 'src/py4.js', 'src/py5.js', 'src/py6.js', 'src/py7.js', 'src/py8.js', 'src/py9.js', 'src/py10.js', 'src/pydebug.js', 'src/pyend.js'],
+  codemirror: [], editor: ['src/ac.js', 'src/ac_vi.js', 'src/editor.js', 'src/dbg.js'], solutions: [],
 };
 const FIRST = ['boot', 'i18n', 'levels', 'fx', 'ui', 'app'];
 const DEPS = { editor: ['codemirror'], solutions: ['data'] };

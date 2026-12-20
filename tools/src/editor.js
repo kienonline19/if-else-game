@@ -13,8 +13,110 @@ const edErrField = C.StateField.define({
   },
   provide: f => C.EditorView.decorations.from(f),
 });
-const edLang = new C.Compartment();
+const edLang = new C.Compartment(), edLock = new C.Compartment();
 let edExt = null;
+
+// ---------- breakpoints: a red dot on a line's number, set by clicking the number or with F9 ----------
+// The debugger's Resume runs on until a line with a dot. Each level keeps its dots (S.bp), by line number.
+class BpMark extends C.GutterMarker {}
+BpMark.prototype.elementClass = 'cm-bp';
+const bpMark = new BpMark();
+const edBpToggle = C.StateEffect.define({ map: (pos, ch) => ch.mapPos(pos) });
+const edBpLines = C.StateEffect.define();
+const edBpField = C.StateField.define({
+  create: () => C.RangeSet.empty,
+  update(set, tr) {
+    set = set.map(tr.changes);
+    for (const e of tr.effects) {
+      if (e.is(edBpToggle)) {
+        const L = tr.state.doc.lineAt(e.value);
+        let has = false;
+        set.between(L.from, L.to, () => { has = true; });
+        set = has ? set.update({ filter: from => from < L.from || from > L.to }) : set.update({ add: [bpMark.range(L.from)] });
+      } else if (e.is(edBpLines)) {
+        const doc = tr.state.doc;
+        set = C.RangeSet.of(e.value.filter(n => n >= 1 && n <= doc.lines).map(n => bpMark.range(doc.line(n).from)), true);
+      }
+    }
+    return set;
+  },
+});
+// The lines with a dot, in order, each once.
+function edBpList(state) {
+  const out = new Set();
+  state.field(edBpField).between(0, state.doc.length, from => { out.add(state.doc.lineAt(from).number); });
+  return [...out].sort((a, b) => a - b);
+}
+function edBpAt(view, pos) {
+  view.dispatch({ effects: edBpToggle.of(pos) });
+  Sound.click();
+}
+function edBpSave() {
+  if (!cur || !ED.view) return;
+  const lines = edBpList(ED.view.state);
+  if (lines.length) S.bp[cur.k] = lines; else delete S.bp[cur.k];
+  save();
+  if (typeof DBG !== 'undefined' && DBG) dbgBpChanged(lines);
+}
+const edBpLoad = view => view.dispatch({ effects: edBpLines.of(cur && S.bp[cur.k] || []) });
+
+// ---------- the debugger's marks: the line it is on, lines it skipped, the box over the code it is working out,
+// and the window of the function it is in, under the line that called it (dbg.js works out what to show) ----------
+const edDbgSet = C.StateEffect.define();
+const edDbgField = C.StateField.define({
+  create: () => null,
+  update(v, tr) {
+    if (tr.docChanged) v = null;
+    for (const e of tr.effects) if (e.is(edDbgSet)) v = e.value;
+    return v;
+  },
+  provide: f => [
+    C.EditorView.decorations.from(f, v => (v ? v.deco : C.Decoration.none)),
+    C.gutterLineClass.from(f, v => (v ? v.gut : C.RangeSet.empty)),
+  ],
+});
+class DbgAt extends C.GutterMarker {}
+DbgAt.prototype.elementClass = 'cm-dbgAt';
+const dbgAtMark = new DbgAt();
+// The box: the expression with the parts worked out so far put in their places (html, made by dbg.js).
+class DbgBox extends C.WidgetType {
+  constructor(html) { super(); this.html = html; }
+  eq(o) { return o.html === this.html; }
+  toDOM() { const s = document.createElement('span'); s.className = 'cm-dbgBox'; s.innerHTML = this.html; return s; }
+  ignoreEvent() { return true; }
+}
+// The window of a function: one element that dbg.js keeps up to date, shown as a block under a line.
+class DbgWin extends C.WidgetType {
+  constructor(el) { super(); this.el = el; }
+  eq(o) { return o.el === this.el; }
+  toDOM() { return this.el; }
+  get estimatedHeight() { return this.el.offsetHeight || 160; }
+  ignoreEvent() { return true; }
+  destroy() { /* the element is kept for the next step */ }
+}
+// d: null (no marks), or { lines: [[line, class], ...], at: line, box: { from, to, html }, win: { line, el } }.
+function edDebug(d) {
+  const view = ED.view;
+  if (!view) return;
+  if (!d) { view.dispatch({ effects: edDbgSet.of(null) }); return; }
+  const doc = view.state.doc, deco = [], line = n => doc.line(Math.min(Math.max(1, n), doc.lines));
+  for (const [n, cls] of d.lines) if (n >= 1 && n <= doc.lines) deco.push(C.Decoration.line({ class: cls }).range(line(n).from));
+  if (d.box && d.box.to > d.box.from && d.box.to <= doc.length) deco.push(C.Decoration.replace({ widget: new DbgBox(d.box.html) }).range(d.box.from, d.box.to));
+  if (d.win) deco.push(C.Decoration.widget({ widget: new DbgWin(d.win.el), block: true, side: 1 }).range(line(d.win.line).to));
+  const gut = d.at >= 1 && d.at <= doc.lines ? C.RangeSet.of([dbgAtMark.range(line(d.at).from)]) : C.RangeSet.empty;
+  view.dispatch({ effects: edDbgSet.of({ deco: C.Decoration.set(deco, true), gut }) });
+}
+// While the debugger runs, the code can't change (the steps are of this code): no typing, no caret.
+function edReadOnly(on) {
+  if (!ED.view) return;
+  ED.view.dispatch({ effects: edLock.reconfigure(on ? [C.EditorState.readOnly.of(true), C.EditorView.editable.of(false)] : []) });
+}
+// Bring a line into view, in the middle if it is out of sight.
+function edShowLine(n, below) {
+  const view = ED.view;
+  if (!view || n < 1 || n > view.state.doc.lines) return;
+  view.dispatch({ effects: C.EditorView.scrollIntoView(view.state.doc.line(n).from, { y: below ? 'start' : 'nearest', yMargin: 60 }) });
+}
 
 // Words CodeMirror shows in its own panels (search, go to line, problems), in the chosen language.
 const ED_PHRASES = {
@@ -61,12 +163,13 @@ const edTheme = () => C.EditorView.theme(edRem({
   '.cm-searchMatch': { backgroundColor: 'var(--yellow-bg)', outline: '1px solid var(--yellow)' },
   '.cm-searchMatch.cm-searchMatch-selected': { backgroundColor: 'var(--blue-bg)', outline: '1px solid var(--blue)' },
   '.cm-gutters': { backgroundColor: 'var(--gutter)', color: 'var(--ln)', border: 'none' },
-  '.cm-lineNumbers .cm-gutterElement': { padding: '0 10px 0 12px', minWidth: '3.1em' },
   '.cm-activeLineGutter': { backgroundColor: 'transparent', color: 'var(--ln-on)' },
   '.cm-activeLine': { backgroundColor: 'var(--act)' },
   '.cm-matchingBracket, &.cm-focused .cm-matchingBracket': { backgroundColor: 'var(--fill)', outline: '1px solid var(--line2)', color: 'inherit' },
   '.cm-nonmatchingBracket, &.cm-focused .cm-nonmatchingBracket': { color: 'var(--red)', backgroundColor: 'transparent' },
   '.cm-errLine': { backgroundColor: 'var(--red-bg)', boxShadow: 'inset 3px 0 0 var(--red)' },
+  // breakpoints and the debugger (colours and the box are in style.css, shared with the function window)
+  '.cm-lineNumbers .cm-gutterElement': { padding: '0 10px 0 12px', minWidth: '3.1em', position: 'relative', cursor: 'pointer' },
   '.cm-tooltip': { backgroundColor: 'var(--pop)', color: 'var(--t1)', border: '1px solid var(--line2)', borderRadius: '8px', boxShadow: 'var(--shadow)', overflow: 'hidden' },
   '.cm-tooltip.cm-tooltip-autocomplete > ul': { fontFamily: 'var(--mono)', maxHeight: '15em', padding: '4px', minWidth: '240px' },
   '.cm-tooltip.cm-tooltip-autocomplete > ul > li': { display: 'flex', alignItems: 'center', gap: '8px', padding: '1px 8px', borderRadius: '5px', lineHeight: '24px' },
@@ -191,6 +294,7 @@ const edKeys = () => [
   { key: 'Mod-l', run: C.selectLine },
   { key: 'Mod-i', run: C.startCompletion },
   { key: 'Shift-Mod-\\', run: C.cursorMatchingBracket },
+  { key: 'F9', run: v => { edBpAt(v, v.state.selection.main.head); return true; } },
 ];
 
 // ---------- live checks: syntax problems underlined as you type, help when hovering a built-in ----------
@@ -230,7 +334,9 @@ function edHover(view, pos) {
 
 function edExtensions() {
   return [
-    C.lineNumbers(), C.highlightActiveLineGutter(), C.highlightSpecialChars(), C.history(), C.drawSelection(), C.dropCursor(),
+    // a click on a line's number puts a breakpoint there, or takes it away
+    C.lineNumbers({ domEventHandlers: { mousedown: (view, line, e) => { if (e.button) return false; e.preventDefault(); edBpAt(view, line.from); return true; } } }),
+    edBpField, C.lineNumberMarkers.from(edBpField), edDbgField, C.highlightActiveLineGutter(), C.highlightSpecialChars(), C.history(), C.drawSelection(), C.dropCursor(),
     C.EditorState.allowMultipleSelections.of(true), C.indentOnInput(), C.syntaxHighlighting(edHighlight()), C.bracketMatching(),
     C.closeBrackets(), C.rectangularSelection(), C.crosshairCursor(), C.highlightActiveLine(), C.highlightSelectionMatches(),
     C.search({ top: true }), C.python(), C.indentUnit.of('    '), C.EditorState.tabSize.of(4),
@@ -242,8 +348,11 @@ function edExtensions() {
     C.Prec.high(C.keymap.of(edKeys())),
     C.keymap.of([...C.closeBracketsKeymap, ...C.defaultKeymap, ...C.searchKeymap, ...C.historyKeymap, ...C.completionKeymap, ...C.lintKeymap]),
     C.EditorView.domEventHandlers({ keydown: e => { if (e.key !== 'Escape' && e.key !== 'Tab' && e.key !== 'Shift') ED.esc = false; } }),
-    C.EditorView.updateListener.of(u => { if (u.docChanged) edChanged(); }),
-    edLang.of(edLangExt()), edErrField, edTheme(),
+    C.EditorView.updateListener.of(u => {
+      if (u.docChanged) edChanged();
+      if (u.docChanged || u.transactions.some(tr => tr.effects.some(e => e.is(edBpToggle) || e.is(edBpLines)))) edBpSave();
+    }),
+    edLang.of(edLangExt()), edLock.of([]), edErrField, edTheme(),
   ];
 }
 const edState = doc => C.EditorState.create({ doc, extensions: edExt || (edExt = edExtensions()) });
@@ -253,6 +362,7 @@ function edMount() {
   if (ED.view) return;
   ED.view = new C.EditorView({ state: edState(ED.text), parent: $('#edHost') });
   ED.key = cur ? cur.k : null;
+  edBpLoad(ED.view);
   $('#edPre').hidden = true;
 }
 function edSet(v, fresh) {
@@ -263,10 +373,13 @@ function edSet(v, fresh) {
     const old = cur && ED.states.get(cur.k);
     view.setState(old && old.doc.toString() === v ? old : edState(v));
     ED.key = cur ? cur.k : null;
+    edBpLoad(view);
     view.scrollDOM.scrollTop = 0; view.scrollDOM.scrollLeft = 0;
   } else {
-    // Undoable, like typing: Ctrl+Z brings the old code back.
+    // Undoable, like typing: Ctrl+Z brings the old code back. Breakpoints stay on the same line numbers.
+    const bp = edBpList(view.state);
     view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: v }, selection: { anchor: 0 }, scrollIntoView: true, userEvent: 'input.replace' });
+    view.dispatch({ effects: edBpLines.of(bp) });
   }
 }
 function edChanged() {

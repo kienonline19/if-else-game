@@ -85,14 +85,20 @@ function decodeEscapes(s, isBytes, line) {
   return arr;
 }
 
-function tokenize(src) {
-  src = src.replace(/\r\n?/g, '\n').replace(/\t/g, '    ').replace(/ /g, ' ')
+// The source as the tokenizer reads it: \n line ends, tabs as 4 spaces, no-break spaces and curly quotes made plain.
+// Every length stays the same except line ends and tabs, so the debugger finds an expression's place in this text.
+function tidySource(src) {
+  return String(src).replace(/\r\n?/g, '\n').replace(/\t/g, '    ').replace(/ /g, ' ')
     .replace(/[“”]/g, '"').replace(/[‘’]/g, "'");
+}
+function tokenize(src) {
+  src = tidySource(src);
   if (!src.endsWith('\n')) src += '\n';
   const toks = [], indents = [0], brackets = [];
   const n = src.length;
-  let pos = 0, line = 1, lineStart = true;
-  const add = (type, value, ln = line) => toks.push({ type, value, line: ln });
+  let pos = 0, line = 1, lineStart = true, ts = 0; // ts: where the token being read starts
+  // p and q: where a token starts and ends in the tidied source (the debugger uses them to find an expression in the code)
+  const add = (type, value, ln = line) => toks.push({ type, value, line: ln, p: ts, q: pos });
   const syntax = (msg, ln = line) => err('SyntaxError', msg, ln);
   const unterminated = ln => err('SyntaxError', 'unterminated string literal (a closing quote is missing)', ln);
 
@@ -134,7 +140,7 @@ function tokenize(src) {
       } else if (isF && c === '}' && src[pos + 1] === '}') { pos += 2; continue; }
       pos++;
     }
-    if (isF) add('FSTR', { text: body, raw }, startLine);
+    if (isF) add('FSTR', { text: body, raw, at: start }, startLine);
     else if (isB) add('BYTES', raw ? Array.from(body, ch => ch.charCodeAt(0) & 255) : decodeEscapes(body, true, startLine), startLine);
     else add('STR', raw ? body : decodeEscapes(body, false, startLine), startLine);
   }
@@ -161,6 +167,7 @@ function tokenize(src) {
         continue;
       }
     }
+    ts = pos;
     const ch = src[pos];
     if (ch === '\n') {
       if (brackets.length === 0) { add('NEWLINE', ''); lineStart = true; }
@@ -227,8 +234,8 @@ function tokenize(src) {
       if (!open) throw syntax(`unmatched '${op}' — there is no opening bracket for it`);
       if (open.ch !== want) throw syntax(`closing bracket '${op}' does not match opening bracket '${open.ch}'${open.line !== line ? ' on line ' + open.line : ''}`);
     }
-    add('OP', op);
     pos += op.length;
+    add('OP', op);
   }
   if (brackets.length) { const b = brackets[brackets.length - 1]; throw err('SyntaxError', `'${b.ch}' was never closed`, b.line); }
   const last = toks[toks.length - 1];
@@ -257,7 +264,8 @@ function scanTop(s, i, stops) {
   }
   return -1;
 }
-function parseFString(text, raw, line) {
+// at: where text starts in the source.
+function parseFString(text, raw, line, at) {
   const parts = [];
   let i = 0, lit = '';
   const flush = () => { if (lit) { parts.push(raw ? lit : decodeEscapes(lit, false, line)); lit = ''; } };
@@ -274,20 +282,21 @@ function parseFString(text, raw, line) {
       const inner = text.slice(i + 1, j);
       let k = scanTop(inner, 0, (d, at) => d === ':' || (d === '!' && inner[at + 1] !== '='));
       if (k < 0) k = inner.length;
-      let exprText = inner.slice(0, k), rest = inner.slice(k), conv = '', spec = '';
+      let exprText = inner.slice(0, k), rest = inner.slice(k), conv = '', spec = '', specAt = k;
       if (rest[0] === '!') {
         conv = rest[1];
         if (!'rsa'.includes(conv || '?')) throw err('SyntaxError', "f-string: invalid conversion character (use !r, !s or !a)", line);
-        rest = rest.slice(2);
+        rest = rest.slice(2); specAt += 2;
       }
-      if (rest[0] === ':') spec = rest.slice(1);
+      if (rest[0] === ':') { spec = rest.slice(1); specAt++; }
       let selfDoc = '';
       const mEq = /^(.*[^=!<>])=(\s*)$/s.exec(exprText);
       if (mEq) { selfDoc = exprText; exprText = mEq[1]; if (!conv && !spec) conv = 'r'; }
       if (!exprText.trim()) throw err('SyntaxError', 'f-string: empty expression not allowed', line);
       if (selfDoc) lit += selfDoc;
       flush();
-      parts.push({ e: parseExpressionText(exprText, line), conv, spec: spec.includes('{') ? parseFString(spec, raw, line) : (raw ? spec : decodeEscapes(spec, false, line)) });
+      parts.push({ e: parseExpressionText(exprText, line, at + i + 1), conv,
+        spec: spec.includes('{') ? parseFString(spec, raw, line, at + i + 1 + specAt) : (raw ? spec : decodeEscapes(spec, false, line)) });
       i = j + 1;
     } else if (c === '}') {
       if (text[i + 1] === '}') { lit += '}'; i += 2; continue; }
@@ -297,12 +306,14 @@ function parseFString(text, raw, line) {
   flush();
   return parts;
 }
-function parseExpressionText(text, line) {
+function parseExpressionText(text, line, at) {
   const toks = tokenize('(' + text + ')');
-  for (const t of toks) t.line = line;
+  for (const t of toks) { t.line = line; t.p += at - 1; t.q += at - 1; } // the ( added in front is not in the source
   const p = new Parser(toks);
   const e = p.parseStarList(true);
   if (p.tok.type !== 'NEWLINE' && p.tok.type !== 'EOF') throw err('SyntaxError', 'f-string: invalid expression', line);
+  // The brackets added around the text are not in the source: the expression is the text, without spaces at its ends.
+  e.p = at + text.length - text.trimStart().length; e.q = at + text.trimEnd().length;
   return e;
 }
 
@@ -345,6 +356,8 @@ class Parser {
   eatOp(v) { if (this.isOp(v)) { this.i++; return true; } return false; }
   eatKw(v) { if (this.isKw(v)) { this.i++; return true; } return false; }
   fail(msg, t = this.tok) { return err('SyntaxError', msg, t.line); }
+  // An expression's place in the source: from p to the end of the last token read.
+  span(node, p) { node.p = p; node.q = this.toks[this.i - 1].q; return node; }
   expectOp(v, msg) { if (!this.eatOp(v)) throw this.fail(msg || `expected '${v}'`); }
   expectName(what = 'a name') {
     const t = this.tok;
@@ -1018,12 +1031,12 @@ class Parser {
   }
   parseOr() {
     let l = this.parseAnd();
-    while (this.isKw('or')) { const line = this.next().line; l = { k: 'BoolOp', op: 'or', l, r: this.parseAnd(), line }; }
+    while (this.isKw('or')) { const line = this.next().line; l = this.span({ k: 'BoolOp', op: 'or', l, r: this.parseAnd(), line }, l.p); }
     return l;
   }
   parseAnd() {
     let l = this.parseNot();
-    while (this.isKw('and')) { const line = this.next().line; l = { k: 'BoolOp', op: 'and', l, r: this.parseNot(), line }; }
+    while (this.isKw('and')) { const line = this.next().line; l = this.span({ k: 'BoolOp', op: 'and', l, r: this.parseNot(), line }, l.p); }
     return l;
   }
   parseNot() {
@@ -1057,7 +1070,7 @@ class Parser {
       const t = this.tok;
       if (t.type !== 'OP' || !LEVELS[level].includes(t.value)) return l;
       this.i++;
-      l = { k: 'BinOp', op: t.value, l, r: this.parseBin(level + 1), line: t.line };
+      l = this.span({ k: 'BinOp', op: t.value, l, r: this.parseBin(level + 1), line: t.line }, l.p);
     }
   }
   parseFactor() {
@@ -1074,7 +1087,7 @@ class Parser {
       const t = this.next(), f = this.curFunc();
       if (!f || !f.async) throw this.fail("'await' can only be used inside an 'async def' function", t);
       f.gen = true;
-      base = { k: 'Await', e: this.parseAtomExpr(), line: t.line };
+      base = this.span({ k: 'Await', e: this.parseAtomExpr(), line: t.line }, t.p);
     } else base = this.parseAtomExpr();
     if (this.isOp('**')) { const t = this.next(); return { k: 'BinOp', op: '**', l: base, r: this.parseFactor(), line: t.line }; }
     return base;
@@ -1084,9 +1097,9 @@ class Parser {
     for (;;) {
       const t = this.tok;
       if (t.type !== 'OP') break;
-      if (t.value === '(') { this.i++; const c = this.parseCallArgs(t.line); e = { k: 'Call', fn: e, args: c.args, kwargs: c.kwargs, line: t.line }; }
-      else if (t.value === '[') { this.i++; e = { k: 'Index', obj: e, idx: this.parseSubscript(), line: t.line }; this.expectOp(']', "expected ']'"); }
-      else if (t.value === '.') { this.i++; e = { k: 'Attr', obj: e, name: this.expectName('a name after the dot'), line: t.line }; }
+      if (t.value === '(') { this.i++; const c = this.parseCallArgs(t.line); e = this.span({ k: 'Call', fn: e, args: c.args, kwargs: c.kwargs, line: t.line }, e.p); }
+      else if (t.value === '[') { this.i++; e = { k: 'Index', obj: e, idx: this.parseSubscript(), line: t.line }; this.expectOp(']', "expected ']'"); this.span(e, e.obj.p); }
+      else if (t.value === '.') { this.i++; e = { k: 'Attr', obj: e, name: this.expectName('a name after the dot'), line: t.line }; this.span(e, e.obj.p); }
       else break;
     }
     return e;
@@ -1109,7 +1122,7 @@ class Parser {
         if (kwargs.length) throw this.fail(sawDoubleStar ? 'a positional argument cannot come after **kwargs' : 'a positional argument cannot come after a keyword argument');
         let e = this.parseNamed();
         if (this.isCompFor()) {
-          e = this.parseComprehension(e, 'gen');
+          e = this.span(this.parseComprehension(e, 'gen'), e.p);
           if (args.length || (this.isOp(',') && this.peek().type === 'OP' && this.peek().value !== ')')) throw this.fail('a generator expression must be in its own brackets when the call has more arguments');
         }
         args.push({ e });
@@ -1168,7 +1181,7 @@ class Parser {
       if (s.type === 'BYTES') { bytes = (bytes || []).concat(s.value); continue; }
       strs++;
       if (s.type === 'STR') parts.push(s.value);
-      else { hasF = true; parts.push(...parseFString(s.value.text, s.value.raw, s.line)); }
+      else { hasF = true; parts.push(...parseFString(s.value.text, s.value.raw, s.line, s.value.at)); }
     }
     if (bytes && strs) throw err('SyntaxError', 'cannot mix bytes and nonbytes literals', line);
     if (bytes) return { k: 'Bytes', v: bytes, line };
@@ -1209,7 +1222,7 @@ class Parser {
           }
           if (this.eatOp(')')) {
             if (first.k === 'Starred') throw err('SyntaxError', "can't use a starred expression here", first.line);
-            return first.k === 'NamedExpr' ? first : Object.assign({}, first, { paren: true });
+            return first.k === 'NamedExpr' ? first : this.span(Object.assign({}, first, { paren: true }), t.p); // the brackets are part of it
           }
           const items = [first];
           while (this.eatOp(',')) { if (this.isOp(')')) break; items.push(this.parseStarItem(true)); }
@@ -1275,6 +1288,17 @@ class Parser {
     this.expectOp('}', "expected '}' — did you forget a comma between the pairs?");
     return { k: 'Dict', keys, vals, line };
   }
+}
+// Every expression the parser reads gets its place in the source (p to q), from its first token to its last.
+// A node made inside one of these methods and returned by it gets the place here; nodes made in a loop got theirs above.
+for (const m of ['parseStarList', 'parseStarItem', 'parseNamed', 'parseYield', 'parseTest', 'parseLambda', 'parseOr', 'parseAnd', 'parseNot',
+  'parseComparison', 'parseBin', 'parseFactor', 'parsePower', 'parseAtomExpr', 'parseSlicePart', 'parseSubscript', 'parseStrings', 'parseAtom']) {
+  const read = Parser.prototype[m];
+  Parser.prototype[m] = function (a, b) {
+    const i = this.i, e = read.call(this, a, b);
+    if (e && e.p === undefined && this.i > i) { e.p = this.toks[i].p; e.q = this.toks[this.i - 1].q; }
+    return e;
+  };
 }
 // The docstring of a function or class: a string as its first statement.
 function docOf(body) { const s = body[0]; return s && s.k === 'Expr' && s.e.k === 'Str' ? s.e.v : null; }

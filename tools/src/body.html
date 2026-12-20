@@ -25,6 +25,13 @@
   <symbol id="i-code" viewBox="0 0 24 24"><path d="M8.6 17.4 3.2 12l5.4-5.4L7.2 5.2.4 12l6.8 6.8zm6.8 0 5.4-5.4-5.4-5.4 1.4-1.4 6.8 6.8-6.8 6.8z"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.6"/><path d="M12 1.8v2.8M12 19.4v2.8M1.8 12h2.8M19.4 12h2.8M4.8 4.8l2 2M17.2 17.2l2 2M4.8 19.2l2-2M17.2 6.8l2-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.6 15.1A9 9 0 0 1 8.9 3.4a9 9 0 1 0 11.7 11.7z"/></symbol>
+  <symbol id="i-bug" viewBox="0 0 24 24"><path d="M9.7 5.4 8.2 3.6M14.3 5.4l1.5-1.8M7.5 11.6H4.3M16.5 11.6h3.2M7.6 15.4l-3 1.6M16.4 15.4l3 1.6M7.9 9.3 5.2 7.7M16.1 9.3l2.7-1.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M9.1 7.7a2.9 2.9 0 0 1 5.8 0z"/><path d="M7.5 10.6c0-1.1.9-2 2-2h5c1.1 0 2 .9 2 2v4.5a4.5 4.5 0 0 1-9 0z"/></symbol>
+  <symbol id="i-sover" viewBox="0 0 24 24"><path d="M4.5 12.5a7.5 7.5 0 0 1 14.4-2.9M19.5 4.5v5.2h-5.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="18.6" r="2.3"/></symbol>
+  <symbol id="i-sinto" viewBox="0 0 24 24"><path d="M12 3.2v9.6M7.6 8.6l4.4 4.4 4.4-4.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="19" r="2.3"/></symbol>
+  <symbol id="i-sout" viewBox="0 0 24 24"><path d="M12 13.4V3.6M7.6 8l4.4-4.4L16.4 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="19" r="2.3"/></symbol>
+  <symbol id="i-resume" viewBox="0 0 24 24"><path d="M4.5 5h2.8v14H4.5zM10 5v14l9.8-7z"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14.5 4 9.5l5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 9.5h10a5.3 5.3 0 0 1 0 10.6H11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="5.5" y="5.5" width="13" height="13" rx="2.2"/></symbol>
   <symbol id="i-kbd" viewBox="0 0 24 24"><path d="M3 5.5h18A1.5 1.5 0 0 1 22.5 7v10a1.5 1.5 0 0 1-1.5 1.5H3A1.5 1.5 0 0 1 1.5 17V7A1.5 1.5 0 0 1 3 5.5zm.5 2v9h17v-9zM5 9h2v2H5zm3.5 0h2v2h-2zM12 9h2v2h-2zm3.5 0H19v2h-3.5zM5 13h2v2H5zm3.5 0h7v2h-7zm8.5 0h2v2h-2z"/></symbol>
 </svg>
 <header class="top">
@@ -84,9 +91,22 @@
             <span class="file"><svg class="i"><use href="#i-code"/></svg>solution.py</span>
             <button class="btn sm ghost" id="keysBtn" data-ta="aria-label:shortcuts;title:shortcuts"><svg class="i"><use href="#i-kbd"/></svg></button>
             <button class="btn sm" id="resetBtn" data-ta="title:resetTitle"><svg class="i"><use href="#i-reset"/></svg><span data-t="reset">Reset</span></button>
+            <button class="btn sm" id="dbgBtn" aria-pressed="false" data-ta="title:dbgTitle"><svg class="i"><use href="#i-bug"/></svg><span data-t="debug">Debug</span></button>
             <button class="btn sm" id="runBtn" data-ta="title:runTitle"><svg class="i"><use href="#i-play"/></svg><span data-t="run">Run</span></button>
             <button class="btn sm go" id="submitBtn" data-ta="title:submitTitle"><svg class="i"><use href="#i-rocket"/></svg><span data-t="submit">Submit</span></button>
           </div>
+          <div class="dbar" id="dbgBar" role="toolbar" data-ta="aria-label:dbgBarAria" hidden>
+            <button class="dbtn" data-dbg="over" data-ta="title:dbgOverT"><svg class="i"><use href="#i-sover"/></svg><span data-t="dbgOver">Step over</span></button>
+            <button class="dbtn" data-dbg="into" data-ta="title:dbgIntoT"><svg class="i"><use href="#i-sinto"/></svg><span data-t="dbgInto">Step into</span></button>
+            <button class="dbtn" data-dbg="out" data-ta="title:dbgOutT"><svg class="i"><use href="#i-sout"/></svg><span data-t="dbgOut">Step out</span></button>
+            <button class="dbtn" data-dbg="resume" data-ta="title:dbgResumeT"><svg class="i"><use href="#i-resume"/></svg><span data-t="dbgResume">Resume</span></button>
+            <i class="dsep"></i>
+            <button class="dbtn" data-dbg="back" data-ta="title:dbgBackT"><svg class="i"><use href="#i-undo"/></svg><span data-t="dbgBack">Back</span></button>
+            <button class="dbtn" data-dbg="restart" data-ta="title:dbgRestartT"><svg class="i"><use href="#i-reset"/></svg><span data-t="dbgRestart">Restart</span></button>
+            <button class="dbtn stop" data-dbg="stop" data-ta="title:dbgStopT"><svg class="i"><use href="#i-stop"/></svg><span data-t="dbgStop">Stop</span></button>
+            <span class="dcount" id="dbgCount" aria-live="polite"></span>
+          </div>
+          <div class="dmsg" id="dbgMsg" aria-live="polite" hidden></div>
           <div class="ed-host" id="edHost"><pre class="ed-pre" id="edPre" aria-hidden="true"></pre></div>
           <div class="keys" id="keys">
             <button data-k="tab" data-ta="aria-label:indent">⇥</button><button data-k=":">:</button><button data-k="(">(</button><button data-k=")">)</button><button data-k='"'>"</button><button data-k="=">=</button><button data-k="%">%</button><button data-k="//">//</button><button data-k="<">&lt;</button><button data-k=">">&gt;</button><button data-k="_">_</button>
@@ -98,6 +118,7 @@
             <div class="tlist" role="tablist" id="dtabs" data-ta="aria-label:dockTabs">
             <button class="ptab on" role="tab" id="tab-run" data-dock="run" aria-controls="dockRun" aria-selected="true"><svg class="i"><use href="#i-play"/></svg><span data-t="tabRun">Try it</span></button>
             <button class="ptab" role="tab" id="tab-judge" data-dock="judge" aria-controls="dockJudge" aria-selected="false" tabindex="-1"><svg class="i"><use href="#i-rocket"/></svg><span data-t="tabJudge">Result</span><b class="cnt" id="judgeChip" hidden></b></button>
+            <button class="ptab" role="tab" id="tab-dbg" data-dock="dbg" aria-controls="dockDbg" aria-selected="false" tabindex="-1" hidden><svg class="i"><use href="#i-bug"/></svg><span data-t="tabDbg">Debug</span></button>
             </div>
           </div>
           <div class="dbody">
@@ -121,6 +142,20 @@
                 </div>
               </div>
               <div class="rnote" id="runNote"></div>
+            </div>
+            <div class="ddbg" id="dockDbg" role="tabpanel" aria-labelledby="tab-dbg" hidden>
+              <div class="panel">
+                <h3><span data-t="dbgVars">Variables</span> <small data-t="dbgVarsSmall">of the main program</small></h3>
+                <div class="dpane vtab" id="dbgVars"></div>
+              </div>
+              <div class="panel">
+                <h3><span data-t="input">Input</span> <small id="dbgCase"></small></h3>
+                <div class="dpane din" id="dbgIn"></div>
+              </div>
+              <div class="panel">
+                <h3 data-t="dbgOutput">Output so far</h3>
+                <pre class="console" id="dbgOut"></pre>
+              </div>
             </div>
             <div class="judge" id="dockJudge" role="tabpanel" aria-labelledby="tab-judge" hidden>
               <span id="judgeBot"></span>

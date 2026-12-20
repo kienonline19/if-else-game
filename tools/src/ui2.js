@@ -4,6 +4,7 @@ let cur = null, samples = [];
 
 // nav says what happens to the address: 'push' (a new page in the browser's history), 'replace' or 'none' (see ui4.js).
 function showMap(scrollToNext, nav = 'push') {
+  dbgEnd();
   closeModal(true);
   cancelWait();
   $('#levelView').hidden = true; $('#mapView').hidden = false; $('#mapBtn').hidden = true;
@@ -31,6 +32,7 @@ function openLevel(id, shell, nav = 'push', tab = 'desc') {
   }
   cancelWait();
   closeModal(true);
+  dbgEnd();
   cur = L; S.view = 'level'; S.cur = L.k; save();
   showView('level');
   samples = L.tests.filter(t => t.s);
@@ -132,6 +134,7 @@ function loadEditor() {
   return ED.loading;
 }
 function setCode(v, fresh) {
+  dbgEnd(); // the debugger's steps are of the old code
   if (ED.view) edSet(v, fresh);
   else { ED.text = v; $('#edPre').innerHTML = preHTML(v); }
 }

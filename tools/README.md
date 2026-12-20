@@ -36,8 +36,8 @@ Only the first screen's scripts are in `index.html`: `boot.js`, `i18n.js`, `leve
 | Part | Loaded | Holds |
 | --- | --- | --- |
 | `data.js` | when a level opens | every level's texts, tests and hints |
-| `pymini.js` | on Run or Submit | the Python interpreter |
-| `codemirror.js`, `editor.js` | when a level opens | the code editor (CodeMirror 6, with autocomplete, hover help and error marks) |
+| `pymini.js` | on Run, Submit or Debug | the Python interpreter, and the debugger's step recorder |
+| `codemirror.js`, `editor.js` | when a level opens | the code editor (CodeMirror 6, with autocomplete, hover help and error marks) and the debugger |
 | `solutions.js` | on the Solutions tab | every level's ways to solve it |
 
 Until the editor arrives, the level shows the code as highlighted text. The page uses the system's own fonts (the UI font, and Menlo or Consolas for code), so nothing is downloaded and nothing reflows.
@@ -69,6 +69,19 @@ Its standard library: `math`, `cmath`, `random`, `sys`, `time`, `string`, `re`, 
 
 Recursion: Python's default limit of 1,000 nested calls works. A program that raises it with `sys.setrecursionlimit` can go about 1,100 to 1,600 calls deep, depending on the code, before the browser's own stack runs out and the program stops with `RecursionError`. That is why `evalExpr`, `execStmt` and `callFunc` in `py3.js` keep few local variables and run the common cases inline: each JavaScript frame they save is room for more Python calls.
 
+## The debugger
+
+**Debug** (next to Run) goes through the program one step at a time on the chosen test case, the way the Thonny editor's debugger does:
+
+- The line Python is on is yellow. A box over the code shows the expression being worked out, one part at a time: `int(input())`, then `int('3')`, then `3`. Lines an `if` or a loop skipped fade out.
+- Each call of a function written in the program opens a window under the line that called it, with the function's own lines, box and variables. The window closes when the function gives back its value, and the caller's box shows that value. In recursion, the window shows the deepest call, with the calls on the way to it above: click one to see where it is.
+- The Debug tab under the editor shows the main program's variables (the ones that just changed light up, with their old value; lists, dicts and objects open to show their items), the input lines read so far and the output printed so far.
+- **Step over** (↓) goes on to the next line, running any function the line calls in one go. **Step into** (→) takes the smallest steps, into each part of an expression and into the functions it calls. **Step out** (↑) runs on until the function gives back its value. **Resume** (F8) runs on to the next breakpoint, or to the end. **Back** (←) undoes the last move, **Restart** goes to the first step and **Stop** ends debugging.
+- A click on a line number puts a breakpoint there (a red dot), or takes it away; so does F9 in the editor. Each level keeps its breakpoints.
+- The code can't be edited while debugging: the steps are of the code as it was. Run, Submit, Reset and changing level end debugging.
+
+`src/pydebug.js` records the steps. `debug(code, input)` runs the program once in the same interpreter, with its own versions of `evalExpr`, `execStmt` and `callFunc` swapped in for that run, and keeps up to 20,000 steps. Each step holds everything the screen shows at that moment, sharing whatever did not change with the step before, so going forwards or back is only a matter of showing another step. The parser gives every expression its place in the code for the box. Library code, lambdas, generators and the inside of comprehensions run without steps of their own, and values are shown without running any of the program's own code (an object of one of its classes shows as `<Name object>`). `src/dbg.js` is the page side: the buttons, the keys, the box, the windows and the Debug tab. The editor's part (breakpoints, the marks and the read-only lock) is in `src/editor.js`.
+
 ## The look
 
 Dark by default, like a coding-practice site, with a light theme in Settings. Every colour is a CSS variable at the top of `src/style.css` (`:root` for dark, `:root[data-theme=light]` for light), and the code editor takes its colours from the same variables, so switching themes needs no reload.
@@ -88,6 +101,7 @@ node tools/verify.js          # the browser's Python interpreter gives CPython's
 node tools/test_ac.js         # autocomplete suggestions and what accepting one inserts
 node tools/fuzz_ac.js         # autocomplete at every caret position of every program
 node tools/test_sols.js       # every way to solve every level, in the browser's interpreter, as the judge runs it
+node tools/test_debug.js      # the debugger on those ways and on programs that try its parts, against a normal run
 node tools/difftest.js        # the interpreter against CPython on tricky programs (needs python on the PATH)
 ```
 
@@ -104,7 +118,7 @@ node tools/difftest.js        # the interpreter against CPython on tricky progra
 | `dump_old.js` | Copies the original levels' English texts out of `src/levels.js`; `gen.py` runs it. |
 | `extract.py` | Prints one level file's English texts compactly, for translating: `python tools/extract.py p_a`. |
 | `src/cm.js` | What `build.js` takes from CodeMirror. |
-| `src/` | The page: `head.html` and `body.html`, `style.css`, the loader (`boot.js`), the map skeleton (`worlds.js`), the screens (`ui1.js`–`ui4.js`, `main.js`), interface texts in both languages (`i18n.js`), the editor (`editor.js`, with the autocomplete engine `ac.js` and its Vietnamese texts `ac_vi.js`), sound and effects (`fx.js`), and the Python interpreter (`py1.js`–`py10.js`, `pyend.js`). |
+| `src/` | The page: `head.html` and `body.html`, `style.css`, the loader (`boot.js`), the map skeleton (`worlds.js`), the screens (`ui1.js`–`ui4.js`, `main.js`), interface texts in both languages (`i18n.js`), the editor (`editor.js`, with the autocomplete engine `ac.js` and its Vietnamese texts `ac_vi.js`), sound and effects (`fx.js`), the Python interpreter (`py1.js`–`py10.js`, `pyend.js`), and the debugger (`pydebug.js` records the steps, `dbg.js` shows them). |
 
 ## Changing levels and translations
 

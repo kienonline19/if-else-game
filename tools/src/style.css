@@ -242,7 +242,7 @@ button.chip:hover{background:var(--hover);color:var(--t1)}
 
 /* the dock: Try it (the test cases, each with its input, the expected output and yours) and Result (the judge) */
 #dock{scroll-margin-top:calc(var(--top-h,50px) + 8px)} /* Run scrolls it into view on a phone: clear of the sticky header */
-.dbody{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
+.dbody{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;container:dbody/inline-size}
 .drun{display:flex;flex-direction:column;gap:10px;height:100%;padding:10px 16px 14px}
 .cbar{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
 .cases{flex:1 1 auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
@@ -312,6 +312,123 @@ button.dot:not(:disabled):hover{filter:brightness(1.3)}
 .sum{margin:10px 0 0;color:var(--t2);font:500 13px/1.45 var(--font)}
 .tip{display:flex;gap:8px;align-items:flex-start;margin-top:10px;color:var(--t1)}
 .tip svg{fill:var(--yellow);margin-top:4px;width:16px;height:16px}
+/* the debugger: its buttons, what each step does, the box over the code, function windows and the Debug tab */
+.btn.on{background:var(--yellow-bg);color:var(--yellow-t)}
+.btn.on:hover{background:var(--yellow-bg);filter:brightness(1.15)}
+.ed-card{container:edcard/inline-size}
+.ed-host{container:edhost/inline-size}
+.dbar{flex:none;display:flex;align-items:center;gap:2px;height:38px;padding:0 6px;background:var(--l2);border-top:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.dbar::-webkit-scrollbar{display:none}
+.dbtn{flex:none;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 9px;border:0;border-radius:6px;background:none;color:var(--t1);font:500 13px/1 var(--font);white-space:nowrap;transition:background .12s,opacity .12s}
+.dbtn:hover:not(:disabled){background:var(--fill)}
+.dbtn:disabled{opacity:.38;cursor:default}
+.dbtn .i{width:16px;height:16px;color:var(--blue-t)}
+.dbtn[data-dbg=resume] .i{color:var(--green-t)}
+.dbtn[data-dbg=back] .i,.dbtn[data-dbg=restart] .i{color:var(--t2)}
+.dbtn.stop .i{color:var(--red-t)}
+.dsep{flex:none;width:1px;height:18px;margin:0 4px;background:var(--line2)}
+.dcount{flex:none;margin-left:auto;padding:0 6px 0 10px;color:var(--t3);font:500 12px/1 var(--font);font-variant-numeric:tabular-nums;white-space:nowrap}
+@container edcard (max-width:46em){.dbtn span{display:none}.dbtn{padding:0 8px}}
+.dmsg{flex:none;display:flex;gap:8px;align-items:flex-start;max-height:7em;overflow:auto;padding:7px 12px;background:var(--yellow-bg);border-top:1px solid var(--line);color:var(--t1);font:400 13px/1.55 var(--font)}
+.dmsg>.i{width:16px;height:16px;margin-top:2px;color:var(--yellow-t)}
+.dmsg.x{background:var(--red-bg)}.dmsg.x>.i{color:var(--red-t)}
+.dmsg.done{background:var(--green-bg)}.dmsg.done>.i{color:var(--green-t)}
+.dmsg code{padding:1px 5px;border-radius:4px;background:var(--fill);font:12.5px var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.dmsg .dtip{display:block;margin-top:4px;color:var(--t2)}
+body.dbg .keys{display:none!important}
+/* no faint current-line highlight while debugging: the line Python is on is the one that matters */
+body.dbg .ed-host .cm-content{--act:transparent}
+body.dbg .ed-host .cm-gutters{--ln-on:var(--ln)}
+/* in the editor: the line Python is on (yellow), a line waiting for a function to give back its value (blue), an error
+   (red), lines an if or a loop skipped (faded), breakpoints (a red dot on the line number) */
+.ed-host .cm-line.cm-dbgLine{background:var(--yellow-bg);box-shadow:inset 3px 0 0 var(--yellow)}
+.ed-host .cm-line.cm-dbgWait{background:var(--blue-bg);box-shadow:inset 3px 0 0 var(--blue)}
+.ed-host .cm-line.cm-dbgErr{background:var(--red-bg);box-shadow:inset 3px 0 0 var(--red)}
+.ed-host .cm-line.cm-dbgSkip{opacity:.42}
+.ed-host .cm-gutterElement.cm-dbgAt{color:var(--yellow-t);font-weight:700}
+.ed-host .cm-gutterElement.cm-dbgAt::after{content:"";position:absolute;right:1px;top:50%;margin-top:-4px;border:4px solid transparent;border-left:5px solid var(--yellow)}
+.ed-host .cm-lineNumbers .cm-gutterElement.cm-bp::before,.dl>i.bp::before,.ed-host .cm-lineNumbers .cm-gutterElement:hover::before,.dl>i:hover::before{content:"";position:absolute;left:3px;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:var(--red)}
+.ed-host .cm-lineNumbers .cm-gutterElement:not(.cm-bp):hover::before,.dl>i:not(.bp):hover::before{opacity:.35}
+.cm-dbgBox{padding:1px 3px;border-radius:4px;background:var(--l1);box-shadow:0 0 0 1.5px var(--yellow);color:var(--t1)}
+.cm-dbgBox .dv{padding:0 2px;border-radius:3px;background:var(--fill)}
+.cm-dbgBox .dh{background:color-mix(in srgb,var(--yellow) 30%,transparent);box-shadow:0 0 0 1px var(--yellow)}
+/* a function's window, under the line that called it */
+.dwrap{padding:4px 14px 10px 22px;white-space:normal;cursor:default}
+.dwin{max-width:min(44rem,calc(100cqw - 5.5rem));border:1px solid var(--line2);border-radius:8px;background:var(--l1);box-shadow:0 6px 18px #00000033;color:var(--t1);font:13px/1.6 var(--mono);overflow:hidden}
+.dwh{display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--blue-bg);border-bottom:1px solid var(--line);font:600 13px/1.35 var(--font)}
+.dwh .i{width:15px;height:15px;color:var(--blue-t)}
+.dwt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--mono)}
+.dwd{flex:none;margin-left:auto;color:var(--t2);font:500 12px var(--font)}
+.dwc{display:flex;flex-wrap:wrap;align-items:center;gap:2px;padding:4px 8px;border-bottom:1px solid var(--line);color:var(--t3);font:500 12px/1.4 var(--mono)}
+.dwc button{padding:2px 6px;border:0;border-radius:5px;background:none;color:var(--blue-t);font:inherit;cursor:pointer}
+.dwc button:hover{background:var(--fill)}
+.dwc button.on{background:var(--fill);color:var(--t1)}
+.dwcode{padding:4px 0;overflow-x:auto}
+.dl{display:flex;min-width:max-content;padding-right:14px;white-space:pre}
+.dl>i{flex:none;position:relative;width:3.4em;padding-right:12px;text-align:right;font-style:normal;color:var(--ln);cursor:pointer;user-select:none}
+.dl.on{background:var(--yellow-bg);box-shadow:inset 3px 0 0 var(--yellow)}
+.dl.wait{background:var(--blue-bg);box-shadow:inset 3px 0 0 var(--blue)}
+.dl.err{background:var(--red-bg);box-shadow:inset 3px 0 0 var(--red)}
+.dl.on>i,.dl.err>i,.dl.wait>i{color:var(--ln-on);font-weight:700}
+.dl.skip>span{opacity:.42}
+.dwv{padding:6px 0 8px;border-top:1px solid var(--line)}
+.dwv h4{margin:0 0 4px;padding:0 12px;color:var(--t2);font:500 12px/1.4 var(--font)}
+/* variables: name, value, type; the ones that just changed light up; lists, dicts and objects open to show their items */
+.vtab{display:grid;grid-template-columns:fit-content(12em) minmax(0,1fr) auto;align-content:start;font:13px/1.55 var(--mono)}
+.vtab>p{grid-column:1/-1}
+.vrow{grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-items:baseline;gap:0 10px;padding:1px 10px 1px 4px;border-radius:5px}
+.vname{display:flex;align-items:baseline;min-width:0;padding-left:calc(var(--lv,0) * 1.1em)}
+.vrow.chg,.vrow.new{background:var(--yellow-bg)}
+.vrow.chg .vn,.vrow.new .vn{color:var(--yellow-t)}
+.vrow.fn{opacity:.55}
+.vn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--sx-var)}
+.vv{min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.vv s{color:var(--t3)}
+.vt{color:var(--t3);font:400 11px/1.6 var(--font);white-space:nowrap}
+.vx{flex:none;display:grid;place-items:center;width:1.3em;height:1.3em;padding:0;border:0;background:none;color:var(--t3);font-size:10px;line-height:1;transition:transform .15s}
+button.vx{cursor:pointer}
+button.vx:hover{color:var(--t1)}
+.vx[aria-expanded=true]{transform:rotate(90deg)}
+.dnone,.dnote{margin:2px 12px;color:var(--t3);font:400 12px/1.5 var(--font)}
+.dnote{margin-top:8px}
+/* the Debug tab under the editor */
+#tab-dbg{--tc:var(--yellow)}
+.ddbg{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr);gap:12px;height:100%;padding:10px 16px 14px}
+.ddbg .panel h3{flex-wrap:nowrap;white-space:nowrap;overflow:hidden}
+.ddbg .panel h3 small{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.dpane{flex:1;min-height:64px;overflow:auto;padding:6px 0;border-radius:8px;background:var(--fill2);scrollbar-width:thin;scrollbar-color:var(--l3) transparent}
+.din{font:13px/1.6 var(--mono)}
+.din div{position:relative;padding:0 12px 0 28px;white-space:pre-wrap;overflow-wrap:anywhere}
+.din .read{color:var(--t3)}
+.din .read::before{content:"✓";position:absolute;left:11px;color:var(--green-t)}
+.din .next{background:var(--blue-bg)}
+.din .next::before{content:"▸";position:absolute;left:12px;color:var(--blue-t)}
+.dpane>.dim{display:block;padding:0 12px;color:var(--t3);font:400 12px/1.6 var(--font)}
+#dbgOut mark.new{padding:0;border-radius:3px;background:var(--yellow-bg);color:inherit}
+@media(max-width:899px),(max-height:559px){.ddbg{height:auto}.dpane{flex:none;min-height:104px;max-height:260px}}
+/* a narrow dock: the variables on the left at full height, the input and the output stacked on the right */
+@container dbody (max-width:620px){
+  .ddbg{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-rows:auto 1fr}
+  .ddbg>.panel:first-child{grid-row:span 2}
+  .ddbg>.panel:not(:first-child) .dpane,.ddbg>.panel:not(:first-child) .console{min-height:52px}
+}
+@media(max-width:640px){.ddbg{grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:10px}.ddbg>.panel:first-child{grid-row:auto}}
+/* one column (phones, small windows): while debugging, the buttons stay at the bottom of the screen, and the code is
+   shorter, so the step, the code and the variables fit on the screen together */
+@media(max-width:899px),(max-height:559px){
+  body.dbg .dbar{position:fixed;left:0;right:0;bottom:0;z-index:40;justify-content:center;height:auto;min-height:50px;padding:5px 8px calc(5px + env(safe-area-inset-bottom));border-top:1px solid var(--line2);box-shadow:0 -6px 18px #00000033}
+  body.dbg .ws{padding-bottom:84px}
+  body.dbg .ed-host{height:min(40vh,400px);min-height:180px}
+  body.dbg .toast{bottom:74px}
+  #dbgMsg{scroll-margin-top:calc(var(--top-h,50px) + 6px)}
+}
+@media(max-width:640px){
+  body.dbg .dbar{gap:0;padding-left:4px;padding-right:4px}
+  body.dbg .dbtn{flex:1 1 0;min-width:0;flex-direction:column;justify-content:center;gap:4px;height:auto;min-height:42px;padding:3px 1px;font-size:10.5px}
+  body.dbg .dbtn span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  body.dbg .dbtn .i{width:18px;height:18px}
+  body.dbg .dsep,body.dbg .dcount{display:none}
+}
 /* phones, small windows and short screens: one column that scrolls, like a page */
 @media(max-width:899px),(max-height:559px){
   .ws{display:flex;flex-direction:column;gap:8px;height:auto;padding:8px 8px 24px}

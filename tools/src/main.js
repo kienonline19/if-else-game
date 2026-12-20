@@ -59,6 +59,9 @@ function bindUI() {
   $('#keys').addEventListener('mousedown', e => e.preventDefault());
   $('#keys').addEventListener('click', e => { if (ED.view) keyBar(e); });
   $('#runBtn').onclick = runCode;
+  $('#dbgBtn').onclick = debugCode;
+  $('#dbgBar').addEventListener('click', e => { const b = e.target.closest('[data-dbg]'); if (b && !b.disabled && DBG) dbgGo(b.dataset.dbg); });
+  $('#dbgVars').addEventListener('click', e => { const x = e.target.closest('[data-vx]'); if (x && DBG) dbgOpen(x.dataset.vx); });
   $('#submitBtn').onclick = submit;
   $('#resetBtn').onclick = resetCode;
   $('#keysBtn').onclick = () => { Sound.click(); showKeys(); };

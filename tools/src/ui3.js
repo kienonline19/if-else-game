@@ -126,6 +126,7 @@ function editCase() {
 }
 async function runCode() {
   if (!cur || judging) return;
+  dbgEnd();
   const L = cur;
   if (typeof PyMini === 'undefined') { try { await havePy(); } catch (e) { toast(t('loadFail')); return; } }
   if (cur !== L || judging) return;
@@ -159,6 +160,20 @@ async function runCode() {
   $('#dock').scrollIntoView({ block: 'nearest' });
 }
 
+// ===================== Debug =====================
+// Debug steps through the program on the chosen case (dbg.js, which loads with the code editor in js/editor.js).
+// DBG is the debugger's session, null when there is none. Running, submitting or changing the code ends it.
+let DBG = null;
+const dbgEnd = () => { if (DBG) dbgStop(); };
+async function debugCode() {
+  if (!cur || judging) return;
+  if (DBG) { Sound.click(); dbgStop(); return; } // the Debug button ends a session too
+  const L = cur;
+  try { await havePy(); await loadEditor(); } catch (e) { toast(t('loadFail')); return; }
+  if (cur !== L || judging || DBG || $('#levelView').hidden) return;
+  dbgStart();
+}
+
 // ===================== Judge =====================
 // results[k] = { r, ok } once test k has run in the latest submission; shownK is the test on display.
 // The judge keeps what it shows as functions of the language, so switching languages redraws it.
@@ -184,9 +199,10 @@ function resetJudge() {
 }
 async function submit() {
   if (!cur || judging) return;
+  dbgEnd();
   judging = true;
   const L = cur, tests = L.tests, src = edText();
-  const btns = ['#runBtn', '#submitBtn', '#resetBtn'].map(s => $(s));
+  const btns = ['#runBtn', '#submitBtn', '#resetBtn', '#dbgBtn'].map(s => $(s));
   btns.forEach(b => (b.disabled = true));
   showDock('judge');
   judgeChip('run', '…');
@@ -603,13 +619,14 @@ function setLang(l) {
     if (isStarter(cur, v) && v !== lt(cur, 'code')) setCode(lt(cur, 'code'), true);
     renderProblem(cur); drawCases(); renderSide();
     if (!judging) relabelJudge();
+    if (DBG) dbgDraw(false);
   }
   else renderMap();
 }
 let toastTimer = 0;
-function toast(msg, actLabel, act) {
+function toast(msg, actLabel, act, icon = 'i-reset') {
   const el = $('#toast');
-  el.innerHTML = `<span>${esc(msg)}</span>` + (actLabel ? `<button class="btn sm sun"><svg class="i"><use href="#i-reset"/></svg>${esc(actLabel)}</button>` : '');
+  el.innerHTML = `<span>${esc(msg)}</span>` + (actLabel ? `<button class="btn sm sun"><svg class="i"><use href="#${icon}"/></svg>${esc(actLabel)}</button>` : '');
   el.hidden = false;
   el.classList.remove('in'); void el.offsetWidth; el.classList.add('in');
   if (act) el.querySelector('button').onclick = () => { hideToast(); act(); };

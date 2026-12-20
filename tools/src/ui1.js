@@ -12,7 +12,7 @@ const FONT_SIZES = [12, 13, 14, 15, 16, 17, 18, 19, 20];
 // so adding levels to the map never mixes up anybody's stars, code or passwords.
 function freshState() {
   return { v: 2, unlocked: ['1'], solved: {}, tries: {}, code: {}, hint: {}, subs: {}, peek: {}, sound: true, seenHelp: false, view: 'map', cur: '1',
-    lang: pickLang(), ws: { x: 44, y: 36 }, theme: 'dark', fs: 14 };
+    lang: pickLang(), ws: { x: 44, y: 36 }, theme: 'dark', fs: 14, bp: {} };
 }
 // Version 1 had only the 30 original levels and used their numbers 1..30, which are exactly their keys now.
 function fromV1(s) {
@@ -31,7 +31,13 @@ function loadState(hot) {
   for (const k of Object.keys(f)) if (s[k] !== undefined && s[k] !== null && typeof s[k] === typeof f[k]) f[k] = s[k];
   f.unlocked = (Array.isArray(f.unlocked) ? f.unlocked : []).map(String).filter(k => KEY[k]);
   if (!f.unlocked.includes('1')) f.unlocked.unshift('1');
-  for (const fld of ['solved', 'tries', 'code', 'hint', 'subs', 'peek']) for (const k of Object.keys(f[fld])) if (!KEY[k]) delete f[fld][k];
+  if (Array.isArray(f.bp)) f.bp = {};
+  for (const fld of ['solved', 'tries', 'code', 'hint', 'subs', 'peek', 'bp']) for (const k of Object.keys(f[fld])) if (!KEY[k]) delete f[fld][k];
+  // breakpoints: the line numbers of each level's red dots
+  for (const k of Object.keys(f.bp)) {
+    const lines = Array.isArray(f.bp[k]) ? [...new Set(f.bp[k].filter(n => Number.isInteger(n) && n > 0 && n < 10000))].sort((a, b) => a - b) : [];
+    if (lines.length) f.bp[k] = lines; else delete f.bp[k];
+  }
   for (const k of Object.keys(f.subs)) {
     const list = Array.isArray(f.subs[k]) ? f.subs[k].filter(x => x && typeof x.c === 'string' && typeof x.t === 'number') : [];
     if (list.length) f.subs[k] = list; else delete f.subs[k];

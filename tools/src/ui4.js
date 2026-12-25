@@ -14,11 +14,13 @@ function waitFor(p, then) {
     .finally(() => { clearTimeout(slow); if (tok === waitTok) document.body.classList.remove('busy'); });
 }
 function cancelWait() { waitTok++; document.body.classList.remove('busy'); }
-// Load the rest of the game in the background once the first screen is up (not when the device asks to save data).
+// Load the rest of the game in the background once the first screen is up (not when the device asks to save data),
+// first what the part of the site on screen needs.
 function prefetchRest() {
   const c = navigator.connection;
   if (c && c.saveData) return;
-  const go = () => ['data', 'pymini', 'editor', 'solutions'].reduce((p, n) => p.then(() => need(n)), Promise.resolve()).catch(() => {});
+  const parts = side === 'list' ? ['ex', 'pymini', 'editor', 'data', 'solutions'] : ['data', 'pymini', 'editor', 'solutions', 'ex'];
+  const go = () => parts.reduce((p, n) => p.then(() => need(n)), Promise.resolve()).catch(() => {});
   if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 2500 }); else setTimeout(go, 600);
 }
 // Correct programs and solutions are stored reversed and in base64 (see build.js).
@@ -130,9 +132,10 @@ function initSplit(axis) {
 // ---------- submissions ----------
 const SUB_MAX = 20; // per level, newest first
 const VERDICT = { ac: ['ok', 'vAc', 'i-check'], wa: ['bad', 'vWa', 'i-close'], re: ['bad', 'vRe', 'i-close'], tle: ['warn', 'vTle', 'i-clock'], ole: ['warn', 'vOle', 'i-close'], ce: ['bad', 'vCe', 'i-close'] };
-function recordSub(L, code, v, p) {
+// ms: how long all tests took together, for an accepted practice problem.
+function recordSub(L, code, v, p, ms) {
   const list = S.subs[L.k] || (S.subs[L.k] = []);
-  list.unshift({ i: (list[0] ? list[0].i : 0) + 1, t: Date.now(), c: code, v, p, n: L.tests.length });
+  list.unshift({ i: (list[0] ? list[0].i : 0) + 1, t: Date.now(), c: code, v, p, n: L.tests.length, ...(ms ? { ms: Math.max(1, Math.round(ms)) } : {}) });
   if (list.length > SUB_MAX) list.length = SUB_MAX;
   save();
   subCount();
@@ -158,12 +161,12 @@ const retryBtn = () => `<button class="btn sm" data-act="retry"><svg class="i"><
 function renderSubs() {
   const L = cur, list = S.subs[L.k] || [], open = new Set($$('#subs .sub.open').map(li => li.dataset.t));
   $('#subs').innerHTML = `<div class="sechead"><h2>${t('subsTitle')}</h2>${list.length || S.solved[L.k] ? retryBtn() : ''}` +
-    (list.length ? `<p class="note">${t('subsNote', list.length, S.solved[L.k] || 0)}</p>` : '') + `</div>` +
+    (list.length ? `<p class="note">${L.x ? t('xSubsNote', list.length) : t('subsNote', list.length, S.solved[L.k] || 0)}</p>` : '') + `</div>` +
     (!list.length ? `<div class="empty">${botSVG()}<p>${t('subsEmpty')}</p></div>` : `<ol class="subs">` + list.map((s, i) => {
       const [cls, key, icon] = VERDICT[s.v] || VERDICT.wa, isOpen = open.has(String(s.t));
       return `<li class="sub${isOpen ? ' open' : ''}" data-t="${s.t}"><button class="subrow" data-act="sub" data-i="${i}" aria-expanded="${isOpen}">` +
         `<b>#${s.i}</b><span class="vchip ${cls}"><svg class="i"><use href="#${icon}"/></svg>${t(key)}</span>` +
-        `<span class="meta">${s.v === 'ce' ? '' : `<span>${t('testsOf', s.p, s.n)}</span>`}<time datetime="${new Date(s.t).toISOString()}">${ago(s.t)}</time></span>` +
+        `<span class="meta">${s.v === 'ce' ? '' : `<span>${t('testsOf', s.p, s.n)}</span>`}${s.ms ? `<span>${xMs(s.ms)}</span>` : ''}<time datetime="${new Date(s.t).toISOString()}">${ago(s.t)}</time></span>` +
         `<svg class="i chev"><use href="#i-back"/></svg></button>` +
         `<div class="subcode"${isOpen ? '' : ' hidden'}>${codeBox(s.c, 'sub', i)}` +
         `<button class="btn sm" data-act="loadsub" data-i="${i}"><svg class="i"><use href="#i-reset"/></svg>${t('loadCode')}</button></div></li>`;
@@ -177,7 +180,7 @@ function toggleSub(btn) {
 }
 function loadSub(i) {
   const s = (S.subs[cur.k] || [])[i];
-  if (!s || judging) return;
+  if (!s || busy()) return;
   setCode(s.c, false);
   showDock('run');
   setRunMsg(() => t('loadedSub'));
@@ -212,12 +215,14 @@ const lockSVG = () => `<svg class="lockart" viewBox="0 0 140 150" aria-hidden="t
   `<circle cx="70" cy="98" r="10" fill="#1f2140"/><rect x="65" y="100" width="10" height="22" rx="4" fill="#1f2140"/></svg>`;
 // Each level's list of approaches, slowest first: { t, tv: titles; d, dv: explanations (HTML); c: code; o, ov: how the time grows; s: slow | ok | best }.
 function solsOf(L) {
+  if (L.x) return exSols(L).list;
   if (typeof SOLX !== 'undefined' && SOLX[L.k]) { try { return JSON.parse(unpack(SOLX[L.k])); } catch (e) { /* fall through */ } }
   return typeof SOLS !== 'undefined' && SOLS[L.k] ? [{ t: 'One way to solve it', tv: 'Một cách giải', d: '', dv: '', c: unpack(SOLS[L.k]), o: '', s: 'best' }] : [];
 }
 let solsTok = 0;
 async function renderSols() {
   const L = cur, box = $('#sols'), tok = ++solsTok;
+  if (L.x) { exRenderSols(L); return; }
   const head = note => `<div class="sechead"><h2>${t('solsTitle')}</h2>${note ? `<p class="note">${note}</p>` : ''}</div>`;
   // Solutions open only once the level is solved; there is no way to peek before.
   if (!S.solved[L.k]) {
@@ -240,7 +245,7 @@ async function renderSols() {
 }
 function trySol(i) {
   const a = solsOf(cur)[i];
-  if (!a || judging) return;
+  if (!a || busy()) return;
   setCode(a.c, false);
   showDock('run');
   setRunMsg(() => t('loadedSol', i + 1));
@@ -251,8 +256,8 @@ function trySol(i) {
 // ---------- re-attempt: the same level from a clean start ----------
 function askRetry() {
   const L = cur;
-  if (!L || judging) return;
-  const c = openModal({ focus: '[data-yes]', html: closeX() + `<h2 id="mTitle">${t('retryTitle')}</h2><p>${t('retryText')}</p>` +
+  if (!L || busy()) return;
+  const c = openModal({ focus: '[data-yes]', html: closeX() + `<h2 id="mTitle">${t(L.x ? 'xRetryTitle' : 'retryTitle')}</h2><p>${t(L.x ? 'xRetryText' : 'retryText')}</p>` +
     `<div class="row"><button class="btn sm" data-no>${t('cancel')}</button>` +
     `<button class="btn sm sun" data-yes><svg class="i"><use href="#i-reset"/></svg>${t('retryYes')}</button></div>` });
   c.onclick = e => {
@@ -261,7 +266,7 @@ function askRetry() {
   };
 }
 function retry(L) {
-  if (cur !== L || judging) return;
+  if (cur !== L || busy()) return;
   delete S.tries[L.k];
   delete S.hint[L.k];
   save();
@@ -272,7 +277,7 @@ function retry(L) {
   resetJudge();
   showDock('run');
   setRunMsg(() => t('retryOut'));
-  toast(t('retryToast'));
+  toast(t(L.x ? 'xRetryToast' : 'retryToast'));
   Sound.pop();
 }
 
@@ -307,47 +312,69 @@ function renderSide() {
 // /submissions open those tabs, and #/levels/12 works too. The address follows what is on screen, so a level can be
 // shared as a link and the browser's Back button goes back to the list of levels. GitHub Pages serves only files,
 // so the level goes after the #. The list of levels is the plain address.
+// #/problems is the list of practice problems, with its filters behind it (#/problems?topic=matrix&level=hard), and
+// #/problems/first-integers a problem, with the same tabs. #/problems/001 works too.
 const slugOf = L => L.t.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 const SLUG = {};
 LEVELS.forEach(L => { SLUG[slugOf(L)] = L; });
 const TAB_PATH = { desc: '', sols: '/solutions', subs: '/submissions' };
-const pageTitle = () => S.view === 'level' && cur ? `${lt(cur, 't')} · If-Else Quest` : 'If-Else Quest';
+const pageTitle = () => S.view === 'level' && cur ? `${cur.x ? `${cur.id}. ` : ''}${lt(cur, 't')} · If-Else Quest` : S.view === 'list' ? `${t('problems')} · If-Else Quest` : 'If-Else Quest';
 // Make the address match the screen: 'push' adds a page to the browser's history, 'replace' rewrites this one.
 function setURL(nav) {
   document.title = pageTitle();
   if (nav === 'none') return;
-  const h = S.view === 'level' && cur ? `#/levels/${slugOf(cur)}${TAB_PATH[pane] || ''}` : '';
+  const h = S.view === 'level' && cur ? (cur.x ? `#/problems/${cur.slug}` : `#/levels/${slugOf(cur)}`) + (TAB_PATH[pane] || '') : S.view === 'list' ? '#/problems' + xQuery(XF) : '';
   if (h === (location.hash === '#/' ? '' : location.hash)) return;
   try { history[nav === 'replace' ? 'replaceState' : 'pushState'](null, '', h || location.pathname + location.search); }
   catch (e) { /* a sandboxed frame may not allow it */ }
 }
+// What an address asks for: { L, tab }, a level; { x: true, key, tab }, a problem; { x: true, key: '', query }, the list of
+// problems; or null.
 function routeOf(hash) {
-  const m = /^#\/levels\/([^/?#]+)(?:\/(solutions|submissions))?\/?$/i.exec(hash || '');
+  const p = /^#\/problems\/?(?:\?(.*))?$/i.exec(hash || '');
+  if (p) return { x: true, key: '', query: p[1] || '' };
+  const m = /^#\/(levels|problems)\/([^/?#]+)(?:\/(solutions|submissions))?\/?$/i.exec(hash || '');
   if (!m) return null;
   let key;
-  try { key = decodeURIComponent(m[1]).toLowerCase(); } catch (e) { return null; }
+  try { key = decodeURIComponent(m[2]).toLowerCase(); } catch (e) { return null; }
+  const tab = !m[3] ? 'desc' : m[3].toLowerCase() === 'solutions' ? 'sols' : 'subs';
+  if (m[1].toLowerCase() === 'problems') return { x: true, key, tab };
   const L = /^\d+$/.test(key) ? LV(+key) : SLUG[key];
-  return L ? { L, tab: !m[2] ? 'desc' : m[2].toLowerCase() === 'solutions' ? 'sols' : 'subs' } : null;
+  return L ? { L, tab } : null;
 }
 // Show what the address asks for: at start-up, and when Back or Forward (or a typed address) changes it.
 // Returns false if the address names no level.
 function followURL(start) {
   const r = routeOf(location.hash);
+  if (r && r.x) { followProblem(r, start); return true; }
   if (!r) {
     if (start) return false;
     const other = location.hash && location.hash !== '#/'; // an address the game does not know: tidy it up
-    if (S.view === 'level' || $('#mapView').hidden) showMap(true, other ? 'replace' : 'none');
+    if (S.view !== 'map' || $('#mapView').hidden) showMap(true, other ? 'replace' : 'none');
     else if (other) setURL('replace');
     return false;
   }
   if (!isOpen(r.L.id)) { // the gate asks for the password, over the list of levels
-    if (start || S.view === 'level') showMap(false, 'replace'); else setURL('replace');
+    if (start || S.view !== 'map') showMap(false, 'replace'); else setURL('replace');
     gate(r.L.id);
     return true;
   }
   if (S.view !== 'level' || cur !== r.L || $('#levelView').hidden) openLevel(r.L.id, start, 'replace', r.tab);
   else { if (pane !== r.tab) showPane(r.tab); setURL('replace'); } // #/levels/1 becomes #/levels/sign-spotter
   return true;
+}
+function followProblem(r, start) {
+  if (!r.key) {
+    // popstate and hashchange both come here: the second time the list is on screen already
+    if (S.view === 'list' && typeof XS !== 'undefined' && !$('#listView').hidden && xQuery(xRead(r.query)) === xQuery(XF) && $('#listView .xwrap')) setURL('replace');
+    else showList('replace', r.query, !start && S.view === 'level' && side === 'list');
+    return;
+  }
+  if (typeof XS === 'undefined') { showView('level', true); waitFor(need('ex'), () => followProblem(r, start)); return; }
+  const X = exFind(r.key);
+  if (!X) { showList('replace', ''); toast(t('xNoSuch')); }
+  else if (S.view !== 'level' || cur !== X || $('#levelView').hidden) openEx(X, true, 'replace', r.tab);
+  else { if (pane !== r.tab) showPane(r.tab); setURL('replace'); }
 }
 // Back and Forward fire popstate; an address typed by hand fires hashchange too. Showing the same thing twice does nothing.
 addEventListener('popstate', () => followURL(false));

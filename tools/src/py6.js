@@ -296,7 +296,8 @@ function endWith(x, ctx) {
   }
   let msg;
   try { msg = excMessage(pe); } catch (y) { msg = ''; }
-  return { status: 're', error: { type: cls.name, msg, line: pe.line || ctx.line } };
+  // value: is it a ValueError, or a class made from it? The practice problems ask for one when the input is not a number.
+  return { status: 're', error: { type: cls.name, msg, line: pe.line || ctx.line, value: isSubclass(cls, T.ValueError) } };
 }
 function execute(ast, stdin, opts = {}) {
   const ctx = makeCtx(stdin, opts);
@@ -309,12 +310,18 @@ function execute(ast, stdin, opts = {}) {
   return {
     status: res.status, stdout: ctx.out.join(''), stderr: ctx.errOut.join(''), error: res.error, steps: ctx.steps, ms: now() - ctx.t0,
     usedPrompt: ctx.usedPrompt, inputLeft: ctx.lines.length - ctx.lineIdx,
+    deep: !!ctx.deep, // the calls went so deep that the browser's own stack was full
   };
 }
+// Run a program from its text. The latest programs stay compiled: the judge runs the same one on many inputs.
+const RECENT = new Map();
 function run(code, stdin, opts) {
-  let ast;
-  try { ast = compile(code); }
-  catch (x) { return { status: 'ce', stdout: '', stderr: '', error: { type: x.pyType || 'SyntaxError', msg: x.message, line: x.line || 0 }, steps: 0, ms: 0 }; }
+  let ast = RECENT.get(code);
+  if (!ast) try {
+    ast = compile(code);
+    if (RECENT.size > 5) RECENT.delete(RECENT.keys().next().value);
+    RECENT.set(code, ast);
+  } catch (x) { return { status: 'ce', stdout: '', stderr: '', error: { type: x.pyType || 'SyntaxError', msg: x.message, line: x.line || 0 }, steps: 0, ms: 0 }; }
   return execute(ast, stdin, opts);
 }
 

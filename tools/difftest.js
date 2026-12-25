@@ -92,6 +92,9 @@ const cases = [
   ['a = int(input())\nb = int(input())\nif a % b == 0:\n    print("YES")\nelse:\n    print("NO")', '-9\n3\n'],
   ['x = int(input())\nprint(x ** 0.5, int(x ** 0.5), (x ** 0.5).is_integer())', '1000000000000\n'],
   ['q = -2\nn = 5\nprint(3 * q ** (n - 1), 3 * (q ** n - 1) // (q - 1), 0 ** 0)', ''],
+  // found by the practice problems: sorting a list of one item with a key, and which texts Fraction accepts
+  ['print(sorted([3], key=lambda x: -x), sorted([[0]], key=sum), sorted([(1, 2)], key=len, reverse=True), min([[5]], key=sum), max([7], key=lambda x: -x))\nl = [[4]]\nl.sort(key=sum)\nprint(l, sorted([], key=sum))\nfor x, y in sorted([(1, 2)], key=lambda c: c[1]): print(x, y)', ''],
+  ['from fractions import Fraction\nfor s in ("--1.5", "+-2", "1/-2", "1 /2", "-", "", " ", ".", "1.5.2", "- 1", "0x1", "1_000", "1__0", " 7/3 ", "1e5", "-1.25E-2", "e5", "-.5", "5.", "1.e2", "1/2.5", "+1/3", "-6/4", "1/2/3", "inf", "nan", "1.5e", "-0", "3/"):\n    try: print(repr(s), Fraction(s), repr(Fraction(s)))\n    except Exception as e: print(repr(s), type(e).__name__, e)\ntry: Fraction("-1/0")\nexcept Exception as e: print(type(e).__name__, e)', ''],
 ];
 
 let pass = 0, fail = 0;

@@ -1,5 +1,7 @@
 # Only for GitHub Pages builds from the branch (Settings → Pages → Source: "Deploy from a branch").
-# The site is index.html, css/ and js/; tools/ holds the sources and the level solutions, so leave it out.
+# The site is index.html, css/ and js/; tools/ holds the sources and the solutions, and
+# Exercises.md is what the practice problems are made from, so leave them out.
 # The "Deploy to GitHub Pages" workflow (Source: "GitHub Actions") publishes only the site files anyway.
 exclude:
   - tools
+  - Exercises.md

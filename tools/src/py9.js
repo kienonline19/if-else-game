@@ -1431,6 +1431,10 @@ import sys as _sys
 _PyHASH_MODULUS = 2305843009213693951
 _PyHASH_INF = 314159
 
+def _digits(s):
+    return all(p.isdecimal() for p in s.split('_'))
+
+
 class Fraction:
     __slots__ = ('_numerator', '_denominator')
 
@@ -1451,33 +1455,25 @@ class Fraction:
                 self._denominator = d
                 return self
             elif isinstance(numerator, str):
-                s = numerator.strip().replace('_', '')
-                if '/' in s:
-                    a, b = s.split('/')
-                    numerator = int(a.strip())
-                    denominator = int(b.strip())
-                    if denominator == 0:
-                        raise ZeroDivisionError(f'Fraction({numerator}, 0)')
+                # an optional sign, then digits / digits, or a decimal number with an optional exponent
+                s = numerator.strip()
+                body = s[1:] if s[:1] in ('+', '-') else s
+                top, slash, bottom = body.partition('/')
+                mant, e, exp = body.replace('E', 'e').partition('e')
+                whole, _, part = mant.partition('.')
+                power = exp[1:] if exp[:1] in ('+', '-') else exp
+                if slash and _digits(top.rstrip()) and _digits(bottom.lstrip()):
+                    numerator, denominator = int(top), int(bottom)
+                elif not slash and (_digits(whole) or not whole and part) and (_digits(part) or not part) and (_digits(power) or not e):
+                    numerator, denominator = int(whole + part), 10 ** len(part.replace('_', ''))
+                    if exp[:1] == '-':
+                        denominator *= 10 ** int(power)
+                    elif e:
+                        numerator *= 10 ** int(power)
                 else:
-                    try:
-                        if 'e' in s.lower() or '.' in s:
-                            sign = -1 if s.startswith('-') else 1
-                            body = s.lstrip('+-')
-                            mant, _, exp = body.lower().partition('e')
-                            ip, _, fp = mant.partition('.')
-                            numerator = int((ip or '0') + fp)
-                            denominator = 10 ** len(fp)
-                            e = int(exp) if exp else 0
-                            if e >= 0:
-                                numerator *= 10 ** e
-                            else:
-                                denominator *= 10 ** -e
-                            numerator *= sign
-                        else:
-                            numerator = int(s)
-                            denominator = 1
-                    except ValueError:
-                        raise ValueError(f'Invalid literal for Fraction: {numerator!r}') from None
+                    raise ValueError(f'Invalid literal for Fraction: {numerator!r}')
+                if s[0] == '-':
+                    numerator = -numerator
             elif hasattr(numerator, 'as_integer_ratio'):
                 n, d = numerator.as_integer_ratio()
                 self._numerator = n

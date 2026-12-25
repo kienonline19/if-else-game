@@ -4,42 +4,54 @@
 // change any of them, add more (+) and remove some (×). Run runs the program on every case and marks each one right,
 // wrong or crashed, next to the output it should print. When a case's input is an example's, that example's output is
 // the right one; for any other input Bit's correct program (SOLS, in js/data.js) works it out, without showing its code.
+// For a practice problem (cur.x), ex.js says how answers are compared and works out the right ones.
 const normIn = s => { s = String(s).replace(/\r\n?/g, '\n'); return !s || s.endsWith('\n') ? s : s + '\n'; };
 const words = s => String(s).trim().split(/\s+/).join(' ');
 const sameOut = (a, b) => words(a) === words(b);
 const pickIdx = a => (Math.random() * a.length) | 0;
 function explain(r) {
-  if (r.status === 'tle') return { title: t('tooSlow'), msg: t('tooSlowMsg'), tip: t('tooSlowTip') };
+  const x = !!(cur && cur.x);
+  if (r.status === 'tle') return { title: t('tooSlow'), msg: t('tooSlowMsg'), tip: t(x ? 'xSlowTip' : 'tooSlowTip') };
   if (r.status === 'ole') return { title: t('tooMuch'), msg: t('tooMuchMsg'), tip: t('tooMuchTip') };
   const e = r.error || {};
-  return { title: t('errTitle', e.type || 'Error', e.line), msg: e.msg || '', tip: t('errTips')[e.type] || '' };
+  return { title: t('errTitle', e.type || 'Error', e.line), msg: e.msg || '', tip: (x && t('xTips')[e.type]) || t('errTips')[e.type] || '' };
 }
 // The Python interpreter (js/pymini.js) loads after the map. Run and Submit wait for it the first time.
 const havePy = () => typeof PyMini !== 'undefined' ? Promise.resolve() : need('pymini');
 const MAX_CASES = 8;
 // cases: the inputs, as typed. csel: the case on show. runs[i]: what case i did in the latest Run: null when its input
 // changed since, undefined when it is new. runSum: the latest Run's verdict and time. runMsg: a note for the output box until
-// the next Run (after Reset, say). refOut: the answers Bit's program worked out, by input.
-let cases = [], csel = 0, runs = [], runSum = null, runMsg = null, refProg = null;
+// the next Run (after Reset, say). refOut: the answers Bit's program worked out, by input. running: a Run is going on.
+let cases = [], csel = 0, runs = [], runSum = null, runMsg = null, running = false;
 const refOut = new Map();
-const inKey = s => normIn(s).trim();
-const exampleOf = s => samples.findIndex(tc => tc.i.trim() === inKey(s));
+const inKey = s => cur.x ? normIn(s) : normIn(s).trim(); // some problems are about text, where every space counts
 const exampleInputs = () => samples.map(tc => tc.i.replace(/\n$/, ''));
-// What case s should print: { o } (the right output), { bad: true } (Bit's program can't read this input), or null (not worked out yet).
+// What case s should print: { o } (the right output), { err: true } (nothing: it must stop with a ValueError), { bad: true }
+// (Bit's program can't read this input), or null (not worked out yet).
+// The page has the answers of the examples, and of nearly all tests of a practice problem.
 function expected(s) {
-  const k = exampleOf(s);
-  return k >= 0 ? { o: samples[k].o } : refOut.get(inKey(s)) || null;
+  const key = inKey(s), tc = (cur.x ? cur.tests : samples).find(tc => tc.i !== null && inKey(tc.i) === key);
+  return tc && tc.e ? { err: true } : tc && tc.o !== null ? { o: tc.o } : refOut.get(key) || null;
 }
-function workOut(L, s) {
-  const key = inKey(s);
-  if (exampleOf(s) >= 0 || refOut.has(key)) return;
+async function workOut(L, s) {
+  const key = inKey(s), turn = pyTurn;
+  if (expected(s)) return;
   let e = { bad: true };
-  try {
-    if (!refProg || refProg.k !== L.k) refProg = { k: L.k, ast: PyMini.compile(unpack(SOLS[L.k])) };
-    const r = PyMini.execute(refProg.ast, normIn(s), { maxMs: 1000 });
-    if (r.status === 'ok') e = { o: r.stdout.replace(/\n+$/, '') };
-  } catch (x) { /* no correct program for this level: leave the answer unknown */ }
-  refOut.set(key, e);
+  if (L.x) e = await exAnswer(L, key);
+  else if (SOLS[L.k]) {
+    const r = await pyRun(unpack(SOLS[L.k]), normIn(s), 1000);
+    if (r && r.status === 'ok') e = { o: r.stdout.replace(/\n+$/, '') };
+  }
+  if (turn === pyTurn) refOut.set(key, e);
+}
+// Did a run on input s do the right thing? e: what expected(s) says.
+const runRight = (L, s, r, e) => e.err ? r.status === 're' && !!r.error && r.error.value === true
+  : r.status === 'ok' && (L.x ? exRight(L, normIn(s), r.stdout, e.o) : sameOut(r.stdout, e.o));
+// While a program runs or is judged, the buttons that would change it wait.
+const busy = () => judging || running;
+function setBusy(what) {
+  running = what === 'run'; judging = what === 'judge';
+  for (const s of ['#runBtn', '#submitBtn', '#resetBtn', '#dbgBtn']) $(s).disabled = !!what;
 }
 function initCases() {
   cases = exampleInputs();
@@ -74,8 +86,8 @@ function drawCases(keepInput) {
 }
 function drawCase() {
   const s = cases[csel], e = expected(s), x = runs[csel], r = x && !x.skip ? x.r : null;
-  const d = r && r.status === 'ok' && e && !e.bad && !sameOut(r.stdout, e.o) ? diagnose(r.stdout, e.o) : null;
-  $('#expOut').innerHTML = !e ? dim(t('expRun')) : e.bad ? dim(t('expBad')) : e.o ? markWord(e.o, d ? d.at : -1, 'ok') : dim(t('nothing'));
+  const d = r && r.status === 'ok' && e && e.o != null && x.ok === false ? (cur.x ? exDiagnose(cur, { i: normIn(s), o: e.o }, r.stdout) : diagnose(r.stdout, e.o)) : null;
+  $('#expOut').innerHTML = !e ? dim(t('expRun')) : e.bad ? dim(t(cur.x ? 'xExpBad' : 'expBad')) : e.err ? `<span class="err">${t('xExpErr')}</span>\n${dim(t('xExpErrNote'))}` : e.o ? markWord(e.o, d ? d.at : -1, 'ok') : dim(t('nothing'));
   let out, note = '';
   if (!x) out = dim(runMsg ? runMsg() : x === null && runSum ? t('caseStale') : t('pressRun'));
   else if (x.skip) out = dim(t('caseSkipped'));
@@ -83,11 +95,13 @@ function drawCase() {
     const mine = r.stdout.replace(/\n$/, '');
     out = mine ? markWord(mine, d ? d.at : -1, '') : dim(t('printedNothing'));
     if (r.inputLeft > 0) out += '\n' + dim(t('inputLeft', r.inputLeft));
-    if (d) note = `<div class="diag"><svg class="i"><use href="#i-close"/></svg><span>${d.msg}</span></div>`;
+    const wrong = d ? d.msg : e && e.err ? t('xWhyBad', t(mine ? 'xGotOut' : 'xGotNone')) : '';
+    if (wrong) note = `<div class="diag"><svg class="i"><use href="#i-close"/></svg><span>${wrong}</span></div>`;
   } else {
     const xp = explain(r);
     out = (r.stdout ? esc(r.stdout.replace(/\n$/, '')) + '\n' : '') + `<span class="err">${esc(xp.title)} ${esc(xp.msg)}</span>`;
-    note = tipHTML(xp.tip);
+    note = e && e.err ? (x.ok ? `<p class="note">${t('xErrRight', esc(r.error.type), esc(r.error.msg))}</p>`
+      : `<div class="diag"><svg class="i"><use href="#i-close"/></svg><span>${t('xWhyBad', t('xGotErr', esc(r.error ? r.error.type : xp.title)))}</span></div>`) : tipHTML(xp.tip);
   }
   if (r && r.usedPrompt) note += tipHTML(t('promptTip'));
   if (!note && x && runSum && runSum.v === 'ac') note = `<p class="note">${t('allCasesPass', cur.tests.length)}</p>`;
@@ -125,29 +139,38 @@ function editCase() {
   drawCases(true);
 }
 async function runCode() {
-  if (!cur || judging) return;
+  if (!cur || busy()) return;
   dbgEnd();
-  const L = cur;
+  const L = cur, turn = pyTurn, gone = () => turn !== pyTurn; // the player left meanwhile
   if (typeof PyMini === 'undefined') { try { await havePy(); } catch (e) { toast(t('loadFail')); return; } }
-  if (cur !== L || judging) return;
+  if (gone() || busy()) return;
   Sound.run();
   showDock('run');
   markLine(0);
-  let ast = null, ce = null, ms = 0, slow = false;
-  try { ast = PyMini.compile(edText()); }
+  const src = edText(), list = cases.slice(), res = [];
+  let ce = null, ms = 0, slow = false;
+  try { PyMini.compile(src); }
   catch (x) { ce = { status: 'ce', stdout: '', error: { type: x.pyType || 'SyntaxError', msg: x.message, line: x.line || 0 } }; }
-  runs = cases.map(s => {
-    workOut(L, s);
-    if (ce) return { r: ce, ok: false };
-    if (slow) return { skip: true, ok: null }; // one case ran out of time: the next ones would too
-    const r = PyMini.execute(ast, normIn(s)), e = expected(s);
+  setBusy('run');
+  const say = setTimeout(() => { runs = []; runSum = null; runMsg = () => t('running'); drawCases(true); }, 150);
+  for (const s of list) {
+    await workOut(L, s);
+    if (ce) { res.push({ r: ce, ok: false }); continue; }
+    if (slow) { res.push({ skip: true, ok: null }); continue; } // one case ran out of time: the next ones would too
+    const r = await pyRun(src, normIn(s));
+    if (!r) break;
+    const e = expected(s);
     ms += r.ms;
     if (r.status === 'tle') slow = true;
     // An input the puzzle does not allow (Bit's program fails on it too) is shown but not judged.
-    return { r, ok: !e || e.bad ? null : r.status !== 'ok' ? false : sameOut(r.stdout, e.o) };
-  });
-  const bad = runs.findIndex(x => x.ok === false);
-  const v = bad >= 0 ? (runs[bad].r.status === 'ok' ? 'wa' : runs[bad].r.status) : runs.some(x => x.ok) ? 'ac' : 'done';
+    res.push({ r, ok: !e || e.bad ? null : runRight(L, s, r, e) });
+  }
+  clearTimeout(say);
+  if (gone()) return;
+  setBusy('');
+  runs = cases.map((s, i) => s === list[i] ? res[i] : null); // an input may have changed meanwhile
+  const bad = runs.findIndex(x => x && x.ok === false);
+  const v = bad >= 0 ? (runs[bad].r.status === 'ok' ? 'wa' : runs[bad].r.status) : runs.some(x => x && x.ok) ? 'ac' : 'done';
   runSum = { v, ms: ce ? null : Math.max(1, Math.round(ms)) };
   runMsg = null;
   if (bad >= 0) csel = bad; // show the first case that went wrong
@@ -166,11 +189,11 @@ async function runCode() {
 let DBG = null;
 const dbgEnd = () => { if (DBG) dbgStop(); };
 async function debugCode() {
-  if (!cur || judging) return;
+  if (!cur || busy()) return;
   if (DBG) { Sound.click(); dbgStop(); return; } // the Debug button ends a session too
   const L = cur;
   try { await havePy(); await loadEditor(); } catch (e) { toast(t('loadFail')); return; }
-  if (cur !== L || judging || DBG || $('#levelView').hidden) return;
+  if (cur !== L || busy() || DBG || $('#levelView').hidden) return;
   dbgStart();
 }
 
@@ -179,14 +202,20 @@ async function debugCode() {
 // The judge keeps what it shows as functions of the language, so switching languages redraws it.
 let judging = false, results = [], shownK = -1, summary = null, judgeView = 'idle', lastCompile = null, judgeTitle = () => '';
 const dotEls = () => $$('#dots .dot');
-const testName = (L, k) => L.tests[k].s ? t('exampleN', samples.indexOf(L.tests[k]) + 1) : t('testN', k + 1);
+const testName = (L, k) => L.tests[k].s ? t('exampleN', samples.indexOf(L.tests[k]) + 1) : L.tests[k].c === 'long' ? t('xLongest') : t('testN', k + 1);
 function setJudgeTitle(fn) { judgeTitle = fn; $('#judgeTitle').textContent = fn(); }
 function dotLabel(L, k) {
   const x = results[k], d = dotEls()[k];
   const name = testName(L, k);
   return !x ? (d && d.classList.contains('skip') ? t('dotSkipped', name) : name) : x.ok ? t('dotPassed', name) : t('dotFailed', name);
 }
+// A level opened, or began again: nothing of the one before runs on.
 function resetJudge() {
+  pyStop();
+  setBusy('');
+  idleJudge();
+}
+function idleJudge() {
   results = []; shownK = -1; summary = null; judgeView = 'idle';
   judgeChip(null);
   mood($('#judgeBot'), null);
@@ -195,19 +224,19 @@ function resetJudge() {
     `<button class="dot${tc.s ? ' sample' : ''}" data-k="${k}" disabled aria-label="${esc(testName(cur, k))}">${k + 1}</button>`).join('');
   const v = $('#verdict');
   v.className = '';
-  v.innerHTML = `<p class="note" style="margin:0">${t('judgeNote', cur.tests.length)}</p>`;
+  v.innerHTML = `<p class="note" style="margin:0">${t(cur.x ? 'xJudgeNote' : 'judgeNote', cur.tests.length)}</p>`;
 }
 async function submit() {
-  if (!cur || judging) return;
+  if (!cur || busy()) return;
   dbgEnd();
-  judging = true;
-  const L = cur, tests = L.tests, src = edText();
-  const btns = ['#runBtn', '#submitBtn', '#resetBtn', '#dbgBtn'].map(s => $(s));
-  btns.forEach(b => (b.disabled = true));
+  setBusy('judge');
+  const L = cur, tests = L.tests, src = edText(), turn = pyTurn, gone = () => turn !== pyTurn; // the player left, or began again
+  if (L.x) xRun = null;
   showDock('judge');
   judgeChip('run', '…');
   if (typeof PyMini === 'undefined') {
-    try { await havePy(); } catch (e) { judging = false; btns.forEach(b => (b.disabled = false)); judgeChip(null); toast(t('loadFail')); return; }
+    try { await havePy(); } catch (e) { if (!gone()) { setBusy(''); judgeChip(null); toast(t('loadFail')); } return; }
+    if (gone()) return;
   }
   mood($('#judgeBot'), 'wow');
   setJudgeTitle(() => t('checking'));
@@ -217,23 +246,24 @@ async function submit() {
   dots.forEach((d, k) => { d.className = 'dot' + (tests[k].s ? ' sample' : ''); d.disabled = true; d.setAttribute('aria-label', testName(L, k)); });
   $('#dock').scrollIntoView({ block: 'nearest', behavior: FX.reduce ? 'auto' : 'smooth' });
   Sound.run();
-  let ast = null;
-  try { ast = PyMini.compile(src); }
+  try { PyMini.compile(src); }
   catch (x) {
-    judging = false;
-    btns.forEach(b => (b.disabled = false));
+    setBusy('');
     recordSub(L, src, 'ce', 0);
     showCompileError({ status: 'ce', stdout: '', error: { type: x.pyType || 'SyntaxError', msg: x.message, line: x.line || 0 } });
     return;
   }
-  const delay = Math.max(40, Math.min(130, 2000 / tests.length));
-  let firstBad = -1;
+  // One circle after the other: the pauses are only for the eye.
+  const delay = Math.max(40, Math.min(130, 2000 / tests.length)), pause = () => sleep(FX.reduce ? 0 : firstBad < 0 ? delay : 25);
+  let firstBad = -1, ms = 0;
   for (let k = 0; k < tests.length; k++) {
-    if (cur !== L) break;
     dots[k].classList.add('run');
-    await sleep(firstBad < 0 ? delay : 25);
-    if (cur !== L) break;
-    const tc = tests[k], r = PyMini.execute(ast, tc.i), ok = r.status === 'ok' && sameOut(r.stdout, tc.o);
+    await pause();
+    if (gone()) return;
+    const tc = L.x ? await exTest(L, tests[k]) : tests[k], r = await pyRun(src, L.x ? exStdin(tc.i) : tc.i);
+    if (gone()) return;
+    const ok = L.x ? exPassed(L, tc, r) : r.status === 'ok' && sameOut(r.stdout, tc.o);
+    ms += r.ms;
     results[k] = { r, ok };
     dots[k].classList.remove('run');
     dots[k].classList.add(ok ? 'ok' : 'bad');
@@ -255,13 +285,14 @@ async function submit() {
       break;
     }
   }
-  judging = false;
-  btns.forEach(b => (b.disabled = false));
-  if (cur !== L) return;
+  setBusy('');
   const passed = results.filter(x => x && x.ok).length, bad = results[firstBad];
-  recordSub(L, src, firstBad < 0 ? 'ac' : bad.r.status === 'ok' ? 'wa' : bad.r.status, passed);
-  if (firstBad < 0) { judgeChip('ok', '✓'); showPass(L); }
+  // A program that should have stopped with an error, or stopped with another one, gave a wrong answer.
+  recordSub(L, src, firstBad < 0 ? 'ac' : bad.r.status === 'ok' || tests[firstBad].e ? 'wa' : bad.r.status, passed, L.x && firstBad < 0 ? ms : null);
+  if (firstBad < 0) { judgeChip('ok', '✓'); if (L.x) passProblem(L, src, ms); else showPass(L); }
   else { judgeChip('bad', String(tests.length - passed)); finishFail(L, firstBad); }
+  // The player may have gone back to the levels or the problems meanwhile.
+  if (S.view === 'map') renderMap(); else if (S.view === 'list') xDraw();
 }
 function finishFail(L, firstBad) {
   S.tries[L.k] = (S.tries[L.k] || 0) + 1; save();
@@ -347,6 +378,14 @@ function showTest(k) {
   const r = res.r, name = testName(L, k), chip = testNote(tc) ? `<span class="chip">${esc(t('checks', testNote(tc)))}</span>` : '';
   let head, body = '', cls = 'verdict bad';
   const tips = [];
+  if (L.x) {
+    const x = exVerdict(L, tc, res, name), kind = tc.c && t('xCats')[tc.c][0], note = tc.c === 'long' ? xLongText(L) : xNoteOf(tc);
+    $('#verdict').className = 'verdict ' + x.cls;
+    $('#verdict').innerHTML = `<div class="vhead"><b>${esc(x.head)}</b>${kind ? `<span class="chip">${esc(kind)}</span>` : ''}<span class="note">${xText(note)}</span></div>` +
+      `${x.body}${x.tips.filter(Boolean).map(tipHTML).join('')}` + (summary ? `<p class="sum">${esc(summary())}</p>` : '');
+    if (!res.ok && r.error && r.error.line) markLine(r.error.line);
+    return;
+  }
   if (res.ok) {
     cls = 'verdict good';
     head = t('tPassed', name);
@@ -382,15 +421,34 @@ function showPass(L) {
   Sound.win(); FX.confetti();
   setTimeout(() => { if (cur === L && !$('#levelView').hidden) showWin(L, stars, first); }, 800);
 }
+// A practice problem has no stars and no password: the judge shows how long the program took instead.
+function passProblem(L, src, ms) {
+  S.solved[L.k] = 1;
+  save(); updateHeader();
+  mood($('#judgeBot'), 'wow');
+  setJudgeTitle(() => t('allPassed', L.tests.length));
+  summary = null; judgeView = 'pass'; shownK = -1;
+  renderProblem(L);
+  renderSide();
+  Sound.win(); FX.confetti();
+  exGrowth(L, src, ms);
+}
 function renderAccepted(L) {
   const v = $('#verdict');
   v.className = 'verdict good';
-  v.innerHTML = t('accepted', L.tests.length);
+  v.innerHTML = L.x ? exAccepted(L) : t('accepted', L.tests.length);
+}
+// After every test passed, clicking the circle of the test on show again goes back to what the judge said.
+function toggleTest(k) {
+  if (judgeView !== 'pass' || k !== shownK) { showTest(k); return; }
+  shownK = -1;
+  dotEls().forEach(d => d.classList.remove('sel'));
+  renderAccepted(cur);
 }
 // Redraw everything the judge shows in the language just chosen.
 function relabelJudge() {
   if (!cur) return;
-  if (judgeView === 'idle') { resetJudge(); return; }
+  if (judgeView === 'idle') { idleJudge(); return; }
   $('#judgeTitle').textContent = judgeTitle();
   dotEls().forEach((d, k) => d.setAttribute('aria-label', dotLabel(cur, k)));
   if (judgeView === 'pass' && shownK < 0) renderAccepted(cur);
@@ -550,9 +608,9 @@ function showHelp() { openModal({ html: helpHTML(), wide: true, focus: '[data-cl
 
 // ===================== Settings: language, sound, start over =====================
 function settingsHTML() {
-  const solved = solvedCount(), stars = totalStars();
-  const codes = Object.keys(S.code).filter(k => KEY[k] && !isStarter(KEY[k], S.code[k])).length;
-  const any = solved || codes || S.unlocked.length > 1 || Object.keys(S.tries).length || Object.keys(S.hint).length;
+  const solved = solvedCount(), stars = totalStars(), probs = xSolved();
+  const codes = Object.keys(S.code).filter(k => isX(k) || (KEY[k] && !isStarter(KEY[k], S.code[k]))).length;
+  const any = solved || probs || codes || S.unlocked.length > 1 || Object.keys(S.tries).length || Object.keys(S.hint).length;
   const seg = (attr, items) => `<div class="seg" role="group">` + items.map(([val, on, label, icon, lang]) =>
     `<button class="segb${on ? ' on' : ''}" ${attr}="${val}" aria-pressed="${on}"${lang ? ` lang="${lang}"` : ''}>${icon ? `<svg class="i"><use href="#${icon}"/></svg>` : ''}${label}</button>`).join('') + `</div>`;
   return closeX() + `<h2 id="mTitle">${t('settingsTitle')}</h2>` +
@@ -564,7 +622,7 @@ function settingsHTML() {
     `<h3 id="setSnd">${t('sound')}</h3>` + seg('data-snd', [['1', S.sound, t('on'), 'i-sound'], ['0', !S.sound, t('off'), 'i-mute']]).replace('role="group"', 'role="group" aria-labelledby="setSnd"') +
     `<h3>${t('howToPlay')}</h3><button class="btn sm" data-help><svg class="i"><use href="#i-help"/></svg>${t('howToPlay')}</button>` +
     `<h3>${t('startOver')}</h3><p class="note" style="margin:0 0 .25rem">${t('startOverText')}</p>` +
-    `<p class="note" style="margin:0 0 .625rem">${any ? t('progressNow', solved, stars, codes) : t('nothingSaved')}</p>` +
+    `<p class="note" style="margin:0 0 .625rem">${any ? t('progressNow', solved, stars, codes, probs) : t('nothingSaved')}</p>` +
     `<div class="resetbox"><button class="btn sm coral" data-reset${any ? '' : ' disabled'}><svg class="i"><use href="#i-reset"/></svg>${t('resetBtn')}</button></div>`;
 }
 function showSettings(focusSel) {
@@ -596,13 +654,14 @@ function askReset(c) {
 function resetProgress() {
   const before = JSON.parse(JSON.stringify(S));
   S = Object.assign(freshState(), { sound: S.sound, lang: S.lang, ws: S.ws, theme: S.theme, fs: S.fs, seenHelp: true });
+  const home = () => { if (side === 'list') showList(); else showMap(); };
   save(true);
   closeModal(true);
-  showMap();
+  home();
   Sound.pop();
   toast(t('erased'), t('undo'), () => {
     S = Object.assign(before, { view: 'map', sound: S.sound, lang: S.lang, theme: S.theme, fs: S.fs });
-    save(true); showMap(); Sound.pop(); toast(t('restored'));
+    save(true); home(); Sound.pop(); toast(t('restored'));
   });
 }
 function setSound(on) { S.sound = on; Sound.on = on; save(); updateHeader(); }
@@ -614,14 +673,15 @@ function setLang(l) {
   applyStatic();
   if (ED.view) edRelabel();
   updateHeader();
-  if (!$('#levelView').hidden && cur && DATA) {
+  if (!$('#listView').hidden) { if (typeof XS !== 'undefined') exRelabel(); }
+  else if (!$('#levelView').hidden && cur && (cur.x || DATA)) {
     const v = edText();
     if (isStarter(cur, v) && v !== lt(cur, 'code')) setCode(lt(cur, 'code'), true);
     renderProblem(cur); drawCases(); renderSide();
     if (!judging) relabelJudge();
     if (DBG) dbgDraw(false);
   }
-  else renderMap();
+  else if (!$('#mapView').hidden) renderMap();
 }
 let toastTimer = 0;
 function toast(msg, actLabel, act, icon = 'i-reset') {

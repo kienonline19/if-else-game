@@ -1,14 +1,14 @@
 
 // ===================== Screens =====================
-let cur = null, samples = [];
+// cur: the level or practice problem on the level page (a problem has x: true). samples: its examples.
+let cur = null, samples = [], listScroll = 0;
 
 // nav says what happens to the address: 'push' (a new page in the browser's history), 'replace' or 'none' (see ui4.js).
 function showMap(scrollToNext, nav = 'push') {
   dbgEnd();
   closeModal(true);
   cancelWait();
-  $('#levelView').hidden = true; $('#mapView').hidden = false; $('#mapBtn').hidden = true;
-  document.body.classList.remove('lv');
+  showView('map');
   S.view = 'map'; save();
   setURL(nav);
   renderMap();
@@ -17,6 +17,18 @@ function showMap(scrollToNext, nav = 'push') {
     if (h) h.closest('.stone').scrollIntoView({ block: 'center', behavior: FX.reduce ? 'auto' : 'smooth' });
   });
   else window.scrollTo(0, 0);
+}
+
+// The list of practice problems (ex.js). query: its filters, as in the address (null: as they were). back: on the way back
+// from a problem, the list is where it was.
+function showList(nav = 'push', query = null, back = false) {
+  dbgEnd();
+  closeModal(true);
+  showView('list', true);
+  if (typeof XS === 'undefined') { waitFor(need('ex'), () => showList(nav, query, back)); return; }
+  cancelWait();
+  S.view = 'list'; save();
+  exShowList(nav, query == null ? xQuery(XF) : query, back);
 }
 
 // Open a level, on one of its tabs. Its texts and tests are in js/data.js, which loads after the map: wait for it if
@@ -30,13 +42,19 @@ function openLevel(id, shell, nav = 'push', tab = 'desc') {
     waitFor(need('data'), () => openLevel(id, false, nav, tab));
     return;
   }
+  openPage(L, nav, tab);
+  if (!S.seenHelp) { S.seenHelp = true; save(); setTimeout(showHelp, 400); }
+}
+// The level page, with a level or a practice problem on it.
+function openPage(L, nav, tab) {
   cancelWait();
   closeModal(true);
   dbgEnd();
   cur = L; S.view = 'level'; S.cur = L.k; save();
-  showView('level');
+  showView('level', !!L.x);
+  relabelPage();
   samples = L.tests.filter(t => t.s);
-  for (const b of $$('#ltools [data-act]')) b.disabled = b.dataset.act === 'prev' ? L.id === 1 : L.id === NL;
+  for (const b of $$('#ltools [data-act]')) b.disabled = !nextTo(L, b.dataset.act === 'prev' ? -1 : 1);
   showPane('desc');
   renderProblem(L);
   subCount();
@@ -50,21 +68,33 @@ function openLevel(id, shell, nav = 'push', tab = 'desc') {
   $('#pbody').scrollTop = 0;
   window.scrollTo(0, 0);
   loadEditor().catch(() => {});
-  if (!S.seenHelp) { S.seenHelp = true; save(); setTimeout(showHelp, 400); }
+  havePy().then(pyStart, () => {});
 }
-function showView(v) {
-  const lv = v === 'level';
-  $('#mapView').hidden = lv; $('#levelView').hidden = !lv; $('#mapBtn').hidden = !lv;
-  document.body.classList.toggle('lv', lv);
+// v: 'map', 'list' or 'level'. x: it belongs to the practice problems.
+function showView(v, x = false) {
+  if (v !== 'list' && !$('#listView').hidden) listScroll = window.scrollY;
+  $('#mapView').hidden = v !== 'map'; $('#listView').hidden = v !== 'list'; $('#levelView').hidden = v !== 'level';
+  document.body.classList.toggle('lv', v === 'level');
+  side = x ? 'list' : 'map';
+  updateHeader();
+}
+// The same page says "Puzzle" and "Next level" for a level, "Description" and "Next problem" for a problem.
+function relabelPage() {
+  const x = !!cur.x;
+  $('#tab-desc span').dataset.t = x ? 'tabDescX' : 'tabDesc';
+  $('#ltabs').dataset.ta = `aria-label:${x ? 'paneTabsX' : 'paneTabs'}`;
+  for (const [act, key] of [['prev', x ? 'prevEx' : 'prevLevel'], ['next', x ? 'nextEx' : 'nextLevel']]) $(`#ltools [data-act="${act}"]`).dataset.ta = `aria-label:${key};title:${key}`;
+  applyStatic($('#lpane'));
 }
 // Starter code the player has not changed follows the language; code they wrote is kept as it is.
 const isStarter = (L, v) => v === L.code || (L.vi != null && L.vi.code != null && v === L.vi.code);
-// Go to the level before or after this one (through its gate if it is still locked).
+// Go to the level before or after this one (through its gate if it is still locked), or to the problem next to this one.
+const nextTo = (L, dir) => L.x ? exNear(L, dir) : LV(L.id + dir);
 function stepLevel(dir) {
-  const id = cur && cur.id + dir;
-  if (!id || !LV(id)) return;
+  const to = cur && nextTo(cur, dir);
+  if (!to) return;
   Sound.click();
-  if (isOpen(id)) openLevel(id); else gate(id);
+  if (to.x) openEx(to); else if (isOpen(to.id)) openLevel(to.id); else gate(to.id);
 }
 
 // A hint is HTML text, or [HTML text, code with blanks to fill in].
@@ -73,6 +103,7 @@ const hintHTML = h => Array.isArray(h)
   : `<div class="hint"><svg class="i"><use href="#i-bulb"/></svg><span>${h}</span></div>`;
 const hintLabel = (L, n) => Array.isArray(lt(L, 'hints')[n]) ? t('hintCode') : n ? t('hintMore') : t('hintFirst');
 function renderProblem(L) {
+  if (L.x) { exRender(L); return; }
   const shown = S.hint[L.k] || 0, stars = S.solved[L.k], more = L.tests.length - samples.length, hints = lt(L, 'hints');
   const ex = lt(L, 'ex') || [];
   $('#prob').innerHTML =

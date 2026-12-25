@@ -708,7 +708,7 @@ function catchable(x) {
   // nearly full, and compiling one can fail with a SyntaxError of its own (which this check also catches).
   if (x instanceof Error && !(x instanceof TimeLimit) && !(x instanceof OutputLimit)) {
     const m = typeof x.message === 'string' ? x.message : '';
-    if (m.indexOf('call stack') >= 0 || m.indexOf('too much recursion') >= 0) { const pe = err('RecursionError', 'maximum recursion depth exceeded'); pe.line = CTX.line; return pe; }
+    if (m.indexOf('call stack') >= 0 || m.indexOf('too much recursion') >= 0) { CTX.deep = true; const pe = err('RecursionError', 'maximum recursion depth exceeded'); pe.line = CTX.line; return pe; }
     if (x instanceof RangeError) { const pe = err('MemoryError', 'a value got too big'); pe.line = CTX.line; return pe; }
   }
   return null;

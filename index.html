@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>If-Else Quest</title>
-<meta name="description" content="130 Python puzzles about if-else for young coders: write a program, run it on test cases, submit it to the judge and win the password for the next level. In English and Vietnamese.">
-<meta name="claude:search" content="A kids' coding game with 130 Python puzzles about if-else logic, divisibility and arithmetic and geometric progressions, in five worlds with a robot guide. Players write programs that read standard input, run them on test cases that show the expected output next to theirs, and submit them against hidden tests, like a youth programming contest; the judge explains every failed test, and each solved level gives the password for the next. Every level has its own link. Dark and light themes, a font size setting, and English or Vietnamese; similar to LeetCode and OverTheWire Bandit.">
+<meta name="description" content="130 Python puzzles about if-else for young coders, and 752 practice problems by topic and difficulty: write a program, run it on test cases and submit it to the judge. Every solution comes with its running time and complexity. In English and Vietnamese.">
+<meta name="claude:search" content="A kids' coding game with 130 Python puzzles about if-else logic, divisibility and arithmetic and geometric progressions, in five worlds with a robot guide. Players write programs that read standard input, run them on test cases that show the expected output next to theirs, and submit them against hidden tests, like a youth programming contest; the judge explains every failed test, and each solved level gives the password for the next. Beside the levels there are 752 practice problems (exercises on sums, arrays, matrices, strings, recursion, linked lists, dates, geometry and text files) by topic and difficulty, with search and filters, edge cases such as negative numbers and invalid text, and solutions with their complexity and measured running times. Every level and problem has its own link. Dark and light themes, a font size setting, and English or Vietnamese; similar to LeetCode and OverTheWire Bandit.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Cpath%20d='M50%2022V11'%20stroke='%231f2140'%20stroke-width='6'/%3E%3Ccircle%20cx='50'%20cy='10'%20r='8'%20fill='%23ff5d73'%20stroke='%231f2140'%20stroke-width='4'/%3E%3Crect%20x='7'%20y='22'%20width='86'%20height='70'%20rx='24'%20fill='%23fffaf0'%20stroke='%231f2140'%20stroke-width='6'/%3E%3Crect%20x='19'%20y='34'%20width='62'%20height='46'%20rx='14'%20fill='%231f2140'/%3E%3Cellipse%20cx='37'%20cy='52'%20rx='7.5'%20ry='8.5'%20fill='%237fe8ff'/%3E%3Cellipse%20cx='63'%20cy='52'%20rx='7.5'%20ry='8.5'%20fill='%237fe8ff'/%3E%3Cpath%20d='M41%2066q9%207%2018%200'%20fill='none'%20stroke='%237fe8ff'%20stroke-width='5'%20stroke-linecap='round'/%3E%3C/svg%3E">
 <meta name="color-scheme" content="dark light">
-<link rel="stylesheet" href="css/style.css?v=f19019fbef">
-<script defer src="js/boot.js?v=6a25b964d7"></script>
-<script defer src="js/i18n.js?v=7a4a9da5cb"></script>
-<script defer src="js/levels.js?v=1f66903f8e"></script>
+<link rel="stylesheet" href="css/style.css?v=466d2872fb">
+<script defer src="js/boot.js?v=663ae53dfb"></script>
+<script defer src="js/i18n.js?v=aff51bff35"></script>
+<script defer src="js/levels.js?v=e7db31ea0b"></script>
 <script defer src="js/fx.js?v=bf767d280e"></script>
-<script defer src="js/ui.js?v=97c41f47d2"></script>
-<script defer src="js/app.js?v=ab9fb8140e"></script>
+<script defer src="js/ui.js?v=240c87a4dc"></script>
+<script defer src="js/app.js?v=113a5d3b29"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -50,13 +50,15 @@
   <symbol id="i-resume" viewBox="0 0 24 24"><path d="M4.5 5h2.8v14H4.5zM10 5v14l9.8-7z"/></symbol>
   <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14.5 4 9.5l5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 9.5h10a5.3 5.3 0 0 1 0 10.6H11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-stop" viewBox="0 0 24 24"><rect x="5.5" y="5.5" width="13" height="13" rx="2.2"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><path d="M10.5 3.5a7 7 0 1 0 4.3 12.5l4.6 4.6 1.4-1.4-4.6-4.6a7 7 0 0 0-5.7-11.1zm0 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10z"/></symbol>
+  <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M15 3.5h5.5V9h-2V6.9L5.4 20 4 18.6 17.1 5.5H15zM4 5.4 5.4 4l4.7 4.7-1.4 1.4zM13.9 15.3l1.4-1.4 3.2 3.2V15h2v5.5H15v-2h2.1z"/></symbol>
   <symbol id="i-kbd" viewBox="0 0 24 24"><path d="M3 5.5h18A1.5 1.5 0 0 1 22.5 7v10a1.5 1.5 0 0 1-1.5 1.5H3A1.5 1.5 0 0 1 1.5 17V7A1.5 1.5 0 0 1 3 5.5zm.5 2v9h17v-9zM5 9h2v2H5zm3.5 0h2v2h-2zM12 9h2v2h-2zm3.5 0H19v2h-3.5zM5 13h2v2H5zm3.5 0h7v2h-7zm8.5 0h2v2h-2z"/></symbol>
 </svg>
 <header class="top">
   <button class="brand" id="homeBtn" data-ta="aria-label:brandAria"><span id="brandBot"></span><b>If-Else Quest</b></button>
+  <nav class="hnav" data-ta="aria-label:navAria"><a id="mapLink" href="#/" data-t="map">Levels</a><a id="listLink" href="#/problems" data-t="problems">Problems</a></nav>
   <span class="sp"></span>
-  <span class="pill" data-ta="title:starsTitle"><svg class="i"><use href="#i-star"/></svg><span id="starCount">0 / 390</span></span>
-  <button class="ib" id="mapBtn" hidden data-ta="aria-label:mapAria;title:mapAria"><svg class="i"><use href="#i-map"/></svg><span data-t="map">Levels</span></button>
+  <span class="pill" id="pill"><svg class="i"><use href="#i-star"/></svg><span id="starCount">0 / 390</span></span>
   <button class="ib" id="bookBtn" data-ta="aria-label:bookAria;title:bookAria"><svg class="i"><use href="#i-key"/></svg><span data-t="book">Passwords</span></button>
   <button class="ib hide-sm" id="helpBtn" data-ta="aria-label:helpAria;title:helpAria"><svg class="i"><use href="#i-help"/></svg><span data-t="help">Help</span></button>
   <button class="ib lang hide-sm" id="langBtn"><svg class="i"><use href="#i-globe"/></svg><b data-l="en">EN</b><b data-l="vi">VI</b></button>
@@ -78,8 +80,12 @@
       </div>
       <nav class="wjump" id="wjump" data-ta="aria-label:jumpAria"></nav>
     </div></div>
+    <a class="excard" id="exCard" href="#/problems"><svg class="i"><use href="#i-code"/></svg><span><b data-t="exCardTitle">Practice problems</b><span id="exCardText"></span></span><span class="btn sm"><span data-t="exCardGo">See the problems</span><svg class="i flip"><use href="#i-back"/></svg></span></a>
     <div id="worlds"></div>
   </section>
+
+  <!-- the practice problems: src/ex.js fills in the list -->
+  <section id="listView" hidden><p class="xload" data-t="loading">Loading…</p></section>
 
   <section id="levelView" hidden>
     <div class="ws" id="ws">

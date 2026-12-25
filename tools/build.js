@@ -1,16 +1,18 @@
 // Build the game as a static site: node tools/build.js [site folder]   (default: the repo root, one folder up)
-// First run python tools/gen.py, and once npm ci in tools/ (esbuild and CodeMirror).
+// First run python tools/gen.py and python tools/ex_gen.py, and once npm ci in tools/ (esbuild and CodeMirror).
 // The site is index.html + css/style.css + js/*.js, ready for GitHub Pages. The map needs only the scripts
 // index.html lists, all deferred and minified. The other parts load when the game needs them, and in the background
-// once the map is up (see src/boot.js): the level data, the Python interpreter, the code editor (CodeMirror)
-// and the ways to solve each level.
+// once the map is up (see src/boot.js): the level data, the Python interpreter, the code editor (CodeMirror),
+// the ways to solve each level and the list of practice problems. Each unit of problems is a part of its own, which
+// loads when one of its problems opens.
 // Each file is linked with ?v=<hash of its content>, so a new deploy never mixes old and new files in a browser cache.
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const dir = __dirname, read = p => fs.readFileSync(path.join(dir, p), 'utf8');
 let esbuild;
 try { esbuild = require('esbuild'); } catch (e) { throw new Error('esbuild not found: run npm ci in tools/ first'); }
-const missing = ['gen.js', 'sols.json'].filter(p => !fs.existsSync(path.join(dir, p)));
-if (missing.length) throw new Error(`tools/${missing.join(' and tools/')} not found: run python tools/gen.py first`);
+const missing = (files, how) => { files = files.filter(p => !fs.existsSync(path.join(dir, p))); if (files.length) throw new Error(`tools/${files.join(' and tools/')} not found: run ${how} first`); };
+missing(['gen.js', 'sols.json'], 'python tools/gen.py');
+missing(['ex.json'], 'python tools/ex_gen.py');
 const J = x => JSON.stringify(x);
 
 // The level data, and from it the map's small index: each level's two titles and whether it is a boss.
@@ -33,6 +35,10 @@ const solx = fs.existsSync(path.join(dir, 'solx.json')) ? JSON.parse(read('solx.
 const solxJs = '// The ways to solve each level, slowest first (JSON, reversed UTF-8, base64).\nconst SOLX = {\n' +
   Object.keys(solx).map(k => `  ${J(k)}: ${J(enc(J(solx[k])))},`).join('\n') + '\n};\n';
 
+// The practice problems: the list, and a part for each unit.
+const EX = require('./ex_pack.js')(JSON.parse(read('ex.json')), JSON.parse(read('ex_meas.json')));
+const EX_PARTS = EX.parts.map((_, i) => `ex-${String(i + 1).padStart(2, '0')}`);
+
 // CodeMirror, bundled from src/cm.js, with the licenses of the packages that go into it.
 const cm = esbuild.buildSync({
   entryPoints: [path.join(dir, 'src/cm.js')], bundle: true, format: 'iife', globalName: 'CM', minify: true,
@@ -53,16 +59,19 @@ const cmJs = '/*\n * The code editor: CodeMirror 6 (https://codemirror.net), bun
 // Every script, in the order it runs. The first group is what index.html lists; the rest load later.
 const SRC = {
   boot: ['src/boot.js'], i18n: ['src/i18n.js'], levels: ['src/worlds.js'], fx: ['src/fx.js'],
-  ui: ['src/ui1.js', 'src/ui2.js'], app: ['src/ui3.js', 'src/ui4.js', 'src/main.js'],
+  ui: ['src/ui1.js', 'src/ui2.js'], app: ['src/run.js', 'src/ui3.js', 'src/ui4.js', 'src/main.js'],
   data: ['src/levels.js'], pymini: ['src/py1.js', 'src/py2.js', 'src/py3.js', 'src/py4.js', 'src/py5.js', 'src/py6.js', 'src/py7.js', 'src/py8.js', 'src/py9.js', 'src/py10.js', 'src/pydebug.js', 'src/pyend.js'],
   codemirror: [], editor: ['src/ac.js', 'src/ac_vi.js', 'src/editor.js', 'src/dbg.js'], solutions: [],
+  ex: ['src/exjudge.js', 'src/i18n_ex.js', 'src/ex.js'], ...Object.fromEntries(EX_PARTS.map(n => [n, []])),
 };
 const FIRST = ['boot', 'i18n', 'levels', 'fx', 'ui', 'app'];
-const DEPS = { editor: ['codemirror'], solutions: ['data'] };
+const DEPS = { editor: ['codemirror'], solutions: ['data'], ...Object.fromEntries(EX_PARTS.map(n => [n, ['ex']])) };
 const before = {
-  levels: `const ORDER = ${J(G.ORDER)};\nconst IDX = ${J(IDX)};\n`,
+  // EX_LEVELS: how many practice problems are easy, medium and hard
+  levels: `const ORDER = ${J(G.ORDER)};\nconst IDX = ${J(IDX)};\nconst EX_LEVELS = ${J(EX.levels)};\n`,
   data: `const TESTS = ${J(G.TESTS)};\nconst NEWL = ${J(G.NEWL)};\nconst VI = ${J(G.VI)};\n` + solsJs,
   solutions: solxJs,
+  ex: EX.index, ...Object.fromEntries(EX_PARTS.map((n, i) => [n, EX.parts[i]])),
 };
 const plain = name => (before[name] || '') + SRC[name].map(read).join('\n');
 const minJS = (code, name) => esbuild.transformSync(code, { minify: true, target: 'es2020', charset: 'utf8', legalComments: 'none', sourcefile: name }).code;
@@ -78,7 +87,7 @@ const remify = src => src.split(/(@(?:media|supports|container)[^{]*)/).map((par
   part.replace(/(-?(?:\d+\.?\d*|\.\d+))px\b/g, (m, n) => Math.abs(+n) <= 2 ? m : `${+(n / 16).toFixed(4)}rem`)).join('');
 const css = put('css/style.css', esbuild.transformSync(remify(read('src/style.css')), { loader: 'css', minify: true, charset: 'utf8' }).code);
 
-let html = read('src/head.html') + read('src/body.html') + '</body>\n</html>\n';
+let html = read('src/head.html').split('{problems}').join(EX.levels.reduce((a, b) => a + b)) + read('src/body.html') + '</body>\n</html>\n';
 html = html.replace('<link rel="stylesheet" href="css/style.css">', `<link rel="stylesheet" href="${css}">`)
   .replace('<!-- scripts -->', FIRST.map(n => `<script defer src="${url[n]}"></script>`).join('\n'));
 if (!html.includes('css/style.css?v=') || !html.includes('js/app.js?v=')) throw new Error('index.html does not link the stylesheet and scripts');
@@ -91,9 +100,10 @@ for (const sub of ['css', 'js']) {
 }
 for (const [file, text] of out) fs.writeFileSync(path.join(site, file), text);
 fs.writeFileSync(path.join(site, 'index.html'), html);
-// For the Node checks: the interpreter alone, and our own scripts unminified in the order they run (without CodeMirror).
+// For the Node checks: the interpreter alone, and our own scripts unminified in the order they run (without CodeMirror
+// and the units of practice problems, which test_ex.js checks).
 fs.writeFileSync(path.join(dir, 'pymini.js'), plain('pymini'));
-fs.writeFileSync(path.join(dir, 'bundle.js'), Object.keys(SRC).filter(n => n !== 'codemirror').map(plain).join('\n'));
+fs.writeFileSync(path.join(dir, 'bundle.js'), Object.keys(SRC).filter(n => n !== 'codemirror' && !EX_PARTS.includes(n)).map(plain).join('\n'));
 const zlib = require('zlib'), kb = n => (n / 1024).toFixed(1) + ' KB';
 const gz = s => zlib.gzipSync(s, { level: 9 }).length;
 const first = [html, out.get('css/style.css'), ...FIRST.map(n => out.get(`js/${n}.js`))];

@@ -831,7 +831,7 @@ function sortList(l, key, reverse) {
       } else keys.sort(fast ? (x, y) => (x < y ? -1 : 0) : (x, y) => (lessOp('<', x, y) ? -1 : 0));
     }
     if (l.length) throw err('ValueError', 'list modified during sort');
-    const out = order ? order.map(i => items[i]) : keys;
+    const out = order ? order.map(i => items[i]) : keyed ? items : keys;
     if (reverse) out.reverse();
     for (let i = 0; i < out.length; i++) l.push(out[i]);
   } catch (x) {

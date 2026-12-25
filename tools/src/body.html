@@ -32,13 +32,15 @@
   <symbol id="i-resume" viewBox="0 0 24 24"><path d="M4.5 5h2.8v14H4.5zM10 5v14l9.8-7z"/></symbol>
   <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14.5 4 9.5l5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 9.5h10a5.3 5.3 0 0 1 0 10.6H11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-stop" viewBox="0 0 24 24"><rect x="5.5" y="5.5" width="13" height="13" rx="2.2"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><path d="M10.5 3.5a7 7 0 1 0 4.3 12.5l4.6 4.6 1.4-1.4-4.6-4.6a7 7 0 0 0-5.7-11.1zm0 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10z"/></symbol>
+  <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M15 3.5h5.5V9h-2V6.9L5.4 20 4 18.6 17.1 5.5H15zM4 5.4 5.4 4l4.7 4.7-1.4 1.4zM13.9 15.3l1.4-1.4 3.2 3.2V15h2v5.5H15v-2h2.1z"/></symbol>
   <symbol id="i-kbd" viewBox="0 0 24 24"><path d="M3 5.5h18A1.5 1.5 0 0 1 22.5 7v10a1.5 1.5 0 0 1-1.5 1.5H3A1.5 1.5 0 0 1 1.5 17V7A1.5 1.5 0 0 1 3 5.5zm.5 2v9h17v-9zM5 9h2v2H5zm3.5 0h2v2h-2zM12 9h2v2h-2zm3.5 0H19v2h-3.5zM5 13h2v2H5zm3.5 0h7v2h-7zm8.5 0h2v2h-2z"/></symbol>
 </svg>
 <header class="top">
   <button class="brand" id="homeBtn" data-ta="aria-label:brandAria"><span id="brandBot"></span><b>If-Else Quest</b></button>
+  <nav class="hnav" data-ta="aria-label:navAria"><a id="mapLink" href="#/" data-t="map">Levels</a><a id="listLink" href="#/problems" data-t="problems">Problems</a></nav>
   <span class="sp"></span>
-  <span class="pill" data-ta="title:starsTitle"><svg class="i"><use href="#i-star"/></svg><span id="starCount">0 / 390</span></span>
-  <button class="ib" id="mapBtn" hidden data-ta="aria-label:mapAria;title:mapAria"><svg class="i"><use href="#i-map"/></svg><span data-t="map">Levels</span></button>
+  <span class="pill" id="pill"><svg class="i"><use href="#i-star"/></svg><span id="starCount">0 / 390</span></span>
   <button class="ib" id="bookBtn" data-ta="aria-label:bookAria;title:bookAria"><svg class="i"><use href="#i-key"/></svg><span data-t="book">Passwords</span></button>
   <button class="ib hide-sm" id="helpBtn" data-ta="aria-label:helpAria;title:helpAria"><svg class="i"><use href="#i-help"/></svg><span data-t="help">Help</span></button>
   <button class="ib lang hide-sm" id="langBtn"><svg class="i"><use href="#i-globe"/></svg><b data-l="en">EN</b><b data-l="vi">VI</b></button>
@@ -60,8 +62,12 @@
       </div>
       <nav class="wjump" id="wjump" data-ta="aria-label:jumpAria"></nav>
     </div></div>
+    <a class="excard" id="exCard" href="#/problems"><svg class="i"><use href="#i-code"/></svg><span><b data-t="exCardTitle">Practice problems</b><span id="exCardText"></span></span><span class="btn sm"><span data-t="exCardGo">See the problems</span><svg class="i flip"><use href="#i-back"/></svg></span></a>
     <div id="worlds"></div>
   </section>
+
+  <!-- the practice problems: src/ex.js fills in the list -->
+  <section id="listView" hidden><p class="xload" data-t="loading">Loading…</p></section>
 
   <section id="levelView" hidden>
     <div class="ws" id="ws">

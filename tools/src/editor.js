@@ -384,7 +384,9 @@ function edSet(v, fresh) {
 }
 function edChanged() {
   if (!cur) return;
-  S.code[cur.k] = ED.view.state.doc.toString();
+  const v = ED.view.state.doc.toString();
+  if (cur.x && isStarter(cur, v)) delete S.code[cur.k]; // there are many problems: keep only code the player wrote
+  else S.code[cur.k] = v;
   save();
 }
 function edMark(line) {

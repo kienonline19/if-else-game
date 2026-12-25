@@ -5,6 +5,9 @@ const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const NL = LEVELS.length;
 let S = null;
+// The practice problems (ex.js) keep their progress with the levels', under 'x' + their number: 'x077', 'xS01'.
+const isX = k => /^x(\d{3}|[A-Z]\d{2})$/.test(k);
+const X_ALL = EX_LEVELS.reduce((a, b) => a + b, 0), xSolved = () => Object.keys(S.solved).filter(isX).length;
 
 // The font sizes Settings offers (px of body text), as on coding sites. 14 is the game's own size.
 const FONT_SIZES = [12, 13, 14, 15, 16, 17, 18, 19, 20];
@@ -32,7 +35,7 @@ function loadState(hot) {
   f.unlocked = (Array.isArray(f.unlocked) ? f.unlocked : []).map(String).filter(k => KEY[k]);
   if (!f.unlocked.includes('1')) f.unlocked.unshift('1');
   if (Array.isArray(f.bp)) f.bp = {};
-  for (const fld of ['solved', 'tries', 'code', 'hint', 'subs', 'peek', 'bp']) for (const k of Object.keys(f[fld])) if (!KEY[k]) delete f[fld][k];
+  for (const fld of ['solved', 'tries', 'code', 'hint', 'subs', 'peek', 'bp']) for (const k of Object.keys(f[fld])) if (!KEY[k] && !isX(k)) delete f[fld][k];
   // breakpoints: the line numbers of each level's red dots
   for (const k of Object.keys(f.bp)) {
     const lines = Array.isArray(f.bp[k]) ? [...new Set(f.bp[k].filter(n => Number.isInteger(n) && n > 0 && n < 10000))].sort((a, b) => a - b) : [];
@@ -45,7 +48,8 @@ function loadState(hot) {
   f.ws = { x: +f.ws.x || 44, y: +f.ws.y || 36 };
   // Old saves: open each new level that comes right after a level the player already solved.
   if (s.migrated) LEVELS.forEach((L, i) => { if (i && f.solved[LEVELS[i - 1].k] && !f.unlocked.includes(L.k)) f.unlocked.push(L.k); });
-  if (!KEY[f.cur]) f.cur = '1';
+  if (!KEY[f.cur] && !isX(f.cur)) f.cur = '1';
+  if (!['map', 'list', 'level'].includes(f.view)) f.view = 'map';
   if (!LANGS[f.lang]) f.lang = 'en';
   if (!FONT_SIZES.includes(f.fs)) f.fs = 14;
   return f;
@@ -53,8 +57,22 @@ function loadState(hot) {
 let saveTimer = 0;
 function save(now) {
   clearTimeout(saveTimer);
-  const write = () => { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) { /* storage may be blocked */ } };
+  const write = () => {
+    for (let i = 0; i < 9; i++) {
+      try { localStorage.setItem(STORE, JSON.stringify(S)); return; }
+      catch (e) { if (!/quota/i.test(e.name) || !dropOldSubs()) return; } // storage may be blocked
+    }
+  };
   if (now) write(); else saveTimer = setTimeout(write, 300);
+}
+// A browser keeps about 5 MB for a site. When that is full, the older half of the submissions goes, but never the latest one
+// of a level or a problem.
+function dropOldSubs() {
+  const old = Object.values(S.subs).flatMap(list => list.slice(1).map(s => s.t)).sort((a, b) => a - b);
+  if (!old.length) return false;
+  const cut = old[old.length >> 1];
+  for (const k of Object.keys(S.subs)) S.subs[k] = S.subs[k].filter((s, i) => !i || s.t > cut);
+  return true;
 }
 addEventListener('pagehide', () => { if (S) save(true); });
 
@@ -135,8 +153,16 @@ function applyFontSize() {
 function mood(el, m) { if (!el) return; el.classList.remove('sad', 'wow'); if (m) el.classList.add(m); }
 
 // ===================== Header =====================
+// side: which part of the site is on screen, the levels ('map') or the practice problems ('list'). The header marks its
+// link, and shows the stars of the levels or the number of problems solved.
+let side = 'map';
 function updateHeader() {
-  $('#starCount').textContent = `${totalStars()} / ${NL * 3}`;
+  const x = side === 'list', pill = $('#pill');
+  $('#starCount').textContent = x ? `${xSolved()} / ${X_ALL}` : `${totalStars()} / ${NL * 3}`;
+  pill.title = t(x ? 'xPill' : 'starsTitle');
+  pill.classList.toggle('probs', x);
+  pill.querySelector('use').setAttribute('href', x ? '#i-check' : '#i-star');
+  for (const [id, on] of [['#mapLink', !x], ['#listLink', x]]) { if (on) $(id).setAttribute('aria-current', 'true'); else $(id).removeAttribute('aria-current'); }
   const b = $('#soundBtn');
   b.querySelector('use').setAttribute('href', S.sound ? '#i-sound' : '#i-mute');
   b.setAttribute('aria-label', t(S.sound ? 'soundOff' : 'soundOn'));
@@ -176,6 +202,7 @@ function renderMap() {
   updateHeader();
   $('#progText').textContent = t('progText', done, NL);
   $('#progBar').style.width = `${(done / NL) * 100}%`;
+  $('#exCardText').textContent = t('exCardText', X_ALL, xSolved());
   $('#continueText').textContent = !nx ? t('contReplay') : !done ? t('contStart') : isOpen(nx) ? t('contGo', nx) : t('contGate', nx);
   const per = WORLDS.map((W, w) => LEVELS.filter(L => L.w === w));
   $('#wjump').innerHTML = WORLDS.map((W, w) =>

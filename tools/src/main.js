@@ -2,7 +2,8 @@
 function bindUI() {
   addEventListener('pointerdown', () => Sound.wake(), { once: true });
   $('#homeBtn').onclick = () => { Sound.click(); showMap(); };
-  $('#mapBtn').onclick = () => { Sound.click(); showMap(true); };
+  $('#mapLink').onclick = $('#listLink').onclick = $('#exCard').onclick = () => Sound.click(); // links: the address does the rest
+  for (const id of ['#listLink', '#exCard']) $(id).addEventListener('pointerover', () => prefetch('ex'));
   $('#bookBtn').onclick = () => { Sound.click(); showBook(); };
   $('#helpBtn').onclick = () => { Sound.click(); showHelp(); };
   $('#setBtn').onclick = () => { Sound.click(); showSettings(); };
@@ -24,15 +25,16 @@ function bindUI() {
     const id = +st.dataset.id;
     if (isOpen(id)) openLevel(id); else gate(id);
   });
-  // Everything clickable on the left of the level page: tabs, level arrows, hints, submissions, solutions.
+  // Everything clickable on the left of the level page: tabs, level arrows, hints, submissions, solutions, and a problem's
+  // edge cases and links to the list.
   $('#lpane').addEventListener('click', e => {
     const tab = e.target.closest('[data-tab]');
     if (tab) { if (tab.dataset.tab !== pane) { Sound.click(); showPane(tab.dataset.tab); setURL('replace'); } return; }
+    if (e.target.closest('a.chip, summary')) { Sound.click(); return; }
     const a = e.target.closest('[data-act]');
     if (!a || a.disabled) return;
     const act = a.dataset.act, i = +a.dataset.i;
-    if (act === 'map') { Sound.click(); showMap(true); }
-    else if (act === 'hint') showHint();
+    if (act === 'hint') showHint();
     else if (act === 'prev') stepLevel(-1);
     else if (act === 'next') stepLevel(1);
     else if (act === 'retry') { Sound.click(); askRetry(); }
@@ -40,6 +42,8 @@ function bindUI() {
     else if (act === 'loadsub') loadSub(i);
     else if (act === 'trysol') trySol(i);
     else if (act === 'copy') copyCode(a);
+    else if (act === 'xtry') exTryCase(i);
+    else if (act === 'xmeasure') { Sound.click(); exMeasure(a); }
   });
   $('#ltabs').addEventListener('keydown', e => tabKeys(e, 'data-tab', name => { showPane(name); setURL('replace'); }));
   $('#dtabs').addEventListener('keydown', e => tabKeys(e, 'data-dock', showDock));
@@ -54,7 +58,17 @@ function bindUI() {
     const d = e.target.closest('.dot');
     if (!d || d.disabled) return;
     Sound.click();
-    showTest(+d.dataset.k);
+    toggleTest(+d.dataset.k);
+  });
+  // After a problem is solved: on to its solutions, or to the next problem.
+  $('#verdict').addEventListener('click', e => {
+    const b = e.target.closest('[data-jact]');
+    if (!b) return;
+    if (b.dataset.jact === 'next') { stepLevel(1); return; }
+    Sound.click();
+    showPane('sols');
+    setURL('replace');
+    $('#lpane').scrollIntoView({ block: 'nearest', behavior: FX.reduce ? 'auto' : 'smooth' });
   });
   $('#keys').addEventListener('mousedown', e => e.preventDefault());
   $('#keys').addEventListener('click', e => { if (ED.view) keyBar(e); });
@@ -98,10 +112,16 @@ function start(hot) {
   $('#judgeBot').outerHTML = botSVG('', 'judgeBot');
   bindUI();
   updateHeader();
-  // A link to a level opens it. Otherwise the game comes back where the player left it, on top of the list of
-  // levels, so the browser's Back button goes to the list.
-  const L = KEY[S.cur], resume = S.view === 'level' && L && isOpen(L.id);
-  if (!followURL(true)) {
+  // A link to a level or a problem opens it. Otherwise the game comes back where the player left it, on top of the list of
+  // levels or problems, so the browser's Back button goes to the list.
+  const L = KEY[S.cur], resume = S.view === 'level' && L && isOpen(L.id), key = S.view === 'level' && isX(S.cur) ? S.cur : '';
+  if (followURL(true)) { /* the address says it all */ }
+  else if (location.hash === '#/') showMap(false, 'none'); // the header's link to the levels, opened in a new tab
+  else if (key) {
+    showView('level', true);
+    waitFor(need('ex'), () => { showList('replace', ''); if (XK[key]) openEx(XK[key], true); });
+  } else if (S.view === 'list') showList('replace', '');
+  else {
     showMap(false, 'replace');
     if (resume) openLevel(L.id, true);
   }

@@ -11,7 +11,7 @@ const andList = (xs, and) => xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).jo
 const TX = {};
 TX.en = {
   // header
-  brandAria: 'Back to all levels', starsTitle: 'Stars collected', map: 'Levels', mapAria: 'All levels',
+  brandAria: 'Back to all levels', starsTitle: 'Stars collected', map: 'Levels', problems: 'Problems', navAria: 'Levels and problems', xPill: 'Problems solved',
   book: 'Passwords', bookAria: 'Passwords book', help: 'Help', helpAria: 'How to play', settings: 'Settings',
   soundOff: 'Turn sound off', soundOn: 'Turn sound on', soundIsOn: 'Sound is on', soundIsOff: 'Sound is off',
   langAria: (cur, other) => `Language: ${cur}. Switch to ${other}`,
@@ -24,6 +24,7 @@ TX.en = {
   nextUp: (id, title, open) => `Next up is Level ${id}, “${title}”.` + (open ? ' Your program is waiting.' : ' Type its password at the gate to go in.'),
   progText: (done, n) => `${done} of ${n} solved`,
   contReplay: 'Replay Level 1', contStart: 'Start Level 1', contGo: id => `Continue: Level ${id}`, contGate: id => `Open Gate ${id}`,
+  exCardTitle: 'Practice problems', exCardText: (n, done) => `${n} more Python exercises by topic, from easy to hard: arrays, matrices, strings, recursion, linked lists and more.${done ? ` ${done} solved so far.` : ''}`, exCardGo: 'See the problems',
   havePw: 'I have a password', jumpAria: 'Jump to a world', worldN: n => `World ${n}`, solvedOf: (a, b) => `${a} / ${b} solved`,
   stoneAria: (id, title, state) => `Level ${id}: ${title}, ${state}`,
   stStars: n => `${n} of 3 stars`, stOpen: 'open', stHavePw: 'locked, you have the password', stLocked: 'locked',
@@ -64,14 +65,14 @@ TX.en = {
     RecursionError: 'A function called itself too many times in a row (more than about 1,000 calls deep). Check that it stops, or use a loop instead.',
     IndexError: 'You asked for a position that doesn’t exist in the list or text.',
   },
-  tooSlow: 'Too slow!', tooSlowMsg: 'Your program ran for more than 2 seconds.',
+  tooSlow: 'Too slow!', tooSlowMsg: 'Your program took more than 12 million steps.',
   tooSlowTip: 'Is there a loop that never stops? Check that the loop’s condition becomes false at some point. With giant numbers, a formula is much faster than counting one by one.',
   tooMuch: 'Too much output!', tooMuchMsg: 'Your program printed far too much.', tooMuchTip: 'Is a <code>print()</code> stuck inside a loop that never ends?',
   errTitle: (type, line) => `${type}${line ? ` on line ${line}` : ''}:`,
   // judge
   testN: k => `Test ${k}`, solvedAgain: 'Solved! You can submit again any time.', ready: 'Ready when you are!',
-  judgeNote: n => `Submit runs your program on all ${n} tests (the double circles are the examples). If a test fails, you will see its input, the right answer, what your program printed, and why. Pass every test to win the password!`,
-  checking: 'Checking your program…', checkingOthers: 'Checking the other tests…',
+  judgeNote: n => `Submit runs your program on all ${n} tests (the circles with a dashed edge are the examples). If a test fails, you will see its input, the right answer, what your program printed, and why. Pass every test to win the password!`,
+  running: 'Running…', checking: 'Checking your program…', checkingOthers: 'Checking the other tests…',
   dotPassed: name => `${name}: passed`, dotFailed: name => `${name}: failed`, dotSkipped: name => `${name}: skipped`,
   skipText: n => ` ${n === 1 ? '1 test was' : `${n} tests were`} skipped, because your program was too slow.`,
   noPass: 'No test passed yet.', passedOf: (p, n) => `Passed ${p} of ${n} tests. `,
@@ -126,10 +127,10 @@ TX.en = {
   settingsTitle: 'Settings', language: 'Language', sound: 'Sound', on: 'On', off: 'Off', howToPlay: 'How to play',
   theme: 'Theme', dark: 'Dark', light: 'Light', fontSize: 'Font size', fsDefault: 'default',
   fontSizeNote: 'Makes everything in the game bigger or smaller: text, buttons and code.',
-  startOver: 'Start over', startOverText: 'Erase all stars, passwords and code saved on this device. Your language, theme, font size and sound choices stay.',
-  progressNow: (solved, stars, codes) => `Saved now: ${plural(solved, 'level', 'levels')} solved, ${plural(stars, 'star', 'stars')}, code for ${plural(codes, 'level', 'levels')}.`,
+  startOver: 'Start over', startOverText: 'Erase all stars, passwords, solved problems and code saved on this device. Your language, theme, font size and sound choices stay.',
+  progressNow: (solved, stars, codes, probs) => `Saved now: ${plural(solved, 'level', 'levels')} solved, ${plural(stars, 'star', 'stars')}, ${plural(probs, 'practice problem', 'practice problems')} solved, and ${plural(codes, 'program', 'programs')} in the editor.`,
   nothingSaved: 'Nothing is saved yet.', resetBtn: 'Reset progress', sureTitle: 'Erase everything?',
-  sureText: 'All stars, passwords and saved code on this device will be gone. Right after, you get a few seconds to undo.',
+  sureText: 'All stars, passwords, solved problems and saved code on this device will be gone. Right after, you get a few seconds to undo.',
   cancel: 'Cancel', yesErase: 'Yes, erase everything', erased: 'All progress was erased.', undo: 'Undo', restored: 'Your progress is back.',
   // autocomplete
   acHint: 'Tab or Enter: use it · ↑ ↓: choose · Esc: close', acList: 'Suggestions',
@@ -209,7 +210,7 @@ TX.en = {
 };
 
 TX.vi = {
-  brandAria: 'Về danh sách màn', starsTitle: 'Số sao đã có', map: 'Các màn', mapAria: 'Tất cả các màn',
+  brandAria: 'Về danh sách màn', starsTitle: 'Số sao đã có', map: 'Các màn', problems: 'Bài tập', navAria: 'Màn chơi và bài tập', xPill: 'Số bài tập đã giải',
   book: 'Mật khẩu', bookAria: 'Sổ mật khẩu', help: 'Trợ giúp', helpAria: 'Cách chơi', settings: 'Cài đặt',
   soundOff: 'Tắt âm thanh', soundOn: 'Bật âm thanh', soundIsOn: 'Âm thanh đang bật', soundIsOff: 'Âm thanh đang tắt',
   langAria: (cur, other) => `Ngôn ngữ: ${cur}. Chuyển sang ${other}`,
@@ -221,6 +222,7 @@ TX.vi = {
   nextUp: (id, title, open) => `Tiếp theo là Màn ${id}, “${title}”.` + (open ? ' Chương trình của bạn đang chờ.' : ' Hãy nhập mật khẩu ở cổng để vào.'),
   progText: (done, n) => `Đã giải ${done}/${n}`,
   contReplay: 'Chơi lại Màn 1', contStart: 'Bắt đầu Màn 1', contGo: id => `Chơi tiếp: Màn ${id}`, contGate: id => `Mở Cổng ${id}`,
+  exCardTitle: 'Bài tập luyện thêm', exCardText: (n, done) => `Thêm ${n} bài tập Python theo chủ đề, từ dễ đến khó: mảng, ma trận, chuỗi, đệ quy, danh sách liên kết và nhiều nữa.${done ? ` Bạn đã giải ${done} bài.` : ''}`, exCardGo: 'Xem các bài tập',
   havePw: 'Mình có mật khẩu', jumpAria: 'Đến một thế giới', worldN: n => `Thế giới ${n}`, solvedOf: (a, b) => `Đã giải ${a}/${b}`,
   stoneAria: (id, title, state) => `Màn ${id}: ${title}, ${state}`,
   stStars: n => `${n}/3 sao`, stOpen: 'đang mở', stHavePw: 'đang khóa, bạn đã có mật khẩu', stLocked: 'đang khóa',
@@ -258,13 +260,13 @@ TX.vi = {
     RecursionError: 'Một hàm gọi lại chính nó quá nhiều lần liên tiếp (sâu hơn khoảng 1.000 lần). Hãy kiểm tra điều kiện dừng, hoặc dùng vòng lặp thay thế.',
     IndexError: 'Bạn hỏi đến một vị trí không có trong danh sách hay chuỗi.',
   },
-  tooSlow: 'Chậm quá!', tooSlowMsg: 'Chương trình của bạn chạy quá 2 giây.',
+  tooSlow: 'Chậm quá!', tooSlowMsg: 'Chương trình của bạn chạy quá 12 triệu bước.',
   tooSlowTip: 'Có vòng lặp nào không bao giờ dừng không? Hãy kiểm tra xem điều kiện của vòng lặp có lúc nào trở thành False không. Với số khổng lồ, một công thức nhanh hơn nhiều so với đếm từng số.',
   tooMuch: 'In ra quá nhiều!', tooMuchMsg: 'Chương trình của bạn in ra quá nhiều.', tooMuchTip: 'Có lệnh <code>print()</code> nào bị kẹt trong một vòng lặp không bao giờ dừng không?',
   errTitle: (type, line) => `${type}${line ? ` ở dòng ${line}` : ''}:`,
   testN: k => `Test ${k}`, solvedAgain: 'Đã giải! Bạn có thể nộp lại bất cứ lúc nào.', ready: 'Mình sẵn sàng rồi, chờ bạn đấy!',
-  judgeNote: n => `Nộp bài sẽ chạy chương trình của bạn với cả ${n} test (vòng tròn viền đôi là các ví dụ). Nếu một test sai, bạn sẽ thấy đầu vào của nó, đáp án đúng, những gì chương trình của bạn in ra, và lý do. Vượt qua mọi test để nhận mật khẩu!`,
-  checking: 'Đang chấm chương trình của bạn…', checkingOthers: 'Đang chấm các test còn lại…',
+  judgeNote: n => `Nộp bài sẽ chạy chương trình của bạn với cả ${n} test (vòng tròn viền nét đứt là các ví dụ). Nếu một test sai, bạn sẽ thấy đầu vào của nó, đáp án đúng, những gì chương trình của bạn in ra, và lý do. Vượt qua mọi test để nhận mật khẩu!`,
+  running: 'Đang chạy…', checking: 'Đang chấm chương trình của bạn…', checkingOthers: 'Đang chấm các test còn lại…',
   dotPassed: name => `${name}: đúng`, dotFailed: name => `${name}: sai`, dotSkipped: name => `${name}: bỏ qua`,
   skipText: n => ` Đã bỏ qua ${n} test vì chương trình của bạn chạy quá chậm.`,
   noPass: 'Chưa qua test nào.', passedOf: (p, n) => `Đúng ${p}/${n} test. `,
@@ -316,10 +318,10 @@ TX.vi = {
   settingsTitle: 'Cài đặt', language: 'Ngôn ngữ', sound: 'Âm thanh', on: 'Bật', off: 'Tắt', howToPlay: 'Cách chơi',
   theme: 'Giao diện', dark: 'Tối', light: 'Sáng', fontSize: 'Cỡ chữ', fsDefault: 'mặc định',
   fontSizeNote: 'Phóng to hay thu nhỏ mọi thứ trong trò chơi: chữ, nút bấm và code.',
-  startOver: 'Chơi lại từ đầu', startOverText: 'Xóa hết sao, mật khẩu và code đã lưu trên thiết bị này. Lựa chọn ngôn ngữ, giao diện, cỡ chữ và âm thanh vẫn được giữ.',
-  progressNow: (solved, stars, codes) => `Đang lưu: đã giải ${solved} màn, ${stars} sao, code của ${codes} màn.`,
+  startOver: 'Chơi lại từ đầu', startOverText: 'Xóa hết sao, mật khẩu, các bài tập đã giải và code đã lưu trên thiết bị này. Lựa chọn ngôn ngữ, giao diện, cỡ chữ và âm thanh vẫn được giữ.',
+  progressNow: (solved, stars, codes, probs) => `Đang lưu: đã giải ${solved} màn, ${stars} sao, đã giải ${probs} bài tập, và ${codes} chương trình trong trình soạn thảo.`,
   nothingSaved: 'Chưa có gì được lưu.', resetBtn: 'Xóa tiến trình', sureTitle: 'Xóa hết thật à?',
-  sureText: 'Toàn bộ sao, mật khẩu và code đã lưu trên thiết bị này sẽ mất. Ngay sau đó, bạn có vài giây để hoàn tác.',
+  sureText: 'Toàn bộ sao, mật khẩu, các bài tập đã giải và code đã lưu trên thiết bị này sẽ mất. Ngay sau đó, bạn có vài giây để hoàn tác.',
   cancel: 'Hủy', yesErase: 'Đúng, xóa hết', erased: 'Đã xóa toàn bộ tiến trình.', undo: 'Hoàn tác', restored: 'Tiến trình của bạn đã trở lại.',
   acHint: 'Tab hoặc Enter: dùng · ↑ ↓: chọn · Esc: đóng', acList: 'Gợi ý',
   // trình gỡ lỗi (dbg.js)
@@ -504,6 +506,7 @@ const HELP = {
       '<b>Pass every test</b> to win the password for the next level, then type it at the next gate. Your passwords are kept in the Passwords book.',
       '<b>Stars:</b> 3 if your first submission passes, 2 if you need up to 3 submissions, otherwise 1.',
       '<b>Solutions and Submissions:</b> once you solve a level, its <b>Solutions</b> tab shows several ways to solve it, from the slowest to the fastest. <b>Submissions</b> keeps every program you submitted: open one to read it or bring it back. <b>Re-attempt</b> starts a level fresh, to win more stars.',
+      '<b>Problems</b>, at the top of the page, lists {n} more Python exercises by topic. Each one says how hard it is and shows its edge cases: negative numbers, very large and very small values, input on one line or on many, and text where a number should be (there the program must stop with a <code>ValueError</code>). Nothing is locked, and there are no stars. Once you solve a problem, its <b>Solutions</b> tab shows how long each solution takes and how that grows with the input.',
       '<b>Settings</b> switch the language between English and Tiếng Việt and the theme between dark and light, make the font bigger or smaller, turn the sound on or off, and let you start over.'],
     judgeH: 'How the judge checks you',
     judge: 'It feeds your program the test input and compares what you print with the right answer. Extra spaces don’t matter, but letters must match exactly: <code>YES</code> is not <code>Yes</code>, and <code>7.0</code> is not <code>7</code>. Don’t print messages like <code>input("Enter a number")</code>: the judge reads them as part of your answer.',
@@ -523,6 +526,7 @@ const HELP = {
       '<b>Vượt qua mọi test</b> để nhận mật khẩu của màn tiếp theo, rồi nhập nó ở cổng kế tiếp. Các mật khẩu được ghi trong Sổ mật khẩu.',
       '<b>Sao:</b> 3 sao nếu lần nộp đầu tiên đã đúng, 2 sao nếu cần tối đa 3 lần nộp, còn lại là 1 sao.',
       '<b>Lời giải và Bài đã nộp:</b> khi bạn giải xong một màn, thẻ <b>Lời giải</b> cho thấy nhiều cách giải, từ chậm nhất đến nhanh nhất. Thẻ <b>Bài đã nộp</b> giữ mọi chương trình bạn đã nộp: mở một bài để đọc lại hoặc lấy nó trở lại. Nút <b>Làm lại</b> cho bạn chơi lại một màn từ đầu để giành thêm sao.',
+      '<b>Bài tập</b>, ở đầu trang, có thêm {n} bài tập Python theo chủ đề. Mỗi bài cho biết độ khó và các trường hợp đặc biệt: số âm, giá trị rất lớn và rất nhỏ, đầu vào trên một dòng hay nhiều dòng, và chữ ở chỗ đáng lẽ là số (khi đó chương trình phải dừng với lỗi <code>ValueError</code>). Không bài nào bị khóa, và không có sao. Khi bạn giải xong một bài, thẻ <b>Lời giải</b> cho thấy mỗi cách giải chạy mất bao lâu và thời gian đó tăng thế nào khi đầu vào dài ra.',
       '<b>Cài đặt</b> giúp bạn đổi ngôn ngữ giữa English và Tiếng Việt, đổi giao diện tối hoặc sáng, phóng to hay thu nhỏ chữ, bật hoặc tắt âm thanh, và chơi lại từ đầu.'],
     judgeH: 'Máy chấm kiểm tra bạn thế nào',
     judge: 'Máy chấm đưa đầu vào của test cho chương trình của bạn, rồi so những gì bạn in ra với đáp án đúng. Dấu cách thừa không sao, nhưng chữ phải khớp chính xác: <code>YES</code> khác <code>Yes</code>, và <code>7.0</code> khác <code>7</code>. Đừng in lời nhắn như <code>input("Nhập một số")</code>: máy chấm sẽ coi đó là một phần đáp án của bạn.',
@@ -535,7 +539,7 @@ const HELP = {
 function helpHTML() {
   const h = HELP[LANG];
   return `<button class="x" data-close aria-label="${esc(t('close'))}"><svg class="i"><use href="#i-close"/></svg></button>` +
-    `<h2 id="mTitle">${h.title}</h2><ol>${h.steps.map(s => `<li>${s}</li>`).join('')}</ol>` +
+    `<h2 id="mTitle">${h.title}</h2><ol>${h.steps.map(s => `<li>${s.replace('{n}', X_ALL)}</li>`).join('')}</ol>` +
     `<h3>${h.judgeH}</h3><p>${h.judge}</p><h3>${h.cheatH}</h3><div class="cheat">${CHEAT[LANG].map(c => `<pre>${highlight(c)}</pre>`).join('')}</div>` +
     `<h3>${h.sugH}</h3><p>${h.sug}</p><h3>${h.keysH}</h3><p>${h.keys}</p>`;
 }

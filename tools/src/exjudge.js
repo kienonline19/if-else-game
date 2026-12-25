@@ -27,10 +27,10 @@ function exExpand(s) {
     return rows.join('\n');
   });
 }
-// A recipe for any size n: {nn} is n * n, {2n} is 2 * n, {h} is half of n, rounded up, {hh} is {h} * {h}, {hh-} is {hh} - 1.
+// A recipe for any size n: {nn} is n * n, {2n} is 2 * n, {h} is half of n, rounded up, {hh} is {h} * {h}, {h-} and {hh-} are one less.
 function exFill(tpl, n) {
   const h = Math.floor((n + 1) / 2);
-  return tpl.split('{nn}').join(n * n).split('{2n}').join(2 * n).split('{n}').join(n).split('{hh-}').join(h * h - 1).split('{hh}').join(h * h).split('{h}').join(h);
+  return tpl.split('{nn}').join(n * n).split('{2n}').join(2 * n).split('{n}').join(n).split('{hh-}').join(h * h - 1).split('{hh}').join(h * h).split('{h-}').join(h - 1).split('{h}').join(h);
 }
 const exLong = (X, n) => exExpand(exFill(X.big.tpl, n));
 
@@ -82,9 +82,9 @@ const EX_CHECK = {
   },
 };
 const exRight = (X, input, out, want) => X.check ? EX_CHECK[X.check](input, out) : exSame(out, want, X.real, X.txt);
-// Did the program do the right thing on a test? A test marked e has text where a number should be: the program must stop
-// with a ValueError (r is what PyMini.execute gives back).
-const exPassed = (X, tc, r) => tc.e ? r.status === 're' && !!r.error && r.error.value === true : r.status === 'ok' && exRight(X, tc.i, r.stdout, tc.o);
+// Did the program do the right thing on a test? A test marked e has a wrong input: the program must stop with an error,
+// whichever it is (r is what PyMini.execute gives back).
+const exPassed = (X, tc, r) => tc.e ? r.status === 're' : r.status === 'ok' && exRight(X, tc.i, r.stdout, tc.o);
 
 // ---------- the problems, unpacked (ex_pack.js packs them) ----------
 // The input as the program reads it: with a line break at the end, unless there is no input at all.
@@ -92,11 +92,12 @@ const exStdin = s => { s = String(s).replace(/\r\n?/g, '\n'); return !s || s.end
 const EX_BODY = {}; // unit number -> { id: texts, tests and solutions }: each unit's part (js/ex-01.js, ...) fills in its own
 // Add a problem's texts and tests to its row of the list. The first three tests are the examples. A test has an input i, the
 // right output o (null: work it out with a solution), a note n, a kind c ('' for the ones that came with the exercise) and
-// e when the program must stop with a ValueError. The last one is the longest input, made when it is needed.
+// e when the input is wrong and the program must stop with an error (0 for the output in the file). The last one is the
+// longest input, made when it is needed. own: the starter code does not find every wrong input.
 function exOpen(X, b) {
   X.text = b.x; X.math = b.m || ''; X.small = b.sm || ''; X.inp = b.in; X.out = b.out; X.lim = b.lim;
-  X.real = b.real || 0; X.txt = !!b.txt; X.check = b.ck || ''; X.big = b.big || null; X.rd = b.rd; X.pack = b.s;
-  X.tests = b.t.map(([n, i, o, c], k) => ({ n, i, o, c: c || '', e: c === 'bad' ? 1 : 0, s: k < 3 ? 1 : 0 }));
+  X.real = b.real || 0; X.txt = !!b.txt; X.check = b.ck || ''; X.big = b.big || null; X.rd = b.rd; X.own = !!b.own; X.pack = b.s;
+  X.tests = b.t.map(([n, i, o, c], k) => ({ n, i: exExpand(i), o: o === 0 ? '' : o, c: c || '', e: o === 0 ? 1 : 0, s: k < 3 ? 1 : 0 }));
   if (X.big && !X.tests.some(tc => tc.i === X.big.i)) X.tests.push({ n: '', i: null, o: null, c: 'long', e: 0, s: 0 });
   return X;
 }

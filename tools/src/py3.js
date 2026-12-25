@@ -388,7 +388,7 @@ function evalArgs(e, env) {
   const a = e.args, out = [];
   if (e.simple) { for (let i = 0; i < a.length; i++) out.push(evalExpr(a[i].e, env)); return out; }
   for (const x of a) {
-    if (x.star) { for (const y of seqItems(evalExpr(x.e, env))) out.push(y); }
+    if (x.star) { for (const y of eachItem(evalExpr(x.e, env))) out.push(y); }
     else out.push(evalExpr(x.e, env));
   }
   return out;
@@ -1404,7 +1404,7 @@ function* genEval(e, env) {
       const args = [];
       for (const a of e.args) {
         const v = yield* gval(a.e, env);
-        if (a.star) for (const y of seqItems(v)) args.push(y); else args.push(v);
+        if (a.star) for (const y of eachItem(v)) args.push(y); else args.push(v);
       }
       let kw = null;
       for (const k of e.kwargs) {

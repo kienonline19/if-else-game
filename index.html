@@ -8,13 +8,13 @@
 <meta name="claude:search" content="A kids' coding game with 130 Python puzzles about if-else logic, divisibility and arithmetic and geometric progressions, in five worlds with a robot guide. Players write programs that read standard input, run them on test cases that show the expected output next to theirs, and submit them against hidden tests, like a youth programming contest; the judge explains every failed test, and each solved level gives the password for the next. Beside the levels there are 752 practice problems (exercises on sums, arrays, matrices, strings, recursion, linked lists, dates, geometry and text files) by topic and difficulty, with search and filters, edge cases such as negative numbers and invalid text, and solutions with their complexity and measured running times. Every level and problem has its own link. Dark and light themes, a font size setting, and English or Vietnamese; similar to LeetCode and OverTheWire Bandit.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Cpath%20d='M50%2022V11'%20stroke='%231f2140'%20stroke-width='6'/%3E%3Ccircle%20cx='50'%20cy='10'%20r='8'%20fill='%23ff5d73'%20stroke='%231f2140'%20stroke-width='4'/%3E%3Crect%20x='7'%20y='22'%20width='86'%20height='70'%20rx='24'%20fill='%23fffaf0'%20stroke='%231f2140'%20stroke-width='6'/%3E%3Crect%20x='19'%20y='34'%20width='62'%20height='46'%20rx='14'%20fill='%231f2140'/%3E%3Cellipse%20cx='37'%20cy='52'%20rx='7.5'%20ry='8.5'%20fill='%237fe8ff'/%3E%3Cellipse%20cx='63'%20cy='52'%20rx='7.5'%20ry='8.5'%20fill='%237fe8ff'/%3E%3Cpath%20d='M41%2066q9%207%2018%200'%20fill='none'%20stroke='%237fe8ff'%20stroke-width='5'%20stroke-linecap='round'/%3E%3C/svg%3E">
 <meta name="color-scheme" content="dark light">
-<link rel="stylesheet" href="css/style.css?v=466d2872fb">
-<script defer src="js/boot.js?v=663ae53dfb"></script>
-<script defer src="js/i18n.js?v=aff51bff35"></script>
+<link rel="stylesheet" href="css/style.css?v=03b631c380">
+<script defer src="js/boot.js?v=33bd90ba4d"></script>
+<script defer src="js/i18n.js?v=a697fdf1b4"></script>
 <script defer src="js/levels.js?v=e7db31ea0b"></script>
 <script defer src="js/fx.js?v=bf767d280e"></script>
-<script defer src="js/ui.js?v=240c87a4dc"></script>
-<script defer src="js/app.js?v=113a5d3b29"></script>
+<script defer src="js/ui.js?v=d8d433f659"></script>
+<script defer src="js/app.js?v=8e85d0515f"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -39,6 +39,8 @@
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.4 4.6 12 10.2l5.6-5.6 1.8 1.8-5.6 5.6 5.6 5.6-1.8 1.8-5.6-5.6-5.6 5.6-1.8-1.8 5.6-5.6-5.6-5.6z"/></symbol>
   <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 1.6V8h4.4zM7.5 11.5h9v2h-9zm0 4h9v2h-9z"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2.2a7.8 7.8 0 1 1 0 15.6 7.8 7.8 0 0 1 0-15.6zM11 6.5h2v5.1l3.6 2.2-1 1.7-4.6-2.8z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.2C10.3 4.8 7.8 4 4.5 4H3a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h1.5c3 0 5.2.7 6.8 2 .4.3 1 .3 1.4 0 1.6-1.3 3.8-2 6.8-2H21a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1h-1.5c-3.3 0-5.8.8-7.5 2.2zM11 18.4C9.3 17.5 7 17 4.5 17H4V6h.5c2.9 0 5.1.7 6.5 1.9zm9-1.4h-.5c-2.5 0-4.8.5-6.5 1.4V7.9C14.4 6.7 16.6 6 19.5 6h.5z"/></symbol>
+  <symbol id="i-open" viewBox="0 0 24 24"><path d="M14 4h6v6h-2V7.4l-7.3 7.3-1.4-1.4L16.6 6H14zM5 6h6v2H6v10h10v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z"/></symbol>
   <symbol id="i-spark" viewBox="0 0 24 24"><path d="M10.5 2.5l2 5.6 5.6 2-5.6 2-2 5.6-2-5.6-5.6-2 5.6-2zM18.5 13.5l1 2.8 2.8 1-2.8 1-1 2.8-1-2.8-2.8-1 2.8-1z"/></symbol>
   <symbol id="i-code" viewBox="0 0 24 24"><path d="M8.6 17.4 3.2 12l5.4-5.4L7.2 5.2.4 12l6.8 6.8zm6.8 0 5.4-5.4-5.4-5.4 1.4-1.4 6.8 6.8-6.8 6.8z"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.6"/><path d="M12 1.8v2.8M12 19.4v2.8M1.8 12h2.8M19.4 12h2.8M4.8 4.8l2 2M17.2 17.2l2 2M4.8 19.2l2-2M17.2 6.8l2-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
@@ -93,6 +95,7 @@
         <div class="tabs">
           <div class="tlist" role="tablist" id="ltabs" data-ta="aria-label:paneTabs">
           <button class="ptab on" role="tab" id="tab-desc" data-tab="desc" aria-controls="prob" aria-selected="true"><svg class="i"><use href="#i-doc"/></svg><span data-t="tabDesc">Puzzle</span></button>
+          <button class="ptab" role="tab" id="tab-refs" data-tab="refs" aria-controls="refs" aria-selected="false" tabindex="-1"><svg class="i"><use href="#i-book"/></svg><span data-t="tabRefs">References</span></button>
           <button class="ptab" role="tab" id="tab-sols" data-tab="sols" aria-controls="sols" aria-selected="false" tabindex="-1"><svg class="i"><use href="#i-spark"/></svg><span data-t="tabSols">Solutions</span></button>
           <button class="ptab" role="tab" id="tab-subs" data-tab="subs" aria-controls="subs" aria-selected="false" tabindex="-1"><svg class="i"><use href="#i-clock"/></svg><span data-t="tabSubs">Submissions</span><b class="cnt" id="subCount" hidden></b></button>
           </div>
@@ -104,6 +107,7 @@
         </div>
         <div class="pbody" id="pbody">
           <article class="prob" id="prob" role="tabpanel" aria-labelledby="tab-desc" tabindex="0"></article>
+          <div class="prob" id="refs" role="tabpanel" aria-labelledby="tab-refs" tabindex="0" hidden></div>
           <div class="prob" id="sols" role="tabpanel" aria-labelledby="tab-sols" tabindex="0" hidden></div>
           <div class="prob" id="subs" role="tabpanel" aria-labelledby="tab-subs" tabindex="0" hidden></div>
         </div>

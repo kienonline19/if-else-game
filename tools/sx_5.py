@@ -404,7 +404,7 @@ ways('e10',
      ('Digits from the text', 'Chữ số từ chuỗi', 'ok', 'O(1)',
       'Turn the ticket into text: the first three characters are the left half and the last three the right half.',
       'Đổi số vé thành chuỗi: ba ký tự đầu là nửa trái và ba ký tự cuối là nửa phải.', '''
-s = input().strip()
+s = str(int(input()))
 left = int(s[0]) + int(s[1]) + int(s[2])
 right = int(s[3]) + int(s[4]) + int(s[5])
 if left == right:

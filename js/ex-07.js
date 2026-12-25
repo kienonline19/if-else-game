@@ -3,6 +3,10 @@ EX_BODY[7]={429:{x:"Read the matrix in row order.",in:"One square integer matrix
 data = sys.stdin.read().split()
 n = int(data[0])
 nums = list(map(int, data[1:n * n + 1]))
+if not (1 <= n <= 100 and len(nums) == n * n):
+    raise ValueError("the size is wrong")
+if min(nums) < -10**4 or max(nums) > 10**4:
+    raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,t:[["A single cell belongs to one row and one column",`1
 0`,"0"],["Several cells have identical values",`2
@@ -77,18 +81,43 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 2
 3`,`2 4 -3
 1 0 -5
-6 2 3`,"layout"],["Text where a number should be",`3
+6 2 3`,"layout"],["The same numbers, written in unusual ways",`+3
+002 +04 -03
+001 +0 -05
+6 2 3`,`2 4 -3
+1 0 -5
+6 2 3`,"odd"],["Text where a number should be",`3
 2 4 -3
 1 0 -5
 6 2 two`,0,"bad"],["Almost a number",`3
 2 4 -3
 1 1O -5
-6 2 3`,0,"bad"]],big:{tpl:`{n}
-⟦i,{nn},-10000,10000,422,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTg1LjEsMjgzLjAsMTY5MC4wWzoieXAiLF02MDMwMSw2NTYyLDYwN1s6InNwZXRzIiwiLmxsYSBtZWh0IHNkbG9oIHN3b3IgZm8gdHNpbCBlaFQgLnNsbGVjILLCbiBlaHQgZm8gaGNhZSByb2YgcGV0cyBlbm8gZWthdCBnbml0bmlycCBkbmEgZ25pZGFlUiI6InlodyIsIimywm4oTyI6ImVjYXBzIiwiKbLCbihPIjoiZW1pdCIsIm5cKXdvcioodG5pcnAgICAgblw6YSBuaSB3b3Igcm9mblxuXF0pbihlZ25hciBuaSBpIHJvZiBdbiAqICkxICsgaSg6biAqIGlbc211blsgPSBhblwpKV0xICsgbiAqIG46MVthdGFkICx0bmkocGFtKHRzaWwgPSBzbXVublwpXTBbYXRhZCh0bmkgPSBublwpKHRpbHBzLikoZGFlci5uaWR0cy5zeXMgPSBhdGFkblxuXHN5cyB0cm9wbWkiOiJjIiwidHNpbCBhIG5pIHN3b3IgZWh0IGVyb3RTIjoidCJ7WzoidHNpbCJ7"},430:{x:"Read the matrix in row order.",in:"One square decimal matrix A.",out:"Print the rows unchanged.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
+6 2 3`,0,"bad"],["A number just below the limits",`3
+-10001 4 -3
+1 0 -5
+6 2 3`,0,"out"],["A number just above the limits",`3
+2 4 -3
+1 0 -5
+6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+⟦i,10201,0,9,422,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
+2 4 -3
+1 0 -5
+6 2`,0,"miss"],["A number with 31 digits",`3
+2 4 -3
+1 0 -5
+6 2 1000000000000000000000000000000`,0,"over"],["A size with 31 digits",`1000000000000000000000000000000
+2 4 -3
+1 0 -5
+6 2 3`,0,"over"]],big:{tpl:`{n}
+⟦i,{nn},-10000,10000,422,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTU3LjEsOTE0LjAsMTAxLjBbOiJ5cCIsXTgwMzA0LDg1MTAxLDM4NTJbOiJzcGV0cyIsIi5sbGEgbWVodCBzZGxvaCBzd29yIGZvIHRzaWwgZWhUIC5zbGxlYyCywm4gZWh0IGZvIGhjYWUgcm9mIHBldHMgZW5vIGVrYXQgZ25pdG5pcnAgZG5hIGduaWRhZVIiOiJ5aHciLCIpssJuKE8iOiJlY2FwcyIsIimywm4oTyI6ImVtaXQiLCJuXCl3b3IqKHRuaXJwICAgIG5cOmEgbmkgd29yIHJvZm5cblxdKW4oZWduYXIgbmkgaSByb2YgXW4gKiApMSArIGkoOm4gKiBpW3NtdW5bID0gYW5cKSJcZWduYXIgZm8gdHVvIHNpIHJlYm11biBhIlwocm9yckVldWxhViBlc2lhciAgICBuXDo0KiowMSA+IClzbXVuKHhhbSBybyA0KiowMS0gPCApc211bihuaW0gZmluXCkiXGdub3J3IHNpIGV6aXMgZWh0Ilwocm9yckVldWxhViBlc2lhciAgICBuXDopbiAqIG4gPT0gKXNtdW4obmVsIGRuYSAwMDEgPTwgbiA9PCAxKCB0b24gZmluXCkpXTEgKyBuICogbjoxW2F0YWQgLHRuaShwYW0odHNpbCA9IHNtdW5uXCldMFthdGFkKHRuaSA9IG5uXCkodGlscHMuKShkYWVyLm5pZHRzLnN5cyA9IGF0YWRuXG5cc3lzIHRyb3BtaSI6ImMiLCJ0c2lsIGEgbmkgc3dvciBlaHQgZXJvdFMiOiJ0IntbOiJ0c2lsIns="},430:{x:"Read the matrix in row order.",in:"One square decimal matrix A.",out:"Print the rows unchanged.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
 
 data = sys.stdin.read().split()
 n = int(data[0])
 nums = list(map(float, data[1:n * n + 1]))
+if not (1 <= n <= 100 and len(nums) == n * n):
+    raise ValueError("the size is wrong")
+if not all(-10**4 <= v <= 10**4 for v in nums):
+    raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,real:1e-6,t:[["A single cell belongs to one row and one column",`1
 0`,"0"],["Symmetric",`2
@@ -168,20 +197,48 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 2
 3`,`2 4 -3
 1 0 -5
-6 2 3`,"layout"],["Text where a number should be",`3
+6 2 3`,"layout"],["The same numbers, written in unusual ways",`+3
++2. 4. -3.0
+1. +0. -5.0
+6 2 3`,`2 4 -3
+1 0 -5
+6 2 3`,"odd"],["Text where a number should be",`3
 2 4 -3
 1 0 -5
 6 2 hello`,0,"bad"],["Almost a number",`3
 2 4 -3
 1 --1.5 -5
-6 2 3`,0,"bad"]],big:{tpl:`{n}
-⟦d,{nn},-10000,10000,423,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTYyLjQsMjguMCw2MDIuMFs6InlwIixdNjAzMDEsNjU2Miw2MDdbOiJzcGV0cyIsIi5sbGEgbWVodCBzZGxvaCBzd29yIGZvIHRzaWwgZWhUIC5zbGxlYyCywm4gZWh0IGZvIGhjYWUgcm9mIHBldHMgZW5vIGVrYXQgZ25pdG5pcnAgZG5hIGduaWRhZVIiOiJ5aHciLCIpssJuKE8iOiJlY2FwcyIsIimywm4oTyI6ImVtaXQiLCJuXCl3b3IqKHRuaXJwICAgIG5cOmEgbmkgd29yIHJvZm5cblxdKW4oZWduYXIgbmkgaSByb2YgXW4gKiApMSArIGkoOm4gKiBpW3NtdW5bID0gYW5cKSldMSArIG4gKiBuOjFbYXRhZCAsdGFvbGYocGFtKHRzaWwgPSBzbXVublwpXTBbYXRhZCh0bmkgPSBublwpKHRpbHBzLikoZGFlci5uaWR0cy5zeXMgPSBhdGFkblxuXHN5cyB0cm9wbWkiOiJjIiwidHNpbCBhIG5pIHN3b3IgZWh0IGVyb3RTIjoidCJ7WzoidHNpbCJ7"},431:{x:"Print the chosen region in row-major order. M is the main diagonal and A the other diagonal. U and L select cells strictly above or below the named diagonal.",in:"One square integer matrix A. Next line gives one region code.",out:"For `ALL` print the matrix. Otherwise print one list, or `EMPTY`.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴. Allowed codes are `ALL`, M, MU, ML, A, AU, AL.",rd:`import sys
+6 2 3`,0,"bad"],["A number just below the limits",`3
+-10000.01 4 -3
+1 0 -5
+6 2 3`,0,"out"],["A number just above the limits",`3
+2 4 -3
+1 0 -5
+6 2 10000.01`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+⟦i,10201,0,9,423,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
+2 4 -3
+1 0 -5
+6 2`,0,"miss"],["A number too large for a float",`3
+2 4 -3
+1 0 -5
+6 2 1e400`,0,"over"],["nan, which stands for “not a number”",`3
+2 4 -3
+1 0 -5
+6 2 nan`,0,"over"],["A size with 31 digits",`1000000000000000000000000000000
+2 4 -3
+1 0 -5
+6 2 3`,0,"over"]],big:{tpl:`{n}
+⟦d,{nn},-10000,10000,423,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTUwLjUsMzAuMSw0NTIuMFs6InlwIixdODAzMDQsODUxMDEsMzg1Mls6InNwZXRzIiwiLmxsYSBtZWh0IHNkbG9oIHN3b3IgZm8gdHNpbCBlaFQgLnNsbGVjILLCbiBlaHQgZm8gaGNhZSByb2YgcGV0cyBlbm8gZWthdCBnbml0bmlycCBkbmEgZ25pZGFlUiI6InlodyIsIimywm4oTyI6ImVjYXBzIiwiKbLCbihPIjoiZW1pdCIsIm5cKXdvcioodG5pcnAgICAgblw6YSBuaSB3b3Igcm9mblxuXF0pbihlZ25hciBuaSBpIHJvZiBdbiAqICkxICsgaSg6biAqIGlbc211blsgPSBhblwpIlxlZ25hciBmbyB0dW8gc2kgcmVibXVuIGEiXChyb3JyRWV1bGFWIGVzaWFyICAgIG5cOilzbXVuIG5pIHYgcm9mIDQqKjAxID08IHYgPTwgNCoqMDEtKGxsYSB0b24gZmluXCkiXGdub3J3IHNpIGV6aXMgZWh0Ilwocm9yckVldWxhViBlc2lhciAgICBuXDopbiAqIG4gPT0gKXNtdW4obmVsIGRuYSAwMDEgPTwgbiA9PCAxKCB0b24gZmluXCkpXTEgKyBuICogbjoxW2F0YWQgLHRhb2xmKHBhbSh0c2lsID0gc211bm5cKV0wW2F0YWQodG5pID0gbm5cKSh0aWxwcy4pKGRhZXIubmlkdHMuc3lzID0gYXRhZG5cblxzeXMgdHJvcG1pIjoiYyIsInRzaWwgYSBuaSBzd29yIGVodCBlcm90UyI6InQie1s6InRzaWwiew=="},431:{x:"Print the chosen region in row-major order. M is the main diagonal and A the other diagonal. U and L select cells strictly above or below the named diagonal.",in:"One square integer matrix A. Next line gives one region code.",out:"For `ALL` print the matrix. Otherwise print one list, or `EMPTY`.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴. Allowed codes are `ALL`, M, MU, ML, A, AU, AL.",rd:`import sys
 
 data = sys.stdin.read().split()
 n = int(data[0])
 nums = list(map(int, data[1:n * n + 1]))
-a = [nums[i * n:(i + 1) * n] for i in range(n)]
 code = data[n * n + 1]
+if not (1 <= n <= 100 and code in ("ALL", "M", "MU", "ML", "A", "AU", "AL")):
+    raise ValueError("n or the code is wrong")
+if min(nums) < -10**4 or max(nums) > 10**4:
+    raise ValueError("a number is out of range")
+a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,t:[["No cells belong to this region",`1
 0
 MU`,"EMPTY"],["Main diagonal",`2
@@ -284,7 +341,11 @@ ML`,"-4 -7 8","neg"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3 AL","-5 2 
 6
 2
 3
-AL`,"-5 2 3","layout"],["Text where a number should be",`3
+AL`,"-5 2 3","layout"],["The same numbers, written in unusual ways",`+3
+002 +04 -03
+001 +0 -05
+6 2 3
+AL`,"-5 2 3","odd"],["Text where a number should be",`3
 2 4 -3
 1 0 -5
 6 2 ?
@@ -292,15 +353,53 @@ AL`,0,"bad"],["Almost a number",`3
 2 4 -3
 1 5a -5
 6 2 3
-AL`,0,"bad"]],big:{tpl:`{n}
+AL`,0,"bad"],["A number just below the limits",`3
+-10001 4 -3
+1 0 -5
+6 2 3
+AL`,0,"out"],["A number just above the limits",`3
+2 4 -3
+1 0 -5
+6 2 10001
+AL`,0,"out"],["The size is just below its limits",`0
+AL`,0,"out"],["The size is just above its limits",`101
+⟦i,10201,0,9,424,101⟧
+AL`,0,"out"],["There is no such code",`3
+2 4 -3
+1 0 -5
+6 2 3
+LU`,0,"out"],["A code in small letters",`3
+2 4 -3
+1 0 -5
+6 2 3
+mu`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
+2 4 -3
+1 0 -5
+6 2
+AL`,0,"miss"],["The last line is missing",`3
+2 4 -3
+1 0 -5
+6 2 3`,0,"miss"],["A number with 31 digits",`3
+2 4 -3
+1 0 -5
+6 2 1000000000000000000000000000000
+AL`,0,"over"],["A size with 31 digits",`1000000000000000000000000000000
+2 4 -3
+1 0 -5
+6 2 3
+AL`,0,"over"]],big:{tpl:`{n}
 ⟦i,{nn},-10000,10000,424,{n}⟧
-AU`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTMzLjMsOTY3LjAsMjkxLjBbOiJ5cCIsXTE2MjU1LDY4ODMxLDExNTNbOiJzcGV0cyIsIi5zZWlydG5lIDIvKTEgkojiIG4obiB0c29tIHRhIHNkbG9oIHRzaWwgZWhUIC5oY2FlIHJvZiBzbm9pdGFyZXBvIGZvIHJlYm11biBkZXhpZiBhIGh0aXcgLGVjbm8gc2xsZWMgssJuIGVodCBmbyBoY2FlIHN0aXNpdiB0SSI6InlodyIsIimywm4oTyI6ImVjYXBzIiwiKbLCbihPIjoiZW1pdCIsIm5cKSldIlxZVFBNRSJcWyBybyBkbnVvZigqKHRuaXJwICAgIG5cKV1qW11pW2EoZG5lcHBhLmRudW9mICAgICAgICAgICAgICAgIG5cOiJcTCJcID09IF06MVtlZG9jIGRuYSAwID4gcyBybyAiXFUiXCA9PSBdOjFbZWRvYyBkbmEgMCA8IHMgcm8gMSA9PSApZWRvYyhuZWwgZG5hIDAgPT0gcyBmaSAgICAgICAgICAgIG5cKWogLGkoZWRpcyA9IHMgICAgICAgICAgICBuXDopbihlZ25hciBuaSBqIHJvZiAgICAgICAgblw6KW4oZWduYXIgbmkgaSByb2YgICAgblxdWyA9IGRudW9mICAgIG5cOmVzbGVuXCl3b3IqKHRuaXJwICAgICAgICBuXDphIG5pIHdvciByb2YgICAgblw6IlxMTEEiXCA9PSBlZG9jIGZpblxuXG5cKTEgLSBuKCAtIGogKyBpIGVzbGUgIlxNIlwgPT0gXTBbZWRvYyBmaSBqIC0gaSBucnV0ZXIgICAgblw6KWogLGkoZWRpcyBmZWRuXC50aSB3b2xlYiBldml0aXNvcCAsdGkgZXZvYmEgZXZpdGFnZW4gLHRpIG5vIDAgOmxhbm9nYWlkIGEgbW9yZiBzaSBsbGVjIGEgcmFmIHdvSCAjblxuXF0xICsgbiAqIG5bYXRhZCA9IGVkb2NuXF0pbihlZ25hciBuaSBpIHJvZiBdbiAqICkxICsgaSg6biAqIGlbc211blsgPSBhblwpKV0xICsgbiAqIG46MVthdGFkICx0bmkocGFtKHRzaWwgPSBzbXVublwpXTBbYXRhZCh0bmkgPSBublwpKHRpbHBzLikoZGFlci5uaWR0cy5zeXMgPSBhdGFkblxuXHN5cyB0cm9wbWkiOiJjIiwibGFub2dhaWQgZWh0IG1vcmYgc2kgbGxlYyBoY2FlIHJhZiB3b2ggZXJ1c2FlTSI6InQie1s6InRzaWwiew=="},432:{x:"Print the chosen region in row-major order. M is the main diagonal and A the other diagonal. U and L select cells strictly above or below the named diagonal.",in:"One square decimal matrix A. Next line gives one region code.",out:"For `ALL` print the matrix. Otherwise print one list, or `EMPTY`.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴. Allowed codes are `ALL`, M, MU, ML, A, AU, AL.",rd:`import sys
+AU`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTMxLjQsMjI4LjAsNTAyLjBbOiJ5cCIsXTgxMjA4LDgxMTAyLDg2MDVbOiJzcGV0cyIsIi5zZWlydG5lIDIvKTEgkojiIG4obiB0c29tIHRhIHNkbG9oIHRzaWwgZWhUIC5oY2FlIHJvZiBzbm9pdGFyZXBvIGZvIHJlYm11biBkZXhpZiBhIGh0aXcgLGVjbm8gc2xsZWMgssJuIGVodCBmbyBoY2FlIHN0aXNpdiB0SSI6InlodyIsIimywm4oTyI6ImVjYXBzIiwiKbLCbihPIjoiZW1pdCIsIm5cKSldIlxZVFBNRSJcWyBybyBkbnVvZigqKHRuaXJwICAgIG5cKV1qW11pW2EoZG5lcHBhLmRudW9mICAgICAgICAgICAgICAgIG5cOiJcTCJcID09IF06MVtlZG9jIGRuYSAwID4gcyBybyAiXFUiXCA9PSBdOjFbZWRvYyBkbmEgMCA8IHMgcm8gMSA9PSApZWRvYyhuZWwgZG5hIDAgPT0gcyBmaSAgICAgICAgICAgIG5cKWogLGkoZWRpcyA9IHMgICAgICAgICAgICBuXDopbihlZ25hciBuaSBqIHJvZiAgICAgICAgblw6KW4oZWduYXIgbmkgaSByb2YgICAgblxdWyA9IGRudW9mICAgIG5cOmVzbGVuXCl3b3IqKHRuaXJwICAgICAgICBuXDphIG5pIHdvciByb2YgICAgblw6IlxMTEEiXCA9PSBlZG9jIGZpblxuXG5cKTEgLSBuKCAtIGogKyBpIGVzbGUgIlxNIlwgPT0gXTBbZWRvYyBmaSBqIC0gaSBucnV0ZXIgICAgblw6KWogLGkoZWRpcyBmZWRuXC50aSB3b2xlYiBldml0aXNvcCAsdGkgZXZvYmEgZXZpdGFnZW4gLHRpIG5vIDAgOmxhbm9nYWlkIGEgbW9yZiBzaSBsbGVjIGEgcmFmIHdvSCAjblxuXG5cXSluKGVnbmFyIG5pIGkgcm9mIF1uICogKTEgKyBpKDpuICogaVtzbXVuWyA9IGFuXCkiXGVnbmFyIGZvIHR1byBzaSByZWJtdW4gYSJcKHJvcnJFZXVsYVYgZXNpYXIgICAgblw6NCoqMDEgPiApc211bih4YW0gcm8gNCoqMDEtIDwgKXNtdW4obmltIGZpblwpIlxnbm9ydyBzaSBlZG9jIGVodCBybyBuIlwocm9yckVldWxhViBlc2lhciAgICBuXDopKSJcTEEiXCAsIlxVQSJcICwiXEEiXCAsIlxMTSJcICwiXFVNIlwgLCJcTSJcICwiXExMQSJcKCBuaSBlZG9jIGRuYSAwMDEgPTwgbiA9PCAxKCB0b24gZmluXF0xICsgbiAqIG5bYXRhZCA9IGVkb2NuXCkpXTEgKyBuICogbjoxW2F0YWQgLHRuaShwYW0odHNpbCA9IHNtdW5uXCldMFthdGFkKHRuaSA9IG5uXCkodGlscHMuKShkYWVyLm5pZHRzLnN5cyA9IGF0YWRuXG5cc3lzIHRyb3BtaSI6ImMiLCJsYW5vZ2FpZCBlaHQgbW9yZiBzaSBsbGVjIGhjYWUgcmFmIHdvaCBlcnVzYWVNIjoidCJ7WzoidHNpbCJ7"},432:{x:"Print the chosen region in row-major order. M is the main diagonal and A the other diagonal. U and L select cells strictly above or below the named diagonal.",in:"One square decimal matrix A. Next line gives one region code.",out:"For `ALL` print the matrix. Otherwise print one list, or `EMPTY`.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴. Allowed codes are `ALL`, M, MU, ML, A, AU, AL.",rd:`import sys
 
 data = sys.stdin.read().split()
 n = int(data[0])
 nums = list(map(float, data[1:n * n + 1]))
-a = [nums[i * n:(i + 1) * n] for i in range(n)]
 code = data[n * n + 1]
+if not (1 <= n <= 100 and code in ("ALL", "M", "MU", "ML", "A", "AU", "AL")):
+    raise ValueError("n or the code is wrong")
+if not all(-10**4 <= v <= 10**4 for v in nums):
+    raise ValueError("a number is out of range")
+a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,real:1e-6,t:[["A single cell belongs to one row and one column",`1
 0
 A`,"0"],["Above secondary",`2
@@ -407,7 +506,11 @@ ML`,"-4 -7 8","neg"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3 ML","1 6 2
 6
 2
 3
-ML`,"1 6 2","layout"],["Text where a number should be",`3
+ML`,"1 6 2","layout"],["The same numbers, written in unusual ways",`+3
++2. 4. -3.0
+1. +0. -5.0
+6 2 3
+ML`,"1 6 2","odd"],["Text where a number should be",`3
 2 4 -3
 1 0 -5
 6 2 ten
@@ -415,13 +518,55 @@ ML`,0,"bad"],["Almost a number",`3
 2 4 -3
 1 0.5. -5
 6 2 3
-ML`,0,"bad"]],big:{tpl:`{n}
+ML`,0,"bad"],["A number just below the limits",`3
+-10000.01 4 -3
+1 0 -5
+6 2 3
+ML`,0,"out"],["A number just above the limits",`3
+2 4 -3
+1 0 -5
+6 2 10000.01
+ML`,0,"out"],["The size is just below its limits",`0
+ML`,0,"out"],["The size is just above its limits",`101
+⟦i,10201,0,9,425,101⟧
+ML`,0,"out"],["There is no such code",`3
+2 4 -3
+1 0 -5
+6 2 3
+LU`,0,"out"],["A code in small letters",`3
+2 4 -3
+1 0 -5
+6 2 3
+mu`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
+2 4 -3
+1 0 -5
+6 2
+ML`,0,"miss"],["The last line is missing",`3
+2 4 -3
+1 0 -5
+6 2 3`,0,"miss"],["A number too large for a float",`3
+2 4 -3
+1 0 -5
+6 2 1e400
+ML`,0,"over"],["nan, which stands for “not a number”",`3
+2 4 -3
+1 0 -5
+6 2 nan
+ML`,0,"over"],["A size with 31 digits",`1000000000000000000000000000000
+2 4 -3
+1 0 -5
+6 2 3
+ML`,0,"over"]],big:{tpl:`{n}
 ⟦d,{nn},-10000,10000,425,{n}⟧
-AU`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTY3LjQsNDAuMSwxNjIuMFs6InlwIixdMTYyNTUsNjg4MzEsMTE1M1s6InNwZXRzIiwiLnNlaXJ0bmUgMi8pMSCSiOIgbihuIHRzb20gdGEgc2Rsb2ggdHNpbCBlaFQgLmhjYWUgcm9mIHNub2l0YXJlcG8gZm8gcmVibXVuIGRleGlmIGEgaHRpdyAsZWNubyBzbGxlYyCywm4gZWh0IGZvIGhjYWUgc3Rpc2l2IHRJIjoieWh3IiwiKbLCbihPIjoiZWNhcHMiLCIpssJuKE8iOiJlbWl0IiwiblwpKV0iXFlUUE1FIlxbIHJvIGRudW9mKCoodG5pcnAgICAgblwpXWpbXWlbYShkbmVwcGEuZG51b2YgICAgICAgICAgICAgICAgblw6IlxMIlwgPT0gXToxW2Vkb2MgZG5hIDAgPiBzIHJvICJcVSJcID09IF06MVtlZG9jIGRuYSAwIDwgcyBybyAxID09ICllZG9jKG5lbCBkbmEgMCA9PSBzIGZpICAgICAgICAgICAgblwpaiAsaShlZGlzID0gcyAgICAgICAgICAgIG5cOiluKGVnbmFyIG5pIGogcm9mICAgICAgICBuXDopbihlZ25hciBuaSBpIHJvZiAgICBuXF1bID0gZG51b2YgICAgblw6ZXNsZW5cKXdvcioodG5pcnAgICAgICAgIG5cOmEgbmkgd29yIHJvZiAgICBuXDoiXExMQSJcID09IGVkb2MgZmluXG5cblwpMSAtIG4oIC0gaiArIGkgZXNsZSAiXE0iXCA9PSBdMFtlZG9jIGZpIGogLSBpIG5ydXRlciAgICBuXDopaiAsaShlZGlzIGZlZG5cLnRpIHdvbGViIGV2aXRpc29wICx0aSBldm9iYSBldml0YWdlbiAsdGkgbm8gMCA6bGFub2dhaWQgYSBtb3JmIHNpIGxsZWMgYSByYWYgd29IICNuXG5cXTEgKyBuICogblthdGFkID0gZWRvY25cXSluKGVnbmFyIG5pIGkgcm9mIF1uICogKTEgKyBpKDpuICogaVtzbXVuWyA9IGFuXCkpXTEgKyBuICogbjoxW2F0YWQgLHRhb2xmKHBhbSh0c2lsID0gc211bm5cKV0wW2F0YWQodG5pID0gbm5cKSh0aWxwcy4pKGRhZXIubmlkdHMuc3lzID0gYXRhZG5cblxzeXMgdHJvcG1pIjoiYyIsImxhbm9nYWlkIGVodCBtb3JmIHNpIGxsZWMgaGNhZSByYWYgd29oIGVydXNhZU0iOiJ0IntbOiJ0c2lsIns="},433:{x:"Find the largest entry.",in:"One square decimal matrix A.",out:"Print the value.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
+AU`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTYyLjYsMy4xLDkxMy4wWzoieXAiLF04MTIwOCw4MTEwMiw4NjA1Wzoic3BldHMiLCIuc2VpcnRuZSAyLykxIJKI4iBuKG4gdHNvbSB0YSBzZGxvaCB0c2lsIGVoVCAuaGNhZSByb2Ygc25vaXRhcmVwbyBmbyByZWJtdW4gZGV4aWYgYSBodGl3ICxlY25vIHNsbGVjILLCbiBlaHQgZm8gaGNhZSBzdGlzaXYgdEkiOiJ5aHciLCIpssJuKE8iOiJlY2FwcyIsIimywm4oTyI6ImVtaXQiLCJuXCkpXSJcWVRQTUUiXFsgcm8gZG51b2YoKih0bmlycCAgICBuXCldaltdaVthKGRuZXBwYS5kbnVvZiAgICAgICAgICAgICAgICBuXDoiXEwiXCA9PSBdOjFbZWRvYyBkbmEgMCA+IHMgcm8gIlxVIlwgPT0gXToxW2Vkb2MgZG5hIDAgPCBzIHJvIDEgPT0gKWVkb2MobmVsIGRuYSAwID09IHMgZmkgICAgICAgICAgICBuXClqICxpKGVkaXMgPSBzICAgICAgICAgICAgblw6KW4oZWduYXIgbmkgaiByb2YgICAgICAgIG5cOiluKGVnbmFyIG5pIGkgcm9mICAgIG5cXVsgPSBkbnVvZiAgICBuXDplc2xlblwpd29yKih0bmlycCAgICAgICAgblw6YSBuaSB3b3Igcm9mICAgIG5cOiJcTExBIlwgPT0gZWRvYyBmaW5cblxuXCkxIC0gbiggLSBqICsgaSBlc2xlICJcTSJcID09IF0wW2Vkb2MgZmkgaiAtIGkgbnJ1dGVyICAgIG5cOilqICxpKGVkaXMgZmVkblwudGkgd29sZWIgZXZpdGlzb3AgLHRpIGV2b2JhIGV2aXRhZ2VuICx0aSBubyAwIDpsYW5vZ2FpZCBhIG1vcmYgc2kgbGxlYyBhIHJhZiB3b0ggI25cblxuXF0pbihlZ25hciBuaSBpIHJvZiBdbiAqICkxICsgaSg6biAqIGlbc211blsgPSBhblwpIlxlZ25hciBmbyB0dW8gc2kgcmVibXVuIGEiXChyb3JyRWV1bGFWIGVzaWFyICAgIG5cOilzbXVuIG5pIHYgcm9mIDQqKjAxID08IHYgPTwgNCoqMDEtKGxsYSB0b24gZmluXCkiXGdub3J3IHNpIGVkb2MgZWh0IHJvIG4iXChyb3JyRWV1bGFWIGVzaWFyICAgIG5cOikpIlxMQSJcICwiXFVBIlwgLCJcQSJcICwiXExNIlwgLCJcVU0iXCAsIlxNIlwgLCJcTExBIlwoIG5pIGVkb2MgZG5hIDAwMSA9PCBuID08IDEoIHRvbiBmaW5cXTEgKyBuICogblthdGFkID0gZWRvY25cKSldMSArIG4gKiBuOjFbYXRhZCAsdGFvbGYocGFtKHRzaWwgPSBzbXVublwpXTBbYXRhZCh0bmkgPSBublwpKHRpbHBzLikoZGFlci5uaWR0cy5zeXMgPSBhdGFkblxuXHN5cyB0cm9wbWkiOiJjIiwibGFub2dhaWQgZWh0IG1vcmYgc2kgbGxlYyBoY2FlIHJhZiB3b2ggZXJ1c2FlTSI6InQie1s6InRzaWwiew=="},433:{x:"Find the largest entry.",in:"One square decimal matrix A.",out:"Print the value.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
 
 data = sys.stdin.read().split()
 n = int(data[0])
 nums = list(map(float, data[1:n * n + 1]))
+if not (1 <= n <= 100 and len(nums) == n * n):
+    raise ValueError("the size is wrong")
+if not all(-10**4 <= v <= 10**4 for v in nums):
+    raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,real:1e-6,t:[["A single cell belongs to one row and one column",`1
 0`,"0"],["Symmetric",`2
@@ -474,18 +619,44 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 -5
 6
 2
-3`,"6","layout"],["Text where a number should be",`3
+3`,"6","layout"],["The same numbers, written in unusual ways",`+3
++2. 4. -3.0
+1. +0. -5.0
+6 2 3`,"6","odd"],["Text where a number should be",`3
 2 4 -3
 1 0 -5
 6 2 abc`,0,"bad"],["Almost a number",`3
 2 4 -3
 1 1.2.3 -5
-6 2 3`,0,"bad"]],big:{tpl:`{n}
-⟦d,{nn},-10000,10000,426,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTIyLjEsMjAzLjAsNjU3MC4wWzoieXAiLF0zMjMwMywwNzY3LDg2OTFbOiJzcGV0cyIsIi5zcmVibXVuIHdlZiBhIHlsbm8gc3BlZWsgdGkgLHhpcnRhbSBlaHQgc2VkaXNlQiAuaGNhZSByb2Ygc25vaXRhcmVwbyBmbyByZWJtdW4gZGV4aWYgYSBodGl3ICxlY25vIHNsbGVjILLCbiBlaHQgZm8gaGNhZSBzdGlzaXYgdEkiOiJ5aHciLCIpMShPIjoiZWNhcHMiLCIpssJuKE8iOiJlbWl0IiwiblwpdHNlYih0bmlycG5cdiA9IHRzZWIgICAgICAgICAgICBuXDp0c2ViID4gdiBmaSAgICAgICAgblw6d29yIG5pIHYgcm9mICAgIG5cOmEgbmkgd29yIHJvZm5cXTBbXTBbYSA9IHRzZWJuXG5cXSluKGVnbmFyIG5pIGkgcm9mIF1uICogKTEgKyBpKDpuICogaVtzbXVuWyA9IGFuXCkpXTEgKyBuICogbjoxW2F0YWQgLHRhb2xmKHBhbSh0c2lsID0gc211bm5cKV0wW2F0YWQodG5pID0gbm5cKSh0aWxwcy4pKGRhZXIubmlkdHMuc3lzID0gYXRhZG5cblxzeXMgdHJvcG1pIjoiYyIsInJhZiBvcyB0c2VncmFsIGVodCBwZWVLIjoidCJ7WzoidHNpbCJ7"},434:{x:"Does any even entry fall strictly below 2015?",in:"One square integer matrix A.",out:"Print 1 for yes and 0 for no.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
+6 2 3`,0,"bad"],["A number just below the limits",`3
+-10000.01 4 -3
+1 0 -5
+6 2 3`,0,"out"],["A number just above the limits",`3
+2 4 -3
+1 0 -5
+6 2 10000.01`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+⟦i,10201,0,9,426,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
+2 4 -3
+1 0 -5
+6 2`,0,"miss"],["A number too large for a float",`3
+2 4 -3
+1 0 -5
+6 2 1e400`,0,"over"],["nan, which stands for “not a number”",`3
+2 4 -3
+1 0 -5
+6 2 nan`,0,"over"],["A size with 31 digits",`1000000000000000000000000000000
+2 4 -3
+1 0 -5
+6 2 3`,0,"over"]],big:{tpl:`{n}
+⟦d,{nn},-10000,10000,426,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTUwLjIsMTUuMCw2MjEuMFs6InlwIixdNTIzMDUsMjc2MjEsMDIyM1s6InNwZXRzIiwiLnNyZWJtdW4gd2VmIGEgeWxubyBzcGVlayB0aSAseGlydGFtIGVodCBzZWRpc2VCIC5oY2FlIHJvZiBzbm9pdGFyZXBvIGZvIHJlYm11biBkZXhpZiBhIGh0aXcgLGVjbm8gc2xsZWMgssJuIGVodCBmbyBoY2FlIHN0aXNpdiB0SSI6InlodyIsIikxKE8iOiJlY2FwcyIsIimywm4oTyI6ImVtaXQiLCJuXCl0c2ViKHRuaXJwblx2ID0gdHNlYiAgICAgICAgICAgIG5cOnRzZWIgPiB2IGZpICAgICAgICBuXDp3b3IgbmkgdiByb2YgICAgblw6YSBuaSB3b3Igcm9mblxdMFtdMFthID0gdHNlYm5cblxdKW4oZWduYXIgbmkgaSByb2YgXW4gKiApMSArIGkoOm4gKiBpW3NtdW5bID0gYW5cKSJcZWduYXIgZm8gdHVvIHNpIHJlYm11biBhIlwocm9yckVldWxhViBlc2lhciAgICBuXDopc211biBuaSB2IHJvZiA0KiowMSA9PCB2ID08IDQqKjAxLShsbGEgdG9uIGZpblwpIlxnbm9ydyBzaSBlemlzIGVodCJcKHJvcnJFZXVsYVYgZXNpYXIgICAgblw6KW4gKiBuID09IClzbXVuKG5lbCBkbmEgMDAxID08IG4gPTwgMSggdG9uIGZpblwpKV0xICsgbiAqIG46MVthdGFkICx0YW9sZihwYW0odHNpbCA9IHNtdW5uXCldMFthdGFkKHRuaSA9IG5uXCkodGlscHMuKShkYWVyLm5pZHRzLnN5cyA9IGF0YWRuXG5cc3lzIHRyb3BtaSI6ImMiLCJyYWYgb3MgdHNlZ3JhbCBlaHQgcGVlSyI6InQie1s6InRzaWwiew=="},434:{x:"Does any even entry fall strictly below 2015?",in:"One square integer matrix A.",out:"Print 1 for yes and 0 for no.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
 
 data = sys.stdin.read().split()
 n = int(data[0])
 nums = list(map(int, data[1:n * n + 1]))
+if not (1 <= n <= 100 and len(nums) == n * n):
+    raise ValueError("the size is wrong")
+if min(nums) < -10**4 or max(nums) > 10**4:
+    raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,t:[["Above limit",`1
 2016`,"0"],["Below limit",`2
@@ -529,16 +700,33 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 0
 -1
 -2
-9`,"1","layout"],["Text where a number should be",`2
+9`,"1","layout"],["The same numbers, written in unusual ways",`+2
++0 -01
+-02 009`,"1","odd"],["Text where a number should be",`2
 0 -1
 -2 x`,0,"bad"],["Almost a number",`2
 0 3.5
--2 9`,0,"bad"]],big:{tpl:`{n}
-⟦i,{nn},-10000,10000,427,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTcxNi4wLDQ0MS4wLDU2MzAuMFs6InlwIixdMzIxMDEsMzc1MiwzNzZbOiJzcGV0cyIsIi5zcmVibXVuIHdlZiBhIHlsbm8gc3BlZWsgdGkgLHhpcnRhbSBlaHQgc2VkaXNlQiAuaGN0YW0gdHNyaWYgZWh0IHRhIHNwb3RzIGRuYSBlY25vIHRzb20gdGEgc2xsZWMgssJuIGVodCBmbyBoY2FlIHN0aXNpdiB0SSI6InlodyIsIikxKE8iOiJlY2FwcyIsIimywm4oTyI6ImVtaXQiLCJuXCkpKGhjcmFlcyh0bmlycG5cblxuXDAgbnJ1dGVyICAgIG5cZWNubyB0YSBwb3RzICMgICAgIDEgbnJ1dGVyICAgICAgICAgICAgICAgIG5cOjUxMDIgPCB2IGRuYSAwID09IDIgJSB2IGZpICAgICAgICAgICAgblw6d29yIG5pIHYgcm9mICAgICAgICBuXDphIG5pIHdvciByb2YgICAgblw6KShoY3JhZXMgZmVkblxuXG5cXSluKGVnbmFyIG5pIGkgcm9mIF1uICogKTEgKyBpKDpuICogaVtzbXVuWyA9IGFuXCkpXTEgKyBuICogbjoxW2F0YWQgLHRuaShwYW0odHNpbCA9IHNtdW5uXCldMFthdGFkKHRuaSA9IG5uXCkodGlscHMuKShkYWVyLm5pZHRzLnN5cyA9IGF0YWRuXG5cc3lzIHRyb3BtaSI6ImMiLCJoY3RhbSB0c3JpZiBlaHQgdGEgcG90UyI6InQie1s6InRzaWwiew=="},435:{x:"Count all prime entries.",in:"One square integer matrix A.",out:"Print the count.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
+-2 9`,0,"bad"],["A number just below the limits",`2
+-10001 -1
+-2 9`,0,"out"],["A number just above the limits",`2
+0 -1
+-2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+⟦i,10201,0,9,427,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2
+0 -1
+-2`,0,"miss"],["A number with 31 digits",`2
+0 -1
+-2 -1000000000000000000000000000000`,0,"over"],["A size with 31 digits",`1000000000000000000000000000000
+0 -1
+-2 9`,0,"over"]],big:{tpl:`{n}
+⟦i,{nn},-10000,10000,427,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTI0Ny4wLDI4MS4wLDgzNDAuMFs6InlwIixdNTIxMDMsNTc1Nyw1MjkxWzoic3BldHMiLCIuc3JlYm11biB3ZWYgYSB5bG5vIHNwZWVrIHRpICx4aXJ0YW0gZWh0IHNlZGlzZUIgLmhjdGFtIHRzcmlmIGVodCB0YSBzcG90cyBkbmEgZWNubyB0c29tIHRhIHNsbGVjILLCbiBlaHQgZm8gaGNhZSBzdGlzaXYgdEkiOiJ5aHciLCIpMShPIjoiZWNhcHMiLCIpssJuKE8iOiJlbWl0IiwiblwpKShoY3JhZXModG5pcnBuXG5cblwwIG5ydXRlciAgICBuXGVjbm8gdGEgcG90cyAjICAgICAxIG5ydXRlciAgICAgICAgICAgICAgICBuXDo1MTAyIDwgdiBkbmEgMCA9PSAyICUgdiBmaSAgICAgICAgICAgIG5cOndvciBuaSB2IHJvZiAgICAgICAgblw6YSBuaSB3b3Igcm9mICAgIG5cOikoaGNyYWVzIGZlZG5cblxuXF0pbihlZ25hciBuaSBpIHJvZiBdbiAqICkxICsgaSg6biAqIGlbc211blsgPSBhblwpIlxlZ25hciBmbyB0dW8gc2kgcmVibXVuIGEiXChyb3JyRWV1bGFWIGVzaWFyICAgIG5cOjQqKjAxID4gKXNtdW4oeGFtIHJvIDQqKjAxLSA8IClzbXVuKG5pbSBmaW5cKSJcZ25vcncgc2kgZXppcyBlaHQiXChyb3JyRWV1bGFWIGVzaWFyICAgIG5cOiluICogbiA9PSApc211bihuZWwgZG5hIDAwMSA9PCBuID08IDEoIHRvbiBmaW5cKSldMSArIG4gKiBuOjFbYXRhZCAsdG5pKHBhbSh0c2lsID0gc211bm5cKV0wW2F0YWQodG5pID0gbm5cKSh0aWxwcy4pKGRhZXIubmlkdHMuc3lzID0gYXRhZG5cblxzeXMgdHJvcG1pIjoiYyIsImhjdGFtIHRzcmlmIGVodCB0YSBwb3RTIjoidCJ7WzoidHNpbCJ7"},435:{x:"Count all prime entries.",in:"One square integer matrix A.",out:"Print the count.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
 
 data = sys.stdin.read().split()
 n = int(data[0])
 nums = list(map(int, data[1:n * n + 1]))
+if not (1 <= n <= 100 and len(nums) == n * n):
+    raise ValueError("the size is wrong")
+if min(nums) < -10**4 or max(nums) > 10**4:
+    raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,t:[["No prime appears in the input",`1
 1`,"0"],["Repeated prime",`2
@@ -587,18 +775,41 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 -5
 6
 2
-3`,"3","layout"],["Text where a number should be",`3
+3`,"3","layout"],["The same numbers, written in unusual ways",`+3
+002 +04 -03
+001 +0 -05
+6 2 3`,"3","odd"],["Text where a number should be",`3
 2 4 -3
 1 0 -5
 6 2 two`,0,"bad"],["Almost a number",`3
 2 4 -3
 1 1O -5
-6 2 3`,0,"bad"]],big:{tpl:`{n}
-⟦i,{nn},-10000,10000,428,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwxOiJmZXIiLF19XTkwLjIsOTkzLjAsNTUxLjBbOiJ5cCIsXTYyMjE0LDg5NTAxLDI4ODJbOiJzcGV0cyIsIi5zZXVsYXYgMSArIFYgc2Rsb2ggZXZlaXMgZWhUIC5wdS1rb29sIGVubyBzZWthdCB5cnRuZSBuYSBnbml0c2V0ICx0YWh0IHJldGZBIC60geIwMSA9IFYgcm9mIDAwMCw3MSA6ZWNubyBzcmVibXVuIFYgZ29sIGdvbCBWIHR1b2JhIHR1byBzZXNzb3JjIGV2ZWlzIGVoVCAueXJ0bmUgdHNlZ3JhbCBlaHQgc2kgViI6InlodyIsIilWKE8iOiJlY2FwcyIsIimywm4gKyBWIGdvbCBnb2wgVihPIjoiZW1pdCIsIm5cKXRudW9jKHRuaXJwblwxID0rIHRudW9jICAgICAgICAgICAgblw6KXYoZW1pcnBfc2kgZmkgICAgICAgIG5cOndvciBuaSB2IHJvZiAgICBuXDphIG5pIHdvciByb2ZuXDAgPSB0bnVvY25cblxuXF12W2V2ZWlzIGRuYSAxID4gdiBucnV0ZXIgICAgblw6KXYoZW1pcnBfc2kgZmVkblxuXG5cKSlkICwxICsgcG90ICxkICogZChlZ25hcihuZWwgKiBdZXNsYUZbID0gXWQ6OmQgKiBkW2V2ZWlzICAgICAgICBuXDpdZFtldmVpcyBmaSAgICBuXDopMSArICk1LjAgKiogcG90KHRuaSAsMihlZ25hciBuaSBkIHJvZm5cKTEgLSBwb3QoICogXWV1clRbICsgXWVzbGFGICxlc2xhRlsgPSBldmVpc25cKTEgLCkpYSAseGFtKHBhbSh4YW0oeGFtID0gcG90blwueXJ0bmUgdHNlZ3JhbCBlaHQgb3QgcHUgLGVtaXJwIGhjYWUgZm8gc2VscGl0bHVtIGVodCB0dW8gc3NvcmMgOnNlbmVodHNvdGFyRSBmbyBldmVpUyAjblxuXF0pbihlZ25hciBuaSBpIHJvZiBdbiAqICkxICsgaSg6biAqIGlbc211blsgPSBhblwpKV0xICsgbiAqIG46MVthdGFkICx0bmkocGFtKHRzaWwgPSBzbXVublwpXTBbYXRhZCh0bmkgPSBublwpKHRpbHBzLikoZGFlci5uaWR0cy5zeXMgPSBhdGFkblxuXHN5cyB0cm9wbWkiOiJjIiwiZXZlaXMgYSBodGl3IHRzcmlmIHNlbWlycCBsbGEgZG5pRiI6InQieyx9XTcyLjQsMjg4LjAsMTA0LjBbOiJ5cCIsXTU1NzI3MSwwMjI1NCwwNzEyMVs6InNwZXRzIiwiLrSB4jAxID0gViByb2YgMDAxIG90IHB1IDpzbm9pc2l2aWQgVpqI4iB0c29tIHRhIHNla2F0IHlydG5lIGVubyBnbml0c2VUIC55cnRuZSB0c2VncmFsIGVodCBzaSBWIjoieWh3IiwiKTEoTyI6ImVjYXBzIiwiKVaaiOIgt8IgssJuKE8iOiJlbWl0IiwiblwpdG51b2ModG5pcnBuXDEgPSsgdG51b2MgICAgICAgICAgICBuXDopdihlbWlycF9zaSBmaSAgICAgICAgblw6d29yIG5pIHYgcm9mICAgIG5cOmEgbmkgd29yIHJvZm5cMCA9IHRudW9jblxuXG5cZXVyVCBucnV0ZXIgICAgblwxID0rIGQgICAgICAgIG5cZXNsYUYgbnJ1dGVyICAgICAgICAgICAgblw6MCA9PSBkICUgdiBmaSAgICAgICAgblx0aSB3b2xlYiByZW50cmFwIGEgc2FoIHRvb3IgZWh0IGV2b2JhIHJvc2l2aWQgYSAjICAgICAgICA6diA9PCBkICogZCBlbGlodyAgICBuXDIgPSBkICAgIG5cZXNsYUYgbnJ1dGVyICAgICAgICBuXDoyIDwgdiBmaSAgICBuXDopdihlbWlycF9zaSBmZWRuXG5cblxdKW4oZWduYXIgbmkgaSByb2YgXW4gKiApMSArIGkoOm4gKiBpW3NtdW5bID0gYW5cKSldMSArIG4gKiBuOjFbYXRhZCAsdG5pKHBhbSh0c2lsID0gc211bm5cKV0wW2F0YWQodG5pID0gbm5cKSh0aWxwcy4pKGRhZXIubmlkdHMuc3lzID0gYXRhZG5cblxzeXMgdHJvcG1pIjoiYyIsIm5vaXNpdmlkIGxhaXJ0IHliIHlydG5lIGhjYWUgdHNlVCI6InQie1s6InRzaWwiew=="},436:{x:"Add all negative entries.",in:"One square decimal matrix A.",out:"Print the value.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
+6 2 3`,0,"bad"],["A number just below the limits",`3
+-10001 4 -3
+1 0 -5
+6 2 3`,0,"out"],["A number just above the limits",`3
+2 4 -3
+1 0 -5
+6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+⟦i,10201,0,9,428,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
+2 4 -3
+1 0 -5
+6 2`,0,"miss"],["A number with 31 digits",`3
+2 4 -3
+1 0 -5
+6 2 1000000000000000000000000000000`,0,"over"],["A size with 31 digits",`1000000000000000000000000000000
+2 4 -3
+1 0 -5
+6 2 3`,0,"over"]],big:{tpl:`{n}
+⟦i,{nn},-10000,10000,428,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwxOiJmZXIiLF19XTcuMSw1MzQuMCw3NjEuMFs6InlwIixdODIyMTcsMDAxODEsOTU3NFs6InNwZXRzIiwiLnNldWxhdiAxICsgViBzZGxvaCBldmVpcyBlaFQgLnB1LWtvb2wgZW5vIHNla2F0IHlydG5lIG5hIGduaXRzZXQgLHRhaHQgcmV0ZkEgLrSB4jAxID0gViByb2YgMDAwLDcxIDplY25vIHNyZWJtdW4gViBnb2wgZ29sIFYgdHVvYmEgdHVvIHNlc3NvcmMgZXZlaXMgZWhUIC55cnRuZSB0c2VncmFsIGVodCBzaSBWIjoieWh3IiwiKVYoTyI6ImVjYXBzIiwiKbLCbiArIFYgZ29sIGdvbCBWKE8iOiJlbWl0IiwiblwpdG51b2ModG5pcnBuXDEgPSsgdG51b2MgICAgICAgICAgICBuXDopdihlbWlycF9zaSBmaSAgICAgICAgblw6d29yIG5pIHYgcm9mICAgIG5cOmEgbmkgd29yIHJvZm5cMCA9IHRudW9jblxuXG5cXXZbZXZlaXMgZG5hIDEgPiB2IG5ydXRlciAgICBuXDopdihlbWlycF9zaSBmZWRuXG5cblwpKWQgLDEgKyBwb3QgLGQgKiBkKGVnbmFyKG5lbCAqIF1lc2xhRlsgPSBdZDo6ZCAqIGRbZXZlaXMgICAgICAgIG5cOl1kW2V2ZWlzIGZpICAgIG5cOikxICsgKTUuMCAqKiBwb3QodG5pICwyKGVnbmFyIG5pIGQgcm9mblwpMSAtIHBvdCggKiBdZXVyVFsgKyBdZXNsYUYgLGVzbGFGWyA9IGV2ZWlzblwpMSAsKSlhICx4YW0ocGFtKHhhbSh4YW0gPSBwb3RuXC55cnRuZSB0c2VncmFsIGVodCBvdCBwdSAsZW1pcnAgaGNhZSBmbyBzZWxwaXRsdW0gZWh0IHR1byBzc29yYyA6c2VuZWh0c290YXJFIGZvIGV2ZWlTICNuXG5cXSluKGVnbmFyIG5pIGkgcm9mIF1uICogKTEgKyBpKDpuICogaVtzbXVuWyA9IGFuXCkiXGVnbmFyIGZvIHR1byBzaSByZWJtdW4gYSJcKHJvcnJFZXVsYVYgZXNpYXIgICAgblw6NCoqMDEgPiApc211bih4YW0gcm8gNCoqMDEtIDwgKXNtdW4obmltIGZpblwpIlxnbm9ydyBzaSBlemlzIGVodCJcKHJvcnJFZXVsYVYgZXNpYXIgICAgblw6KW4gKiBuID09IClzbXVuKG5lbCBkbmEgMDAxID08IG4gPTwgMSggdG9uIGZpblwpKV0xICsgbiAqIG46MVthdGFkICx0bmkocGFtKHRzaWwgPSBzbXVublwpXTBbYXRhZCh0bmkgPSBublwpKHRpbHBzLikoZGFlci5uaWR0cy5zeXMgPSBhdGFkblxuXHN5cyB0cm9wbWkiOiJjIiwiZXZlaXMgYSBodGl3IHRzcmlmIHNlbWlycCBsbGEgZG5pRiI6InQieyx9XTUwLjQsNDkuMCw3Mi4wWzoieXAiLF03NTcyOTEsMjIyMDUsMjI0MzFbOiJzcGV0cyIsIi60geIwMSA9IFYgcm9mIDAwMSBvdCBwdSA6c25vaXNpdmlkIFaaiOIgdHNvbSB0YSBzZWthdCB5cnRuZSBlbm8gZ25pdHNlVCAueXJ0bmUgdHNlZ3JhbCBlaHQgc2kgViI6InlodyIsIikxKE8iOiJlY2FwcyIsIilWmojiILfCILLCbihPIjoiZW1pdCIsIm5cKXRudW9jKHRuaXJwblwxID0rIHRudW9jICAgICAgICAgICAgblw6KXYoZW1pcnBfc2kgZmkgICAgICAgIG5cOndvciBuaSB2IHJvZiAgICBuXDphIG5pIHdvciByb2ZuXDAgPSB0bnVvY25cblxuXGV1clQgbnJ1dGVyICAgIG5cMSA9KyBkICAgICAgICBuXGVzbGFGIG5ydXRlciAgICAgICAgICAgIG5cOjAgPT0gZCAlIHYgZmkgICAgICAgIG5cdGkgd29sZWIgcmVudHJhcCBhIHNhaCB0b29yIGVodCBldm9iYSByb3NpdmlkIGEgIyAgICAgICAgOnYgPTwgZCAqIGQgZWxpaHcgICAgblwyID0gZCAgICBuXGVzbGFGIG5ydXRlciAgICAgICAgblw6MiA8IHYgZmkgICAgblw6KXYoZW1pcnBfc2kgZmVkblxuXG5cXSluKGVnbmFyIG5pIGkgcm9mIF1uICogKTEgKyBpKDpuICogaVtzbXVuWyA9IGFuXCkiXGVnbmFyIGZvIHR1byBzaSByZWJtdW4gYSJcKHJvcnJFZXVsYVYgZXNpYXIgICAgblw6NCoqMDEgPiApc211bih4YW0gcm8gNCoqMDEtIDwgKXNtdW4obmltIGZpblwpIlxnbm9ydyBzaSBlemlzIGVodCJcKHJvcnJFZXVsYVYgZXNpYXIgICAgblw6KW4gKiBuID09IClzbXVuKG5lbCBkbmEgMDAxID08IG4gPTwgMSggdG9uIGZpblwpKV0xICsgbiAqIG46MVthdGFkICx0bmkocGFtKHRzaWwgPSBzbXVublwpXTBbYXRhZCh0bmkgPSBublwpKHRpbHBzLikoZGFlci5uaWR0cy5zeXMgPSBhdGFkblxuXHN5cyB0cm9wbWkiOiJjIiwibm9pc2l2aWQgbGFpcnQgeWIgeXJ0bmUgaGNhZSB0c2VUIjoidCJ7WzoidHNpbCJ7"},436:{x:"Add all negative entries.",in:"One square decimal matrix A.",out:"Print the value.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
 
 data = sys.stdin.read().split()
 n = int(data[0])
 nums = list(map(float, data[1:n * n + 1]))
+if not (1 <= n <= 100 and len(nums) == n * n):
+    raise ValueError("the size is wrong")
+if not all(-10**4 <= v <= 10**4 for v in nums):
+    raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,real:1e-6,t:[["A single cell belongs to one row and one column",`1
 0`,"0"],["Symmetric",`2
@@ -651,18 +862,44 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 -5
 6
 2
-3`,"-8","layout"],["Text where a number should be",`3
+3`,"-8","layout"],["The same numbers, written in unusual ways",`+3
++2. 4. -3.0
+1. +0. -5.0
+6 2 3`,"-8","odd"],["Text where a number should be",`3
 2 4 -3
 1 0 -5
 6 2 hello`,0,"bad"],["Almost a number",`3
 2 4 -3
 1 --1.5 -5
-6 2 3`,0,"bad"]],big:{tpl:`{n}
-⟦d,{nn},-10000,10000,429,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTQ2LjEsMzUzLjAsMzk4MC4wWzoieXAiLF02NTM1Myw0Mjk4LDQ1MjJbOiJzcGV0cyIsIi5zcmVibXVuIHdlZiBhIHlsbm8gc3BlZWsgdGkgLHhpcnRhbSBlaHQgc2VkaXNlQiAuaGNhZSByb2Ygc25vaXRhcmVwbyBmbyByZWJtdW4gZGV4aWYgYSBodGl3ICxlY25vIHNsbGVjILLCbiBlaHQgZm8gaGNhZSBzdGlzaXYgdEkiOiJ5aHciLCIpMShPIjoiZWNhcHMiLCIpssJuKE8iOiJlbWl0IiwiblwpbGF0b3QodG5pcnBuXHYgPSsgbGF0b3QgICAgICAgICAgICBuXDowIDwgdiBmaSAgICAgICAgblw6d29yIG5pIHYgcm9mICAgIG5cOmEgbmkgd29yIHJvZm5cMCA9IGxhdG90blxuXF0pbihlZ25hciBuaSBpIHJvZiBdbiAqICkxICsgaSg6biAqIGlbc211blsgPSBhblwpKV0xICsgbiAqIG46MVthdGFkICx0YW9sZihwYW0odHNpbCA9IHNtdW5uXCldMFthdGFkKHRuaSA9IG5uXCkodGlscHMuKShkYWVyLm5pZHRzLnN5cyA9IGF0YWRuXG5cc3lzIHRyb3BtaSI6ImMiLCJ3b3IgeWIgd29yIHNsbGVjIGVodCBoZ3Vvcmh0IG9HIjoidCJ7WzoidHNpbCJ7"},437:{x:"Sort all entries in ascending row-major order.",in:"One square decimal matrix A.",out:"Print the resulting matrix.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
+6 2 3`,0,"bad"],["A number just below the limits",`3
+-10000.01 4 -3
+1 0 -5
+6 2 3`,0,"out"],["A number just above the limits",`3
+2 4 -3
+1 0 -5
+6 2 10000.01`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+⟦i,10201,0,9,429,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
+2 4 -3
+1 0 -5
+6 2`,0,"miss"],["A number too large for a float",`3
+2 4 -3
+1 0 -5
+6 2 1e400`,0,"over"],["nan, which stands for “not a number”",`3
+2 4 -3
+1 0 -5
+6 2 nan`,0,"over"],["A size with 31 digits",`1000000000000000000000000000000
+2 4 -3
+1 0 -5
+6 2 3`,0,"over"]],big:{tpl:`{n}
+⟦d,{nn},-10000,10000,429,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTE2LjIsMjk1LjAsMzQxLjBbOiJ5cCIsXTg1MzU1LDYyOTMxLDYwNTNbOiJzcGV0cyIsIi5zcmVibXVuIHdlZiBhIHlsbm8gc3BlZWsgdGkgLHhpcnRhbSBlaHQgc2VkaXNlQiAuaGNhZSByb2Ygc25vaXRhcmVwbyBmbyByZWJtdW4gZGV4aWYgYSBodGl3ICxlY25vIHNsbGVjILLCbiBlaHQgZm8gaGNhZSBzdGlzaXYgdEkiOiJ5aHciLCIpMShPIjoiZWNhcHMiLCIpssJuKE8iOiJlbWl0IiwiblwpbGF0b3QodG5pcnBuXHYgPSsgbGF0b3QgICAgICAgICAgICBuXDowIDwgdiBmaSAgICAgICAgblw6d29yIG5pIHYgcm9mICAgIG5cOmEgbmkgd29yIHJvZm5cMCA9IGxhdG90blxuXF0pbihlZ25hciBuaSBpIHJvZiBdbiAqICkxICsgaSg6biAqIGlbc211blsgPSBhblwpIlxlZ25hciBmbyB0dW8gc2kgcmVibXVuIGEiXChyb3JyRWV1bGFWIGVzaWFyICAgIG5cOilzbXVuIG5pIHYgcm9mIDQqKjAxID08IHYgPTwgNCoqMDEtKGxsYSB0b24gZmluXCkiXGdub3J3IHNpIGV6aXMgZWh0Ilwocm9yckVldWxhViBlc2lhciAgICBuXDopbiAqIG4gPT0gKXNtdW4obmVsIGRuYSAwMDEgPTwgbiA9PCAxKCB0b24gZmluXCkpXTEgKyBuICogbjoxW2F0YWQgLHRhb2xmKHBhbSh0c2lsID0gc211bm5cKV0wW2F0YWQodG5pID0gbm5cKSh0aWxwcy4pKGRhZXIubmlkdHMuc3lzID0gYXRhZG5cblxzeXMgdHJvcG1pIjoiYyIsIndvciB5YiB3b3Igc2xsZWMgZWh0IGhndW9yaHQgb0ciOiJ0IntbOiJ0c2lsIns="},437:{x:"Sort all entries in ascending row-major order.",in:"One square decimal matrix A.",out:"Print the resulting matrix.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
 
 data = sys.stdin.read().split()
 n = int(data[0])
 nums = list(map(float, data[1:n * n + 1]))
+if not (1 <= n <= 100 and len(nums) == n * n):
+    raise ValueError("the size is wrong")
+if not all(-10**4 <= v <= 10**4 for v in nums):
+    raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,real:1e-6,t:[["A single cell belongs to one row and one column",`1
 0`,"0"],["Symmetric",`2
@@ -742,18 +979,46 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 2
 3`,`-5 -3 0
 1 2 2
-3 4 6`,"layout"],["Text where a number should be",`3
+3 4 6`,"layout"],["The same numbers, written in unusual ways",`+3
++2. 4. -3.0
+1. +0. -5.0
+6 2 3`,`-5 -3 0
+1 2 2
+3 4 6`,"odd"],["Text where a number should be",`3
 2 4 -3
 1 0 -5
 6 2 ?`,0,"bad"],["Almost a number",`3
 2 4 -3
 1 3.5a -5
-6 2 3`,0,"bad"]],big:{tpl:`{n}
-⟦d,{nn},-10000,10000,430,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTc2LjUsMzEuMSw4NDIuMFs6InlwIixdNzA0MDMsNzA3NywyODkxWzoic3BldHMiLCIuc3JlYm11biBOIHNkbG9oIHRzaWwgZWhUIC4wMDAsMDEgPSBOIHJvZiAwMDAsMDMxICxzbm9zaXJhcG1vYyBOIIKC4mdvbCBOIHR1b2JhIHNla2F0IG1laHQgZ25pdHJvUyAuc2xsZWMgZm8gcmVibXVuIGVodCBzaSCywm4gPSBOIjoieWh3IiwiKU4oTyI6ImVjYXBzIiwiKU4gZ29sIE4oTyI6ImVtaXQiLCJuXCldbiAqICkxICsgaSg6biAqIGlbc2xsZWMqKHRuaXJwICAgIG5cOiluKGVnbmFyIG5pIGkgcm9mblwpd29yIG5pIHYgcm9mIGEgbmkgd29yIHJvZiB2KGRldHJvcyA9IHNsbGVjblxuXF0pbihlZ25hciBuaSBpIHJvZiBdbiAqICkxICsgaSg6biAqIGlbc211blsgPSBhblwpKV0xICsgbiAqIG46MVthdGFkICx0YW9sZihwYW0odHNpbCA9IHNtdW5uXCldMFthdGFkKHRuaSA9IG5uXCkodGlscHMuKShkYWVyLm5pZHRzLnN5cyA9IGF0YWRuXG5cc3lzIHRyb3BtaSI6ImMiLCJzd29yIG90bmkgdGkgdHVjIG5laHQgLHRzaWwgZ25vbCBlbm8gdHJvUyI6InQie1s6InRzaWwiew=="},438:{x:"Sum the entries strictly above the main diagonal.",in:"One square integer matrix A.",out:"Print the value.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
+6 2 3`,0,"bad"],["A number just below the limits",`3
+-10000.01 4 -3
+1 0 -5
+6 2 3`,0,"out"],["A number just above the limits",`3
+2 4 -3
+1 0 -5
+6 2 10000.01`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+⟦i,10201,0,9,430,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
+2 4 -3
+1 0 -5
+6 2`,0,"miss"],["A number too large for a float",`3
+2 4 -3
+1 0 -5
+6 2 1e400`,0,"over"],["nan, which stands for “not a number”",`3
+2 4 -3
+1 0 -5
+6 2 nan`,0,"over"],["A size with 31 digits",`1000000000000000000000000000000
+2 4 -3
+1 0 -5
+6 2 3`,0,"over"]],big:{tpl:`{n}
+⟦d,{nn},-10000,10000,430,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTc4LjYsMjMuMSw1OTIuMFs6InlwIixdOTA0MDYsOTAyNTEsOTU4M1s6InNwZXRzIiwiLnNyZWJtdW4gTiBzZGxvaCB0c2lsIGVoVCAuMDAwLDAxID0gTiByb2YgMDAwLDAzMSAsc25vc2lyYXBtb2MgTiCCguJnb2wgTiB0dW9iYSBzZWthdCBtZWh0IGduaXRyb1MgLnNsbGVjIGZvIHJlYm11biBlaHQgc2kgssJuID0gTiI6InlodyIsIilOKE8iOiJlY2FwcyIsIilOIGdvbCBOKE8iOiJlbWl0IiwiblwpXW4gKiApMSArIGkoOm4gKiBpW3NsbGVjKih0bmlycCAgICBuXDopbihlZ25hciBuaSBpIHJvZm5cKXdvciBuaSB2IHJvZiBhIG5pIHdvciByb2YgdihkZXRyb3MgPSBzbGxlY25cblxdKW4oZWduYXIgbmkgaSByb2YgXW4gKiApMSArIGkoOm4gKiBpW3NtdW5bID0gYW5cKSJcZWduYXIgZm8gdHVvIHNpIHJlYm11biBhIlwocm9yckVldWxhViBlc2lhciAgICBuXDopc211biBuaSB2IHJvZiA0KiowMSA9PCB2ID08IDQqKjAxLShsbGEgdG9uIGZpblwpIlxnbm9ydyBzaSBlemlzIGVodCJcKHJvcnJFZXVsYVYgZXNpYXIgICAgblw6KW4gKiBuID09IClzbXVuKG5lbCBkbmEgMDAxID08IG4gPTwgMSggdG9uIGZpblwpKV0xICsgbiAqIG46MVthdGFkICx0YW9sZihwYW0odHNpbCA9IHNtdW5uXCldMFthdGFkKHRuaSA9IG5uXCkodGlscHMuKShkYWVyLm5pZHRzLnN5cyA9IGF0YWRuXG5cc3lzIHRyb3BtaSI6ImMiLCJzd29yIG90bmkgdGkgdHVjIG5laHQgLHRzaWwgZ25vbCBlbm8gdHJvUyI6InQie1s6InRzaWwiew=="},438:{x:"Sum the entries strictly above the main diagonal.",in:"One square integer matrix A.",out:"Print the value.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
 
 data = sys.stdin.read().split()
 n = int(data[0])
 nums = list(map(int, data[1:n * n + 1]))
+if not (1 <= n <= 100 and len(nums) == n * n):
+    raise ValueError("the size is wrong")
+if min(nums) < -10**4 or max(nums) > 10**4:
+    raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,t:[["There are no off-diagonal positions",`1
 0`,"0"],["Several cells have identical values",`2
@@ -803,18 +1068,41 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 -5
 6
 2
-3`,"-4","layout"],["Text where a number should be",`3
+3`,"-4","layout"],["The same numbers, written in unusual ways",`+3
+002 +04 -03
+001 +0 -05
+6 2 3`,"-4","odd"],["Text where a number should be",`3
 2 4 -3
 1 0 -5
 6 2 five`,0,"bad"],["Almost a number",`3
 2 4 -3
 1 2.0 -5
-6 2 3`,0,"bad"]],big:{tpl:`{n}
-⟦i,{nn},-10000,10000,431,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTk5OC4wLDEyLjAsNDQ1MC4wWzoieXAiLF04MDIwMiw4MDE1LDgwMzFbOiJzcGV0cyIsIi5zcmVibXVuIHdlZiBhIHlsbm8gc3BlZWsgdGkgLHhpcnRhbSBlaHQgc2VkaXNlQiAuMDAxID0gbiByb2YgMDU5LDQgLGxhbm9nYWlkIGVodCBmbyBlZGlzIHRhaHQgbm8gc2xsZWMgMi8pMSCSiOIgbihuIGVodCB5bG5vIHN0aXNpdiB0SSI6InlodyIsIikxKE8iOiJlY2FwcyIsIimywm4oTyI6ImVtaXQiLCJuXClsYXRvdCh0bmlycG5cXWpbXWlbYSA9KyBsYXRvdCAgICAgICAgblw6KW4gLDEgKyBpKGVnbmFyIG5pIGogcm9mICAgIG5cOiluKGVnbmFyIG5pIGkgcm9mblwwID0gbGF0b3RuXG5cXSluKGVnbmFyIG5pIGkgcm9mIF1uICogKTEgKyBpKDpuICogaVtzbXVuWyA9IGFuXCkpXTEgKyBuICogbjoxW2F0YWQgLHRuaShwYW0odHNpbCA9IHNtdW5uXCldMFthdGFkKHRuaSA9IG5uXCkodGlscHMuKShkYWVyLm5pZHRzLnN5cyA9IGF0YWRuXG5cc3lzIHRyb3BtaSI6ImMiLCJsYW5vZ2FpZCBlaHQgcmV0ZmEgd29yIGhjYWUgdHJhdFMiOiJ0IntbOiJ0c2lsIns="},439:{x:"Sum the entries strictly below the main diagonal.",in:"One square integer matrix A.",out:"Print the value.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
+6 2 3`,0,"bad"],["A number just below the limits",`3
+-10001 4 -3
+1 0 -5
+6 2 3`,0,"out"],["A number just above the limits",`3
+2 4 -3
+1 0 -5
+6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+⟦i,10201,0,9,431,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
+2 4 -3
+1 0 -5
+6 2`,0,"miss"],["A number with 31 digits",`3
+2 4 -3
+1 0 -5
+6 2 -1000000000000000000000000000000`,0,"over"],["A size with 31 digits",`1000000000000000000000000000000
+2 4 -3
+1 0 -5
+6 2 3`,0,"over"]],big:{tpl:`{n}
+⟦i,{nn},-10000,10000,431,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTcxLjEsMjUyLjAsNjQ2MC4wWzoieXAiLF0wMTIwNCwwMTEwMSwwNjUyWzoic3BldHMiLCIuc3JlYm11biB3ZWYgYSB5bG5vIHNwZWVrIHRpICx4aXJ0YW0gZWh0IHNlZGlzZUIgLjAwMSA9IG4gcm9mIDA1OSw0ICxsYW5vZ2FpZCBlaHQgZm8gZWRpcyB0YWh0IG5vIHNsbGVjIDIvKTEgkojiIG4obiBlaHQgeWxubyBzdGlzaXYgdEkiOiJ5aHciLCIpMShPIjoiZWNhcHMiLCIpssJuKE8iOiJlbWl0IiwiblwpbGF0b3QodG5pcnBuXF1qW11pW2EgPSsgbGF0b3QgICAgICAgIG5cOiluICwxICsgaShlZ25hciBuaSBqIHJvZiAgICBuXDopbihlZ25hciBuaSBpIHJvZm5cMCA9IGxhdG90blxuXF0pbihlZ25hciBuaSBpIHJvZiBdbiAqICkxICsgaSg6biAqIGlbc211blsgPSBhblwpIlxlZ25hciBmbyB0dW8gc2kgcmVibXVuIGEiXChyb3JyRWV1bGFWIGVzaWFyICAgIG5cOjQqKjAxID4gKXNtdW4oeGFtIHJvIDQqKjAxLSA8IClzbXVuKG5pbSBmaW5cKSJcZ25vcncgc2kgZXppcyBlaHQiXChyb3JyRWV1bGFWIGVzaWFyICAgIG5cOiluICogbiA9PSApc211bihuZWwgZG5hIDAwMSA9PCBuID08IDEoIHRvbiBmaW5cKSldMSArIG4gKiBuOjFbYXRhZCAsdG5pKHBhbSh0c2lsID0gc211bm5cKV0wW2F0YWQodG5pID0gbm5cKSh0aWxwcy4pKGRhZXIubmlkdHMuc3lzID0gYXRhZG5cblxzeXMgdHJvcG1pIjoiYyIsImxhbm9nYWlkIGVodCByZXRmYSB3b3IgaGNhZSB0cmF0UyI6InQie1s6InRzaWwiew=="},439:{x:"Sum the entries strictly below the main diagonal.",in:"One square integer matrix A.",out:"Print the value.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
 
 data = sys.stdin.read().split()
 n = int(data[0])
 nums = list(map(int, data[1:n * n + 1]))
+if not (1 <= n <= 100 and len(nums) == n * n):
+    raise ValueError("the size is wrong")
+if min(nums) < -10**4 or max(nums) > 10**4:
+    raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,t:[["There are no off-diagonal positions",`1
 0`,"0"],["Several cells have identical values",`2
@@ -864,18 +1152,41 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 -5
 6
 2
-3`,"9","layout"],["Text where a number should be",`3
+3`,"9","layout"],["The same numbers, written in unusual ways",`+3
+002 +04 -03
+001 +0 -05
+6 2 3`,"9","odd"],["Text where a number should be",`3
 2 4 -3
 1 0 -5
 6 2 abc`,0,"bad"],["Almost a number",`3
 2 4 -3
 1 12x -5
-6 2 3`,0,"bad"]],big:{tpl:`{n}
-⟦i,{nn},-10000,10000,432,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTM2OC4wLDExMi4wLDE1NTAuMFs6InlwIixdODAyMDIsODAxNSw4MDMxWzoic3BldHMiLCIuc3JlYm11biB3ZWYgYSB5bG5vIHNwZWVrIHRpICx4aXJ0YW0gZWh0IHNlZGlzZUIgLjAwMSA9IG4gcm9mIDA1OSw0ICxsYW5vZ2FpZCBlaHQgZm8gZWRpcyB0YWh0IG5vIHNsbGVjIDIvKTEgkojiIG4obiBlaHQgeWxubyBzdGlzaXYgdEkiOiJ5aHciLCIpMShPIjoiZWNhcHMiLCIpssJuKE8iOiJlbWl0IiwiblwpbGF0b3QodG5pcnBuXF1qW11pW2EgPSsgbGF0b3QgICAgICAgIG5cOilpKGVnbmFyIG5pIGogcm9mICAgIG5cOiluKGVnbmFyIG5pIGkgcm9mblwwID0gbGF0b3RuXG5cXSluKGVnbmFyIG5pIGkgcm9mIF1uICogKTEgKyBpKDpuICogaVtzbXVuWyA9IGFuXCkpXTEgKyBuICogbjoxW2F0YWQgLHRuaShwYW0odHNpbCA9IHNtdW5uXCldMFthdGFkKHRuaSA9IG5uXCkodGlscHMuKShkYWVyLm5pZHRzLnN5cyA9IGF0YWRuXG5cc3lzIHRyb3BtaSI6ImMiLCJsYW5vZ2FpZCBlaHQgZXJvZmViIHdvciBoY2FlIHBvdFMiOiJ0IntbOiJ0c2lsIns="},440:{x:"Sum the entries on the main diagonal.",in:"One square integer matrix A.",out:"Print the value.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
+6 2 3`,0,"bad"],["A number just below the limits",`3
+-10001 4 -3
+1 0 -5
+6 2 3`,0,"out"],["A number just above the limits",`3
+2 4 -3
+1 0 -5
+6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+⟦i,10201,0,9,432,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
+2 4 -3
+1 0 -5
+6 2`,0,"miss"],["A number with 31 digits",`3
+2 4 -3
+1 0 -5
+6 2 1000000000000000000000000000000`,0,"over"],["A size with 31 digits",`1000000000000000000000000000000
+2 4 -3
+1 0 -5
+6 2 3`,0,"over"]],big:{tpl:`{n}
+⟦i,{nn},-10000,10000,432,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTIwLjEsNzQyLjAsMzM2MC4wWzoieXAiLF0wMTIwNCwwMTEwMSwwNjUyWzoic3BldHMiLCIuc3JlYm11biB3ZWYgYSB5bG5vIHNwZWVrIHRpICx4aXJ0YW0gZWh0IHNlZGlzZUIgLjAwMSA9IG4gcm9mIDA1OSw0ICxsYW5vZ2FpZCBlaHQgZm8gZWRpcyB0YWh0IG5vIHNsbGVjIDIvKTEgkojiIG4obiBlaHQgeWxubyBzdGlzaXYgdEkiOiJ5aHciLCIpMShPIjoiZWNhcHMiLCIpssJuKE8iOiJlbWl0IiwiblwpbGF0b3QodG5pcnBuXF1qW11pW2EgPSsgbGF0b3QgICAgICAgIG5cOilpKGVnbmFyIG5pIGogcm9mICAgIG5cOiluKGVnbmFyIG5pIGkgcm9mblwwID0gbGF0b3RuXG5cXSluKGVnbmFyIG5pIGkgcm9mIF1uICogKTEgKyBpKDpuICogaVtzbXVuWyA9IGFuXCkiXGVnbmFyIGZvIHR1byBzaSByZWJtdW4gYSJcKHJvcnJFZXVsYVYgZXNpYXIgICAgblw6NCoqMDEgPiApc211bih4YW0gcm8gNCoqMDEtIDwgKXNtdW4obmltIGZpblwpIlxnbm9ydyBzaSBlemlzIGVodCJcKHJvcnJFZXVsYVYgZXNpYXIgICAgblw6KW4gKiBuID09IClzbXVuKG5lbCBkbmEgMDAxID08IG4gPTwgMSggdG9uIGZpblwpKV0xICsgbiAqIG46MVthdGFkICx0bmkocGFtKHRzaWwgPSBzbXVublwpXTBbYXRhZCh0bmkgPSBublwpKHRpbHBzLikoZGFlci5uaWR0cy5zeXMgPSBhdGFkblxuXHN5cyB0cm9wbWkiOiJjIiwibGFub2dhaWQgZWh0IGVyb2ZlYiB3b3IgaGNhZSBwb3RTIjoidCJ7WzoidHNpbCJ7"},440:{x:"Sum the entries on the main diagonal.",in:"One square integer matrix A.",out:"Print the value.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
 
 data = sys.stdin.read().split()
 n = int(data[0])
 nums = list(map(int, data[1:n * n + 1]))
+if not (1 <= n <= 100 and len(nums) == n * n):
+    raise ValueError("the size is wrong")
+if min(nums) < -10**4 or max(nums) > 10**4:
+    raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,t:[["A single cell belongs to one row and one column",`1
 0`,"0"],["Several cells have identical values",`2
@@ -925,18 +1236,41 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 -5
 6
 2
-3`,"5","layout"],["Text where a number should be",`3
+3`,"5","layout"],["The same numbers, written in unusual ways",`+3
+002 +04 -03
+001 +0 -05
+6 2 3`,"5","odd"],["Text where a number should be",`3
 2 4 -3
 1 0 -5
 6 2 x`,0,"bad"],["Almost a number",`3
 2 4 -3
 1 3.5 -5
-6 2 3`,0,"bad"]],big:{tpl:`{n}
-⟦i,{nn},-10000,10000,433,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTQ3Ni4wLDMzMS4wLDQ0MzAuMFs6InlwIixdNjAzMDEsNjU2Miw2MDdbOiJzcGV0cyIsIi5zcmVibXVuIHdlZiBhIHlsbm8gc3BlZWsgdGkgLHhpcnRhbSBlaHQgc2VkaXNlQiAubGFub2dhaWQgZWh0IGZvIHNsbGVjIG4gZWh0IHlsbm8gc3Rpc2l2IHRpICx0YWh0IHJldGZhIDtzcGV0cyCywm4gc2VrYXQgeGlydGFtIGVodCBnbmlkYWVSIjoieWh3IiwiKTEoTyI6ImVjYXBzIiwiKbLCbihPIjoiZW1pdCIsIm5cKSkpbihlZ25hciBuaSBpIHJvZiBdaVtdaVthKG11cyh0bmlycG5cblxdKW4oZWduYXIgbmkgaSByb2YgXW4gKiApMSArIGkoOm4gKiBpW3NtdW5bID0gYW5cKSldMSArIG4gKiBuOjFbYXRhZCAsdG5pKHBhbSh0c2lsID0gc211bm5cKV0wW2F0YWQodG5pID0gbm5cKSh0aWxwcy4pKGRhZXIubmlkdHMuc3lzID0gYXRhZG5cblxzeXMgdHJvcG1pIjoiYyIsInhlZG5pIGVubyBlc1UiOiJ0IntbOiJ0c2lsIns="},441:{x:"Sum the entries on the secondary diagonal.",in:"One square integer matrix A.",out:"Print the value.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
+6 2 3`,0,"bad"],["A number just below the limits",`3
+-10001 4 -3
+1 0 -5
+6 2 3`,0,"out"],["A number just above the limits",`3
+2 4 -3
+1 0 -5
+6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+⟦i,10201,0,9,433,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
+2 4 -3
+1 0 -5
+6 2`,0,"miss"],["A number with 31 digits",`3
+2 4 -3
+1 0 -5
+6 2 -1000000000000000000000000000000`,0,"over"],["A size with 31 digits",`1000000000000000000000000000000
+2 4 -3
+1 0 -5
+6 2 3`,0,"over"]],big:{tpl:`{n}
+⟦i,{nn},-10000,10000,433,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTY3Ni4wLDY2MS4wLDE0MC4wWzoieXAiLF04MDMwMyw4NTY3LDg1OTFbOiJzcGV0cyIsIi5zcmVibXVuIHdlZiBhIHlsbm8gc3BlZWsgdGkgLHhpcnRhbSBlaHQgc2VkaXNlQiAubGFub2dhaWQgZWh0IGZvIHNsbGVjIG4gZWh0IHlsbm8gc3Rpc2l2IHRpICx0YWh0IHJldGZhIDtzcGV0cyCywm4gc2VrYXQgeGlydGFtIGVodCBnbmlkYWVSIjoieWh3IiwiKTEoTyI6ImVjYXBzIiwiKbLCbihPIjoiZW1pdCIsIm5cKSkpbihlZ25hciBuaSBpIHJvZiBdaVtdaVthKG11cyh0bmlycG5cblxdKW4oZWduYXIgbmkgaSByb2YgXW4gKiApMSArIGkoOm4gKiBpW3NtdW5bID0gYW5cKSJcZWduYXIgZm8gdHVvIHNpIHJlYm11biBhIlwocm9yckVldWxhViBlc2lhciAgICBuXDo0KiowMSA+IClzbXVuKHhhbSBybyA0KiowMS0gPCApc211bihuaW0gZmluXCkiXGdub3J3IHNpIGV6aXMgZWh0Ilwocm9yckVldWxhViBlc2lhciAgICBuXDopbiAqIG4gPT0gKXNtdW4obmVsIGRuYSAwMDEgPTwgbiA9PCAxKCB0b24gZmluXCkpXTEgKyBuICogbjoxW2F0YWQgLHRuaShwYW0odHNpbCA9IHNtdW5uXCldMFthdGFkKHRuaSA9IG5uXCkodGlscHMuKShkYWVyLm5pZHRzLnN5cyA9IGF0YWRuXG5cc3lzIHRyb3BtaSI6ImMiLCJ4ZWRuaSBlbm8gZXNVIjoidCJ7WzoidHNpbCJ7"},441:{x:"Sum the entries on the secondary diagonal.",in:"One square integer matrix A.",out:"Print the value.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
 
 data = sys.stdin.read().split()
 n = int(data[0])
 nums = list(map(int, data[1:n * n + 1]))
+if not (1 <= n <= 100 and len(nums) == n * n):
+    raise ValueError("the size is wrong")
+if min(nums) < -10**4 or max(nums) > 10**4:
+    raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,t:[["A single cell belongs to one row and one column",`1
 0`,"0"],["Several cells have identical values",`2
@@ -986,18 +1320,41 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 -5
 6
 2
-3`,"3","layout"],["Text where a number should be",`3
+3`,"3","layout"],["The same numbers, written in unusual ways",`+3
+002 +04 -03
+001 +0 -05
+6 2 3`,"3","odd"],["Text where a number should be",`3
 2 4 -3
 1 0 -5
 6 2 two`,0,"bad"],["Almost a number",`3
 2 4 -3
 1 1O -5
-6 2 3`,0,"bad"]],big:{tpl:`{n}
-⟦i,{nn},-10000,10000,434,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTE1NS4wLDQzMS4wLDg0MzAuMFs6InlwIixdNjAzMDEsNjU2Miw2MDdbOiJzcGV0cyIsIi5zcmVibXVuIHdlZiBhIHlsbm8gc3BlZWsgdGkgLHhpcnRhbSBlaHQgc2VkaXNlQiAubGFub2dhaWQgZWh0IGZvIHNsbGVjIG4gZWh0IHlsbm8gc3Rpc2l2IHRpICx0YWh0IHJldGZhIDtzcGV0cyCywm4gc2VrYXQgeGlydGFtIGVodCBnbmlkYWVSIjoieWh3IiwiKTEoTyI6ImVjYXBzIiwiKbLCbihPIjoiZW1pdCIsIm5cMCBvdCBud29kIDEgLSBuIG1vcmYgc2VvZyBubXVsb2MgZWh0ICMgICApKSluKGVnbmFyIG5pIGkgcm9mIF1pIC0gMSAtIG5bXWlbYShtdXModG5pcnBuXG5cXSluKGVnbmFyIG5pIGkgcm9mIF1uICogKTEgKyBpKDpuICogaVtzbXVuWyA9IGFuXCkpXTEgKyBuICogbjoxW2F0YWQgLHRuaShwYW0odHNpbCA9IHNtdW5uXCldMFthdGFkKHRuaSA9IG5uXCkodGlscHMuKShkYWVyLm5pZHRzLnN5cyA9IGF0YWRuXG5cc3lzIHRyb3BtaSI6ImMiLCJ4ZWRuaSBlbm8gZXNVIjoidCJ7WzoidHNpbCJ7"},442:{x:"Sum the even entries on the border.",in:"One square integer matrix A.",out:"Print the value.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
+6 2 3`,0,"bad"],["A number just below the limits",`3
+-10001 4 -3
+1 0 -5
+6 2 3`,0,"out"],["A number just above the limits",`3
+2 4 -3
+1 0 -5
+6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+⟦i,10201,0,9,434,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
+2 4 -3
+1 0 -5
+6 2`,0,"miss"],["A number with 31 digits",`3
+2 4 -3
+1 0 -5
+6 2 1000000000000000000000000000000`,0,"over"],["A size with 31 digits",`1000000000000000000000000000000
+2 4 -3
+1 0 -5
+6 2 3`,0,"over"]],big:{tpl:`{n}
+⟦i,{nn},-10000,10000,434,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTU2Ni4wLDg2MS4wLDQxNDAuMFs6InlwIixdODAzMDMsODU2Nyw4NTkxWzoic3BldHMiLCIuc3JlYm11biB3ZWYgYSB5bG5vIHNwZWVrIHRpICx4aXJ0YW0gZWh0IHNlZGlzZUIgLmxhbm9nYWlkIGVodCBmbyBzbGxlYyBuIGVodCB5bG5vIHN0aXNpdiB0aSAsdGFodCByZXRmYSA7c3BldHMgssJuIHNla2F0IHhpcnRhbSBlaHQgZ25pZGFlUiI6InlodyIsIikxKE8iOiJlY2FwcyIsIimywm4oTyI6ImVtaXQiLCJuXDAgb3QgbndvZCAxIC0gbiBtb3JmIHNlb2cgbm11bG9jIGVodCAjICAgKSkpbihlZ25hciBuaSBpIHJvZiBdaSAtIDEgLSBuW11pW2EobXVzKHRuaXJwblxuXF0pbihlZ25hciBuaSBpIHJvZiBdbiAqICkxICsgaSg6biAqIGlbc211blsgPSBhblwpIlxlZ25hciBmbyB0dW8gc2kgcmVibXVuIGEiXChyb3JyRWV1bGFWIGVzaWFyICAgIG5cOjQqKjAxID4gKXNtdW4oeGFtIHJvIDQqKjAxLSA8IClzbXVuKG5pbSBmaW5cKSJcZ25vcncgc2kgZXppcyBlaHQiXChyb3JyRWV1bGFWIGVzaWFyICAgIG5cOiluICogbiA9PSApc211bihuZWwgZG5hIDAwMSA9PCBuID08IDEoIHRvbiBmaW5cKSldMSArIG4gKiBuOjFbYXRhZCAsdG5pKHBhbSh0c2lsID0gc211bm5cKV0wW2F0YWQodG5pID0gbm5cKSh0aWxwcy4pKGRhZXIubmlkdHMuc3lzID0gYXRhZG5cblxzeXMgdHJvcG1pIjoiYyIsInhlZG5pIGVubyBlc1UiOiJ0IntbOiJ0c2lsIns="},442:{x:"Sum the even entries on the border.",in:"One square integer matrix A.",out:"Print the value.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
 
 data = sys.stdin.read().split()
 n = int(data[0])
 nums = list(map(int, data[1:n * n + 1]))
+if not (1 <= n <= 100 and len(nums) == n * n):
+    raise ValueError("the size is wrong")
+if min(nums) < -10**4 or max(nums) > 10**4:
+    raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,t:[["A single cell belongs to one row and one column",`1
 0`,"0"],["Several cells have identical values",`2
@@ -1047,18 +1404,41 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 -5
 6
 2
-3`,"14","layout"],["Text where a number should be",`3
+3`,"14","layout"],["The same numbers, written in unusual ways",`+3
+002 +04 -03
+001 +0 -05
+6 2 3`,"14","odd"],["Text where a number should be",`3
 2 4 -3
 1 0 -5
 6 2 hello`,0,"bad"],["Almost a number",`3
 2 4 -3
 1 --4 -5
-6 2 3`,0,"bad"]],big:{tpl:`{n}
-⟦i,{nn},-10000,10000,435,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTI5LjEsNTY0LjAsNzExLjBbOiJ5cCIsXTcwNTA0LDY1MjAxLDkyNjJbOiJzcGV0cyIsIi5zcmVibXVuIHdlZiBhIHlsbm8gc3BlZWsgdGkgLHhpcnRhbSBlaHQgc2VkaXNlQiAuaGNhZSByb2Ygc25vaXRhcmVwbyBmbyByZWJtdW4gZGV4aWYgYSBodGl3ICxlY25vIHNsbGVjILLCbiBlaHQgZm8gaGNhZSBzdGlzaXYgdEkiOiJ5aHciLCIpMShPIjoiZWNhcHMiLCIpssJuKE8iOiJlbWl0IiwiblwpbGF0b3QodG5pcnBuXF1qW11pW2EgPSsgbGF0b3QgICAgICAgICAgICBuXDowID09IDIgJSBdaltdaVthIGRuYSByZWRyb2IgZmkgICAgICAgIG5cZWNubyBzdG51b2MgbGxpdHMgcmVucm9jIGEgIyAgICkxIC0gbiAsMCggbmkgaiBybyApMSAtIG4gLDAoIG5pIGkgPSByZWRyb2IgICAgICAgIG5cOiluKGVnbmFyIG5pIGogcm9mICAgIG5cOiluKGVnbmFyIG5pIGkgcm9mblwwID0gbGF0b3RuXG5cXSluKGVnbmFyIG5pIGkgcm9mIF1uICogKTEgKyBpKDpuICogaVtzbXVuWyA9IGFuXCkpXTEgKyBuICogbjoxW2F0YWQgLHRuaShwYW0odHNpbCA9IHNtdW5uXCldMFthdGFkKHRuaSA9IG5uXCkodGlscHMuKShkYWVyLm5pZHRzLnN5cyA9IGF0YWRuXG5cc3lzIHRyb3BtaSI6ImMiLCJyZWRyb2IgZWh0IHJvZiBsbGVjIGhjYWUgdHNlVCI6InQie1s6InRzaWwiew=="},443:{x:"Find the largest of the entries strictly above the main diagonal.",in:"One square integer matrix A.",out:"Print the value, or `NONE`.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
+6 2 3`,0,"bad"],["A number just below the limits",`3
+-10001 4 -3
+1 0 -5
+6 2 3`,0,"out"],["A number just above the limits",`3
+2 4 -3
+1 0 -5
+6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+⟦i,10201,0,9,435,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
+2 4 -3
+1 0 -5
+6 2`,0,"miss"],["A number with 31 digits",`3
+2 4 -3
+1 0 -5
+6 2 -1000000000000000000000000000000`,0,"over"],["A size with 31 digits",`1000000000000000000000000000000
+2 4 -3
+1 0 -5
+6 2 3`,0,"over"]],big:{tpl:`{n}
+⟦i,{nn},-10000,10000,435,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTI0LjIsODE1LjAsODIxLjBbOiJ5cCIsXTUxNTk5LDQ2NzQyLDczMTZbOiJzcGV0cyIsIi5zcmVibXVuIHdlZiBhIHlsbm8gc3BlZWsgdGkgLHhpcnRhbSBlaHQgc2VkaXNlQiAuaGNhZSByb2Ygc25vaXRhcmVwbyBmbyByZWJtdW4gZGV4aWYgYSBodGl3ICxlY25vIHNsbGVjILLCbiBlaHQgZm8gaGNhZSBzdGlzaXYgdEkiOiJ5aHciLCIpMShPIjoiZWNhcHMiLCIpssJuKE8iOiJlbWl0IiwiblwpbGF0b3QodG5pcnBuXF1qW11pW2EgPSsgbGF0b3QgICAgICAgICAgICBuXDowID09IDIgJSBdaltdaVthIGRuYSByZWRyb2IgZmkgICAgICAgIG5cZWNubyBzdG51b2MgbGxpdHMgcmVucm9jIGEgIyAgICkxIC0gbiAsMCggbmkgaiBybyApMSAtIG4gLDAoIG5pIGkgPSByZWRyb2IgICAgICAgIG5cOiluKGVnbmFyIG5pIGogcm9mICAgIG5cOiluKGVnbmFyIG5pIGkgcm9mblwwID0gbGF0b3RuXG5cXSluKGVnbmFyIG5pIGkgcm9mIF1uICogKTEgKyBpKDpuICogaVtzbXVuWyA9IGFuXCkiXGVnbmFyIGZvIHR1byBzaSByZWJtdW4gYSJcKHJvcnJFZXVsYVYgZXNpYXIgICAgblw6NCoqMDEgPiApc211bih4YW0gcm8gNCoqMDEtIDwgKXNtdW4obmltIGZpblwpIlxnbm9ydyBzaSBlemlzIGVodCJcKHJvcnJFZXVsYVYgZXNpYXIgICAgblw6KW4gKiBuID09IClzbXVuKG5lbCBkbmEgMDAxID08IG4gPTwgMSggdG9uIGZpblwpKV0xICsgbiAqIG46MVthdGFkICx0bmkocGFtKHRzaWwgPSBzbXVublwpXTBbYXRhZCh0bmkgPSBublwpKHRpbHBzLikoZGFlci5uaWR0cy5zeXMgPSBhdGFkblxuXHN5cyB0cm9wbWkiOiJjIiwicmVkcm9iIGVodCByb2YgbGxlYyBoY2FlIHRzZVQiOiJ0IntbOiJ0c2lsIns="},443:{x:"Find the largest of the entries strictly above the main diagonal.",in:"One square integer matrix A.",out:"Print the value, or `NONE`.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
 
 data = sys.stdin.read().split()
 n = int(data[0])
 nums = list(map(int, data[1:n * n + 1]))
+if not (1 <= n <= 100 and len(nums) == n * n):
+    raise ValueError("the size is wrong")
+if min(nums) < -10**4 or max(nums) > 10**4:
+    raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,t:[["There are no off-diagonal positions",`1
 0`,"NONE"],["Several cells have identical values",`2
@@ -1108,18 +1488,41 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 -5
 6
 2
-3`,"4","layout"],["Text where a number should be",`3
+3`,"4","layout"],["The same numbers, written in unusual ways",`+3
+002 +04 -03
+001 +0 -05
+6 2 3`,"4","odd"],["Text where a number should be",`3
 2 4 -3
 1 0 -5
 6 2 ?`,0,"bad"],["Almost a number",`3
 2 4 -3
 1 5a -5
-6 2 3`,0,"bad"]],big:{tpl:`{n}
-⟦i,{nn},-10000,10000,436,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTQ4Ny4wLDc3MS4wLDM2NDAuMFs6InlwIixdNjAxMDIsNjUwNSwxODIxWzoic3BldHMiLCIuc3JlYm11biB3ZWYgYSB5bG5vIHNwZWVrIHRpICx4aXJ0YW0gZWh0IHNlZGlzZUIgLjAwMSA9IG4gcm9mIDA1OSw0ICxsYW5vZ2FpZCBlaHQgZm8gZWRpcyB0YWh0IG5vIHNsbGVjIDIvKTEgkojiIG4obiBlaHQgeWxubyBzdGlzaXYgdEkiOiJ5aHciLCIpMShPIjoiZWNhcHMiLCIpssJuKE8iOiJlbWl0IiwiblwpKSJcRU5PTiJcPXRsdWFmZWQgLCkpbiAsMSArIGkoZWduYXIgbmkgaiByb2YgKW4oZWduYXIgbmkgaSByb2YgXWpbXWlbYSgoeGFtKHRuaXJwblxuXF0pbihlZ25hciBuaSBpIHJvZiBdbiAqICkxICsgaSg6biAqIGlbc211blsgPSBhblwpKV0xICsgbiAqIG46MVthdGFkICx0bmkocGFtKHRzaWwgPSBzbXVublwpXTBbYXRhZCh0bmkgPSBublwpKHRpbHBzLikoZGFlci5uaWR0cy5zeXMgPSBhdGFkblxuXHN5cyB0cm9wbWkiOiJjIiwibGFub2dhaWQgZWh0IGZvIGVkaXMgZW5vIGhjcmFlUyI6InQie1s6InRzaWwiew=="},444:{x:"Find the smallest of the entries strictly below the main diagonal.",in:"One square integer matrix A.",out:"Print the value, or `NONE`.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
+6 2 3`,0,"bad"],["A number just below the limits",`3
+-10001 4 -3
+1 0 -5
+6 2 3`,0,"out"],["A number just above the limits",`3
+2 4 -3
+1 0 -5
+6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+⟦i,10201,0,9,436,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
+2 4 -3
+1 0 -5
+6 2`,0,"miss"],["A number with 31 digits",`3
+2 4 -3
+1 0 -5
+6 2 1000000000000000000000000000000`,0,"over"],["A size with 31 digits",`1000000000000000000000000000000
+2 4 -3
+1 0 -5
+6 2 3`,0,"over"]],big:{tpl:`{n}
+⟦i,{nn},-10000,10000,436,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTE0OC4wLDMxMi4wLDUzNTAuMFs6InlwIixdODAxMDQsODUwMDEsMzM1Mls6InNwZXRzIiwiLnNyZWJtdW4gd2VmIGEgeWxubyBzcGVlayB0aSAseGlydGFtIGVodCBzZWRpc2VCIC4wMDEgPSBuIHJvZiAwNTksNCAsbGFub2dhaWQgZWh0IGZvIGVkaXMgdGFodCBubyBzbGxlYyAyLykxIJKI4iBuKG4gZWh0IHlsbm8gc3Rpc2l2IHRJIjoieWh3IiwiKTEoTyI6ImVjYXBzIiwiKbLCbihPIjoiZW1pdCIsIm5cKSkiXEVOT04iXD10bHVhZmVkICwpKW4gLDEgKyBpKGVnbmFyIG5pIGogcm9mICluKGVnbmFyIG5pIGkgcm9mIF1qW11pW2EoKHhhbSh0bmlycG5cblxdKW4oZWduYXIgbmkgaSByb2YgXW4gKiApMSArIGkoOm4gKiBpW3NtdW5bID0gYW5cKSJcZWduYXIgZm8gdHVvIHNpIHJlYm11biBhIlwocm9yckVldWxhViBlc2lhciAgICBuXDo0KiowMSA+IClzbXVuKHhhbSBybyA0KiowMS0gPCApc211bihuaW0gZmluXCkiXGdub3J3IHNpIGV6aXMgZWh0Ilwocm9yckVldWxhViBlc2lhciAgICBuXDopbiAqIG4gPT0gKXNtdW4obmVsIGRuYSAwMDEgPTwgbiA9PCAxKCB0b24gZmluXCkpXTEgKyBuICogbjoxW2F0YWQgLHRuaShwYW0odHNpbCA9IHNtdW5uXCldMFthdGFkKHRuaSA9IG5uXCkodGlscHMuKShkYWVyLm5pZHRzLnN5cyA9IGF0YWRuXG5cc3lzIHRyb3BtaSI6ImMiLCJsYW5vZ2FpZCBlaHQgZm8gZWRpcyBlbm8gaGNyYWVTIjoidCJ7WzoidHNpbCJ7"},444:{x:"Find the smallest of the entries strictly below the main diagonal.",in:"One square integer matrix A.",out:"Print the value, or `NONE`.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
 
 data = sys.stdin.read().split()
 n = int(data[0])
 nums = list(map(int, data[1:n * n + 1]))
+if not (1 <= n <= 100 and len(nums) == n * n):
+    raise ValueError("the size is wrong")
+if min(nums) < -10**4 or max(nums) > 10**4:
+    raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,t:[["There are no off-diagonal positions",`1
 0`,"NONE"],["Several cells have identical values",`2
@@ -1169,18 +1572,41 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 -5
 6
 2
-3`,"1","layout"],["Text where a number should be",`3
+3`,"1","layout"],["The same numbers, written in unusual ways",`+3
+002 +04 -03
+001 +0 -05
+6 2 3`,"1","odd"],["Text where a number should be",`3
 2 4 -3
 1 0 -5
 6 2 five`,0,"bad"],["Almost a number",`3
 2 4 -3
 1 2.0 -5
-6 2 3`,0,"bad"]],big:{tpl:`{n}
-⟦i,{nn},-10000,10000,437,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTYyNy4wLDgxLjAsODU0MC4wWzoieXAiLF02MDEwMiw2NTA1LDE4MjFbOiJzcGV0cyIsIi5zcmVibXVuIHdlZiBhIHlsbm8gc3BlZWsgdGkgLHhpcnRhbSBlaHQgc2VkaXNlQiAuMDAxID0gbiByb2YgMDU5LDQgLGxhbm9nYWlkIGVodCBmbyBlZGlzIHRhaHQgbm8gc2xsZWMgMi8pMSCSiOIgbihuIGVodCB5bG5vIHN0aXNpdiB0SSI6InlodyIsIikxKE8iOiJlY2FwcyIsIimywm4oTyI6ImVtaXQiLCJuXCkpIlxFTk9OIlw9dGx1YWZlZCAsKSlpKGVnbmFyIG5pIGogcm9mICluKGVnbmFyIG5pIGkgcm9mIF1qW11pW2EoKG5pbSh0bmlycG5cblxdKW4oZWduYXIgbmkgaSByb2YgXW4gKiApMSArIGkoOm4gKiBpW3NtdW5bID0gYW5cKSldMSArIG4gKiBuOjFbYXRhZCAsdG5pKHBhbSh0c2lsID0gc211bm5cKV0wW2F0YWQodG5pID0gbm5cKSh0aWxwcy4pKGRhZXIubmlkdHMuc3lzID0gYXRhZG5cblxzeXMgdHJvcG1pIjoiYyIsImxhbm9nYWlkIGVodCBmbyBlZGlzIGVubyBoY3JhZVMiOiJ0IntbOiJ0c2lsIns="},445:{x:"Find the largest of the entries on the main diagonal.",in:"One square integer matrix A.",out:"Print the value.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
+6 2 3`,0,"bad"],["A number just below the limits",`3
+-10001 4 -3
+1 0 -5
+6 2 3`,0,"out"],["A number just above the limits",`3
+2 4 -3
+1 0 -5
+6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+⟦i,10201,0,9,437,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
+2 4 -3
+1 0 -5
+6 2`,0,"miss"],["A number with 31 digits",`3
+2 4 -3
+1 0 -5
+6 2 -1000000000000000000000000000000`,0,"over"],["A size with 31 digits",`1000000000000000000000000000000
+2 4 -3
+1 0 -5
+6 2 3`,0,"over"]],big:{tpl:`{n}
+⟦i,{nn},-10000,10000,437,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTc2OC4wLDEyLjAsNDUwLjBbOiJ5cCIsXTgwMTA0LDg1MDAxLDMzNTJbOiJzcGV0cyIsIi5zcmVibXVuIHdlZiBhIHlsbm8gc3BlZWsgdGkgLHhpcnRhbSBlaHQgc2VkaXNlQiAuMDAxID0gbiByb2YgMDU5LDQgLGxhbm9nYWlkIGVodCBmbyBlZGlzIHRhaHQgbm8gc2xsZWMgMi8pMSCSiOIgbihuIGVodCB5bG5vIHN0aXNpdiB0SSI6InlodyIsIikxKE8iOiJlY2FwcyIsIimywm4oTyI6ImVtaXQiLCJuXCkpIlxFTk9OIlw9dGx1YWZlZCAsKSlpKGVnbmFyIG5pIGogcm9mICluKGVnbmFyIG5pIGkgcm9mIF1qW11pW2EoKG5pbSh0bmlycG5cblxdKW4oZWduYXIgbmkgaSByb2YgXW4gKiApMSArIGkoOm4gKiBpW3NtdW5bID0gYW5cKSJcZWduYXIgZm8gdHVvIHNpIHJlYm11biBhIlwocm9yckVldWxhViBlc2lhciAgICBuXDo0KiowMSA+IClzbXVuKHhhbSBybyA0KiowMS0gPCApc211bihuaW0gZmluXCkiXGdub3J3IHNpIGV6aXMgZWh0Ilwocm9yckVldWxhViBlc2lhciAgICBuXDopbiAqIG4gPT0gKXNtdW4obmVsIGRuYSAwMDEgPTwgbiA9PCAxKCB0b24gZmluXCkpXTEgKyBuICogbjoxW2F0YWQgLHRuaShwYW0odHNpbCA9IHNtdW5uXCldMFthdGFkKHRuaSA9IG5uXCkodGlscHMuKShkYWVyLm5pZHRzLnN5cyA9IGF0YWRuXG5cc3lzIHRyb3BtaSI6ImMiLCJsYW5vZ2FpZCBlaHQgZm8gZWRpcyBlbm8gaGNyYWVTIjoidCJ7WzoidHNpbCJ7"},445:{x:"Find the largest of the entries on the main diagonal.",in:"One square integer matrix A.",out:"Print the value.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
 
 data = sys.stdin.read().split()
 n = int(data[0])
 nums = list(map(int, data[1:n * n + 1]))
+if not (1 <= n <= 100 and len(nums) == n * n):
+    raise ValueError("the size is wrong")
+if min(nums) < -10**4 or max(nums) > 10**4:
+    raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,t:[["A single cell belongs to one row and one column",`1
 0`,"0"],["Several cells have identical values",`2
@@ -1230,18 +1656,41 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 -5
 6
 2
-3`,"3","layout"],["Text where a number should be",`3
+3`,"3","layout"],["The same numbers, written in unusual ways",`+3
+002 +04 -03
+001 +0 -05
+6 2 3`,"3","odd"],["Text where a number should be",`3
 2 4 -3
 1 0 -5
 6 2 abc`,0,"bad"],["Almost a number",`3
 2 4 -3
 1 12x -5
-6 2 3`,0,"bad"]],big:{tpl:`{n}
-⟦i,{nn},-10000,10000,438,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTQ1NS4wLDYzMS4wLDQ0MzAuMFs6InlwIixdNjAzMDEsNjU2Miw2MDdbOiJzcGV0cyIsIi5zcmVibXVuIHdlZiBhIHlsbm8gc3BlZWsgdGkgLHhpcnRhbSBlaHQgc2VkaXNlQiAubGFub2dhaWQgZWh0IGZvIHNsbGVjIG4gZWh0IHlsbm8gc3Rpc2l2IHRpICx0YWh0IHJldGZhIDtzcGV0cyCywm4gc2VrYXQgeGlydGFtIGVodCBnbmlkYWVSIjoieWh3IiwiKTEoTyI6ImVjYXBzIiwiKbLCbihPIjoiZW1pdCIsIm5cKSkpbihlZ25hciBuaSBpIHJvZiBdaVtdaVthKHhhbSh0bmlycG5cblxdKW4oZWduYXIgbmkgaSByb2YgXW4gKiApMSArIGkoOm4gKiBpW3NtdW5bID0gYW5cKSldMSArIG4gKiBuOjFbYXRhZCAsdG5pKHBhbSh0c2lsID0gc211bm5cKV0wW2F0YWQodG5pID0gbm5cKSh0aWxwcy4pKGRhZXIubmlkdHMuc3lzID0gYXRhZG5cblxzeXMgdHJvcG1pIjoiYyIsInhlZG5pIGVubyBlc1UiOiJ0IntbOiJ0c2lsIns="},446:{x:"Find the largest of the entries on the secondary diagonal.",in:"One square integer matrix A.",out:"Print the value.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
+6 2 3`,0,"bad"],["A number just below the limits",`3
+-10001 4 -3
+1 0 -5
+6 2 3`,0,"out"],["A number just above the limits",`3
+2 4 -3
+1 0 -5
+6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+⟦i,10201,0,9,438,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
+2 4 -3
+1 0 -5
+6 2`,0,"miss"],["A number with 31 digits",`3
+2 4 -3
+1 0 -5
+6 2 1000000000000000000000000000000`,0,"over"],["A size with 31 digits",`1000000000000000000000000000000
+2 4 -3
+1 0 -5
+6 2 3`,0,"over"]],big:{tpl:`{n}
+⟦i,{nn},-10000,10000,438,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTY2Ni4wLDQ2MS4wLDUxNDAuMFs6InlwIixdODAzMDMsODU2Nyw4NTkxWzoic3BldHMiLCIuc3JlYm11biB3ZWYgYSB5bG5vIHNwZWVrIHRpICx4aXJ0YW0gZWh0IHNlZGlzZUIgLmxhbm9nYWlkIGVodCBmbyBzbGxlYyBuIGVodCB5bG5vIHN0aXNpdiB0aSAsdGFodCByZXRmYSA7c3BldHMgssJuIHNla2F0IHhpcnRhbSBlaHQgZ25pZGFlUiI6InlodyIsIikxKE8iOiJlY2FwcyIsIimywm4oTyI6ImVtaXQiLCJuXCkpKW4oZWduYXIgbmkgaSByb2YgXWlbXWlbYSh4YW0odG5pcnBuXG5cXSluKGVnbmFyIG5pIGkgcm9mIF1uICogKTEgKyBpKDpuICogaVtzbXVuWyA9IGFuXCkiXGVnbmFyIGZvIHR1byBzaSByZWJtdW4gYSJcKHJvcnJFZXVsYVYgZXNpYXIgICAgblw6NCoqMDEgPiApc211bih4YW0gcm8gNCoqMDEtIDwgKXNtdW4obmltIGZpblwpIlxnbm9ydyBzaSBlemlzIGVodCJcKHJvcnJFZXVsYVYgZXNpYXIgICAgblw6KW4gKiBuID09IClzbXVuKG5lbCBkbmEgMDAxID08IG4gPTwgMSggdG9uIGZpblwpKV0xICsgbiAqIG46MVthdGFkICx0bmkocGFtKHRzaWwgPSBzbXVublwpXTBbYXRhZCh0bmkgPSBublwpKHRpbHBzLikoZGFlci5uaWR0cy5zeXMgPSBhdGFkblxuXHN5cyB0cm9wbWkiOiJjIiwieGVkbmkgZW5vIGVzVSI6InQie1s6InRzaWwiew=="},446:{x:"Find the largest of the entries on the secondary diagonal.",in:"One square integer matrix A.",out:"Print the value.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
 
 data = sys.stdin.read().split()
 n = int(data[0])
 nums = list(map(int, data[1:n * n + 1]))
+if not (1 <= n <= 100 and len(nums) == n * n):
+    raise ValueError("the size is wrong")
+if min(nums) < -10**4 or max(nums) > 10**4:
+    raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,t:[["A single cell belongs to one row and one column",`1
 0`,"0"],["Several cells have identical values",`2
@@ -1291,18 +1740,41 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 -5
 6
 2
-3`,"6","layout"],["Text where a number should be",`3
+3`,"6","layout"],["The same numbers, written in unusual ways",`+3
+002 +04 -03
+001 +0 -05
+6 2 3`,"6","odd"],["Text where a number should be",`3
 2 4 -3
 1 0 -5
 6 2 x`,0,"bad"],["Almost a number",`3
 2 4 -3
 1 3.5 -5
-6 2 3`,0,"bad"]],big:{tpl:`{n}
-⟦i,{nn},-10000,10000,439,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTU1LjAsNTMxLjAsNTMwLjBbOiJ5cCIsXTYwMzAxLDY1NjIsNjA3Wzoic3BldHMiLCIuc3JlYm11biB3ZWYgYSB5bG5vIHNwZWVrIHRpICx4aXJ0YW0gZWh0IHNlZGlzZUIgLmxhbm9nYWlkIGVodCBmbyBzbGxlYyBuIGVodCB5bG5vIHN0aXNpdiB0aSAsdGFodCByZXRmYSA7c3BldHMgssJuIHNla2F0IHhpcnRhbSBlaHQgZ25pZGFlUiI6InlodyIsIikxKE8iOiJlY2FwcyIsIimywm4oTyI6ImVtaXQiLCJuXDAgb3QgbndvZCAxIC0gbiBtb3JmIHNlb2cgbm11bG9jIGVodCAjICAgKSkpbihlZ25hciBuaSBpIHJvZiBdaSAtIDEgLSBuW11pW2EoeGFtKHRuaXJwblxuXF0pbihlZ25hciBuaSBpIHJvZiBdbiAqICkxICsgaSg6biAqIGlbc211blsgPSBhblwpKV0xICsgbiAqIG46MVthdGFkICx0bmkocGFtKHRzaWwgPSBzbXVublwpXTBbYXRhZCh0bmkgPSBublwpKHRpbHBzLikoZGFlci5uaWR0cy5zeXMgPSBhdGFkblxuXHN5cyB0cm9wbWkiOiJjIiwieGVkbmkgZW5vIGVzVSI6InQie1s6InRzaWwiew=="},447:{x:"Find the largest prime entry.",in:"One square integer matrix A.",out:"Print the value, or `NONE`.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
+6 2 3`,0,"bad"],["A number just below the limits",`3
+-10001 4 -3
+1 0 -5
+6 2 3`,0,"out"],["A number just above the limits",`3
+2 4 -3
+1 0 -5
+6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+⟦i,10201,0,9,439,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
+2 4 -3
+1 0 -5
+6 2`,0,"miss"],["A number with 31 digits",`3
+2 4 -3
+1 0 -5
+6 2 -1000000000000000000000000000000`,0,"over"],["A size with 31 digits",`1000000000000000000000000000000
+2 4 -3
+1 0 -5
+6 2 3`,0,"over"]],big:{tpl:`{n}
+⟦i,{nn},-10000,10000,439,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTY3Ni4wLDQ2MS4wLDMxNDAuMFs6InlwIixdODAzMDMsODU2Nyw4NTkxWzoic3BldHMiLCIuc3JlYm11biB3ZWYgYSB5bG5vIHNwZWVrIHRpICx4aXJ0YW0gZWh0IHNlZGlzZUIgLmxhbm9nYWlkIGVodCBmbyBzbGxlYyBuIGVodCB5bG5vIHN0aXNpdiB0aSAsdGFodCByZXRmYSA7c3BldHMgssJuIHNla2F0IHhpcnRhbSBlaHQgZ25pZGFlUiI6InlodyIsIikxKE8iOiJlY2FwcyIsIimywm4oTyI6ImVtaXQiLCJuXDAgb3QgbndvZCAxIC0gbiBtb3JmIHNlb2cgbm11bG9jIGVodCAjICAgKSkpbihlZ25hciBuaSBpIHJvZiBdaSAtIDEgLSBuW11pW2EoeGFtKHRuaXJwblxuXF0pbihlZ25hciBuaSBpIHJvZiBdbiAqICkxICsgaSg6biAqIGlbc211blsgPSBhblwpIlxlZ25hciBmbyB0dW8gc2kgcmVibXVuIGEiXChyb3JyRWV1bGFWIGVzaWFyICAgIG5cOjQqKjAxID4gKXNtdW4oeGFtIHJvIDQqKjAxLSA8IClzbXVuKG5pbSBmaW5cKSJcZ25vcncgc2kgZXppcyBlaHQiXChyb3JyRWV1bGFWIGVzaWFyICAgIG5cOiluICogbiA9PSApc211bihuZWwgZG5hIDAwMSA9PCBuID08IDEoIHRvbiBmaW5cKSldMSArIG4gKiBuOjFbYXRhZCAsdG5pKHBhbSh0c2lsID0gc211bm5cKV0wW2F0YWQodG5pID0gbm5cKSh0aWxwcy4pKGRhZXIubmlkdHMuc3lzID0gYXRhZG5cblxzeXMgdHJvcG1pIjoiYyIsInhlZG5pIGVubyBlc1UiOiJ0IntbOiJ0c2lsIns="},447:{x:"Find the largest prime entry.",in:"One square integer matrix A.",out:"Print the value, or `NONE`.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
 
 data = sys.stdin.read().split()
 n = int(data[0])
 nums = list(map(int, data[1:n * n + 1]))
+if not (1 <= n <= 100 and len(nums) == n * n):
+    raise ValueError("the size is wrong")
+if min(nums) < -10**4 or max(nums) > 10**4:
+    raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,t:[["No prime appears in the input",`1
 1`,"NONE"],["Repeated prime",`2
@@ -1351,18 +1823,41 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 -5
 6
 2
-3`,"3","layout"],["Text where a number should be",`3
+3`,"3","layout"],["The same numbers, written in unusual ways",`+3
+002 +04 -03
+001 +0 -05
+6 2 3`,"3","odd"],["Text where a number should be",`3
 2 4 -3
 1 0 -5
 6 2 two`,0,"bad"],["Almost a number",`3
 2 4 -3
 1 1O -5
-6 2 3`,0,"bad"]],big:{tpl:`{n}
-⟦i,{nn},-10000,10000,440,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwxOiJmZXIiLF19XTI0LjEsNjUzLjAsNDEuMFs6InlwIixdNDk2MDMsMDc5Nyw2MjIyWzoic3BldHMiLCIuc2V1bGF2IDEgKyBWIHNkbG9oIGV2ZWlzIGVoVCAucHUta29vbCBlbm8gc2VrYXQgeXJ0bmUgbmEgZ25pdHNldCAsdGFodCByZXRmQSAutIHiMDEgPSBWIHJvZiAwMDAsNzEgOmVjbm8gc3JlYm11biBWIGdvbCBnb2wgViB0dW9iYSB0dW8gc2Vzc29yYyBldmVpcyBlaFQgLnlydG5lIHRzZWdyYWwgZWh0IHNpIFYiOiJ5aHciLCIpVihPIjoiZWNhcHMiLCIpssJuICsgViBnb2wgZ29sIFYoTyI6ImVtaXQiLCJuXCl0c2ViIGVzbGUgZW5vTiBzaSB0c2ViIGZpICJcRU5PTiJcKHRuaXJwblx2ID0gdHNlYiAgICAgICAgICAgIG5cOil2KGVtaXJwX3NpIGRuYSApdHNlYiA+IHYgcm8gZW5vTiBzaSB0c2ViKCBmaSAgICAgICAgblw6d29yIG5pIHYgcm9mICAgIG5cOmEgbmkgd29yIHJvZm5cZW5vTiA9IHRzZWJuXG5cblxddltldmVpcyBkbmEgMSA+IHYgbnJ1dGVyICAgIG5cOil2KGVtaXJwX3NpIGZlZG5cblxuXCkpZCAsMSArIHBvdCAsZCAqIGQoZWduYXIobmVsICogXWVzbGFGWyA9IF1kOjpkICogZFtldmVpcyAgICAgICAgblw6XWRbZXZlaXMgZmkgICAgblw6KTEgKyApNS4wICoqIHBvdCh0bmkgLDIoZWduYXIgbmkgZCByb2ZuXCkxIC0gcG90KCAqIF1ldXJUWyArIF1lc2xhRiAsZXNsYUZbID0gZXZlaXNuXCkxICwpKWEgLHhhbShwYW0oeGFtKHhhbSA9IHBvdG5cLnlydG5lIHRzZWdyYWwgZWh0IG90IHB1ICxlbWlycCBoY2FlIGZvIHNlbHBpdGx1bSBlaHQgdHVvIHNzb3JjIDpzZW5laHRzb3RhckUgZm8gZXZlaVMgI25cblxdKW4oZWduYXIgbmkgaSByb2YgXW4gKiApMSArIGkoOm4gKiBpW3NtdW5bID0gYW5cKSldMSArIG4gKiBuOjFbYXRhZCAsdG5pKHBhbSh0c2lsID0gc211bm5cKV0wW2F0YWQodG5pID0gbm5cKSh0aWxwcy4pKGRhZXIubmlkdHMuc3lzID0gYXRhZG5cblxzeXMgdHJvcG1pIjoiYyIsImV2ZWlzIGEgaHRpdyB0c3JpZiBzZW1pcnAgbGxhIGRuaUYiOiJ0InssfV0zMi4xLDk5Mi4wLDI1ODAuMFs6InlwIixdOTk0MjMsODMwOSwzNTgyWzoic3BldHMiLCIutIHiMDEgPSBWIHJvZiAwMDEgb3QgcHUgOnNub2lzaXZpZCBWmojiIHRzb20gdGEgc2VrYXQgeXJ0bmUgZW5vIGduaXRzZVQgLnlydG5lIHRzZWdyYWwgZWh0IHNpIFYiOiJ5aHciLCIpMShPIjoiZWNhcHMiLCIpVpqI4iC3wiCywm4oTyI6ImVtaXQiLCJuXCl0c2ViIGVzbGUgZW5vTiBzaSB0c2ViIGZpICJcRU5PTiJcKHRuaXJwblx2ID0gdHNlYiAgICAgICAgICAgIG5cOil2KGVtaXJwX3NpIGRuYSApdHNlYiA+IHYgcm8gZW5vTiBzaSB0c2ViKCBmaSAgICAgICAgblw6d29yIG5pIHYgcm9mICAgIG5cOmEgbmkgd29yIHJvZm5cZW5vTiA9IHRzZWJuXG5cblxldXJUIG5ydXRlciAgICBuXDEgPSsgZCAgICAgICAgblxlc2xhRiBucnV0ZXIgICAgICAgICAgICBuXDowID09IGQgJSB2IGZpICAgICAgICBuXHRpIHdvbGViIHJlbnRyYXAgYSBzYWggdG9vciBlaHQgZXZvYmEgcm9zaXZpZCBhICMgICAgICAgIDp2ID08IGQgKiBkIGVsaWh3ICAgIG5cMiA9IGQgICAgblxlc2xhRiBucnV0ZXIgICAgICAgIG5cOjIgPCB2IGZpICAgIG5cOil2KGVtaXJwX3NpIGZlZG5cblxuXF0pbihlZ25hciBuaSBpIHJvZiBdbiAqICkxICsgaSg6biAqIGlbc211blsgPSBhblwpKV0xICsgbiAqIG46MVthdGFkICx0bmkocGFtKHRzaWwgPSBzbXVublwpXTBbYXRhZCh0bmkgPSBublwpKHRpbHBzLikoZGFlci5uaWR0cy5zeXMgPSBhdGFkblxuXHN5cyB0cm9wbWkiOiJjIiwibm9pc2l2aWQgbGFpcnQgeWIgeXJ0bmUgaGNhZSB0c2VUIjoidCJ7WzoidHNpbCJ7"},448:{x:"Which two different cells have values with the smallest absolute difference?",in:"One square integer matrix A.",out:"Print the lexicographically smallest sorted value pair, or `NONE`.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
+6 2 3`,0,"bad"],["A number just below the limits",`3
+-10001 4 -3
+1 0 -5
+6 2 3`,0,"out"],["A number just above the limits",`3
+2 4 -3
+1 0 -5
+6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+⟦i,10201,0,9,440,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
+2 4 -3
+1 0 -5
+6 2`,0,"miss"],["A number with 31 digits",`3
+2 4 -3
+1 0 -5
+6 2 1000000000000000000000000000000`,0,"over"],["A size with 31 digits",`1000000000000000000000000000000
+2 4 -3
+1 0 -5
+6 2 3`,0,"over"]],big:{tpl:`{n}
+⟦i,{nn},-10000,10000,440,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTU0LjEsODA0LjAsMTUxLjBbOiJ5cCIsXTY5NjA2LDI3NDUxLDMwMTRbOiJzcGV0cyIsIi5zZXVsYXYgMSArIFYgc2Rsb2ggZXZlaXMgZWhUIC5wdS1rb29sIGVubyBzZWthdCB5cnRuZSBuYSBnbml0c2V0ICx0YWh0IHJldGZBIC60geIwMSA9IFYgcm9mIDAwMCw3MSA6ZWNubyBzcmVibXVuIFYgZ29sIGdvbCBWIHR1b2JhIHR1byBzZXNzb3JjIGV2ZWlzIGVoVCAueXJ0bmUgdHNlZ3JhbCBlaHQgc2kgViI6InlodyIsIilWKE8iOiJlY2FwcyIsIimywm4gKyBWIGdvbCBnb2wgVihPIjoiZW1pdCIsIm5cKXRzZWIgZXNsZSBlbm9OIHNpIHRzZWIgZmkgIlxFTk9OIlwodG5pcnBuXHYgPSB0c2ViICAgICAgICAgICAgblw6KXYoZW1pcnBfc2kgZG5hICl0c2ViID4gdiBybyBlbm9OIHNpIHRzZWIoIGZpICAgICAgICBuXDp3b3IgbmkgdiByb2YgICAgblw6YSBuaSB3b3Igcm9mblxlbm9OID0gdHNlYm5cblxuXF12W2V2ZWlzIGRuYSAxID4gdiBucnV0ZXIgICAgblw6KXYoZW1pcnBfc2kgZmVkblxuXG5cKSlkICwxICsgcG90ICxkICogZChlZ25hcihuZWwgKiBdZXNsYUZbID0gXWQ6OmQgKiBkW2V2ZWlzICAgICAgICBuXDpdZFtldmVpcyBmaSAgICBuXDopMSArICk1LjAgKiogcG90KHRuaSAsMihlZ25hciBuaSBkIHJvZm5cKTEgLSBwb3QoICogXWV1clRbICsgXWVzbGFGICxlc2xhRlsgPSBldmVpc25cKTEgLCkpYSAseGFtKHBhbSh4YW0oeGFtID0gcG90blwueXJ0bmUgdHNlZ3JhbCBlaHQgb3QgcHUgLGVtaXJwIGhjYWUgZm8gc2VscGl0bHVtIGVodCB0dW8gc3NvcmMgOnNlbmVodHNvdGFyRSBmbyBldmVpUyAjblxuXF0pbihlZ25hciBuaSBpIHJvZiBdbiAqICkxICsgaSg6biAqIGlbc211blsgPSBhblwpIlxlZ25hciBmbyB0dW8gc2kgcmVibXVuIGEiXChyb3JyRWV1bGFWIGVzaWFyICAgIG5cOjQqKjAxID4gKXNtdW4oeGFtIHJvIDQqKjAxLSA8IClzbXVuKG5pbSBmaW5cKSJcZ25vcncgc2kgZXppcyBlaHQiXChyb3JyRWV1bGFWIGVzaWFyICAgIG5cOiluICogbiA9PSApc211bihuZWwgZG5hIDAwMSA9PCBuID08IDEoIHRvbiBmaW5cKSldMSArIG4gKiBuOjFbYXRhZCAsdG5pKHBhbSh0c2lsID0gc211bm5cKV0wW2F0YWQodG5pID0gbm5cKSh0aWxwcy4pKGRhZXIubmlkdHMuc3lzID0gYXRhZG5cblxzeXMgdHJvcG1pIjoiYyIsImV2ZWlzIGEgaHRpdyB0c3JpZiBzZW1pcnAgbGxhIGRuaUYiOiJ0InssfV02NS4xLDc1My4wLDg4OTAuMFs6InlwIixdMTA1MjUsMDQwNDEsNTAxNFs6InNwZXRzIiwiLrSB4jAxID0gViByb2YgMDAxIG90IHB1IDpzbm9pc2l2aWQgVpqI4iB0c29tIHRhIHNla2F0IHlydG5lIGVubyBnbml0c2VUIC55cnRuZSB0c2VncmFsIGVodCBzaSBWIjoieWh3IiwiKTEoTyI6ImVjYXBzIiwiKVaaiOIgt8IgssJuKE8iOiJlbWl0IiwiblwpdHNlYiBlc2xlIGVub04gc2kgdHNlYiBmaSAiXEVOT04iXCh0bmlycG5cdiA9IHRzZWIgICAgICAgICAgICBuXDopdihlbWlycF9zaSBkbmEgKXRzZWIgPiB2IHJvIGVub04gc2kgdHNlYiggZmkgICAgICAgIG5cOndvciBuaSB2IHJvZiAgICBuXDphIG5pIHdvciByb2ZuXGVub04gPSB0c2ViblxuXG5cZXVyVCBucnV0ZXIgICAgblwxID0rIGQgICAgICAgIG5cZXNsYUYgbnJ1dGVyICAgICAgICAgICAgblw6MCA9PSBkICUgdiBmaSAgICAgICAgblx0aSB3b2xlYiByZW50cmFwIGEgc2FoIHRvb3IgZWh0IGV2b2JhIHJvc2l2aWQgYSAjICAgICAgICA6diA9PCBkICogZCBlbGlodyAgICBuXDIgPSBkICAgIG5cZXNsYUYgbnJ1dGVyICAgICAgICBuXDoyIDwgdiBmaSAgICBuXDopdihlbWlycF9zaSBmZWRuXG5cblxdKW4oZWduYXIgbmkgaSByb2YgXW4gKiApMSArIGkoOm4gKiBpW3NtdW5bID0gYW5cKSJcZWduYXIgZm8gdHVvIHNpIHJlYm11biBhIlwocm9yckVldWxhViBlc2lhciAgICBuXDo0KiowMSA+IClzbXVuKHhhbSBybyA0KiowMS0gPCApc211bihuaW0gZmluXCkiXGdub3J3IHNpIGV6aXMgZWh0Ilwocm9yckVldWxhViBlc2lhciAgICBuXDopbiAqIG4gPT0gKXNtdW4obmVsIGRuYSAwMDEgPTwgbiA9PCAxKCB0b24gZmluXCkpXTEgKyBuICogbjoxW2F0YWQgLHRuaShwYW0odHNpbCA9IHNtdW5uXCldMFthdGFkKHRuaSA9IG5uXCkodGlscHMuKShkYWVyLm5pZHRzLnN5cyA9IGF0YWRuXG5cc3lzIHRyb3BtaSI6ImMiLCJub2lzaXZpZCBsYWlydCB5YiB5cnRuZSBoY2FlIHRzZVQiOiJ0IntbOiJ0c2lsIns="},448:{x:"Which two different cells have values with the smallest absolute difference?",in:"One square integer matrix A.",out:"Print the lexicographically smallest sorted value pair, or `NONE`.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
 
 data = sys.stdin.read().split()
 n = int(data[0])
 nums = list(map(int, data[1:n * n + 1]))
+if not (1 <= n <= 100 and len(nums) == n * n):
+    raise ValueError("the size is wrong")
+if min(nums) < -10**4 or max(nums) > 10**4:
+    raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,t:[["A pair needs two different cells",`1
 0`,"NONE"],["Equal entries allow a zero gap",`2
@@ -1412,20 +1907,43 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 -5
 6
 2
-3`,"2 2","layout"],["Text where a number should be",`3
+3`,"2 2","layout"],["The same numbers, written in unusual ways",`+3
+002 +04 -03
+001 +0 -05
+6 2 3`,"2 2","odd"],["Text where a number should be",`3
 2 4 -3
 1 0 -5
 6 2 hello`,0,"bad"],["Almost a number",`3
 2 4 -3
 1 --4 -5
-6 2 3`,0,"bad"]],big:{tpl:`{n}
-⟦i,{nn},-10000,10000,441,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTI0LjMsOTU1LjAsNTExLjBbOiJ5cCIsXTcwMjA1LDcwNjIxLDI4MTNbOiJzcGV0cyIsIi5zcmVibXVuIE4gc2Rsb2ggdHNpbCBlaFQgLm5vaWxsaW0gMDUgZWthdCBkbHVvdyBzbGxlYyBvd3QgeXJldmUgZ25pcmFwbW9jIDswMDAsMDEgPSBOIHJvZiAwMDAsMDMxICxzbm9zaXJhcG1vYyBOIIKC4mdvbCBOIHR1b2JhIHNla2F0IGduaXRyb1MgLnNsbGVjIGZvIHJlYm11biBlaHQgc2kgssJuID0gTiI6InlodyIsIilOKE8iOiJlY2FwcyIsIilOIGdvbCBOKE8iOiJlbWl0IiwiblwpXTEgKyBpW3NsbGVjICxdaVtzbGxlYyh0bmlycCAgICBuXCkpMSAtIClzbGxlYyhuZWwoZWduYXIgbmkgaSByb2YgKWkgLF1pW3NsbGVjIC0gXTEgKyBpW3NsbGVjKChuaW0gPSBpICxwYWcgICAgblxlZGlzIHliIGVkaXMgZG5hdHMgc2V1bGF2IHRzZXNvbGMgZWh0ICxyZWRybyBkZXRyb3MgbmkgIyAgICAgICAgICAgICAgICAgICAgICAgIDplc2xlblwpIlxFTk9OIlwodG5pcnAgICAgblw6MiA8IClzbGxlYyhuZWwgZmluXCl3b3IgbmkgdiByb2YgYSBuaSB3b3Igcm9mIHYoZGV0cm9zID0gc2xsZWNuXG5cXSluKGVnbmFyIG5pIGkgcm9mIF1uICogKTEgKyBpKDpuICogaVtzbXVuWyA9IGFuXCkpXTEgKyBuICogbjoxW2F0YWQgLHRuaShwYW0odHNpbCA9IHNtdW5uXCldMFthdGFkKHRuaSA9IG5uXCkodGlscHMuKShkYWVyLm5pZHRzLnN5cyA9IGF0YWRuXG5cc3lzIHRyb3BtaSI6ImMiLCJzcnVvYmhnaWVuIGVyYXBtb2MgbmVodCAsdHJvUyI6InQie1s6InRzaWwiew=="},449:{x:"Find the contiguous k × k block with largest sum.",in:"One square integer matrix A. Next line gives an integer k.",out:"Print its sum and top-left row and column. Take the first tied block.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴. 1 ≤ k ≤ n.",rd:`import sys
+6 2 3`,0,"bad"],["A number just below the limits",`3
+-10001 4 -3
+1 0 -5
+6 2 3`,0,"out"],["A number just above the limits",`3
+2 4 -3
+1 0 -5
+6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+⟦i,10201,0,9,441,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
+2 4 -3
+1 0 -5
+6 2`,0,"miss"],["A number with 31 digits",`3
+2 4 -3
+1 0 -5
+6 2 -1000000000000000000000000000000`,0,"over"],["A size with 31 digits",`1000000000000000000000000000000
+2 4 -3
+1 0 -5
+6 2 3`,0,"over"]],big:{tpl:`{n}
+⟦i,{nn},-10000,10000,441,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTY1LjIsMTc1LjAsMjIxLjBbOiJ5cCIsXTkwMjA3LDkwNjcxLDQzNDRbOiJzcGV0cyIsIi5zcmVibXVuIE4gc2Rsb2ggdHNpbCBlaFQgLm5vaWxsaW0gMDUgZWthdCBkbHVvdyBzbGxlYyBvd3QgeXJldmUgZ25pcmFwbW9jIDswMDAsMDEgPSBOIHJvZiAwMDAsMDMxICxzbm9zaXJhcG1vYyBOIIKC4mdvbCBOIHR1b2JhIHNla2F0IGduaXRyb1MgLnNsbGVjIGZvIHJlYm11biBlaHQgc2kgssJuID0gTiI6InlodyIsIilOKE8iOiJlY2FwcyIsIilOIGdvbCBOKE8iOiJlbWl0IiwiblwpXTEgKyBpW3NsbGVjICxdaVtzbGxlYyh0bmlycCAgICBuXCkpMSAtIClzbGxlYyhuZWwoZWduYXIgbmkgaSByb2YgKWkgLF1pW3NsbGVjIC0gXTEgKyBpW3NsbGVjKChuaW0gPSBpICxwYWcgICAgblxlZGlzIHliIGVkaXMgZG5hdHMgc2V1bGF2IHRzZXNvbGMgZWh0ICxyZWRybyBkZXRyb3MgbmkgIyAgICAgICAgICAgICAgICAgICAgICAgIDplc2xlblwpIlxFTk9OIlwodG5pcnAgICAgblw6MiA8IClzbGxlYyhuZWwgZmluXCl3b3IgbmkgdiByb2YgYSBuaSB3b3Igcm9mIHYoZGV0cm9zID0gc2xsZWNuXG5cXSluKGVnbmFyIG5pIGkgcm9mIF1uICogKTEgKyBpKDpuICogaVtzbXVuWyA9IGFuXCkiXGVnbmFyIGZvIHR1byBzaSByZWJtdW4gYSJcKHJvcnJFZXVsYVYgZXNpYXIgICAgblw6NCoqMDEgPiApc211bih4YW0gcm8gNCoqMDEtIDwgKXNtdW4obmltIGZpblwpIlxnbm9ydyBzaSBlemlzIGVodCJcKHJvcnJFZXVsYVYgZXNpYXIgICAgblw6KW4gKiBuID09IClzbXVuKG5lbCBkbmEgMDAxID08IG4gPTwgMSggdG9uIGZpblwpKV0xICsgbiAqIG46MVthdGFkICx0bmkocGFtKHRzaWwgPSBzbXVublwpXTBbYXRhZCh0bmkgPSBublwpKHRpbHBzLikoZGFlci5uaWR0cy5zeXMgPSBhdGFkblxuXHN5cyB0cm9wbWkiOiJjIiwic3J1b2JoZ2llbiBlcmFwbW9jIG5laHQgLHRyb1MiOiJ0IntbOiJ0c2lsIns="},449:{x:"Find the contiguous k × k block with largest sum.",in:"One square integer matrix A. Next line gives an integer k.",out:"Print its sum and top-left row and column. Take the first tied block.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴. 1 ≤ k ≤ n.",rd:`import sys
 
 data = sys.stdin.read().split()
 n = int(data[0])
 nums = list(map(int, data[1:n * n + 1]))
-a = [nums[i * n:(i + 1) * n] for i in range(n)]
 k = int(data[n * n + 1])
+if not (1 <= n <= 100 and 1 <= k <= n):
+    raise ValueError("n or k is out of range")
+if min(nums) < -10**4 or max(nums) > 10**4:
+    raise ValueError("a number is out of range")
+a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,t:[["There is only one possible block",`1
 -1
 1`,"-1 1 1"],["The first tied corner wins",`2
@@ -1491,7 +2009,11 @@ k = int(data[n * n + 1])
 7
 8
 9
-2`,"28 2 2","layout"],["Text where a number should be",`3
+2`,"28 2 2","layout"],["The same numbers, written in unusual ways",`+3
+001 +02 +3
+004 +05 +6
+7 8 9
+2`,"28 2 2","odd"],["Text where a number should be",`3
 1 2 3
 4 5 6
 7 8 9
@@ -1499,13 +2021,51 @@ k = int(data[n * n + 1])
 1 2 3
 4 5a 6
 7 8 9
-2`,0,"bad"]],big:{tpl:`{n}
+2`,0,"bad"],["A number just below the limits",`3
+-10001 2 3
+4 5 6
+7 8 9
+2`,0,"out"],["A number just above the limits",`3
+1 2 3
+4 5 6
+7 8 10001
+2`,0,"out"],["k is just below its limits",`3
+1 2 3
+4 5 6
+7 8 9
+0`,0,"out"],["k is just above its limits",`3
+1 2 3
+4 5 6
+7 8 9
+4`,0,"out"],["The size is just below its limits",`0
+2`,0,"out"],["The size is just above its limits",`101
+⟦i,10201,0,9,442,101⟧
+2`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
+1 2 3
+4 5 6
+7 8
+2`,0,"miss"],["The last line is missing",`3
+1 2 3
+4 5 6
+7 8 9`,0,"miss"],["A number with 31 digits",`3
+1 2 3
+4 5 6
+7 8 9
+1000000000000000000000000000000`,0,"over"],["A size with 31 digits",`1000000000000000000000000000000
+1 2 3
+4 5 6
+7 8 9
+2`,0,"over"]],big:{tpl:`{n}
 ⟦i,{nn},-10000,10000,442,{n}⟧
-{h}`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTYyLjQsNTI5LjAsNTEyLjBbOiJ5cCIsXTEzMzgzLDk5NzksNTI1Mls6InNwZXRzIiwiLnNyZWJtdW4gssIpMSArIG4oIHNkbG9oIGVsYmF0IGVoVCAuMDAxID0gbiByb2Ygc3BldHMgbm9pbGxpbSA1LjYgb3QgcHUgZWthdCBkbHVvdyBsbGVjIHliIGxsZWMgcHUga2NvbGIgeXJldmUgZ25pZGRBIC5zaSBrIHJldmV0YWh3ICxzcHUta29vbCBydW9mIHNla2F0IHNrY29sYiCywikxICsgayCSiOIgbiggZWh0IGZvIGhjYWUgdGFodCByZXRmYSBkbmEgLGVsYmF0IGVodCBzZGxpdWIgc3NhcCBlbk8iOiJ5aHciLCIpssJuKE8iOiJlY2FwcyIsIimywm4oTyI6ImVtaXQiLCJuXClubXVsb2MgLHdvciAsdHNlYih0bmlycG5cMSArIGogLDEgKyBpICxsYXRvdCA9IG5tdWxvYyAsd29yICx0c2ViICAgICAgICAgICAgblxzeWF0cyBrY29sYiBkZWl0IHRzcmlmIGVodCA6cmVncmFsIHlsdGNpcnRzICMgICA6dHNlYiA+IGxhdG90IHJvIGVub04gc2kgdHNlYiBmaSAgICAgICAgblxdaltdaVtldm9iYSArIF1qW11rICsgaVtldm9iYSAtIF1rICsgaltdaVtldm9iYSAtIF1rICsgaltdayArIGlbZXZvYmEgPSBsYXRvdCAgICAgICAgblw6KTEgKyBrIC0gbihlZ25hciBuaSBqIHJvZiAgICBuXDopMSArIGsgLSBuKGVnbmFyIG5pIGkgcm9mblxlbm9OID0gdHNlYm5cXWpbXWlbZXZvYmEgLSBdaltdMSArIGlbZXZvYmEgKyBdMSArIGpbXWlbZXZvYmEgKyBdaltdaVthID0gXTEgKyBqW10xICsgaVtldm9iYSAgICAgICAgblw6KW4oZWduYXIgbmkgaiByb2YgICAgblw6KW4oZWduYXIgbmkgaSByb2ZuXF0pMSArIG4oZWduYXIgbmkgXyByb2YgKTEgKyBuKCAqIF0wW1sgPSBldm9iYW5caiBubXVsb2MgLGkgd29yIG90IG53b2QgcmVucm9jIHRmZWwgcG90IGVodCBtb3JmIGVsZ25hdGNlciBlaHQgZm8gbXVzIGVodCA9IF1qW11pW2V2b2JhICNuXG5cKV0xICsgbiAqIG5bYXRhZCh0bmkgPSBrblxdKW4oZWduYXIgbmkgaSByb2YgXW4gKiApMSArIGkoOm4gKiBpW3NtdW5bID0gYW5cKSldMSArIG4gKiBuOjFbYXRhZCAsdG5pKHBhbSh0c2lsID0gc211bm5cKV0wW2F0YWQodG5pID0gbm5cKSh0aWxwcy4pKGRhZXIubmlkdHMuc3lzID0gYXRhZG5cblxzeXMgdHJvcG1pIjoiYyIsInJlbnJvYyBlaHQgbW9yZiBzZWxnbmF0Y2VyIGZvIHNtdVMiOiJ0IntbOiJ0c2lsIns="},450:{x:"Count equal pairs of cells reflected across the main diagonal. Exclude the diagonal itself.",in:"One square decimal matrix A.",out:"Print the count.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
+{h}`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTQyLjQsMjk4LjAsNzEyLjBbOiJ5cCIsXTMzMzg1LDEwODQxLDc3NzNbOiJzcGV0cyIsIi5zcmVibXVuILLCKTEgKyBuKCBzZGxvaCBlbGJhdCBlaFQgLjAwMSA9IG4gcm9mIHNwZXRzIG5vaWxsaW0gNS42IG90IHB1IGVrYXQgZGx1b3cgbGxlYyB5YiBsbGVjIHB1IGtjb2xiIHlyZXZlIGduaWRkQSAuc2kgayByZXZldGFodyAsc3B1LWtvb2wgcnVvZiBzZWthdCBza2NvbGIgssIpMSArIGsgkojiIG4oIGVodCBmbyBoY2FlIHRhaHQgcmV0ZmEgZG5hICxlbGJhdCBlaHQgc2RsaXViIHNzYXAgZW5PIjoieWh3IiwiKbLCbihPIjoiZWNhcHMiLCIpssJuKE8iOiJlbWl0Iiwiblwpbm11bG9jICx3b3IgLHRzZWIodG5pcnBuXDEgKyBqICwxICsgaSAsbGF0b3QgPSBubXVsb2MgLHdvciAsdHNlYiAgICAgICAgICAgIG5cc3lhdHMga2NvbGIgZGVpdCB0c3JpZiBlaHQgOnJlZ3JhbCB5bHRjaXJ0cyAjICAgOnRzZWIgPiBsYXRvdCBybyBlbm9OIHNpIHRzZWIgZmkgICAgICAgIG5cXWpbXWlbZXZvYmEgKyBdaltdayArIGlbZXZvYmEgLSBdayArIGpbXWlbZXZvYmEgLSBdayArIGpbXWsgKyBpW2V2b2JhID0gbGF0b3QgICAgICAgIG5cOikxICsgayAtIG4oZWduYXIgbmkgaiByb2YgICAgblw6KTEgKyBrIC0gbihlZ25hciBuaSBpIHJvZm5cZW5vTiA9IHRzZWJuXF1qW11pW2V2b2JhIC0gXWpbXTEgKyBpW2V2b2JhICsgXTEgKyBqW11pW2V2b2JhICsgXWpbXWlbYSA9IF0xICsgaltdMSArIGlbZXZvYmEgICAgICAgIG5cOiluKGVnbmFyIG5pIGogcm9mICAgIG5cOiluKGVnbmFyIG5pIGkgcm9mblxdKTEgKyBuKGVnbmFyIG5pIF8gcm9mICkxICsgbiggKiBdMFtbID0gZXZvYmFuXGogbm11bG9jICxpIHdvciBvdCBud29kIHJlbnJvYyB0ZmVsIHBvdCBlaHQgbW9yZiBlbGduYXRjZXIgZWh0IGZvIG11cyBlaHQgPSBdaltdaVtldm9iYSAjblxuXF0pbihlZ25hciBuaSBpIHJvZiBdbiAqICkxICsgaSg6biAqIGlbc211blsgPSBhblwpIlxlZ25hciBmbyB0dW8gc2kgcmVibXVuIGEiXChyb3JyRWV1bGFWIGVzaWFyICAgIG5cOjQqKjAxID4gKXNtdW4oeGFtIHJvIDQqKjAxLSA8IClzbXVuKG5pbSBmaW5cKSJcZWduYXIgZm8gdHVvIHNpIGsgcm8gbiJcKHJvcnJFZXVsYVYgZXNpYXIgICAgblw6KW4gPTwgayA9PCAxIGRuYSAwMDEgPTwgbiA9PCAxKCB0b24gZmluXCldMSArIG4gKiBuW2F0YWQodG5pID0ga25cKSldMSArIG4gKiBuOjFbYXRhZCAsdG5pKHBhbSh0c2lsID0gc211bm5cKV0wW2F0YWQodG5pID0gbm5cKSh0aWxwcy4pKGRhZXIubmlkdHMuc3lzID0gYXRhZG5cblxzeXMgdHJvcG1pIjoiYyIsInJlbnJvYyBlaHQgbW9yZiBzZWxnbmF0Y2VyIGZvIHNtdVMiOiJ0IntbOiJ0c2lsIns="},450:{x:"Count equal pairs of cells reflected across the main diagonal. Exclude the diagonal itself.",in:"One square decimal matrix A.",out:"Print the count.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
 
 data = sys.stdin.read().split()
 n = int(data[0])
 nums = list(map(float, data[1:n * n + 1]))
+if not (1 <= n <= 100 and len(nums) == n * n):
+    raise ValueError("the size is wrong")
+if not all(-10**4 <= v <= 10**4 for v in nums):
+    raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,real:1e-6,t:[["There are no off-diagonal positions",`1
 0`,"0"],["Symmetric",`2
@@ -1564,18 +2124,44 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 -5
 6
 2
-3`,"0","layout"],["Text where a number should be",`3
+3`,"0","layout"],["The same numbers, written in unusual ways",`+3
++2. 4. -3.0
+1. +0. -5.0
+6 2 3`,"0","odd"],["Text where a number should be",`3
 2 4 -3
 1 0 -5
 6 2 ten`,0,"bad"],["Almost a number",`3
 2 4 -3
 1 0.5. -5
-6 2 3`,0,"bad"]],big:{tpl:`{n}
-⟦d,{nn},-10000,10000,443,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTcyLjEsMjEzLjAsMzk3MC4wWzoieXAiLF04MDIwMiw4MDE1LDgwMzFbOiJzcGV0cyIsIi5zcmVibXVuIHdlZiBhIHlsbm8gc3BlZWsgdGkgLHhpcnRhbSBlaHQgc2VkaXNlQiAucmlhcCBoY2FlIHJvZiBlbm8gLHNub3NpcmFwbW9jIDIvKTEgkojiIG4obiI6InlodyIsIikxKE8iOiJlY2FwcyIsIimywm4oTyI6ImVtaXQiLCJuXCl0bnVvYyh0bmlycG5cMSA9KyB0bnVvYyAgICAgICAgICAgIG5cOl1pW11qW2EgPT0gXWpbXWlbYSBmaSAgICAgICAgblxlY25vIHJpYXAgaGNhZSAjICAgICAgIDopaShlZ25hciBuaSBqIHJvZiAgICBuXDopbihlZ25hciBuaSBpIHJvZm5cMCA9IHRudW9jblxuXF0pbihlZ25hciBuaSBpIHJvZiBdbiAqICkxICsgaSg6biAqIGlbc211blsgPSBhblwpKV0xICsgbiAqIG46MVthdGFkICx0YW9sZihwYW0odHNpbCA9IHNtdW5uXCldMFthdGFkKHRuaSA9IG5uXCkodGlscHMuKShkYWVyLm5pZHRzLnN5cyA9IGF0YWRuXG5cc3lzIHRyb3BtaSI6ImMiLCJub2l0Y2VsZmVyIHN0aSBodGl3IGxsZWMgaGNhZSBlcmFwbW9DIjoidCJ7WzoidHNpbCJ7"},451:{x:"How many rows decrease strictly?",in:"One square integer matrix A.",out:"Print the count.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
+6 2 3`,0,"bad"],["A number just below the limits",`3
+-10000.01 4 -3
+1 0 -5
+6 2 3`,0,"out"],["A number just above the limits",`3
+2 4 -3
+1 0 -5
+6 2 10000.01`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+⟦i,10201,0,9,443,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
+2 4 -3
+1 0 -5
+6 2`,0,"miss"],["A number too large for a float",`3
+2 4 -3
+1 0 -5
+6 2 1e400`,0,"over"],["nan, which stands for “not a number”",`3
+2 4 -3
+1 0 -5
+6 2 nan`,0,"over"],["A size with 31 digits",`1000000000000000000000000000000
+2 4 -3
+1 0 -5
+6 2 3`,0,"over"]],big:{tpl:`{n}
+⟦d,{nn},-10000,10000,443,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTIyLjIsMTM1LjAsMTMxLjBbOiJ5cCIsXTAxMjA0LDAxMTAxLDA2NTJbOiJzcGV0cyIsIi5zcmVibXVuIHdlZiBhIHlsbm8gc3BlZWsgdGkgLHhpcnRhbSBlaHQgc2VkaXNlQiAucmlhcCBoY2FlIHJvZiBlbm8gLHNub3NpcmFwbW9jIDIvKTEgkojiIG4obiI6InlodyIsIikxKE8iOiJlY2FwcyIsIimywm4oTyI6ImVtaXQiLCJuXCl0bnVvYyh0bmlycG5cMSA9KyB0bnVvYyAgICAgICAgICAgIG5cOl1pW11qW2EgPT0gXWpbXWlbYSBmaSAgICAgICAgblxlY25vIHJpYXAgaGNhZSAjICAgICAgIDopaShlZ25hciBuaSBqIHJvZiAgICBuXDopbihlZ25hciBuaSBpIHJvZm5cMCA9IHRudW9jblxuXF0pbihlZ25hciBuaSBpIHJvZiBdbiAqICkxICsgaSg6biAqIGlbc211blsgPSBhblwpIlxlZ25hciBmbyB0dW8gc2kgcmVibXVuIGEiXChyb3JyRWV1bGFWIGVzaWFyICAgIG5cOilzbXVuIG5pIHYgcm9mIDQqKjAxID08IHYgPTwgNCoqMDEtKGxsYSB0b24gZmluXCkiXGdub3J3IHNpIGV6aXMgZWh0Ilwocm9yckVldWxhViBlc2lhciAgICBuXDopbiAqIG4gPT0gKXNtdW4obmVsIGRuYSAwMDEgPTwgbiA9PCAxKCB0b24gZmluXCkpXTEgKyBuICogbjoxW2F0YWQgLHRhb2xmKHBhbSh0c2lsID0gc211bm5cKV0wW2F0YWQodG5pID0gbm5cKSh0aWxwcy4pKGRhZXIubmlkdHMuc3lzID0gYXRhZG5cblxzeXMgdHJvcG1pIjoiYyIsIm5vaXRjZWxmZXIgc3RpIGh0aXcgbGxlYyBoY2FlIGVyYXBtb0MiOiJ0IntbOiJ0c2lsIns="},451:{x:"How many rows decrease strictly?",in:"One square integer matrix A.",out:"Print the count.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
 
 data = sys.stdin.read().split()
 n = int(data[0])
 nums = list(map(int, data[1:n * n + 1]))
+if not (1 <= n <= 100 and len(nums) == n * n):
+    raise ValueError("the size is wrong")
+if min(nums) < -10**4 or max(nums) > 10**4:
+    raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,t:[["A single cell belongs to one row and one column",`1
 0`,"1"],["Several cells have identical values",`2
@@ -1625,18 +2211,41 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 -5
 6
 2
-3`,"1","layout"],["Text where a number should be",`3
+3`,"1","layout"],["The same numbers, written in unusual ways",`+3
+002 +04 -03
+001 +0 -05
+6 2 3`,"1","odd"],["Text where a number should be",`3
 2 4 -3
 1 0 -5
 6 2 abc`,0,"bad"],["Almost a number",`3
 2 4 -3
 1 12x -5
-6 2 3`,0,"bad"]],big:{tpl:`{n}
-⟦i,{nn},-10000,10000,444,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTk2NS4wLDg0MS4wLDE0MC4wWzoieXAiLF02MjUwMSwwNjcyLDc2N1s6InNwZXRzIiwiLnNyZWJtdW4gd2VmIGEgeWxubyBzcGVlayB0aSAseGlydGFtIGVodCBzZWRpc2VCIC5zd29yIG4gZWh0IGZvIGhjYWUgcm9mIHNub3NpcmFwbW9jIDEgkojiIG4gdHNvbSB0QSI6InlodyIsIikxKE8iOiJlY2FwcyIsIimywm4oTyI6ImVtaXQiLCJuXCkpKSkxIC0gbihlZ25hciBuaSBqIHJvZiBdMSArIGpbd29yID4gXWpbd29yKGxsYSBmaSBhIG5pIHdvciByb2YgMShtdXModG5pcnBuXG5cXSluKGVnbmFyIG5pIGkgcm9mIF1uICogKTEgKyBpKDpuICogaVtzbXVuWyA9IGFuXCkpXTEgKyBuICogbjoxW2F0YWQgLHRuaShwYW0odHNpbCA9IHNtdW5uXCldMFthdGFkKHRuaSA9IG5uXCkodGlscHMuKShkYWVyLm5pZHRzLnN5cyA9IGF0YWRuXG5cc3lzIHRyb3BtaSI6ImMiLCJ3b3IgaGNhZSBuaSBzcnVvYmhnaWVuIGVyYXBtb0MiOiJ0IntbOiJ0c2lsIns="},452:{x:"Count strict local maxima.",in:"One square decimal matrix A.",out:"Print the count.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
+6 2 3`,0,"bad"],["A number just below the limits",`3
+-10001 4 -3
+1 0 -5
+6 2 3`,0,"out"],["A number just above the limits",`3
+2 4 -3
+1 0 -5
+6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+⟦i,10201,0,9,444,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
+2 4 -3
+1 0 -5
+6 2`,0,"miss"],["A number with 31 digits",`3
+2 4 -3
+1 0 -5
+6 2 1000000000000000000000000000000`,0,"over"],["A size with 31 digits",`1000000000000000000000000000000
+2 4 -3
+1 0 -5
+6 2 3`,0,"over"]],big:{tpl:`{n}
+⟦i,{nn},-10000,10000,444,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTI5Ni4wLDgxLjAsOTQwLjBbOiJ5cCIsXTgyNTAzLDI2NzcsOTEwMls6InNwZXRzIiwiLnNyZWJtdW4gd2VmIGEgeWxubyBzcGVlayB0aSAseGlydGFtIGVodCBzZWRpc2VCIC5zd29yIG4gZWh0IGZvIGhjYWUgcm9mIHNub3NpcmFwbW9jIDEgkojiIG4gdHNvbSB0QSI6InlodyIsIikxKE8iOiJlY2FwcyIsIimywm4oTyI6ImVtaXQiLCJuXCkpKSkxIC0gbihlZ25hciBuaSBqIHJvZiBdMSArIGpbd29yID4gXWpbd29yKGxsYSBmaSBhIG5pIHdvciByb2YgMShtdXModG5pcnBuXG5cXSluKGVnbmFyIG5pIGkgcm9mIF1uICogKTEgKyBpKDpuICogaVtzbXVuWyA9IGFuXCkiXGVnbmFyIGZvIHR1byBzaSByZWJtdW4gYSJcKHJvcnJFZXVsYVYgZXNpYXIgICAgblw6NCoqMDEgPiApc211bih4YW0gcm8gNCoqMDEtIDwgKXNtdW4obmltIGZpblwpIlxnbm9ydyBzaSBlemlzIGVodCJcKHJvcnJFZXVsYVYgZXNpYXIgICAgblw6KW4gKiBuID09IClzbXVuKG5lbCBkbmEgMDAxID08IG4gPTwgMSggdG9uIGZpblwpKV0xICsgbiAqIG46MVthdGFkICx0bmkocGFtKHRzaWwgPSBzbXVublwpXTBbYXRhZCh0bmkgPSBublwpKHRpbHBzLikoZGFlci5uaWR0cy5zeXMgPSBhdGFkblxuXHN5cyB0cm9wbWkiOiJjIiwid29yIGhjYWUgbmkgc3J1b2JoZ2llbiBlcmFwbW9DIjoidCJ7WzoidHNpbCJ7"},452:{x:"Count strict local maxima.",in:"One square decimal matrix A.",out:"Print the count.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
 
 data = sys.stdin.read().split()
 n = int(data[0])
 nums = list(map(float, data[1:n * n + 1]))
+if not (1 <= n <= 100 and len(nums) == n * n):
+    raise ValueError("the size is wrong")
+if not all(-10**4 <= v <= 10**4 for v in nums):
+    raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,real:1e-6,t:[["An isolated cell has no neighbors",`1
 0`,"0"],["Symmetric",`2
@@ -1689,18 +2298,44 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 -5
 6
 2
-3`,"3","layout"],["Text where a number should be",`3
+3`,"3","layout"],["The same numbers, written in unusual ways",`+3
++2. 4. -3.0
+1. +0. -5.0
+6 2 3`,"3","odd"],["Text where a number should be",`3
 2 4 -3
 1 0 -5
 6 2 x`,0,"bad"],["Almost a number",`3
 2 4 -3
 1 2,5 -5
-6 2 3`,0,"bad"]],big:{tpl:`{n}
-⟦d,{nn},-10000,10000,445,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTEyLDY0LjQsNzQ5LjBbOiJ5cCIsXTc1MDA3MSwzNDIyNCw0MzQwMVs6InNwZXRzIiwiLnNyZWJtdW4gd2VmIGEgeWxubyBzcGVlayB0aSAseGlydGFtIGVodCBzZWRpc2VCIC5zcnVvYmhnaWVuIDggdHNvbSB0YSBodGl3IHRpIHNlcmFwbW9jIGRuYSBlY25vIHNsbGVjILLCbiBlaHQgZm8gaGNhZSBzdGlzaXYgdEkiOiJ5aHciLCIpMShPIjoiZWNhcHMiLCIpssJuKE8iOiJlbWl0IiwiblwpdG51b2ModG5pcnBuXDEgPSsgdG51b2MgICAgICAgICAgICBuXHJ1b2JoZ2llbiBvbiBzYWggbGxlYyBlbGduaXMgYSAjICAgOilyYWVuKHhhbSA+IF1qW11pW2EgZG5hIHJhZW4gZmkgICAgICAgIG5cKWogLGkoZG51b3JhID0gcmFlbiAgICAgICAgblw6KW4oZWduYXIgbmkgaiByb2YgICAgblw6KW4oZWduYXIgbmkgaSByb2ZuXDAgPSB0bnVvY25cblxuXF0paiAsaSggPSEgKXkgLHgoIGZpICkpbiAsMiArIGoobmltICwpMCAsMSAtIGooeGFtKGVnbmFyIG5pIHkgcm9mICAgICAgICAgICAgblwpKW4gLDIgKyBpKG5pbSAsKTAgLDEgLSBpKHhhbShlZ25hciBuaSB4IHJvZiBdeVtdeFthWyBucnV0ZXIgICAgblxsbGVjIGEgZm8gc3J1b2JoZ2llbiA4IG90IHB1IGVodCBmbyBzZXVsYXYgZWh0ICMgICAgICAgICAgICA6KWogLGkoZG51b3JhIGZlZG5cblxuXF0pbihlZ25hciBuaSBpIHJvZiBdbiAqICkxICsgaSg6biAqIGlbc211blsgPSBhblwpKV0xICsgbiAqIG46MVthdGFkICx0YW9sZihwYW0odHNpbCA9IHNtdW5uXCldMFthdGFkKHRuaSA9IG5uXCkodGlscHMuKShkYWVyLm5pZHRzLnN5cyA9IGF0YWRuXG5cc3lzIHRyb3BtaSI6ImMiLCJzcnVvYmhnaWVuIHN0aSBodGl3IGxsZWMgaGNhZSBlcmFwbW9DIjoidCJ7WzoidHNpbCJ7"},453:{x:"Count the positive entries on the main diagonal.",in:"One square integer matrix A.",out:"Print the count.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
+6 2 3`,0,"bad"],["A number just below the limits",`3
+-10000.01 4 -3
+1 0 -5
+6 2 3`,0,"out"],["A number just above the limits",`3
+2 4 -3
+1 0 -5
+6 2 10000.01`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+⟦i,10201,0,9,445,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
+2 4 -3
+1 0 -5
+6 2`,0,"miss"],["A number too large for a float",`3
+2 4 -3
+1 0 -5
+6 2 1e400`,0,"over"],["nan, which stands for “not a number”",`3
+2 4 -3
+1 0 -5
+6 2 nan`,0,"over"],["A size with 31 digits",`1000000000000000000000000000000
+2 4 -3
+1 0 -5
+6 2 3`,0,"over"]],big:{tpl:`{n}
+⟦d,{nn},-10000,10000,445,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTIuMDIsMzEuNSw5NzkuMFs6InlwIixdMzY2ODAzLDk0NTY3LDA0ODgxWzoic3BldHMiLCIuc3JlYm11biB3ZWYgYSB5bG5vIHNwZWVrIHRpICx4aXJ0YW0gZWh0IHNlZGlzZUIgLnNydW9iaGdpZW4gOCB0c29tIHRhIGh0aXcgdGkgc2VyYXBtb2MgZG5hIGVjbm8gc2xsZWMgssJuIGVodCBmbyBoY2FlIHN0aXNpdiB0SSI6InlodyIsIikxKE8iOiJlY2FwcyIsIimywm4oTyI6ImVtaXQiLCJuXCl0bnVvYyh0bmlycG5cMSA9KyB0bnVvYyAgICAgICAgICAgIG5ccnVvYmhnaWVuIG9uIHNhaCBsbGVjIGVsZ25pcyBhICMgICA6KXJhZW4oeGFtID4gXWpbXWlbYSBkbmEgcmFlbiBmaSAgICAgICAgblwpaiAsaShkbnVvcmEgPSByYWVuICAgICAgICBuXDopbihlZ25hciBuaSBqIHJvZiAgICBuXDopbihlZ25hciBuaSBpIHJvZm5cMCA9IHRudW9jblxuXG5cXSlqICxpKCA9ISApeSAseCggZmkgKSluICwyICsgaihuaW0gLCkwICwxIC0gaih4YW0oZWduYXIgbmkgeSByb2YgICAgICAgICAgICBuXCkpbiAsMiArIGkobmltICwpMCAsMSAtIGkoeGFtKGVnbmFyIG5pIHggcm9mIF15W114W2FbIG5ydXRlciAgICBuXGxsZWMgYSBmbyBzcnVvYmhnaWVuIDggb3QgcHUgZWh0IGZvIHNldWxhdiBlaHQgIyAgICAgICAgICAgIDopaiAsaShkbnVvcmEgZmVkblxuXG5cXSluKGVnbmFyIG5pIGkgcm9mIF1uICogKTEgKyBpKDpuICogaVtzbXVuWyA9IGFuXCkiXGVnbmFyIGZvIHR1byBzaSByZWJtdW4gYSJcKHJvcnJFZXVsYVYgZXNpYXIgICAgblw6KXNtdW4gbmkgdiByb2YgNCoqMDEgPTwgdiA9PCA0KiowMS0obGxhIHRvbiBmaW5cKSJcZ25vcncgc2kgZXppcyBlaHQiXChyb3JyRWV1bGFWIGVzaWFyICAgIG5cOiluICogbiA9PSApc211bihuZWwgZG5hIDAwMSA9PCBuID08IDEoIHRvbiBmaW5cKSldMSArIG4gKiBuOjFbYXRhZCAsdGFvbGYocGFtKHRzaWwgPSBzbXVublwpXTBbYXRhZCh0bmkgPSBublwpKHRpbHBzLikoZGFlci5uaWR0cy5zeXMgPSBhdGFkblxuXHN5cyB0cm9wbWkiOiJjIiwic3J1b2JoZ2llbiBzdGkgaHRpdyBsbGVjIGhjYWUgZXJhcG1vQyI6InQie1s6InRzaWwiew=="},453:{x:"Count the positive entries on the main diagonal.",in:"One square integer matrix A.",out:"Print the count.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
 
 data = sys.stdin.read().split()
 n = int(data[0])
 nums = list(map(int, data[1:n * n + 1]))
+if not (1 <= n <= 100 and len(nums) == n * n):
+    raise ValueError("the size is wrong")
+if min(nums) < -10**4 or max(nums) > 10**4:
+    raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,t:[["A single cell belongs to one row and one column",`1
 0`,"0"],["Several cells have identical values",`2
@@ -1750,18 +2385,41 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 -5
 6
 2
-3`,"2","layout"],["Text where a number should be",`3
+3`,"2","layout"],["The same numbers, written in unusual ways",`+3
+002 +04 -03
+001 +0 -05
+6 2 3`,"2","odd"],["Text where a number should be",`3
 2 4 -3
 1 0 -5
 6 2 two`,0,"bad"],["Almost a number",`3
 2 4 -3
 1 1O -5
-6 2 3`,0,"bad"]],big:{tpl:`{n}
-⟦i,{nn},-10000,10000,446,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTY0NS4wLDYzMS4wLDE1MzAuMFs6InlwIixdNTUyMDEsNTM2MiwzOTZbOiJzcGV0cyIsIi5zcmVibXVuIHdlZiBhIHlsbm8gc3BlZWsgdGkgLHhpcnRhbSBlaHQgc2VkaXNlQiAubGFub2dhaWQgZWh0IGZvIHNsbGVjIG4gZWh0IHlsbm8gc3Rpc2l2IHRpICx0YWh0IHJldGZhIDtzcGV0cyCywm4gc2VrYXQgeGlydGFtIGVodCBnbmlkYWVSIjoieWh3IiwiKTEoTyI6ImVjYXBzIiwiKbLCbihPIjoiZW1pdCIsIm5cKSkwID4gXWlbXWlbYSBmaSApbihlZ25hciBuaSBpIHJvZiAxKG11cyh0bmlycG5cblxdKW4oZWduYXIgbmkgaSByb2YgXW4gKiApMSArIGkoOm4gKiBpW3NtdW5bID0gYW5cKSldMSArIG4gKiBuOjFbYXRhZCAsdG5pKHBhbSh0c2lsID0gc211bm5cKV0wW2F0YWQodG5pID0gbm5cKSh0aWxwcy4pKGRhZXIubmlkdHMuc3lzID0gYXRhZG5cblxzeXMgdHJvcG1pIjoiYyIsInhlZG5pIGVubyBlc1UiOiJ0IntbOiJ0c2lsIns="},454:{x:"Count the negative entries on the secondary diagonal.",in:"One square integer matrix A.",out:"Print the count.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
+6 2 3`,0,"bad"],["A number just below the limits",`3
+-10001 4 -3
+1 0 -5
+6 2 3`,0,"out"],["A number just above the limits",`3
+2 4 -3
+1 0 -5
+6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+⟦i,10201,0,9,446,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
+2 4 -3
+1 0 -5
+6 2`,0,"miss"],["A number with 31 digits",`3
+2 4 -3
+1 0 -5
+6 2 1000000000000000000000000000000`,0,"over"],["A size with 31 digits",`1000000000000000000000000000000
+2 4 -3
+1 0 -5
+6 2 3`,0,"over"]],big:{tpl:`{n}
+⟦i,{nn},-10000,10000,446,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTYwNy4wLDY2MS4wLDcxNDAuMFs6InlwIixdNzUyMDMsNzM2Nyw1NDkxWzoic3BldHMiLCIuc3JlYm11biB3ZWYgYSB5bG5vIHNwZWVrIHRpICx4aXJ0YW0gZWh0IHNlZGlzZUIgLmxhbm9nYWlkIGVodCBmbyBzbGxlYyBuIGVodCB5bG5vIHN0aXNpdiB0aSAsdGFodCByZXRmYSA7c3BldHMgssJuIHNla2F0IHhpcnRhbSBlaHQgZ25pZGFlUiI6InlodyIsIikxKE8iOiJlY2FwcyIsIimywm4oTyI6ImVtaXQiLCJuXCkpMCA+IF1pW11pW2EgZmkgKW4oZWduYXIgbmkgaSByb2YgMShtdXModG5pcnBuXG5cXSluKGVnbmFyIG5pIGkgcm9mIF1uICogKTEgKyBpKDpuICogaVtzbXVuWyA9IGFuXCkiXGVnbmFyIGZvIHR1byBzaSByZWJtdW4gYSJcKHJvcnJFZXVsYVYgZXNpYXIgICAgblw6NCoqMDEgPiApc211bih4YW0gcm8gNCoqMDEtIDwgKXNtdW4obmltIGZpblwpIlxnbm9ydyBzaSBlemlzIGVodCJcKHJvcnJFZXVsYVYgZXNpYXIgICAgblw6KW4gKiBuID09IClzbXVuKG5lbCBkbmEgMDAxID08IG4gPTwgMSggdG9uIGZpblwpKV0xICsgbiAqIG46MVthdGFkICx0bmkocGFtKHRzaWwgPSBzbXVublwpXTBbYXRhZCh0bmkgPSBublwpKHRpbHBzLikoZGFlci5uaWR0cy5zeXMgPSBhdGFkblxuXHN5cyB0cm9wbWkiOiJjIiwieGVkbmkgZW5vIGVzVSI6InQie1s6InRzaWwiew=="},454:{x:"Count the negative entries on the secondary diagonal.",in:"One square integer matrix A.",out:"Print the count.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
 
 data = sys.stdin.read().split()
 n = int(data[0])
 nums = list(map(int, data[1:n * n + 1]))
+if not (1 <= n <= 100 and len(nums) == n * n):
+    raise ValueError("the size is wrong")
+if min(nums) < -10**4 or max(nums) > 10**4:
+    raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,t:[["A single cell belongs to one row and one column",`1
 0`,"0"],["Several cells have identical values",`2
@@ -1811,18 +2469,41 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 -5
 6
 2
-3`,"1","layout"],["Text where a number should be",`3
+3`,"1","layout"],["The same numbers, written in unusual ways",`+3
+002 +04 -03
+001 +0 -05
+6 2 3`,"1","odd"],["Text where a number should be",`3
 2 4 -3
 1 0 -5
 6 2 hello`,0,"bad"],["Almost a number",`3
 2 4 -3
 1 --4 -5
-6 2 3`,0,"bad"]],big:{tpl:`{n}
-⟦i,{nn},-10000,10000,447,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTc1LjAsNDMxLjAsMTUzMC4wWzoieXAiLF05NTIwMSwzMzYyLDk5Nls6InNwZXRzIiwiLnNyZWJtdW4gd2VmIGEgeWxubyBzcGVlayB0aSAseGlydGFtIGVodCBzZWRpc2VCIC5sYW5vZ2FpZCBlaHQgZm8gc2xsZWMgbiBlaHQgeWxubyBzdGlzaXYgdGkgLHRhaHQgcmV0ZmEgO3NwZXRzILLCbiBzZWthdCB4aXJ0YW0gZWh0IGduaWRhZVIiOiJ5aHciLCIpMShPIjoiZWNhcHMiLCIpssJuKE8iOiJlbWl0IiwiblwwIG90IG53b2QgMSAtIG4gbW9yZiBzZW9nIG5tdWxvYyBlaHQgIyAgICkpMCA8IF1pIC0gMSAtIG5bXWlbYSBmaSApbihlZ25hciBuaSBpIHJvZiAxKG11cyh0bmlycG5cblxdKW4oZWduYXIgbmkgaSByb2YgXW4gKiApMSArIGkoOm4gKiBpW3NtdW5bID0gYW5cKSldMSArIG4gKiBuOjFbYXRhZCAsdG5pKHBhbSh0c2lsID0gc211bm5cKV0wW2F0YWQodG5pID0gbm5cKSh0aWxwcy4pKGRhZXIubmlkdHMuc3lzID0gYXRhZG5cblxzeXMgdHJvcG1pIjoiYyIsInhlZG5pIGVubyBlc1UiOiJ0IntbOiJ0c2lsIns="},455:{x:"Count the even entries strictly above the main diagonal.",in:"One square integer matrix A.",out:"Print the count.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
+6 2 3`,0,"bad"],["A number just below the limits",`3
+-10001 4 -3
+1 0 -5
+6 2 3`,0,"out"],["A number just above the limits",`3
+2 4 -3
+1 0 -5
+6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+⟦i,10201,0,9,447,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
+2 4 -3
+1 0 -5
+6 2`,0,"miss"],["A number with 31 digits",`3
+2 4 -3
+1 0 -5
+6 2 -1000000000000000000000000000000`,0,"over"],["A size with 31 digits",`1000000000000000000000000000000
+2 4 -3
+1 0 -5
+6 2 3`,0,"over"]],big:{tpl:`{n}
+⟦i,{nn},-10000,10000,447,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTI4Ni4wLDQ2MS4wLDcxNDAuMFs6InlwIixdMTYyMDMsNTM2NywxNTkxWzoic3BldHMiLCIuc3JlYm11biB3ZWYgYSB5bG5vIHNwZWVrIHRpICx4aXJ0YW0gZWh0IHNlZGlzZUIgLmxhbm9nYWlkIGVodCBmbyBzbGxlYyBuIGVodCB5bG5vIHN0aXNpdiB0aSAsdGFodCByZXRmYSA7c3BldHMgssJuIHNla2F0IHhpcnRhbSBlaHQgZ25pZGFlUiI6InlodyIsIikxKE8iOiJlY2FwcyIsIimywm4oTyI6ImVtaXQiLCJuXDAgb3QgbndvZCAxIC0gbiBtb3JmIHNlb2cgbm11bG9jIGVodCAjICAgKSkwIDwgXWkgLSAxIC0gbltdaVthIGZpICluKGVnbmFyIG5pIGkgcm9mIDEobXVzKHRuaXJwblxuXF0pbihlZ25hciBuaSBpIHJvZiBdbiAqICkxICsgaSg6biAqIGlbc211blsgPSBhblwpIlxlZ25hciBmbyB0dW8gc2kgcmVibXVuIGEiXChyb3JyRWV1bGFWIGVzaWFyICAgIG5cOjQqKjAxID4gKXNtdW4oeGFtIHJvIDQqKjAxLSA8IClzbXVuKG5pbSBmaW5cKSJcZ25vcncgc2kgZXppcyBlaHQiXChyb3JyRWV1bGFWIGVzaWFyICAgIG5cOiluICogbiA9PSApc211bihuZWwgZG5hIDAwMSA9PCBuID08IDEoIHRvbiBmaW5cKSldMSArIG4gKiBuOjFbYXRhZCAsdG5pKHBhbSh0c2lsID0gc211bm5cKV0wW2F0YWQodG5pID0gbm5cKSh0aWxwcy4pKGRhZXIubmlkdHMuc3lzID0gYXRhZG5cblxzeXMgdHJvcG1pIjoiYyIsInhlZG5pIGVubyBlc1UiOiJ0IntbOiJ0c2lsIns="},455:{x:"Count the even entries strictly above the main diagonal.",in:"One square integer matrix A.",out:"Print the count.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
 
 data = sys.stdin.read().split()
 n = int(data[0])
 nums = list(map(int, data[1:n * n + 1]))
+if not (1 <= n <= 100 and len(nums) == n * n):
+    raise ValueError("the size is wrong")
+if min(nums) < -10**4 or max(nums) > 10**4:
+    raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,t:[["There are no off-diagonal positions",`1
 0`,"0"],["Several cells have identical values",`2
@@ -1872,18 +2553,41 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 -5
 6
 2
-3`,"1","layout"],["Text where a number should be",`3
+3`,"1","layout"],["The same numbers, written in unusual ways",`+3
+002 +04 -03
+001 +0 -05
+6 2 3`,"1","odd"],["Text where a number should be",`3
 2 4 -3
 1 0 -5
 6 2 ?`,0,"bad"],["Almost a number",`3
 2 4 -3
 1 5a -5
-6 2 3`,0,"bad"]],big:{tpl:`{n}
-⟦i,{nn},-10000,10000,448,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTU5Ny4wLDMwMi4wLDY4ODAuMFs6InlwIixdMzU2NzEsODQ0NCw3MzExWzoic3BldHMiLCIuc3JlYm11biB3ZWYgYSB5bG5vIHNwZWVrIHRpICx4aXJ0YW0gZWh0IHNlZGlzZUIgLjAwMSA9IG4gcm9mIDA1OSw0ICxsYW5vZ2FpZCBlaHQgZm8gZWRpcyB0YWh0IG5vIHNsbGVjIDIvKTEgkojiIG4obiBlaHQgeWxubyBzdGlzaXYgdEkiOiJ5aHciLCIpMShPIjoiZWNhcHMiLCIpssJuKE8iOiJlbWl0IiwiblwpKTAgPT0gMiAlIF1qW11pW2EgZmkgKW4gLDEgKyBpKGVnbmFyIG5pIGogcm9mICluKGVnbmFyIG5pIGkgcm9mIDEobXVzKHRuaXJwblxuXF0pbihlZ25hciBuaSBpIHJvZiBdbiAqICkxICsgaSg6biAqIGlbc211blsgPSBhblwpKV0xICsgbiAqIG46MVthdGFkICx0bmkocGFtKHRzaWwgPSBzbXVublwpXTBbYXRhZCh0bmkgPSBublwpKHRpbHBzLikoZGFlci5uaWR0cy5zeXMgPSBhdGFkblxuXHN5cyB0cm9wbWkiOiJjIiwibGFub2dhaWQgZWh0IHJldGZhIHdvciBoY2FlIHRyYXRTIjoidCJ7WzoidHNpbCJ7"},456:{x:"Is the main diagonal strictly increasing?",in:"One square decimal matrix A.",out:"Print 1 for yes and 0 for no.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
+6 2 3`,0,"bad"],["A number just below the limits",`3
+-10001 4 -3
+1 0 -5
+6 2 3`,0,"out"],["A number just above the limits",`3
+2 4 -3
+1 0 -5
+6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+⟦i,10201,0,9,448,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
+2 4 -3
+1 0 -5
+6 2`,0,"miss"],["A number with 31 digits",`3
+2 4 -3
+1 0 -5
+6 2 1000000000000000000000000000000`,0,"over"],["A size with 31 digits",`1000000000000000000000000000000
+2 4 -3
+1 0 -5
+6 2 3`,0,"over"]],big:{tpl:`{n}
+⟦i,{nn},-10000,10000,448,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTc2OS4wLDQzMi4wLDk1MC4wWzoieXAiLF01NTY3MywwNTQ5LDk4MzJbOiJzcGV0cyIsIi5zcmVibXVuIHdlZiBhIHlsbm8gc3BlZWsgdGkgLHhpcnRhbSBlaHQgc2VkaXNlQiAuMDAxID0gbiByb2YgMDU5LDQgLGxhbm9nYWlkIGVodCBmbyBlZGlzIHRhaHQgbm8gc2xsZWMgMi8pMSCSiOIgbihuIGVodCB5bG5vIHN0aXNpdiB0SSI6InlodyIsIikxKE8iOiJlY2FwcyIsIimywm4oTyI6ImVtaXQiLCJuXCkpMCA9PSAyICUgXWpbXWlbYSBmaSApbiAsMSArIGkoZWduYXIgbmkgaiByb2YgKW4oZWduYXIgbmkgaSByb2YgMShtdXModG5pcnBuXG5cXSluKGVnbmFyIG5pIGkgcm9mIF1uICogKTEgKyBpKDpuICogaVtzbXVuWyA9IGFuXCkiXGVnbmFyIGZvIHR1byBzaSByZWJtdW4gYSJcKHJvcnJFZXVsYVYgZXNpYXIgICAgblw6NCoqMDEgPiApc211bih4YW0gcm8gNCoqMDEtIDwgKXNtdW4obmltIGZpblwpIlxnbm9ydyBzaSBlemlzIGVodCJcKHJvcnJFZXVsYVYgZXNpYXIgICAgblw6KW4gKiBuID09IClzbXVuKG5lbCBkbmEgMDAxID08IG4gPTwgMSggdG9uIGZpblwpKV0xICsgbiAqIG46MVthdGFkICx0bmkocGFtKHRzaWwgPSBzbXVublwpXTBbYXRhZCh0bmkgPSBublwpKHRpbHBzLikoZGFlci5uaWR0cy5zeXMgPSBhdGFkblxuXHN5cyB0cm9wbWkiOiJjIiwibGFub2dhaWQgZWh0IHJldGZhIHdvciBoY2FlIHRyYXRTIjoidCJ7WzoidHNpbCJ7"},456:{x:"Is the main diagonal strictly increasing?",in:"One square decimal matrix A.",out:"Print 1 for yes and 0 for no.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
 
 data = sys.stdin.read().split()
 n = int(data[0])
 nums = list(map(float, data[1:n * n + 1]))
+if not (1 <= n <= 100 and len(nums) == n * n):
+    raise ValueError("the size is wrong")
+if not all(-10**4 <= v <= 10**4 for v in nums):
+    raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,real:1e-6,t:[["A single cell belongs to one row and one column",`1
 2`,"1"],["Equal entries",`2
@@ -1936,18 +2640,44 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 9
 2
 3
-1`,"1","layout"],["Text where a number should be",`3
+1`,"1","layout"],["The same numbers, written in unusual ways",`+3
+-3. 2. +4.0
+8. +0. 9.0
+2 3 1`,"1","odd"],["Text where a number should be",`3
 -3 2 4
 8 0 9
 2 3 ten`,0,"bad"],["Almost a number",`3
 -3 2 4
 8 0.5. 9
-2 3 1`,0,"bad"]],big:{tpl:`{n}
-⟦d,{nn},-10000,10000,449,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTEyOS4wLDMyMi4wLDM2NTAuMFs6InlwIixdODAxMDEsODU1Miw4NTZbOiJzcGV0cyIsIi5zcmVibXVuIHdlZiBhIHlsbm8gc3BlZWsgdGkgLHhpcnRhbSBlaHQgc2VkaXNlQiAucmVkcm8gZm8gdHVvIHJpYXAgdHNyaWYgZWh0IHRhIGduaXBwb3RzICxzbm9zaXJhcG1vYyAxIJKI4iBuIHRzb20gdGEgLHRhaHQgcmV0ZmEgO3NwZXRzILLCbiBzZWthdCB4aXJ0YW0gZWh0IGduaWRhZVIiOiJ5aHciLCIpMShPIjoiZWNhcHMiLCIpssJuKE8iOiJlbWl0IiwiblwpMCBlc2xlICkpMSAtIG4oZWduYXIgbmkgaSByb2YgXTEgKyBpW10xICsgaVthIDwgXWlbXWlbYShsbGEgZmkgMSh0bmlycG5cblxdKW4oZWduYXIgbmkgaSByb2YgXW4gKiApMSArIGkoOm4gKiBpW3NtdW5bID0gYW5cKSldMSArIG4gKiBuOjFbYXRhZCAsdGFvbGYocGFtKHRzaWwgPSBzbXVublwpXTBbYXRhZCh0bmkgPSBublwpKHRpbHBzLikoZGFlci5uaWR0cy5zeXMgPSBhdGFkblxuXHN5cyB0cm9wbWkiOiJjIiwibGFub2dhaWQgZWh0IG5vIHNydW9iaGdpZW4gZXJhcG1vQyI6InQie1s6InRzaWwiew=="},457:{x:"Is the matrix symmetric across its main diagonal?",in:"One square integer matrix A.",out:"Print 1 for yes and 0 for no.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
+2 3 1`,0,"bad"],["A number just below the limits",`3
+-10000.01 2 4
+8 0 9
+2 3 1`,0,"out"],["A number just above the limits",`3
+-3 2 4
+8 0 9
+2 3 10000.01`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+⟦i,10201,0,9,449,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
+-3 2 4
+8 0 9
+2 3`,0,"miss"],["A number too large for a float",`3
+-3 2 4
+8 0 9
+2 3 1e400`,0,"over"],["nan, which stands for “not a number”",`3
+-3 2 4
+8 0 9
+2 3 nan`,0,"over"],["A size with 31 digits",`1000000000000000000000000000000
+-3 2 4
+8 0 9
+2 3 1`,0,"over"]],big:{tpl:`{n}
+⟦d,{nn},-10000,10000,449,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTY3LjEsNDE0LjAsMzAxLjBbOiJ5cCIsXTAxMTAzLDA2NTcsMDE5MVs6InNwZXRzIiwiLnNyZWJtdW4gd2VmIGEgeWxubyBzcGVlayB0aSAseGlydGFtIGVodCBzZWRpc2VCIC5yZWRybyBmbyB0dW8gcmlhcCB0c3JpZiBlaHQgdGEgZ25pcHBvdHMgLHNub3NpcmFwbW9jIDEgkojiIG4gdHNvbSB0YSAsdGFodCByZXRmYSA7c3BldHMgssJuIHNla2F0IHhpcnRhbSBlaHQgZ25pZGFlUiI6InlodyIsIikxKE8iOiJlY2FwcyIsIimywm4oTyI6ImVtaXQiLCJuXCkwIGVzbGUgKSkxIC0gbihlZ25hciBuaSBpIHJvZiBdMSArIGlbXTEgKyBpW2EgPCBdaVtdaVthKGxsYSBmaSAxKHRuaXJwblxuXF0pbihlZ25hciBuaSBpIHJvZiBdbiAqICkxICsgaSg6biAqIGlbc211blsgPSBhblwpIlxlZ25hciBmbyB0dW8gc2kgcmVibXVuIGEiXChyb3JyRWV1bGFWIGVzaWFyICAgIG5cOilzbXVuIG5pIHYgcm9mIDQqKjAxID08IHYgPTwgNCoqMDEtKGxsYSB0b24gZmluXCkiXGdub3J3IHNpIGV6aXMgZWh0Ilwocm9yckVldWxhViBlc2lhciAgICBuXDopbiAqIG4gPT0gKXNtdW4obmVsIGRuYSAwMDEgPTwgbiA9PCAxKCB0b24gZmluXCkpXTEgKyBuICogbjoxW2F0YWQgLHRhb2xmKHBhbSh0c2lsID0gc211bm5cKV0wW2F0YWQodG5pID0gbm5cKSh0aWxwcy4pKGRhZXIubmlkdHMuc3lzID0gYXRhZG5cblxzeXMgdHJvcG1pIjoiYyIsImxhbm9nYWlkIGVodCBubyBzcnVvYmhnaWVuIGVyYXBtb0MiOiJ0IntbOiJ0c2lsIns="},457:{x:"Is the matrix symmetric across its main diagonal?",in:"One square integer matrix A.",out:"Print 1 for yes and 0 for no.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
 
 data = sys.stdin.read().split()
 n = int(data[0])
 nums = list(map(int, data[1:n * n + 1]))
+if not (1 <= n <= 100 and len(nums) == n * n):
+    raise ValueError("the size is wrong")
+if min(nums) < -10**4 or max(nums) > 10**4:
+    raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,t:[["A single cell belongs to one row and one column",`1
 2`,"1"],["Symmetric",`2
@@ -2003,18 +2733,41 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 2
 7
 4
-1`,"0","layout"],["Text where a number should be",`3
+1`,"0","layout"],["The same numbers, written in unusual ways",`+3
+001 +02 +3
+004 +05 +2
+7 4 1`,"0","odd"],["Text where a number should be",`3
 1 2 3
 4 5 2
 7 4 abc`,0,"bad"],["Almost a number",`3
 1 2 3
 4 12x 2
-7 4 1`,0,"bad"]],big:{tpl:`{n}
-⟦i,{nn},-10000,10000,450,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTMzNS4wLDIzMS4wLDIzMzAuMFs6InlwIixdMDExMDEsMDY1MiwwNjZbOiJzcGV0cyIsIi5zcmVibXVuIHdlZiBhIHlsbm8gc3BlZWsgdGkgLHhpcnRhbSBlaHQgc2VkaXNlQiAuZWNuZXJlZmZpZCB0c3JpZiBlaHQgdGEgZ25pcHBvdHMgLHNub3NpcmFwbW9jIDIvKTEgkojiIG4obiB0c29tIHRBIjoieWh3IiwiKTEoTyI6ImVjYXBzIiwiKbLCbihPIjoiZW1pdCIsIm5cKTAgZXNsZSApKWkoZWduYXIgbmkgaiByb2YgKW4oZWduYXIgbmkgaSByb2YgXWlbXWpbYSA9PSBdaltdaVthKGxsYSBmaSAxKHRuaXJwblxuXF0pbihlZ25hciBuaSBpIHJvZiBdbiAqICkxICsgaSg6biAqIGlbc211blsgPSBhblwpKV0xICsgbiAqIG46MVthdGFkICx0bmkocGFtKHRzaWwgPSBzbXVublwpXTBbYXRhZCh0bmkgPSBublwpKHRpbHBzLikoZGFlci5uaWR0cy5zeXMgPSBhdGFkblxuXHN5cyB0cm9wbWkiOiJjIiwibm9pdGNlbGZlciBzdGkgaHRpdyBsbGVjIGhjYWUgZXJhcG1vQyI6InQie1s6InRzaWwiew=="},458:{x:"Is the matrix symmetric across its secondary diagonal?",in:"One square integer matrix A.",out:"Print 1 for yes and 0 for no.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
+7 4 1`,0,"bad"],["A number just below the limits",`3
+-10001 2 3
+4 5 2
+7 4 1`,0,"out"],["A number just above the limits",`3
+1 2 3
+4 5 2
+7 4 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+⟦i,10201,0,9,450,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
+1 2 3
+4 5 2
+7 4`,0,"miss"],["A number with 31 digits",`3
+1 2 3
+4 5 2
+7 4 1000000000000000000000000000000`,0,"over"],["A size with 31 digits",`1000000000000000000000000000000
+1 2 3
+4 5 2
+7 4 1`,0,"over"]],big:{tpl:`{n}
+⟦i,{nn},-10000,10000,450,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTM4Ni4wLDI2MS4wLDQwNDAuMFs6InlwIixdMjExMDMsMjY1NywyMTkxWzoic3BldHMiLCIuc3JlYm11biB3ZWYgYSB5bG5vIHNwZWVrIHRpICx4aXJ0YW0gZWh0IHNlZGlzZUIgLmVjbmVyZWZmaWQgdHNyaWYgZWh0IHRhIGduaXBwb3RzICxzbm9zaXJhcG1vYyAyLykxIJKI4iBuKG4gdHNvbSB0QSI6InlodyIsIikxKE8iOiJlY2FwcyIsIimywm4oTyI6ImVtaXQiLCJuXCkwIGVzbGUgKSlpKGVnbmFyIG5pIGogcm9mICluKGVnbmFyIG5pIGkgcm9mIF1pW11qW2EgPT0gXWpbXWlbYShsbGEgZmkgMSh0bmlycG5cblxdKW4oZWduYXIgbmkgaSByb2YgXW4gKiApMSArIGkoOm4gKiBpW3NtdW5bID0gYW5cKSJcZWduYXIgZm8gdHVvIHNpIHJlYm11biBhIlwocm9yckVldWxhViBlc2lhciAgICBuXDo0KiowMSA+IClzbXVuKHhhbSBybyA0KiowMS0gPCApc211bihuaW0gZmluXCkiXGdub3J3IHNpIGV6aXMgZWh0Ilwocm9yckVldWxhViBlc2lhciAgICBuXDopbiAqIG4gPT0gKXNtdW4obmVsIGRuYSAwMDEgPTwgbiA9PCAxKCB0b24gZmluXCkpXTEgKyBuICogbjoxW2F0YWQgLHRuaShwYW0odHNpbCA9IHNtdW5uXCldMFthdGFkKHRuaSA9IG5uXCkodGlscHMuKShkYWVyLm5pZHRzLnN5cyA9IGF0YWRuXG5cc3lzIHRyb3BtaSI6ImMiLCJub2l0Y2VsZmVyIHN0aSBodGl3IGxsZWMgaGNhZSBlcmFwbW9DIjoidCJ7WzoidHNpbCJ7"},458:{x:"Is the matrix symmetric across its secondary diagonal?",in:"One square integer matrix A.",out:"Print 1 for yes and 0 for no.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
 
 data = sys.stdin.read().split()
 n = int(data[0])
 nums = list(map(int, data[1:n * n + 1]))
+if not (1 <= n <= 100 and len(nums) == n * n):
+    raise ValueError("the size is wrong")
+if min(nums) < -10**4 or max(nums) > 10**4:
+    raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,t:[["A single cell belongs to one row and one column",`1
 1`,"1"],["Asymmetric",`2
@@ -2067,18 +2820,41 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 2
 7
 4
-1`,"1","layout"],["Text where a number should be",`3
+1`,"1","layout"],["The same numbers, written in unusual ways",`+3
+001 +02 +3
+004 +05 +2
+7 4 1`,"1","odd"],["Text where a number should be",`3
 1 2 3
 4 5 2
 7 4 x`,0,"bad"],["Almost a number",`3
 1 2 3
 4 3.5 2
-7 4 1`,0,"bad"]],big:{tpl:`{n}
-⟦i,{nn},-10000,10000,451,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTE0NS4wLDEzMS4wLDEzMzAuMFs6InlwIixdMDExMDEsMDY1MiwwNjZbOiJzcGV0cyIsIi5zcmVibXVuIHdlZiBhIHlsbm8gc3BlZWsgdGkgLHhpcnRhbSBlaHQgc2VkaXNlQiAuZWNuZXJlZmZpZCB0c3JpZiBlaHQgdGEgZ25pcHBvdHMgLHNub3NpcmFwbW9jIDIvKTEgkojiIG4obiB0c29tIHRBIjoieWh3IiwiKTEoTyI6ImVjYXBzIiwiKbLCbihPIjoiZW1pdCIsIm5cKTAgZXNsZSBrbyBmaSAxKHRuaXJwblwpKWkgLSAxIC0gbihlZ25hciBuaSBqIHJvZiApbihlZ25hciBuaSBpIHJvZiBdaSAtIDEgLSBuW11qIC0gMSAtIG5bYSA9PSBdaltdaVthKGxsYSA9IGtvblwuKWkgLSAxIC0gbiAsaiAtIDEgLSBuKCBvdCApaiAsaSggbGxlYyBzZG5lcyBsYW5vZ2FpZCB5cmFkbm9jZXMgZWh0IHNzb3JjYSBnbml0Y2VsZmVSICNuXG5cXSluKGVnbmFyIG5pIGkgcm9mIF1uICogKTEgKyBpKDpuICogaVtzbXVuWyA9IGFuXCkpXTEgKyBuICogbjoxW2F0YWQgLHRuaShwYW0odHNpbCA9IHNtdW5uXCldMFthdGFkKHRuaSA9IG5uXCkodGlscHMuKShkYWVyLm5pZHRzLnN5cyA9IGF0YWRuXG5cc3lzIHRyb3BtaSI6ImMiLCJub2l0Y2VsZmVyIHN0aSBodGl3IGxsZWMgaGNhZSBlcmFwbW9DIjoidCJ7WzoidHNpbCJ7"},459:{x:"Do all row sums, column sums and both diagonal sums agree? Repeated values are allowed.",in:"One square integer matrix A.",out:"Print 1 for yes and 0 for no.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
+7 4 1`,0,"bad"],["A number just below the limits",`3
+-10001 2 3
+4 5 2
+7 4 1`,0,"out"],["A number just above the limits",`3
+1 2 3
+4 5 2
+7 4 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+⟦i,10201,0,9,451,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
+1 2 3
+4 5 2
+7 4`,0,"miss"],["A number with 31 digits",`3
+1 2 3
+4 5 2
+7 4 -1000000000000000000000000000000`,0,"over"],["A size with 31 digits",`1000000000000000000000000000000
+1 2 3
+4 5 2
+7 4 1`,0,"over"]],big:{tpl:`{n}
+⟦i,{nn},-10000,10000,451,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTU2Ni4wLDQ2MS4wLDYwNDAuMFs6InlwIixdMjExMDMsMjY1NywyMTkxWzoic3BldHMiLCIuc3JlYm11biB3ZWYgYSB5bG5vIHNwZWVrIHRpICx4aXJ0YW0gZWh0IHNlZGlzZUIgLmVjbmVyZWZmaWQgdHNyaWYgZWh0IHRhIGduaXBwb3RzICxzbm9zaXJhcG1vYyAyLykxIJKI4iBuKG4gdHNvbSB0QSI6InlodyIsIikxKE8iOiJlY2FwcyIsIimywm4oTyI6ImVtaXQiLCJuXCkwIGVzbGUga28gZmkgMSh0bmlycG5cKSlpIC0gMSAtIG4oZWduYXIgbmkgaiByb2YgKW4oZWduYXIgbmkgaSByb2YgXWkgLSAxIC0gbltdaiAtIDEgLSBuW2EgPT0gXWpbXWlbYShsbGEgPSBrb25cLilpIC0gMSAtIG4gLGogLSAxIC0gbiggb3QgKWogLGkoIGxsZWMgc2RuZXMgbGFub2dhaWQgeXJhZG5vY2VzIGVodCBzc29yY2EgZ25pdGNlbGZlUiAjblxuXF0pbihlZ25hciBuaSBpIHJvZiBdbiAqICkxICsgaSg6biAqIGlbc211blsgPSBhblwpIlxlZ25hciBmbyB0dW8gc2kgcmVibXVuIGEiXChyb3JyRWV1bGFWIGVzaWFyICAgIG5cOjQqKjAxID4gKXNtdW4oeGFtIHJvIDQqKjAxLSA8IClzbXVuKG5pbSBmaW5cKSJcZ25vcncgc2kgZXppcyBlaHQiXChyb3JyRWV1bGFWIGVzaWFyICAgIG5cOiluICogbiA9PSApc211bihuZWwgZG5hIDAwMSA9PCBuID08IDEoIHRvbiBmaW5cKSldMSArIG4gKiBuOjFbYXRhZCAsdG5pKHBhbSh0c2lsID0gc211bm5cKV0wW2F0YWQodG5pID0gbm5cKSh0aWxwcy4pKGRhZXIubmlkdHMuc3lzID0gYXRhZG5cblxzeXMgdHJvcG1pIjoiYyIsIm5vaXRjZWxmZXIgc3RpIGh0aXcgbGxlYyBoY2FlIGVyYXBtb0MiOiJ0IntbOiJ0c2lsIns="},459:{x:"Do all row sums, column sums and both diagonal sums agree? Repeated values are allowed.",in:"One square integer matrix A.",out:"Print 1 for yes and 0 for no.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
 
 data = sys.stdin.read().split()
 n = int(data[0])
 nums = list(map(int, data[1:n * n + 1]))
+if not (1 <= n <= 100 and len(nums) == n * n):
+    raise ValueError("the size is wrong")
+if min(nums) < -10**4 or max(nums) > 10**4:
+    raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,t:[["All required lines share one cell",`1
 5`,"1"],["At least one diagonal sum differs",`2
@@ -2131,18 +2907,41 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 7
 4
 9
-2`,"1","layout"],["Text where a number should be",`3
+2`,"1","layout"],["The same numbers, written in unusual ways",`+3
+008 +01 +6
+003 +05 +7
+4 9 2`,"1","odd"],["Text where a number should be",`3
 8 1 6
 3 5 7
 4 9 two`,0,"bad"],["Almost a number",`3
 8 1 6
 3 1O 7
-4 9 2`,0,"bad"]],big:{tpl:`{n}
-⟦i,{nn},-10000,10000,452,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTgwNy4wLDU3MS4wLDY3NDAuMFs6InlwIixdMDE3MDMsMDY4NywwNjAyWzoic3BldHMiLCIuc211cyAyICsgbjIgdHNvbSB0YSBzZGxvaCB0ZXMgZWhUIC5oY2FlIG4gc2xhbm9nYWlkIGVodCAsaGNhZSBzbm9pdGlkZGEgssJuIGVrYXQgc25tdWxvYyBlaHQgZG5hIHN3b3IgZWhUIjoieWh3IiwiKW4oTyI6ImVjYXBzIiwiKbLCbihPIjoiZW1pdCIsIm5cKTAgZXNsZSAxID09IClzbXVzKG5lbCBmaSAxKHRuaXJwblwpKSluKGVnbmFyIG5pIGkgcm9mIF1pIC0gMSAtIG5bXWlbYShtdXMoZGRhLnNtdXNuXCkpKW4oZWduYXIgbmkgaSByb2YgXWlbXWlbYShtdXMoZGRhLnNtdXNuXH0pYSoocGl6IG5pIG5tdWxvYyByb2YgKW5tdWxvYyhtdXN7ID18IHNtdXNuXH1hIG5pIHdvciByb2YgKXdvcihtdXN7ID0gc211c25cblxdKW4oZWduYXIgbmkgaSByb2YgXW4gKiApMSArIGkoOm4gKiBpW3NtdW5bID0gYW5cKSldMSArIG4gKiBuOjFbYXRhZCAsdG5pKHBhbSh0c2lsID0gc211bm5cKV0wW2F0YWQodG5pID0gbm5cKSh0aWxwcy4pKGRhZXIubmlkdHMuc3lzID0gYXRhZG5cblxzeXMgdHJvcG1pIjoiYyIsInRlcyBhIG90bmkgc211cyBlaHQgbGxhIHR1UCI6InQie1s6InRzaWwiew=="},460:{x:"Sort only the main diagonal in ascending row-major order.",in:"One square integer matrix A.",out:"Print the resulting matrix.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
+4 9 2`,0,"bad"],["A number just below the limits",`3
+-10001 1 6
+3 5 7
+4 9 2`,0,"out"],["A number just above the limits",`3
+8 1 6
+3 5 7
+4 9 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+⟦i,10201,0,9,452,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
+8 1 6
+3 5 7
+4 9`,0,"miss"],["A number with 31 digits",`3
+8 1 6
+3 5 7
+4 9 1000000000000000000000000000000`,0,"over"],["A size with 31 digits",`1000000000000000000000000000000
+8 1 6
+3 5 7
+4 9 2`,0,"over"]],big:{tpl:`{n}
+⟦i,{nn},-10000,10000,452,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTg0OC4wLDkwMi4wLDI1NTAuMFs6InlwIixdMjE4MDUsMjE5MjEsNzMzM1s6InNwZXRzIiwiLnNtdXMgMiArIG4yIHRzb20gdGEgc2Rsb2ggdGVzIGVoVCAuaGNhZSBuIHNsYW5vZ2FpZCBlaHQgLGhjYWUgc25vaXRpZGRhILLCbiBla2F0IHNubXVsb2MgZWh0IGRuYSBzd29yIGVoVCI6InlodyIsIiluKE8iOiJlY2FwcyIsIimywm4oTyI6ImVtaXQiLCJuXCkwIGVzbGUgMSA9PSApc211cyhuZWwgZmkgMSh0bmlycG5cKSkpbihlZ25hciBuaSBpIHJvZiBdaSAtIDEgLSBuW11pW2EobXVzKGRkYS5zbXVzblwpKSluKGVnbmFyIG5pIGkgcm9mIF1pW11pW2EobXVzKGRkYS5zbXVzblx9KWEqKHBpeiBuaSBubXVsb2Mgcm9mIClubXVsb2MobXVzeyA9fCBzbXVzblx9YSBuaSB3b3Igcm9mICl3b3IobXVzeyA9IHNtdXNuXG5cXSluKGVnbmFyIG5pIGkgcm9mIF1uICogKTEgKyBpKDpuICogaVtzbXVuWyA9IGFuXCkiXGVnbmFyIGZvIHR1byBzaSByZWJtdW4gYSJcKHJvcnJFZXVsYVYgZXNpYXIgICAgblw6NCoqMDEgPiApc211bih4YW0gcm8gNCoqMDEtIDwgKXNtdW4obmltIGZpblwpIlxnbm9ydyBzaSBlemlzIGVodCJcKHJvcnJFZXVsYVYgZXNpYXIgICAgblw6KW4gKiBuID09IClzbXVuKG5lbCBkbmEgMDAxID08IG4gPTwgMSggdG9uIGZpblwpKV0xICsgbiAqIG46MVthdGFkICx0bmkocGFtKHRzaWwgPSBzbXVublwpXTBbYXRhZCh0bmkgPSBublwpKHRpbHBzLikoZGFlci5uaWR0cy5zeXMgPSBhdGFkblxuXHN5cyB0cm9wbWkiOiJjIiwidGVzIGEgb3RuaSBzbXVzIGVodCBsbGEgdHVQIjoidCJ7WzoidHNpbCJ7"},460:{x:"Sort only the main diagonal in ascending row-major order.",in:"One square integer matrix A.",out:"Print the resulting matrix.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
 
 data = sys.stdin.read().split()
 n = int(data[0])
 nums = list(map(int, data[1:n * n + 1]))
+if not (1 <= n <= 100 and len(nums) == n * n):
+    raise ValueError("the size is wrong")
+if min(nums) < -10**4 or max(nums) > 10**4:
+    raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,t:[["A single cell belongs to one row and one column",`1
 0`,"0"],["Several cells have identical values",`2
@@ -2217,18 +3016,43 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 2
 3`,`0 4 -3
 1 2 -5
-6 2 3`,"layout"],["Text where a number should be",`3
+6 2 3`,"layout"],["The same numbers, written in unusual ways",`+3
+002 +04 -03
+001 +0 -05
+6 2 3`,`0 4 -3
+1 2 -5
+6 2 3`,"odd"],["Text where a number should be",`3
 2 4 -3
 1 0 -5
 6 2 hello`,0,"bad"],["Almost a number",`3
 2 4 -3
 1 --4 -5
-6 2 3`,0,"bad"]],big:{tpl:`{n}
-⟦i,{nn},-10000,10000,453,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTY3LjEsNzE0LjAsNDAxLjBbOiJ5cCIsXTgwNzAxLDg1ODIsODA4Wzoic3BldHMiLCIuc3JlYm11biBuIHNkbG9oIHRzaWwgZWhUIC5lbWl0IHRzb20gZWh0IHNla2F0IHNsbGVjILLCbiBlaHQgZ25pdG5pcnAgO3Nub3NpcmFwbW9jIG4ggoLiZ29sIG4gdHVvYmEgc2VrYXQgc2VpcnRuZSBuIGVodCBnbml0cm9TIjoieWh3IiwiKW4oTyI6ImVjYXBzIiwiKbLCbihPIjoiZW1pdCIsIm5cKXdvcioodG5pcnAgICAgblw6YSBuaSB3b3Igcm9mblxdaVtzZXVsYXYgPSBdaVtdaVthICAgIG5cOiluKGVnbmFyIG5pIGkgcm9mblwpKW4oZWduYXIgbmkgaSByb2YgXWlbXWlbYShkZXRyb3MgPSBzZXVsYXZuXG5cXSluKGVnbmFyIG5pIGkgcm9mIF1uICogKTEgKyBpKDpuICogaVtzbXVuWyA9IGFuXCkpXTEgKyBuICogbjoxW2F0YWQgLHRuaShwYW0odHNpbCA9IHNtdW5uXCldMFthdGFkKHRuaSA9IG5uXCkodGlscHMuKShkYWVyLm5pZHRzLnN5cyA9IGF0YWRuXG5cc3lzIHRyb3BtaSI6ImMiLCJrY2FiIHRpIHR1cCAsdGkgdHJvcyAsdHVvIGxhbm9nYWlkIGVodCBla2FUIjoidCJ7WzoidHNpbCJ7"},461:{x:"Sort only the secondary diagonal in descending row-major order.",in:"One square integer matrix A.",out:"Print the resulting matrix.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
+6 2 3`,0,"bad"],["A number just below the limits",`3
+-10001 4 -3
+1 0 -5
+6 2 3`,0,"out"],["A number just above the limits",`3
+2 4 -3
+1 0 -5
+6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+⟦i,10201,0,9,453,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
+2 4 -3
+1 0 -5
+6 2`,0,"miss"],["A number with 31 digits",`3
+2 4 -3
+1 0 -5
+6 2 -1000000000000000000000000000000`,0,"over"],["A size with 31 digits",`1000000000000000000000000000000
+2 4 -3
+1 0 -5
+6 2 3`,0,"over"]],big:{tpl:`{n}
+⟦i,{nn},-10000,10000,453,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTY3LjEsMTE0LjAsNzAxLjBbOiJ5cCIsXTAxNzA0LDA2MzAxLDU4NjJbOiJzcGV0cyIsIi5zcmVibXVuIG4gc2Rsb2ggdHNpbCBlaFQgLmVtaXQgdHNvbSBlaHQgc2VrYXQgc2xsZWMgssJuIGVodCBnbml0bmlycCA7c25vc2lyYXBtb2MgbiCCguJnb2wgbiB0dW9iYSBzZWthdCBzZWlydG5lIG4gZWh0IGduaXRyb1MiOiJ5aHciLCIpbihPIjoiZWNhcHMiLCIpssJuKE8iOiJlbWl0Iiwiblwpd29yKih0bmlycCAgICBuXDphIG5pIHdvciByb2ZuXF1pW3NldWxhdiA9IF1pW11pW2EgICAgblw6KW4oZWduYXIgbmkgaSByb2ZuXCkpbihlZ25hciBuaSBpIHJvZiBdaVtdaVthKGRldHJvcyA9IHNldWxhdm5cblxdKW4oZWduYXIgbmkgaSByb2YgXW4gKiApMSArIGkoOm4gKiBpW3NtdW5bID0gYW5cKSJcZWduYXIgZm8gdHVvIHNpIHJlYm11biBhIlwocm9yckVldWxhViBlc2lhciAgICBuXDo0KiowMSA+IClzbXVuKHhhbSBybyA0KiowMS0gPCApc211bihuaW0gZmluXCkiXGdub3J3IHNpIGV6aXMgZWh0Ilwocm9yckVldWxhViBlc2lhciAgICBuXDopbiAqIG4gPT0gKXNtdW4obmVsIGRuYSAwMDEgPTwgbiA9PCAxKCB0b24gZmluXCkpXTEgKyBuICogbjoxW2F0YWQgLHRuaShwYW0odHNpbCA9IHNtdW5uXCldMFthdGFkKHRuaSA9IG5uXCkodGlscHMuKShkYWVyLm5pZHRzLnN5cyA9IGF0YWRuXG5cc3lzIHRyb3BtaSI6ImMiLCJrY2FiIHRpIHR1cCAsdGkgdHJvcyAsdHVvIGxhbm9nYWlkIGVodCBla2FUIjoidCJ7WzoidHNpbCJ7"},461:{x:"Sort only the secondary diagonal in descending row-major order.",in:"One square integer matrix A.",out:"Print the resulting matrix.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
 
 data = sys.stdin.read().split()
 n = int(data[0])
 nums = list(map(int, data[1:n * n + 1]))
+if not (1 <= n <= 100 and len(nums) == n * n):
+    raise ValueError("the size is wrong")
+if min(nums) < -10**4 or max(nums) > 10**4:
+    raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,t:[["A single cell belongs to one row and one column",`1
 0`,"0"],["Several cells have identical values",`2
@@ -2303,20 +3127,45 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 2
 3`,`2 4 6
 1 0 -5
--3 2 3`,"layout"],["Text where a number should be",`3
+-3 2 3`,"layout"],["The same numbers, written in unusual ways",`+3
+002 +04 -03
+001 +0 -05
+6 2 3`,`2 4 6
+1 0 -5
+-3 2 3`,"odd"],["Text where a number should be",`3
 2 4 -3
 1 0 -5
 6 2 ?`,0,"bad"],["Almost a number",`3
 2 4 -3
 1 5a -5
-6 2 3`,0,"bad"]],big:{tpl:`{n}
-⟦i,{nn},-10000,10000,454,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTM4LjEsMTI0LjAsMzAxLjBbOiJ5cCIsXTgwNjAxLDgwODIsMzg3Wzoic3BldHMiLCIuc3JlYm11biBuIHNkbG9oIHRzaWwgZWhUIC5lbWl0IHRzb20gZWh0IHNla2F0IHNsbGVjILLCbiBlaHQgZ25pdG5pcnAgO3Nub3NpcmFwbW9jIG4ggoLiZ29sIG4gdHVvYmEgc2VrYXQgc2VpcnRuZSBuIGVodCBnbml0cm9TIjoieWh3IiwiKW4oTyI6ImVjYXBzIiwiKbLCbihPIjoiZW1pdCIsIm5cKXdvcioodG5pcnAgICAgblw6YSBuaSB3b3Igcm9mblxdaVtzZXVsYXYgPSBdaSAtIDEgLSBuW11pW2EgICAgblw6KW4oZWduYXIgbmkgaSByb2ZuXClldXJUPWVzcmV2ZXIgLF0pbihlZ25hciBuaSBpIHJvZiBdaSAtIDEgLSBuW11pW2FbKGRldHJvcyA9IHNldWxhdm5cblxdKW4oZWduYXIgbmkgaSByb2YgXW4gKiApMSArIGkoOm4gKiBpW3NtdW5bID0gYW5cKSldMSArIG4gKiBuOjFbYXRhZCAsdG5pKHBhbSh0c2lsID0gc211bm5cKV0wW2F0YWQodG5pID0gbm5cKSh0aWxwcy4pKGRhZXIubmlkdHMuc3lzID0gYXRhZG5cblxzeXMgdHJvcG1pIjoiYyIsImtjYWIgdGkgdHVwICx0aSB0cm9zICx0dW8gbGFub2dhaWQgZWh0IGVrYVQiOiJ0IntbOiJ0c2lsIns="},462:{x:"Swap rows p and q. Equal indices leave the matrix unchanged.",in:"One square integer matrix A. Next line gives row indices p, q.",out:"Print the resulting matrix.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴. 1 ≤ p, q ≤ n.",rd:`import sys
+6 2 3`,0,"bad"],["A number just below the limits",`3
+-10001 4 -3
+1 0 -5
+6 2 3`,0,"out"],["A number just above the limits",`3
+2 4 -3
+1 0 -5
+6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+⟦i,10201,0,9,454,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
+2 4 -3
+1 0 -5
+6 2`,0,"miss"],["A number with 31 digits",`3
+2 4 -3
+1 0 -5
+6 2 1000000000000000000000000000000`,0,"over"],["A size with 31 digits",`1000000000000000000000000000000
+2 4 -3
+1 0 -5
+6 2 3`,0,"over"]],big:{tpl:`{n}
+⟦i,{nn},-10000,10000,454,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTg2LjEsODE0LjAsNzAxLjBbOiJ5cCIsXTAxNjA0LDAxMzAxLDA2NjJbOiJzcGV0cyIsIi5zcmVibXVuIG4gc2Rsb2ggdHNpbCBlaFQgLmVtaXQgdHNvbSBlaHQgc2VrYXQgc2xsZWMgssJuIGVodCBnbml0bmlycCA7c25vc2lyYXBtb2MgbiCCguJnb2wgbiB0dW9iYSBzZWthdCBzZWlydG5lIG4gZWh0IGduaXRyb1MiOiJ5aHciLCIpbihPIjoiZWNhcHMiLCIpssJuKE8iOiJlbWl0Iiwiblwpd29yKih0bmlycCAgICBuXDphIG5pIHdvciByb2ZuXF1pW3NldWxhdiA9IF1pIC0gMSAtIG5bXWlbYSAgICBuXDopbihlZ25hciBuaSBpIHJvZm5cKWV1clQ9ZXNyZXZlciAsXSluKGVnbmFyIG5pIGkgcm9mIF1pIC0gMSAtIG5bXWlbYVsoZGV0cm9zID0gc2V1bGF2blxuXF0pbihlZ25hciBuaSBpIHJvZiBdbiAqICkxICsgaSg6biAqIGlbc211blsgPSBhblwpIlxlZ25hciBmbyB0dW8gc2kgcmVibXVuIGEiXChyb3JyRWV1bGFWIGVzaWFyICAgIG5cOjQqKjAxID4gKXNtdW4oeGFtIHJvIDQqKjAxLSA8IClzbXVuKG5pbSBmaW5cKSJcZ25vcncgc2kgZXppcyBlaHQiXChyb3JyRWV1bGFWIGVzaWFyICAgIG5cOiluICogbiA9PSApc211bihuZWwgZG5hIDAwMSA9PCBuID08IDEoIHRvbiBmaW5cKSldMSArIG4gKiBuOjFbYXRhZCAsdG5pKHBhbSh0c2lsID0gc211bm5cKV0wW2F0YWQodG5pID0gbm5cKSh0aWxwcy4pKGRhZXIubmlkdHMuc3lzID0gYXRhZG5cblxzeXMgdHJvcG1pIjoiYyIsImtjYWIgdGkgdHVwICx0aSB0cm9zICx0dW8gbGFub2dhaWQgZWh0IGVrYVQiOiJ0IntbOiJ0c2lsIns="},462:{x:"Swap rows p and q. Equal indices leave the matrix unchanged.",in:"One square integer matrix A. Next line gives row indices p, q.",out:"Print the resulting matrix.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴. 1 ≤ p, q ≤ n.",rd:`import sys
 
 data = sys.stdin.read().split()
 n = int(data[0])
 nums = list(map(int, data[1:n * n + 1]))
-a = [nums[i * n:(i + 1) * n] for i in range(n)]
 p, q = map(int, data[n * n + 1:n * n + 3])
+if not (1 <= n <= 100 and 1 <= p <= n and 1 <= q <= n):
+    raise ValueError("n, p or q is out of range")
+if min(nums) < -10**4 or max(nums) > 10**4:
+    raise ValueError("a number is out of range")
+a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,t:[["Both indices refer to the same position",`1
 0
 1 1`,"0"],["Both rows",`2
@@ -2410,7 +3259,13 @@ p, q = map(int, data[n * n + 1:n * n + 3])
 1
 2`,`1 0 -5
 2 4 -3
-6 2 3`,"layout"],["Text where a number should be",`3
+6 2 3`,"layout"],["The same numbers, written in unusual ways",`+3
+002 +04 -03
+001 +0 -05
+6 2 3
+1 2`,`1 0 -5
+2 4 -3
+6 2 3`,"odd"],["Text where a number should be",`3
 2 4 -3
 1 0 -5
 6 2 3
@@ -2418,15 +3273,53 @@ p, q = map(int, data[n * n + 1:n * n + 3])
 2 4 -3
 1 0 2.0
 6 2 3
-1 2`,0,"bad"]],big:{tpl:`{n}
+1 2`,0,"bad"],["A number just below the limits",`3
+-10001 4 -3
+1 0 -5
+6 2 3
+1 2`,0,"out"],["A number just above the limits",`3
+2 4 -3
+1 0 -5
+6 2 10001
+1 2`,0,"out"],["p is just below its limits",`3
+2 4 -3
+1 0 -5
+6 2 3
+0 2`,0,"out"],["q is just above its limits",`3
+2 4 -3
+1 0 -5
+6 2 3
+1 4`,0,"out"],["The size is just below its limits",`0
+1 2`,0,"out"],["The size is just above its limits",`101
+⟦i,10201,0,9,455,101⟧
+1 2`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
+2 4 -3
+1 0 -5
+6 2
+1 2`,0,"miss"],["The last line is missing",`3
+2 4 -3
+1 0 -5
+6 2 3`,0,"miss"],["A number with 31 digits",`3
+2 4 -3
+1 0 -5
+6 2 3
+1 1000000000000000000000000000000`,0,"over"],["A size with 31 digits",`1000000000000000000000000000000
+2 4 -3
+1 0 -5
+6 2 3
+1 2`,0,"over"]],big:{tpl:`{n}
 ⟦i,{nn},-10000,10000,455,{n}⟧
-1 {n}`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTY2LjEsNzA0LjAsMS4wWzoieXAiLF04MDMwMSw4NTYyLDgwN1s6InNwZXRzIiwiLnNwZXRzILLCbiBzZWthdCB4aXJ0YW0gZWh0IGduaXRuaXJQIC5zd29yIHN0aSBvdCBzZWNuZXJlZmVyIHNkbG9oIHlsbm8gdHNpbCBlaHQgOnBldHMgZW5vIHNla2F0IGZsZXN0aSBlZ25haGN4ZSBlaFQiOiJ5aHciLCIpMShPIjoiZWNhcHMiLCIpssJuKE8iOiJlbWl0Iiwiblwpd29yKih0bmlycCAgICBuXDphIG5pIHdvciByb2ZuXF0xIC0gcFthICxdMSAtIHFbYSA9IF0xIC0gcVthICxdMSAtIHBbYW5cblwpXTMgKyBuICogbjoxICsgbiAqIG5bYXRhZCAsdG5pKHBhbSA9IHEgLHBuXF0pbihlZ25hciBuaSBpIHJvZiBdbiAqICkxICsgaSg6biAqIGlbc211blsgPSBhblwpKV0xICsgbiAqIG46MVthdGFkICx0bmkocGFtKHRzaWwgPSBzbXVublwpXTBbYXRhZCh0bmkgPSBublwpKHRpbHBzLikoZGFlci5uaWR0cy5zeXMgPSBhdGFkblxuXHN5cyB0cm9wbWkiOiJjIiwidHNpbCBlaHQgZm8gc3dvciBvd3QgZWduYWhjeEUiOiJ0IntbOiJ0c2lsIns="},463:{x:"Swap columns p and q. Equal indices leave the matrix unchanged.",in:"One square integer matrix A. Next line gives column indices p, q.",out:"Print the resulting matrix.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴. 1 ≤ p, q ≤ n.",rd:`import sys
+1 {n}`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTU2LjEsOTA0LjAsMjAxLjBbOiJ5cCIsXTAxMzA0LDA2MTAxLDU4NTJbOiJzcGV0cyIsIi5zcGV0cyCywm4gc2VrYXQgeGlydGFtIGVodCBnbml0bmlyUCAuc3dvciBzdGkgb3Qgc2VjbmVyZWZlciBzZGxvaCB5bG5vIHRzaWwgZWh0IDpwZXRzIGVubyBzZWthdCBmbGVzdGkgZWduYWhjeGUgZWhUIjoieWh3IiwiKTEoTyI6ImVjYXBzIiwiKbLCbihPIjoiZW1pdCIsIm5cKXdvcioodG5pcnAgICAgblw6YSBuaSB3b3Igcm9mblxdMSAtIHBbYSAsXTEgLSBxW2EgPSBdMSAtIHFbYSAsXTEgLSBwW2FuXG5cXSluKGVnbmFyIG5pIGkgcm9mIF1uICogKTEgKyBpKDpuICogaVtzbXVuWyA9IGFuXCkiXGVnbmFyIGZvIHR1byBzaSByZWJtdW4gYSJcKHJvcnJFZXVsYVYgZXNpYXIgICAgblw6NCoqMDEgPiApc211bih4YW0gcm8gNCoqMDEtIDwgKXNtdW4obmltIGZpblwpIlxlZ25hciBmbyB0dW8gc2kgcSBybyBwICxuIlwocm9yckVldWxhViBlc2lhciAgICBuXDopbiA9PCBxID08IDEgZG5hIG4gPTwgcCA9PCAxIGRuYSAwMDEgPTwgbiA9PCAxKCB0b24gZmluXCldMyArIG4gKiBuOjEgKyBuICogblthdGFkICx0bmkocGFtID0gcSAscG5cKSldMSArIG4gKiBuOjFbYXRhZCAsdG5pKHBhbSh0c2lsID0gc211bm5cKV0wW2F0YWQodG5pID0gbm5cKSh0aWxwcy4pKGRhZXIubmlkdHMuc3lzID0gYXRhZG5cblxzeXMgdHJvcG1pIjoiYyIsInRzaWwgZWh0IGZvIHN3b3Igb3d0IGVnbmFoY3hFIjoidCJ7WzoidHNpbCJ7"},463:{x:"Swap columns p and q. Equal indices leave the matrix unchanged.",in:"One square integer matrix A. Next line gives column indices p, q.",out:"Print the resulting matrix.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴. 1 ≤ p, q ≤ n.",rd:`import sys
 
 data = sys.stdin.read().split()
 n = int(data[0])
 nums = list(map(int, data[1:n * n + 1]))
-a = [nums[i * n:(i + 1) * n] for i in range(n)]
 p, q = map(int, data[n * n + 1:n * n + 3])
+if not (1 <= n <= 100 and 1 <= p <= n and 1 <= q <= n):
+    raise ValueError("n, p or q is out of range")
+if min(nums) < -10**4 or max(nums) > 10**4:
+    raise ValueError("a number is out of range")
+a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,t:[["Both indices refer to the same position",`1
 0
 1 1`,"0"],["Identical columns",`2
@@ -2520,7 +3413,13 @@ p, q = map(int, data[n * n + 1:n * n + 3])
 1
 3`,`-3 4 2
 -5 0 1
-3 2 6`,"layout"],["Text where a number should be",`3
+3 2 6`,"layout"],["The same numbers, written in unusual ways",`+3
+002 +04 -03
+001 +0 -05
+6 2 3
+1 3`,`-3 4 2
+-5 0 1
+3 2 6`,"odd"],["Text where a number should be",`3
 2 4 -3
 1 0 -5
 6 2 3
@@ -2528,13 +3427,51 @@ p, q = map(int, data[n * n + 1:n * n + 3])
 2 4 -3
 1 0 12x
 6 2 3
-1 3`,0,"bad"]],big:{tpl:`{n}
+1 3`,0,"bad"],["A number just below the limits",`3
+-10001 4 -3
+1 0 -5
+6 2 3
+1 3`,0,"out"],["A number just above the limits",`3
+2 4 -3
+1 0 -5
+6 2 10001
+1 3`,0,"out"],["p is just below its limits",`3
+2 4 -3
+1 0 -5
+6 2 3
+0 3`,0,"out"],["q is just above its limits",`3
+2 4 -3
+1 0 -5
+6 2 3
+1 4`,0,"out"],["The size is just below its limits",`0
+1 3`,0,"out"],["The size is just above its limits",`101
+⟦i,10201,0,9,456,101⟧
+1 3`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
+2 4 -3
+1 0 -5
+6 2
+1 3`,0,"miss"],["The last line is missing",`3
+2 4 -3
+1 0 -5
+6 2 3`,0,"miss"],["A number with 31 digits",`3
+2 4 -3
+1 0 -5
+6 2 3
+1 1000000000000000000000000000000`,0,"over"],["A size with 31 digits",`1000000000000000000000000000000
+2 4 -3
+1 0 -5
+6 2 3
+1 3`,0,"over"]],big:{tpl:`{n}
 ⟦i,{nn},-10000,10000,456,{n}⟧
-1 {n}`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTg5LjEsNDA0LjAsMzAxLjBbOiJ5cCIsXTcwNDAxLDcwNzIsMjM3Wzoic3BldHMiLCIuc3JlYm11biB3ZWYgYSB5bG5vIHNwZWVrIHRpICx4aXJ0YW0gZWh0IHNlZGlzZUIgLnNwZXRzILLCbiBzZWthdCB4aXJ0YW0gZWh0IGduaXRuaXJQIC5zd29yIG4gZWh0IGZvIGhjYWUgcm9mIGVnbmFoY3hlIGVuTyI6InlodyIsIikxKE8iOiJlY2FwcyIsIimywm4oTyI6ImVtaXQiLCJuXCl3b3IqKHRuaXJwICAgIG5cXTEgLSBwW3dvciAsXTEgLSBxW3dvciA9IF0xIC0gcVt3b3IgLF0xIC0gcFt3b3IgICAgblw6YSBuaSB3b3Igcm9mblxuXCldMyArIG4gKiBuOjEgKyBuICogblthdGFkICx0bmkocGFtID0gcSAscG5cXSluKGVnbmFyIG5pIGkgcm9mIF1uICogKTEgKyBpKDpuICogaVtzbXVuWyA9IGFuXCkpXTEgKyBuICogbjoxW2F0YWQgLHRuaShwYW0odHNpbCA9IHNtdW5uXCldMFthdGFkKHRuaSA9IG5uXCkodGlscHMuKShkYWVyLm5pZHRzLnN5cyA9IGF0YWRuXG5cc3lzIHRyb3BtaSI6ImMiLCJ3b3IgaGNhZSBuaSBzZWlydG5lIG93dCBlZ25haGN4RSI6InQie1s6InRzaWwiew=="},464:{x:"Sort rows by ascending sum. Keep tied rows in their original order.",in:"One square integer matrix A.",out:"Print the resulting matrix.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
+1 {n}`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTIsMTA0LjAsNDAxLjBbOiJ5cCIsXTkwNDA0LDkwMjAxLDkwNjJbOiJzcGV0cyIsIi5zcmVibXVuIHdlZiBhIHlsbm8gc3BlZWsgdGkgLHhpcnRhbSBlaHQgc2VkaXNlQiAuc3BldHMgssJuIHNla2F0IHhpcnRhbSBlaHQgZ25pdG5pclAgLnN3b3IgbiBlaHQgZm8gaGNhZSByb2YgZWduYWhjeGUgZW5PIjoieWh3IiwiKTEoTyI6ImVjYXBzIiwiKbLCbihPIjoiZW1pdCIsIm5cKXdvcioodG5pcnAgICAgblxdMSAtIHBbd29yICxdMSAtIHFbd29yID0gXTEgLSBxW3dvciAsXTEgLSBwW3dvciAgICBuXDphIG5pIHdvciByb2ZuXG5cXSluKGVnbmFyIG5pIGkgcm9mIF1uICogKTEgKyBpKDpuICogaVtzbXVuWyA9IGFuXCkiXGVnbmFyIGZvIHR1byBzaSByZWJtdW4gYSJcKHJvcnJFZXVsYVYgZXNpYXIgICAgblw6NCoqMDEgPiApc211bih4YW0gcm8gNCoqMDEtIDwgKXNtdW4obmltIGZpblwpIlxlZ25hciBmbyB0dW8gc2kgcSBybyBwICxuIlwocm9yckVldWxhViBlc2lhciAgICBuXDopbiA9PCBxID08IDEgZG5hIG4gPTwgcCA9PCAxIGRuYSAwMDEgPTwgbiA9PCAxKCB0b24gZmluXCldMyArIG4gKiBuOjEgKyBuICogblthdGFkICx0bmkocGFtID0gcSAscG5cKSldMSArIG4gKiBuOjFbYXRhZCAsdG5pKHBhbSh0c2lsID0gc211bm5cKV0wW2F0YWQodG5pID0gbm5cKSh0aWxwcy4pKGRhZXIubmlkdHMuc3lzID0gYXRhZG5cblxzeXMgdHJvcG1pIjoiYyIsIndvciBoY2FlIG5pIHNlaXJ0bmUgb3d0IGVnbmFoY3hFIjoidCJ7WzoidHNpbCJ7"},464:{x:"Sort rows by ascending sum. Keep tied rows in their original order.",in:"One square integer matrix A.",out:"Print the resulting matrix.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
 
 data = sys.stdin.read().split()
 n = int(data[0])
 nums = list(map(int, data[1:n * n + 1]))
+if not (1 <= n <= 100 and len(nums) == n * n):
+    raise ValueError("the size is wrong")
+if min(nums) < -10**4 or max(nums) > 10**4:
+    raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,t:[["A single cell belongs to one row and one column",`1
 0`,"0"],["Several cells have identical values",`2
@@ -2609,18 +3546,43 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 2
 3`,`1 0 -5
 2 4 -3
-6 2 3`,"layout"],["Text where a number should be",`3
+6 2 3`,"layout"],["The same numbers, written in unusual ways",`+3
+002 +04 -03
+001 +0 -05
+6 2 3`,`1 0 -5
+2 4 -3
+6 2 3`,"odd"],["Text where a number should be",`3
 2 4 -3
 1 0 -5
 6 2 x`,0,"bad"],["Almost a number",`3
 2 4 -3
 1 3.5 -5
-6 2 3`,0,"bad"]],big:{tpl:`{n}
-⟦i,{nn},-10000,10000,457,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTI1LjEsNTgzLjAsNjc5MC4wWzoieXAiLF03MDMwMiw3NTE1LDIzMzFbOiJzcGV0cyIsIi53b3IgaGNhZSByb2YgbXVzIGVubyBzcGVlayB0cm9zIGVoVCAuc25vc2lyYXBtb2MgbiCCguJnb2wgbiB0dW9iYSBzZWthdCBzbXVzIG4gZ25pdHJvcyA7bGxhIG5pIHNwZXRzILLCbiAsZWNubyBwdSBkZWRkYSBzaSB3b3IgaGNhRSI6InlodyIsIiluKE8iOiJlY2FwcyIsIimywm4oTyI6ImVtaXQiLCJuXCl3b3IqKHRuaXJwICAgIG5cOmEgbmkgd29yIHJvZm5cZWxiYXRzIHNpIHRyb3MgZWh0IDpyZWRybyByaWVodCBwZWVrIHNtdXMgbGF1cWUgIyAgICAgICAgICAgICAgKW11cz15ZWsodHJvcy5hblxuXF0pbihlZ25hciBuaSBpIHJvZiBdbiAqICkxICsgaSg6biAqIGlbc211blsgPSBhblwpKV0xICsgbiAqIG46MVthdGFkICx0bmkocGFtKHRzaWwgPSBzbXVublwpXTBbYXRhZCh0bmkgPSBublwpKHRpbHBzLikoZGFlci5uaWR0cy5zeXMgPSBhdGFkblxuXHN5cyB0cm9wbWkiOiJjIiwic211cyByaWVodCB5YiBzd29yIGVodCB0cm9TIjoidCJ7WzoidHNpbCJ7"},465:{x:"Place all evens before the odds in row-major order, preserving the order within each group.",in:"One square integer matrix A.",out:"Print the resulting matrix.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
+6 2 3`,0,"bad"],["A number just below the limits",`3
+-10001 4 -3
+1 0 -5
+6 2 3`,0,"out"],["A number just above the limits",`3
+2 4 -3
+1 0 -5
+6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+⟦i,10201,0,9,457,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
+2 4 -3
+1 0 -5
+6 2`,0,"miss"],["A number with 31 digits",`3
+2 4 -3
+1 0 -5
+6 2 -1000000000000000000000000000000`,0,"over"],["A size with 31 digits",`1000000000000000000000000000000
+2 4 -3
+1 0 -5
+6 2 3`,0,"over"]],big:{tpl:`{n}
+⟦i,{nn},-10000,10000,457,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTM4LjEsMjQuMCw3MDEuMFs6InlwIixdOTAzMDUsOTU2MjEsOTAyM1s6InNwZXRzIiwiLndvciBoY2FlIHJvZiBtdXMgZW5vIHNwZWVrIHRyb3MgZWhUIC5zbm9zaXJhcG1vYyBuIIKC4mdvbCBuIHR1b2JhIHNla2F0IHNtdXMgbiBnbml0cm9zIDtsbGEgbmkgc3BldHMgssJuICxlY25vIHB1IGRlZGRhIHNpIHdvciBoY2FFIjoieWh3IiwiKW4oTyI6ImVjYXBzIiwiKbLCbihPIjoiZW1pdCIsIm5cKXdvcioodG5pcnAgICAgblw6YSBuaSB3b3Igcm9mblxlbGJhdHMgc2kgdHJvcyBlaHQgOnJlZHJvIHJpZWh0IHBlZWsgc211cyBsYXVxZSAjICAgICAgICAgICAgICApbXVzPXllayh0cm9zLmFuXG5cXSluKGVnbmFyIG5pIGkgcm9mIF1uICogKTEgKyBpKDpuICogaVtzbXVuWyA9IGFuXCkiXGVnbmFyIGZvIHR1byBzaSByZWJtdW4gYSJcKHJvcnJFZXVsYVYgZXNpYXIgICAgblw6NCoqMDEgPiApc211bih4YW0gcm8gNCoqMDEtIDwgKXNtdW4obmltIGZpblwpIlxnbm9ydyBzaSBlemlzIGVodCJcKHJvcnJFZXVsYVYgZXNpYXIgICAgblw6KW4gKiBuID09IClzbXVuKG5lbCBkbmEgMDAxID08IG4gPTwgMSggdG9uIGZpblwpKV0xICsgbiAqIG46MVthdGFkICx0bmkocGFtKHRzaWwgPSBzbXVublwpXTBbYXRhZCh0bmkgPSBublwpKHRpbHBzLikoZGFlci5uaWR0cy5zeXMgPSBhdGFkblxuXHN5cyB0cm9wbWkiOiJjIiwic211cyByaWVodCB5YiBzd29yIGVodCB0cm9TIjoidCJ7WzoidHNpbCJ7"},465:{x:"Place all evens before the odds in row-major order, preserving the order within each group.",in:"One square integer matrix A.",out:"Print the resulting matrix.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
 
 data = sys.stdin.read().split()
 n = int(data[0])
 nums = list(map(int, data[1:n * n + 1]))
+if not (1 <= n <= 100 and len(nums) == n * n):
+    raise ValueError("the size is wrong")
+if min(nums) < -10**4 or max(nums) > 10**4:
+    raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,t:[["A single cell belongs to one row and one column",`1
 0`,"0"],["Several cells have identical values",`2
@@ -2695,18 +3657,43 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 2
 3`,`2 4 0
 6 2 -3
-1 -5 3`,"layout"],["Text where a number should be",`3
+1 -5 3`,"layout"],["The same numbers, written in unusual ways",`+3
+002 +04 -03
+001 +0 -05
+6 2 3`,`2 4 0
+6 2 -3
+1 -5 3`,"odd"],["Text where a number should be",`3
 2 4 -3
 1 0 -5
 6 2 two`,0,"bad"],["Almost a number",`3
 2 4 -3
 1 1O -5
-6 2 3`,0,"bad"]],big:{tpl:`{n}
-⟦i,{nn},-10000,10000,458,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTU3LjIsOTA2LjAsMjUxLjBbOiJ5cCIsXTgwNDA0LDgwMjAxLDgwNjJbOiJzcGV0cyIsIi5zcmVibXVuILLCbiBkbG9oIHN0c2lsIGVoVCAucHVvcmcgc3RpIGZvIHJlZHJvIGVodCBnbmlwZWVrIGhjYWUgLHNsbGVjILLCbiBlaHQgcmV2byBzZXNzYXAgZWVyaFQiOiJ5aHciLCIpssJuKE8iOiJlY2FwcyIsIimywm4oTyI6ImVtaXQiLCJuXCldbiAqICkxICsgaSg6biAqIGlbc2xsZWMqKHRuaXJwICAgIG5cOiluKGVnbmFyIG5pIGkgcm9mblxdMCA9ISAyICUgdiBmaSBzbGxlYyBuaSB2IHJvZiB2WyArIF0wID09IDIgJSB2IGZpIHNsbGVjIG5pIHYgcm9mIHZbID0gc2xsZWNuXF13b3IgbmkgdiByb2YgYSBuaSB3b3Igcm9mIHZbID0gc2xsZWNuXG5cXSluKGVnbmFyIG5pIGkgcm9mIF1uICogKTEgKyBpKDpuICogaVtzbXVuWyA9IGFuXCkpXTEgKyBuICogbjoxW2F0YWQgLHRuaShwYW0odHNpbCA9IHNtdW5uXCldMFthdGFkKHRuaSA9IG5uXCkodGlscHMuKShkYWVyLm5pZHRzLnN5cyA9IGF0YWRuXG5cc3lzIHRyb3BtaSI6ImMiLCJzZGRvIGVodCBuZWh0ICxzbmV2ZSBlaHQgeXBvQyI6InQie1s6InRzaWwiew=="},466:{x:"Sort only the strict upper triangle in ascending row-major order.",in:"One square integer matrix A.",out:"Print the resulting matrix.",lim:"3 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
+6 2 3`,0,"bad"],["A number just below the limits",`3
+-10001 4 -3
+1 0 -5
+6 2 3`,0,"out"],["A number just above the limits",`3
+2 4 -3
+1 0 -5
+6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+⟦i,10201,0,9,458,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
+2 4 -3
+1 0 -5
+6 2`,0,"miss"],["A number with 31 digits",`3
+2 4 -3
+1 0 -5
+6 2 1000000000000000000000000000000`,0,"over"],["A size with 31 digits",`1000000000000000000000000000000
+2 4 -3
+1 0 -5
+6 2 3`,0,"over"]],big:{tpl:`{n}
+⟦i,{nn},-10000,10000,458,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTUxLjMsMTQ2LjAsMjYxLjBbOiJ5cCIsXTAxNDA3LDAxNzcxLDU4NDRbOiJzcGV0cyIsIi5zcmVibXVuILLCbiBkbG9oIHN0c2lsIGVoVCAucHVvcmcgc3RpIGZvIHJlZHJvIGVodCBnbmlwZWVrIGhjYWUgLHNsbGVjILLCbiBlaHQgcmV2byBzZXNzYXAgZWVyaFQiOiJ5aHciLCIpssJuKE8iOiJlY2FwcyIsIimywm4oTyI6ImVtaXQiLCJuXCldbiAqICkxICsgaSg6biAqIGlbc2xsZWMqKHRuaXJwICAgIG5cOiluKGVnbmFyIG5pIGkgcm9mblxdMCA9ISAyICUgdiBmaSBzbGxlYyBuaSB2IHJvZiB2WyArIF0wID09IDIgJSB2IGZpIHNsbGVjIG5pIHYgcm9mIHZbID0gc2xsZWNuXF13b3IgbmkgdiByb2YgYSBuaSB3b3Igcm9mIHZbID0gc2xsZWNuXG5cXSluKGVnbmFyIG5pIGkgcm9mIF1uICogKTEgKyBpKDpuICogaVtzbXVuWyA9IGFuXCkiXGVnbmFyIGZvIHR1byBzaSByZWJtdW4gYSJcKHJvcnJFZXVsYVYgZXNpYXIgICAgblw6NCoqMDEgPiApc211bih4YW0gcm8gNCoqMDEtIDwgKXNtdW4obmltIGZpblwpIlxnbm9ydyBzaSBlemlzIGVodCJcKHJvcnJFZXVsYVYgZXNpYXIgICAgblw6KW4gKiBuID09IClzbXVuKG5lbCBkbmEgMDAxID08IG4gPTwgMSggdG9uIGZpblwpKV0xICsgbiAqIG46MVthdGFkICx0bmkocGFtKHRzaWwgPSBzbXVublwpXTBbYXRhZCh0bmkgPSBublwpKHRpbHBzLikoZGFlci5uaWR0cy5zeXMgPSBhdGFkblxuXHN5cyB0cm9wbWkiOiJjIiwic2RkbyBlaHQgbmVodCAsc25ldmUgZWh0IHlwb0MiOiJ0IntbOiJ0c2lsIns="},466:{x:"Sort only the strict upper triangle in ascending row-major order.",in:"One square integer matrix A.",out:"Print the resulting matrix.",lim:"3 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
 
 data = sys.stdin.read().split()
 n = int(data[0])
 nums = list(map(int, data[1:n * n + 1]))
+if not (3 <= n <= 100 and len(nums) == n * n):
+    raise ValueError("the size is wrong")
+if min(nums) < -10**4 or max(nums) > 10**4:
+    raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,t:[["Ascending input",`3
 1 2 3
@@ -2806,18 +3793,45 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 8
 9`,`1 2 3
 4 5 6
-7 8 9`,"layout"],["Text where a number should be",`3
+7 8 9`,"layout"],["The same numbers, written in unusual ways",`+3
+001 +02 +3
+004 +05 +6
+7 8 9`,`1 2 3
+4 5 6
+7 8 9`,"odd"],["Text where a number should be",`3
 1 2 3
 4 5 6
 7 8 hello`,0,"bad"],["Almost a number",`3
 1 2 3
 4 --4 6
-7 8 9`,0,"bad"]],big:{tpl:`{n}
-⟦i,{nn},-10000,10000,459,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTg1LjMsMjE2LjAsNDQxLjBbOiJ5cCIsXTkwMjAzLDkwNjcsNDM5MVs6InNwZXRzIiwiLnNldWxhdiBOIGRuYSBzZWNhbHAgTiBkbG9oIHN0c2lsIGVoVCAuc3BldHMgssJuIHNla2F0IHhpcnRhbSBlaHQgZ25pdG5pcnAgZG5hICxzbm9zaXJhcG1vYyBOIIKC4mdvbCBOIHR1b2JhIHNla2F0IG1laHQgZ25pdHJvUyAuMDU5LDQgdHNvbSB0YSAsZWxnbmFpcnQgZWh0IG5pIHNsbGVjIGZvIHJlYm11biBlaHQgc2kgMi8pMSCSiOIgbihuID0gTiI6InlodyIsIilOKE8iOiJlY2FwcyIsIilOIGdvbCBOKE8iOiJlbWl0Iiwiblwpd29yKih0bmlycCAgICBuXDphIG5pIHdvciByb2ZuXHYgPSBdaltdaVthICAgIG5cOilzZXVsYXYgLHNlY2FscChwaXogbmkgdiAsKWogLGkoIHJvZm5cKV1zZWNhbHAgbmkgaiAsaSByb2YgXWpbXWlbYVsoZGV0cm9zID0gc2V1bGF2blxdKW4gLDEgKyBpKGVnbmFyIG5pIGogcm9mICluKGVnbmFyIG5pIGkgcm9mIClqICxpKFsgPSBzZWNhbHBuXG5cXSluKGVnbmFyIG5pIGkgcm9mIF1uICogKTEgKyBpKDpuICogaVtzbXVuWyA9IGFuXCkpXTEgKyBuICogbjoxW2F0YWQgLHRuaShwYW0odHNpbCA9IHNtdW5uXCldMFthdGFkKHRuaSA9IG5uXCkodGlscHMuKShkYWVyLm5pZHRzLnN5cyA9IGF0YWRuXG5cc3lzIHRyb3BtaSI6ImMiLCJrY2FiIHRpIHR1cCAsdGkgdHJvcyAsdHVvIGVsZ25haXJ0IGVodCBla2FUIjoidCJ7WzoidHNpbCJ7"},467:{x:"Sort only the strict lower triangle in descending row-major order.",in:"One square integer matrix A.",out:"Print the resulting matrix.",lim:"3 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
+7 8 9`,0,"bad"],["A number just below the limits",`3
+-10001 2 3
+4 5 6
+7 8 9`,0,"out"],["A number just above the limits",`3
+1 2 3
+4 5 6
+7 8 10001`,0,"out"],["The size is just below its limits",`2
+1 1
+1 1`,0,"out"],["The size is just above its limits",`101
+⟦i,10201,0,9,459,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
+1 2 3
+4 5 6
+7 8`,0,"miss"],["A number with 31 digits",`3
+1 2 3
+4 5 6
+7 8 -1000000000000000000000000000000`,0,"over"],["A size with 31 digits",`1000000000000000000000000000000
+1 2 3
+4 5 6
+7 8 9`,0,"over"]],big:{tpl:`{n}
+⟦i,{nn},-10000,10000,459,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTM0LjMsNjU2LjAsMjUxLjBbOiJ5cCIsXTExMjA2LDExMTUxLDExODNbOiJzcGV0cyIsIi5zZXVsYXYgTiBkbmEgc2VjYWxwIE4gZGxvaCBzdHNpbCBlaFQgLnNwZXRzILLCbiBzZWthdCB4aXJ0YW0gZWh0IGduaXRuaXJwIGRuYSAsc25vc2lyYXBtb2MgTiCCguJnb2wgTiB0dW9iYSBzZWthdCBtZWh0IGduaXRyb1MgLjA1OSw0IHRzb20gdGEgLGVsZ25haXJ0IGVodCBuaSBzbGxlYyBmbyByZWJtdW4gZWh0IHNpIDIvKTEgkojiIG4obiA9IE4iOiJ5aHciLCIpTihPIjoiZWNhcHMiLCIpTiBnb2wgTihPIjoiZW1pdCIsIm5cKXdvcioodG5pcnAgICAgblw6YSBuaSB3b3Igcm9mblx2ID0gXWpbXWlbYSAgICBuXDopc2V1bGF2ICxzZWNhbHAocGl6IG5pIHYgLClqICxpKCByb2ZuXCldc2VjYWxwIG5pIGogLGkgcm9mIF1qW11pW2FbKGRldHJvcyA9IHNldWxhdm5cXSluICwxICsgaShlZ25hciBuaSBqIHJvZiApbihlZ25hciBuaSBpIHJvZiApaiAsaShbID0gc2VjYWxwblxuXF0pbihlZ25hciBuaSBpIHJvZiBdbiAqICkxICsgaSg6biAqIGlbc211blsgPSBhblwpIlxlZ25hciBmbyB0dW8gc2kgcmVibXVuIGEiXChyb3JyRWV1bGFWIGVzaWFyICAgIG5cOjQqKjAxID4gKXNtdW4oeGFtIHJvIDQqKjAxLSA8IClzbXVuKG5pbSBmaW5cKSJcZ25vcncgc2kgZXppcyBlaHQiXChyb3JyRWV1bGFWIGVzaWFyICAgIG5cOiluICogbiA9PSApc211bihuZWwgZG5hIDAwMSA9PCBuID08IDMoIHRvbiBmaW5cKSldMSArIG4gKiBuOjFbYXRhZCAsdG5pKHBhbSh0c2lsID0gc211bm5cKV0wW2F0YWQodG5pID0gbm5cKSh0aWxwcy4pKGRhZXIubmlkdHMuc3lzID0gYXRhZG5cblxzeXMgdHJvcG1pIjoiYyIsImtjYWIgdGkgdHVwICx0aSB0cm9zICx0dW8gZWxnbmFpcnQgZWh0IGVrYVQiOiJ0IntbOiJ0c2lsIns="},467:{x:"Sort only the strict lower triangle in descending row-major order.",in:"One square integer matrix A.",out:"Print the resulting matrix.",lim:"3 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
 
 data = sys.stdin.read().split()
 n = int(data[0])
 nums = list(map(int, data[1:n * n + 1]))
+if not (3 <= n <= 100 and len(nums) == n * n):
+    raise ValueError("the size is wrong")
+if min(nums) < -10**4 or max(nums) > 10**4:
+    raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,t:[["Ascending input",`3
 1 2 3
@@ -2917,17 +3931,42 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 8
 9`,`1 2 3
 8 5 6
-7 4 9`,"layout"],["Text where a number should be",`3
+7 4 9`,"layout"],["The same numbers, written in unusual ways",`+3
+001 +02 +3
+004 +05 +6
+7 8 9`,`1 2 3
+8 5 6
+7 4 9`,"odd"],["Text where a number should be",`3
 1 2 3
 4 5 6
 7 8 ?`,0,"bad"],["Almost a number",`3
 1 2 3
 4 5a 6
-7 8 9`,0,"bad"]],big:{tpl:`{n}
-⟦i,{nn},-10000,10000,460,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTIuMywzMDcuMCwzNDEuMFs6InlwIixdOTAyMDMsOTA2Nyw0MzkxWzoic3BldHMiLCIuc2V1bGF2IE4gZG5hIHNlY2FscCBOIGRsb2ggc3RzaWwgZWhUIC5zcGV0cyCywm4gc2VrYXQgeGlydGFtIGVodCBnbml0bmlycCBkbmEgLHNub3NpcmFwbW9jIE4ggoLiZ29sIE4gdHVvYmEgc2VrYXQgbWVodCBnbml0cm9TIC4wNTksNCB0c29tIHRhICxlbGduYWlydCBlaHQgbmkgc2xsZWMgZm8gcmVibXVuIGVodCBzaSAyLykxIJKI4iBuKG4gPSBOIjoieWh3IiwiKU4oTyI6ImVjYXBzIiwiKU4gZ29sIE4oTyI6ImVtaXQiLCJuXCl3b3IqKHRuaXJwICAgIG5cOmEgbmkgd29yIHJvZm5cdiA9IF1qW11pW2EgICAgblw6KXNldWxhdiAsc2VjYWxwKHBpeiBuaSB2ICwpaiAsaSggcm9mblwpZXVyVD1lc3JldmVyICxdc2VjYWxwIG5pIGogLGkgcm9mIF1qW11pW2FbKGRldHJvcyA9IHNldWxhdm5cXSlpKGVnbmFyIG5pIGogcm9mICluKGVnbmFyIG5pIGkgcm9mIClqICxpKFsgPSBzZWNhbHBuXG5cXSluKGVnbmFyIG5pIGkgcm9mIF1uICogKTEgKyBpKDpuICogaVtzbXVuWyA9IGFuXCkpXTEgKyBuICogbjoxW2F0YWQgLHRuaShwYW0odHNpbCA9IHNtdW5uXCldMFthdGFkKHRuaSA9IG5uXCkodGlscHMuKShkYWVyLm5pZHRzLnN5cyA9IGF0YWRuXG5cc3lzIHRyb3BtaSI6ImMiLCJrY2FiIHRpIHR1cCAsdGkgdHJvcyAsdHVvIGVsZ25haXJ0IGVodCBla2FUIjoidCJ7WzoidHNpbCJ7"},468:{x:"Arrange 1, …, n² exactly once so that the sum of every row, column and both diagonals is the same.",in:"One integer n.",out:"Print any valid square, or `NONE` if impossible. Each example shows one possible output.",lim:"1 ≤ n ≤ 100.",rd:`import sys
+7 8 9`,0,"bad"],["A number just below the limits",`3
+-10001 2 3
+4 5 6
+7 8 9`,0,"out"],["A number just above the limits",`3
+1 2 3
+4 5 6
+7 8 10001`,0,"out"],["The size is just below its limits",`2
+1 1
+1 1`,0,"out"],["The size is just above its limits",`101
+⟦i,10201,0,9,460,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
+1 2 3
+4 5 6
+7 8`,0,"miss"],["A number with 31 digits",`3
+1 2 3
+4 5 6
+7 8 1000000000000000000000000000000`,0,"over"],["A size with 31 digits",`1000000000000000000000000000000
+1 2 3
+4 5 6
+7 8 9`,0,"over"]],big:{tpl:`{n}
+⟦i,{nn},-10000,10000,460,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTYxLjMsNjU2LjAsNTUxLjBbOiJ5cCIsXTExMjA2LDExMTUxLDExODNbOiJzcGV0cyIsIi5zZXVsYXYgTiBkbmEgc2VjYWxwIE4gZGxvaCBzdHNpbCBlaFQgLnNwZXRzILLCbiBzZWthdCB4aXJ0YW0gZWh0IGduaXRuaXJwIGRuYSAsc25vc2lyYXBtb2MgTiCCguJnb2wgTiB0dW9iYSBzZWthdCBtZWh0IGduaXRyb1MgLjA1OSw0IHRzb20gdGEgLGVsZ25haXJ0IGVodCBuaSBzbGxlYyBmbyByZWJtdW4gZWh0IHNpIDIvKTEgkojiIG4obiA9IE4iOiJ5aHciLCIpTihPIjoiZWNhcHMiLCIpTiBnb2wgTihPIjoiZW1pdCIsIm5cKXdvcioodG5pcnAgICAgblw6YSBuaSB3b3Igcm9mblx2ID0gXWpbXWlbYSAgICBuXDopc2V1bGF2ICxzZWNhbHAocGl6IG5pIHYgLClqICxpKCByb2ZuXClldXJUPWVzcmV2ZXIgLF1zZWNhbHAgbmkgaiAsaSByb2YgXWpbXWlbYVsoZGV0cm9zID0gc2V1bGF2blxdKWkoZWduYXIgbmkgaiByb2YgKW4oZWduYXIgbmkgaSByb2YgKWogLGkoWyA9IHNlY2FscG5cblxdKW4oZWduYXIgbmkgaSByb2YgXW4gKiApMSArIGkoOm4gKiBpW3NtdW5bID0gYW5cKSJcZWduYXIgZm8gdHVvIHNpIHJlYm11biBhIlwocm9yckVldWxhViBlc2lhciAgICBuXDo0KiowMSA+IClzbXVuKHhhbSBybyA0KiowMS0gPCApc211bihuaW0gZmluXCkiXGdub3J3IHNpIGV6aXMgZWh0Ilwocm9yckVldWxhViBlc2lhciAgICBuXDopbiAqIG4gPT0gKXNtdW4obmVsIGRuYSAwMDEgPTwgbiA9PCAzKCB0b24gZmluXCkpXTEgKyBuICogbjoxW2F0YWQgLHRuaShwYW0odHNpbCA9IHNtdW5uXCldMFthdGFkKHRuaSA9IG5uXCkodGlscHMuKShkYWVyLm5pZHRzLnN5cyA9IGF0YWRuXG5cc3lzIHRyb3BtaSI6ImMiLCJrY2FiIHRpIHR1cCAsdGkgdHJvcyAsdHVvIGVsZ25haXJ0IGVodCBla2FUIjoidCJ7WzoidHNpbCJ7"},468:{x:"Arrange 1, …, n² exactly once so that the sum of every row, column and both diagonals is the same.",in:"One integer n.",out:"Print any valid square, or `NONE` if impossible. Each example shows one possible output.",lim:"1 ≤ n ≤ 100.",rd:`import sys
 
 data = sys.stdin.read().split()
 n = int(data[0])
+if not 1 <= n <= 100:
+    raise ValueError("n is out of range")
 `,ck:"magic",t:[["Only one cell and one allowed value","1","1","min"],["No order-two square meets the conditions","2","NONE"],["Order 3 with all line sums equal to 15","3",`8 1 6
 3 5 7
 4 9 2`],["Order 4 with all line sums equal to 34","4",`16 2 3 13
@@ -2974,11 +4013,15 @@ n = int(data[0])
 10 12 94 96 78 35 37 44 46 53
 11 18 100 77 84 36 43 50 27 59`],["Largest allowed value","100",null,"max"],["Spaces around the number and blank lines after it",`   1   
 
-`,"1","layout"],["Text where a number should be","five",0,"bad"],["Almost a number","2.0",0,"bad"]],big:{plain:1,i:"99"},s:"fV0iOTkiLCI5NCIsIjUyIls6InBuaSIsXTAwMSwwNSw1Mls6Im4iLDA6ImZlciIsXX1dMzIuMiwyMzQuMCwyMTEuMFs6InlwIixdNTE0OTQsNTEyMjEsOTMyM1s6InNwZXRzIiwiLnNyZWJtdW4gssJuIHNkbG9oIGVyYXVxcyBlaFQgLmVjbm8gdHNvbSB0YSBkZXZvbSBkbmEgZWNubyBkZWxsaWYgc2kgc2xsZWMgssJuIGVodCBmbyBoY2FFIjoieWh3IiwiKbLCbihPIjoiZWNhcHMiLCIpssJuKE8iOiJlbWl0Iiwiblwpd29yKih0bmlycCAgICAgICAgblw6KW4oY2lnYW0gbmkgd29yIHJvZiAgICBuXDplc2xlblxlcmF1cXMgY2lnYW0gYSB0dW9odGl3IGV6aXMgeWxubyBlaHQgIyAgICAgICAgICAgICkiXEVOT04iXCh0bmlycCAgICBuXDoyID09IG4gZmluXG5cblxhIG5ydXRlciAgICBuXF1qW11pW2EgLF1qW11oICsgaVthID0gXWpbXWggKyBpW2EgLF1qW11pW2EgICAgICAgICAgICBuXDpzbm11bG9jIG5pIGogcm9mICAgICAgICBuXCkpbiAsMSArIGsgLSBuKGVnbmFyKHRzaWwgKyApKTEgKyBrICwxKGVnbmFyKHRzaWwgPSBzbm11bG9jICAgICAgICAgICAgblx0aGdpciBlaHQgb3QgZWNhbHAgZW5vIGV2b20gLHdvciBlbGRkaW0gZWh0IG5pICMgICAgICA6MiAvLyBoID09IGkgZmkgICAgICAgIG5cKSluICwxICsgayAtIG4oZWduYXIodHNpbCArICkpayhlZ25hcih0c2lsID0gc25tdWxvYyAgICAgICAgblw6KWgoZWduYXIgbmkgaSByb2YgICAgblxoICogaCAqIDMgKyBdaltdaVtzID0gXWpbXWggKyBpW2EgICAgICAgICAgICBuXGggKiBoICogMiArIF1qW11pW3MgPSBdaCArIGpbXWlbYSAgICAgICAgICAgIG5caCAqIGggKyBdaltdaVtzID0gXWggKyBqW11oICsgaVthICAgICAgICAgICAgblxdaltdaVtzID0gXWpbXWlbYSAgICAgICAgICAgIG5cOiloKGVnbmFyIG5pIGogcm9mICAgICAgICBuXDopaChlZ25hciBuaSBpIHJvZiAgICBuXF0pbihlZ25hciBuaSBfIHJvZiBuICogXTBbWyA9IGEgICAgblwpaChlcmF1cXNfZGRvID0gcyAgICBuXDQgLy8gbiAsMiAvLyBuID0gayAsaCAgICBuXC5zZXZsYWggcmV3b2wgZG5hIHJlcHB1IGVodCBmbyBzbGxlYyBlbW9zIGVnbmFoY3hlIG5laHQgLGVkaXMgeWIgZWRpcyBzZXJhdXFzIGRkbyBydW9mIDoyICsgazQgPSBuICMgICAgblxdKW4oZWduYXIgbmkgaSByb2YgXSluKGVnbmFyIG5pIGogcm9mICAgICAgICAgICAgICAgICBuXDEgKyBqICsgbiAqIGkgZXNsZSAzID09IDQgJSBqICsgNCAlIGkgcm8gNCAlIGogPT0gNCAlIGkgZmkgKWogKyBuICogaSggLSBuICogbltbIG5ydXRlciAgICAgICAgblwua2NvbGIgNCB4IDQgeXJldmUgZm8gc2xhbm9nYWlkIGVodCBubyBud29kIHRudW9jIHR1YiAsd29yIHliIHdvciBwdSB0bnVvQyAjICAgICAgICBuXDowID09IDQgJSBuIGZpICAgIG5cKW4oZXJhdXFzX2RkbyBucnV0ZXIgICAgICAgIG5cOjEgPT0gMiAlIG4gZmkgICAgblw6KW4oY2lnYW0gZmVkblxuXG5cYSBucnV0ZXIgICAgblx0aGdpciAscHUgPSBqICxpICAgICAgICBuXGogLG4gJSApMSArIGkoID0gdGhnaXIgLHB1ICAgICAgICAgICAgblw6XXRoZ2lyW11wdVthIGZpICAgICAgICBuXG4gJSApMSArIGooICxuICUgKTEgLSBpKCA9IHRoZ2lyICxwdSAgICAgICAgblx2ID0gXWpbXWlbYSAgICAgICAgblw6KTEgKyBuICogbiAsMShlZ25hciBuaSB2IHJvZiAgICBuXDIgLy8gbiAsMCA9IGogLGkgICAgblxdKW4oZWduYXIgbmkgXyByb2YgbiAqIF0wW1sgPSBhICAgIG5cIlwiXCJcLmRhZXRzbmkgbndvZCBvZyAsbmVrYXQgc2kgbGxlYyB0YWh0IGZpIDt0aGdpciBkbmEgcHUgb2cgZG5hIHdvciBwb3QgZWh0IGZvIGVsZGRpbSBlaHQgbmkgdHJhdFMiXCJcIlwgICAgblw6KW4oZXJhdXFzX2RkbyBmZWRuXG5cblwpXTBbYXRhZCh0bmkgPSBublwpKHRpbHBzLikoZGFlci5uaWR0cy5zeXMgPSBhdGFkblxuXHN5cyB0cm9wbWkiOiJjIiwibiBmbyBkbmlrIGhjYWUgcm9mIGRvaHRlbSBlbk8iOiJ0IntbOiJ0c2lsIns="},469:{x:"Compute A + B.",in:"Integer n once, then n rows of A and n rows of B, each with n integers.",out:"Print the resulting matrix.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
+`,"1","layout"],["The same numbers, written in unusual ways","+1","1","odd"],["Text where a number should be","five",0,"bad"],["Almost a number","2.0",0,"bad"],["Just below the smallest allowed value","0",0,"out"],["A negative number","-7",0,"out"],["Just above the largest allowed value","101",0,"out"],["No input at all","",0,"miss"],["A number with 31 digits","1000000000000000000000000000000",0,"over"]],big:{plain:1,i:"99"},s:"fV0iOTkiLCI5NCIsIjUyIls6InBuaSIsXTAwMSwwNSw1Mls6Im4iLDA6ImZlciIsXX1dNzkuMSwzOTMuMCw1MDEuMFs6InlwIixdNzEyOTUsNzE2NDEsNTY4M1s6InNwZXRzIiwiLnNyZWJtdW4gssJuIHNkbG9oIGVyYXVxcyBlaFQgLmVjbm8gdHNvbSB0YSBkZXZvbSBkbmEgZWNubyBkZWxsaWYgc2kgc2xsZWMgssJuIGVodCBmbyBoY2FFIjoieWh3IiwiKbLCbihPIjoiZWNhcHMiLCIpssJuKE8iOiJlbWl0Iiwiblwpd29yKih0bmlycCAgICAgICAgblw6KW4oY2lnYW0gbmkgd29yIHJvZiAgICBuXDplc2xlblxlcmF1cXMgY2lnYW0gYSB0dW9odGl3IGV6aXMgeWxubyBlaHQgIyAgICAgICAgICAgICkiXEVOT04iXCh0bmlycCAgICBuXDoyID09IG4gZmluXG5cblxhIG5ydXRlciAgICBuXF1qW11pW2EgLF1qW11oICsgaVthID0gXWpbXWggKyBpW2EgLF1qW11pW2EgICAgICAgICAgICBuXDpzbm11bG9jIG5pIGogcm9mICAgICAgICBuXCkpbiAsMSArIGsgLSBuKGVnbmFyKHRzaWwgKyApKTEgKyBrICwxKGVnbmFyKHRzaWwgPSBzbm11bG9jICAgICAgICAgICAgblx0aGdpciBlaHQgb3QgZWNhbHAgZW5vIGV2b20gLHdvciBlbGRkaW0gZWh0IG5pICMgICAgICA6MiAvLyBoID09IGkgZmkgICAgICAgIG5cKSluICwxICsgayAtIG4oZWduYXIodHNpbCArICkpayhlZ25hcih0c2lsID0gc25tdWxvYyAgICAgICAgblw6KWgoZWduYXIgbmkgaSByb2YgICAgblxoICogaCAqIDMgKyBdaltdaVtzID0gXWpbXWggKyBpW2EgICAgICAgICAgICBuXGggKiBoICogMiArIF1qW11pW3MgPSBdaCArIGpbXWlbYSAgICAgICAgICAgIG5caCAqIGggKyBdaltdaVtzID0gXWggKyBqW11oICsgaVthICAgICAgICAgICAgblxdaltdaVtzID0gXWpbXWlbYSAgICAgICAgICAgIG5cOiloKGVnbmFyIG5pIGogcm9mICAgICAgICBuXDopaChlZ25hciBuaSBpIHJvZiAgICBuXF0pbihlZ25hciBuaSBfIHJvZiBuICogXTBbWyA9IGEgICAgblwpaChlcmF1cXNfZGRvID0gcyAgICBuXDQgLy8gbiAsMiAvLyBuID0gayAsaCAgICBuXC5zZXZsYWggcmV3b2wgZG5hIHJlcHB1IGVodCBmbyBzbGxlYyBlbW9zIGVnbmFoY3hlIG5laHQgLGVkaXMgeWIgZWRpcyBzZXJhdXFzIGRkbyBydW9mIDoyICsgazQgPSBuICMgICAgblxdKW4oZWduYXIgbmkgaSByb2YgXSluKGVnbmFyIG5pIGogcm9mICAgICAgICAgICAgICAgICBuXDEgKyBqICsgbiAqIGkgZXNsZSAzID09IDQgJSBqICsgNCAlIGkgcm8gNCAlIGogPT0gNCAlIGkgZmkgKWogKyBuICogaSggLSBuICogbltbIG5ydXRlciAgICAgICAgblwua2NvbGIgNCB4IDQgeXJldmUgZm8gc2xhbm9nYWlkIGVodCBubyBud29kIHRudW9jIHR1YiAsd29yIHliIHdvciBwdSB0bnVvQyAjICAgICAgICBuXDowID09IDQgJSBuIGZpICAgIG5cKW4oZXJhdXFzX2RkbyBucnV0ZXIgICAgICAgIG5cOjEgPT0gMiAlIG4gZmkgICAgblw6KW4oY2lnYW0gZmVkblxuXG5cYSBucnV0ZXIgICAgblx0aGdpciAscHUgPSBqICxpICAgICAgICBuXGogLG4gJSApMSArIGkoID0gdGhnaXIgLHB1ICAgICAgICAgICAgblw6XXRoZ2lyW11wdVthIGZpICAgICAgICBuXG4gJSApMSArIGooICxuICUgKTEgLSBpKCA9IHRoZ2lyICxwdSAgICAgICAgblx2ID0gXWpbXWlbYSAgICAgICAgblw6KTEgKyBuICogbiAsMShlZ25hciBuaSB2IHJvZiAgICBuXDIgLy8gbiAsMCA9IGogLGkgICAgblxdKW4oZWduYXIgbmkgXyByb2YgbiAqIF0wW1sgPSBhICAgIG5cIlwiXCJcLmRhZXRzbmkgbndvZCBvZyAsbmVrYXQgc2kgbGxlYyB0YWh0IGZpIDt0aGdpciBkbmEgcHUgb2cgZG5hIHdvciBwb3QgZWh0IGZvIGVsZGRpbSBlaHQgbmkgdHJhdFMiXCJcIlwgICAgblw6KW4oZXJhdXFzX2RkbyBmZWRuXG5cblwpIlxlZ25hciBmbyB0dW8gc2kgbiJcKHJvcnJFZXVsYVYgZXNpYXIgICAgblw6MDAxID08IG4gPTwgMSB0b24gZmluXCldMFthdGFkKHRuaSA9IG5uXCkodGlscHMuKShkYWVyLm5pZHRzLnN5cyA9IGF0YWRuXG5cc3lzIHRyb3BtaSI6ImMiLCJuIGZvIGRuaWsgaGNhZSByb2YgZG9odGVtIGVuTyI6InQie1s6InRzaWwiew=="},469:{x:"Compute A + B.",in:"Integer n once, then n rows of A and n rows of B, each with n integers.",out:"Print the resulting matrix.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
 
 data = sys.stdin.read().split()
 n = int(data[0])
 nums = list(map(int, data[1:2 * n * n + 1]))
+if not (1 <= n <= 100 and len(nums) == 2 * n * n):
+    raise ValueError("the size is wrong")
+if min(nums) < -10**4 or max(nums) > 10**4:
+    raise ValueError("a number is out of range")
 rows = [nums[i * n:(i + 1) * n] for i in range(2 * n)]
 a, b = rows[:n], rows[n:]
 `,t:[["A single cell belongs to one row and one column",`1
@@ -3087,7 +4130,12 @@ a, b = rows[:n], rows[n:]
 0
 0
 1`,`2 2
-3 5`,"layout"],["Text where a number should be",`2
+3 5`,"layout"],["The same numbers, written in unusual ways",`+2
+001 +02
++3 004
++01 -0
+0 1`,`2 2
+3 5`,"odd"],["Text where a number should be",`2
 1 2
 3 4
 1 0
@@ -3095,13 +4143,38 @@ a, b = rows[:n], rows[n:]
 1 2
 3 12x
 1 0
-0 1`,0,"bad"]],big:{tpl:`{n}
+0 1`,0,"bad"],["A number just below the limits",`2
+-10001 2
+3 4
+1 0
+0 1`,0,"out"],["A number just above the limits",`2
+1 2
+3 4
+1 0
+0 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+⟦i,20402,0,9,462,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2
+1 2
+3 4
+1 0
+0`,0,"miss"],["A number with 31 digits",`2
+1 2
+3 4
+1 0
+0 1000000000000000000000000000000`,0,"over"],["A size with 31 digits",`1000000000000000000000000000000
+1 2
+3 4
+1 0
+0 1`,0,"over"]],big:{tpl:`{n}
 ⟦i,{nn},-10000,10000,462,{n}⟧
-⟦i,{nn},-10000,10000,1462,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTQsNjM3LjAsNzgxLjBbOiJ5cCIsXTcwNDAzLDcwNzcsMjg5MVs6InNwZXRzIiwiLmVtaXQgYSB0YSB3b3IgZW5vIHNkbGl1YiB0SSAuc2xsZWMgssJuIGVodCBmbyBoY2FlIHJvZiBub2l0aWRkYSBlbk8iOiJ5aHciLCIpbihPIjoiZWNhcHMiLCIpssJuKE8iOiJlbWl0IiwiblwpXSluKGVnbmFyIG5pIGogcm9mIF1qW11pW2IgKyBdaltdaVthWyoodG5pcnAgICAgblw6KW4oZWduYXIgbmkgaSByb2ZuXG5cXTpuW3N3b3IgLF1uOltzd29yID0gYiAsYW5cXSluICogMihlZ25hciBuaSBpIHJvZiBdbiAqICkxICsgaSg6biAqIGlbc211blsgPSBzd29yblwpKV0xICsgbiAqIG4gKiAyOjFbYXRhZCAsdG5pKHBhbSh0c2lsID0gc211bm5cKV0wW2F0YWQodG5pID0gbm5cKSh0aWxwcy4pKGRhZXIubmlkdHMuc3lzID0gYXRhZG5cblxzeXMgdHJvcG1pIjoiYyIsInJlaHRlZ290IHNlY2lydGFtIGh0b2IgaGd1b3JodCBvRyI6InQie1s6InRzaWwiew=="},470:{x:"Compute A − B.",in:"Integer n once, then n rows of A and n rows of B, each with n integers.",out:"Print the resulting matrix.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
+⟦i,{nn},-10000,10000,1462,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTUyLjQsOTQ3LjAsMzkxLjBbOiJ5cCIsXTkwNDA4LDkwMjAyLDkwMTVbOiJzcGV0cyIsIi5lbWl0IGEgdGEgd29yIGVubyBzZGxpdWIgdEkgLnNsbGVjILLCbiBlaHQgZm8gaGNhZSByb2Ygbm9pdGlkZGEgZW5PIjoieWh3IiwiKW4oTyI6ImVjYXBzIiwiKbLCbihPIjoiZW1pdCIsIm5cKV0pbihlZ25hciBuaSBqIHJvZiBdaltdaVtiICsgXWpbXWlbYVsqKHRuaXJwICAgIG5cOiluKGVnbmFyIG5pIGkgcm9mblxuXF06bltzd29yICxdbjpbc3dvciA9IGIgLGFuXF0pbiAqIDIoZWduYXIgbmkgaSByb2YgXW4gKiApMSArIGkoOm4gKiBpW3NtdW5bID0gc3dvcm5cKSJcZWduYXIgZm8gdHVvIHNpIHJlYm11biBhIlwocm9yckVldWxhViBlc2lhciAgICBuXDo0KiowMSA+IClzbXVuKHhhbSBybyA0KiowMS0gPCApc211bihuaW0gZmluXCkiXGdub3J3IHNpIGV6aXMgZWh0Ilwocm9yckVldWxhViBlc2lhciAgICBuXDopbiAqIG4gKiAyID09IClzbXVuKG5lbCBkbmEgMDAxID08IG4gPTwgMSggdG9uIGZpblwpKV0xICsgbiAqIG4gKiAyOjFbYXRhZCAsdG5pKHBhbSh0c2lsID0gc211bm5cKV0wW2F0YWQodG5pID0gbm5cKSh0aWxwcy4pKGRhZXIubmlkdHMuc3lzID0gYXRhZG5cblxzeXMgdHJvcG1pIjoiYyIsInJlaHRlZ290IHNlY2lydGFtIGh0b2IgaGd1b3JodCBvRyI6InQie1s6InRzaWwiew=="},470:{x:"Compute A − B.",in:"Integer n once, then n rows of A and n rows of B, each with n integers.",out:"Print the resulting matrix.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
 
 data = sys.stdin.read().split()
 n = int(data[0])
 nums = list(map(int, data[1:2 * n * n + 1]))
+if not (1 <= n <= 100 and len(nums) == 2 * n * n):
+    raise ValueError("the size is wrong")
+if min(nums) < -10**4 or max(nums) > 10**4:
+    raise ValueError("a number is out of range")
 rows = [nums[i * n:(i + 1) * n] for i in range(2 * n)]
 a, b = rows[:n], rows[n:]
 `,t:[["A single cell belongs to one row and one column",`1
@@ -3210,7 +4283,12 @@ a, b = rows[:n], rows[n:]
 0
 0
 1`,`0 2
-3 3`,"layout"],["Text where a number should be",`2
+3 3`,"layout"],["The same numbers, written in unusual ways",`+2
+001 +02
++3 004
++01 -0
+0 1`,`0 2
+3 3`,"odd"],["Text where a number should be",`2
 1 2
 3 4
 1 0
@@ -3218,13 +4296,38 @@ a, b = rows[:n], rows[n:]
 1 2
 3 3.5
 1 0
-0 1`,0,"bad"]],big:{tpl:`{n}
+0 1`,0,"bad"],["A number just below the limits",`2
+-10001 2
+3 4
+1 0
+0 1`,0,"out"],["A number just above the limits",`2
+1 2
+3 4
+1 0
+0 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+⟦i,20402,0,9,463,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2
+1 2
+3 4
+1 0
+0`,0,"miss"],["A number with 31 digits",`2
+1 2
+3 4
+1 0
+0 -1000000000000000000000000000000`,0,"over"],["A size with 31 digits",`1000000000000000000000000000000
+1 2
+3 4
+1 0
+0 1`,0,"over"]],big:{tpl:`{n}
 ⟦i,{nn},-10000,10000,463,{n}⟧
-⟦i,{nn},-10000,10000,1463,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTUxLjQsMjcuMCw1ODEuMFs6InlwIixdNzA0MDMsNzA3NywyODkxWzoic3BldHMiLCIuZW1pdCBhIHRhIHdvciBlbm8gc2RsaXViIHRJIC5zbGxlYyCywm4gZWh0IGZvIGhjYWUgcm9mIG5vaXRjYXJ0YnVzIGVuTyI6InlodyIsIiluKE8iOiJlY2FwcyIsIimywm4oTyI6ImVtaXQiLCJuXCldKW4oZWduYXIgbmkgaiByb2YgXWpbXWlbYiAtIF1qW11pW2FbKih0bmlycCAgICBuXDopbihlZ25hciBuaSBpIHJvZm5cblxdOm5bc3dvciAsXW46W3N3b3IgPSBiICxhblxdKW4gKiAyKGVnbmFyIG5pIGkgcm9mIF1uICogKTEgKyBpKDpuICogaVtzbXVuWyA9IHN3b3JuXCkpXTEgKyBuICogbiAqIDI6MVthdGFkICx0bmkocGFtKHRzaWwgPSBzbXVublwpXTBbYXRhZCh0bmkgPSBublwpKHRpbHBzLikoZGFlci5uaWR0cy5zeXMgPSBhdGFkblxuXHN5cyB0cm9wbWkiOiJjIiwicmVodGVnb3Qgc2VjaXJ0YW0gaHRvYiBoZ3Vvcmh0IG9HIjoidCJ7WzoidHNpbCJ7"},471:{x:"Compute AB.",in:"Integer n once, then n rows of A and n rows of B, each with n integers.",out:"Print the resulting matrix.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
+⟦i,{nn},-10000,10000,1463,{n}⟧`,n:100},s:"fV0wMDEsMDUsNTJbOiJuIiwwOiJmZXIiLF19XTM3LjMsNDY3LjAsMzkxLjBbOiJ5cCIsXTkwNDA4LDkwMjAyLDkwMTVbOiJzcGV0cyIsIi5lbWl0IGEgdGEgd29yIGVubyBzZGxpdWIgdEkgLnNsbGVjILLCbiBlaHQgZm8gaGNhZSByb2Ygbm9pdGNhcnRidXMgZW5PIjoieWh3IiwiKW4oTyI6ImVjYXBzIiwiKbLCbihPIjoiZW1pdCIsIm5cKV0pbihlZ25hciBuaSBqIHJvZiBdaltdaVtiIC0gXWpbXWlbYVsqKHRuaXJwICAgIG5cOiluKGVnbmFyIG5pIGkgcm9mblxuXF06bltzd29yICxdbjpbc3dvciA9IGIgLGFuXF0pbiAqIDIoZWduYXIgbmkgaSByb2YgXW4gKiApMSArIGkoOm4gKiBpW3NtdW5bID0gc3dvcm5cKSJcZWduYXIgZm8gdHVvIHNpIHJlYm11biBhIlwocm9yckVldWxhViBlc2lhciAgICBuXDo0KiowMSA+IClzbXVuKHhhbSBybyA0KiowMS0gPCApc211bihuaW0gZmluXCkiXGdub3J3IHNpIGV6aXMgZWh0Ilwocm9yckVldWxhViBlc2lhciAgICBuXDopbiAqIG4gKiAyID09IClzbXVuKG5lbCBkbmEgMDAxID08IG4gPTwgMSggdG9uIGZpblwpKV0xICsgbiAqIG4gKiAyOjFbYXRhZCAsdG5pKHBhbSh0c2lsID0gc211bm5cKV0wW2F0YWQodG5pID0gbm5cKSh0aWxwcy4pKGRhZXIubmlkdHMuc3lzID0gYXRhZG5cblxzeXMgdHJvcG1pIjoiYyIsInJlaHRlZ290IHNlY2lydGFtIGh0b2IgaGd1b3JodCBvRyI6InQie1s6InRzaWwiew=="},471:{x:"Compute AB.",in:"Integer n once, then n rows of A and n rows of B, each with n integers.",out:"Print the resulting matrix.",lim:"1 ≤ n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
 
 data = sys.stdin.read().split()
 n = int(data[0])
 nums = list(map(int, data[1:2 * n * n + 1]))
+if not (1 <= n <= 100 and len(nums) == 2 * n * n):
+    raise ValueError("the size is wrong")
+if min(nums) < -10**4 or max(nums) > 10**4:
+    raise ValueError("a number is out of range")
 rows = [nums[i * n:(i + 1) * n] for i in range(2 * n)]
 a, b = rows[:n], rows[n:]
 `,t:[["A single cell belongs to one row and one column",`1
@@ -3333,7 +4436,12 @@ a, b = rows[:n], rows[n:]
 0
 0
 1`,`1 2
-3 4`,"layout"],["Text where a number should be",`2
+3 4`,"layout"],["The same numbers, written in unusual ways",`+2
+001 +02
++3 004
++01 -0
+0 1`,`1 2
+3 4`,"odd"],["Text where a number should be",`2
 1 2
 3 4
 1 0
@@ -3341,13 +4449,38 @@ a, b = rows[:n], rows[n:]
 1 2
 3 1O
 1 0
-0 1`,0,"bad"]],big:{tpl:`{n}
+0 1`,0,"bad"],["A number just below the limits",`2
+-10001 2
+3 4
+1 0
+0 1`,0,"out"],["A number just above the limits",`2
+1 2
+3 4
+1 0
+0 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+⟦i,20402,0,9,464,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2
+1 2
+3 4
+1 0
+0`,0,"miss"],["A number with 31 digits",`2
+1 2
+3 4
+1 0
+0 1000000000000000000000000000000`,0,"over"],["A size with 31 digits",`1000000000000000000000000000000
+1 2
+3 4
+1 0
+0 1`,0,"over"]],big:{tpl:`{n}
 ⟦i,{nn},-10000,10000,464,{n}⟧
-⟦i,{nn},-10000,10000,1464,{n}⟧`,n:50},s:"fV0wNSw1MiwzMVs6Im4iLDA6ImZlciIsXX1dMzQuNywxLjEsMi4wWzoieXAiLF04NTc3NTIsODUyMzMsNDc5NFs6InNwZXRzIiwiLm5pYWdhIEIgZm8gc2VpcnRuZSCywm4gZWh0IHNkbG9oIHNubXVsb2MgZm8gdHNpbCBlaFQgLjAwMSA9IG4gcm9mIG5vaWxsaW0gYSA6c25vaXRhY2lscGl0bHVtIG4gc2VrYXQgdGN1ZG9ycCBlaHQgZm8gc2VpcnRuZSCywm4gZWh0IGZvIGhjYUUiOiJ5aHciLCIpssJuKE8iOiJlY2FwcyIsIimzwm4oTyI6ImVtaXQiLCJuXCldc25tdWxvYyBuaSBubXVsb2Mgcm9mICkpbm11bG9jICx3b3IocGl6IG5pIHkgLHggcm9mIHkgKiB4KG11c1sqKHRuaXJwICAgIG5cOmEgbmkgd29yIHJvZm5cQiBmbyBzbm11bG9jIGVodCAjICAgICAgKSliKihwaXoodHNpbCA9IHNubXVsb2NuXG5cXTpuW3N3b3IgLF1uOltzd29yID0gYiAsYW5cXSluICogMihlZ25hciBuaSBpIHJvZiBdbiAqICkxICsgaSg6biAqIGlbc211blsgPSBzd29yblwpKV0xICsgbiAqIG4gKiAyOjFbYXRhZCAsdG5pKHBhbSh0c2lsID0gc211bm5cKV0wW2F0YWQodG5pID0gbm5cKSh0aWxwcy4pKGRhZXIubmlkdHMuc3lzID0gYXRhZG5cblxzeXMgdHJvcG1pIjoiYyIsIkIgZm8gc25tdWxvYyBzZW1pdCBBIGZvIHN3b1IiOiJ0IntbOiJ0c2lsIns="},472:{x:"Compute A⁻¹ if it exists.",in:"One square integer matrix A.",out:"Print the inverse, or `NONE` for a singular matrix.",lim:"1 ≤ n ≤ 25, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
+⟦i,{nn},-10000,10000,1464,{n}⟧`,n:50},s:"fV0wNSw1MiwzMVs6Im4iLDA6ImZlciIsXX1dNDMuOCwxLjEsMTEyLjBbOiJ5cCIsXTAxMzA3MiwwMTQ2Myw0Mzg1Wzoic3BldHMiLCIubmlhZ2EgQiBmbyBzZWlydG5lILLCbiBlaHQgc2Rsb2ggc25tdWxvYyBmbyB0c2lsIGVoVCAuMDAxID0gbiByb2Ygbm9pbGxpbSBhIDpzbm9pdGFjaWxwaXRsdW0gbiBzZWthdCB0Y3Vkb3JwIGVodCBmbyBzZWlydG5lILLCbiBlaHQgZm8gaGNhRSI6InlodyIsIimywm4oTyI6ImVjYXBzIiwiKbPCbihPIjoiZW1pdCIsIm5cKV1zbm11bG9jIG5pIG5tdWxvYyByb2YgKSlubXVsb2MgLHdvcihwaXogbmkgeSAseCByb2YgeSAqIHgobXVzWyoodG5pcnAgICAgblw6YSBuaSB3b3Igcm9mblxCIGZvIHNubXVsb2MgZWh0ICMgICAgICApKWIqKHBpeih0c2lsID0gc25tdWxvY25cblxdOm5bc3dvciAsXW46W3N3b3IgPSBiICxhblxdKW4gKiAyKGVnbmFyIG5pIGkgcm9mIF1uICogKTEgKyBpKDpuICogaVtzbXVuWyA9IHN3b3JuXCkiXGVnbmFyIGZvIHR1byBzaSByZWJtdW4gYSJcKHJvcnJFZXVsYVYgZXNpYXIgICAgblw6NCoqMDEgPiApc211bih4YW0gcm8gNCoqMDEtIDwgKXNtdW4obmltIGZpblwpIlxnbm9ydyBzaSBlemlzIGVodCJcKHJvcnJFZXVsYVYgZXNpYXIgICAgblw6KW4gKiBuICogMiA9PSApc211bihuZWwgZG5hIDAwMSA9PCBuID08IDEoIHRvbiBmaW5cKSldMSArIG4gKiBuICogMjoxW2F0YWQgLHRuaShwYW0odHNpbCA9IHNtdW5uXCldMFthdGFkKHRuaSA9IG5uXCkodGlscHMuKShkYWVyLm5pZHRzLnN5cyA9IGF0YWRuXG5cc3lzIHRyb3BtaSI6ImMiLCJCIGZvIHNubXVsb2Mgc2VtaXQgQSBmbyBzd29SIjoidCJ7WzoidHNpbCJ7"},472:{x:"Compute A⁻¹ if it exists.",in:"One square integer matrix A.",out:"Print the inverse, or `NONE` for a singular matrix.",lim:"1 ≤ n ≤ 25, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
 
 data = sys.stdin.read().split()
 n = int(data[0])
 nums = list(map(int, data[1:n * n + 1]))
+if not (1 <= n <= 25 and len(nums) == n * n):
+    raise ValueError("the size is wrong")
+if min(nums) < -10**4 or max(nums) > 10**4:
+    raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,real:1e-6,t:[["A nonzero scalar has an inverse",`1
 2`,"0.5"],["Dependent rows make the inverse undefined",`2
@@ -3421,16 +4554,33 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 1
 2
 2
-4`,"NONE","layout"],["Text where a number should be",`2
+4`,"NONE","layout"],["The same numbers, written in unusual ways",`+2
+001 +02
++2 004`,"NONE","odd"],["Text where a number should be",`2
 1 2
 2 hello`,0,"bad"],["Almost a number",`2
 1 --4
-2 4`,0,"bad"]],big:{tpl:`{n}
-⟦i,{nn},-10000,10000,465,{n}⟧`,n:25},s:"fV01MiwzMSw2WzoibiIsMDoiZmVyIixdfV0xMy45LDgxOS4wLDI2OTAuMFs6InlwIixdNjM2NDMsMDgzNSwzODZbOiJzcGV0cyIsIi5zcmVibXVuILLCbjIgc2Rsb2ggZWxiYXQgZWhUIC44MTEgZG5veWViIHJldmVuIGRuYSAsc3RpZ2lkIDYwMSB0dW9iYSBvdCB3b3JnIHllaHQgNTIgPSBuIHJvZiA7dG9ubmFjIHN0YW9sZiBoY2lodyAscmFsdWduaXMgc2kgeGlydGFtIGVodCByZWh0ZWh3IHlsdGNheGUgZWRpY2VkIHNyZWJtdW4gZWxvaFcgLjUyID0gbiByb2YgMDAwLDEzICxzcGV0cyCzwm4yIHR1b2JhIDpzcmVibXVuIG4yIGZvIHN3b3IgMSCSiOIgbiBzZWduYWhjIHRpIHNubXVsb2MgbiBlaHQgZm8gaGNhZSByb0YiOiJ5aHciLCIpssJuKE8iOiJlY2FwcyIsIimzwm4oTyI6ImVtaXQiLCJuXCldXTpuW11pW3N3b3IgbmkgeCByb2YgXWlbXWlbc3dvciAvIHhbKih0bmlycCAgICAgICAgblw6KW4oZWduYXIgbmkgaSByb2YgICAgblw6ZXNsZW5cKSJcRU5PTiJcKHRuaXJwICAgIG5cOnJhbHVnbmlzIGZpblx0b3ZpcCA9IHRzYWwgICAgblxdKV1jW3N3b3IgLF1pW3N3b3IocGl6IG5pIHkgLHggcm9mIHRzYWwgLy8gKXkgKiBmIC0geCAqIHRvdmlwKFsgPSBdaVtzd29yICAgICAgICAgICAgblxdY1tdaVtzd29yID0gZiAgICAgICAgICAgIG5cOmMgPSEgaSBmaSAgICAgICAgblw6KW4oZWduYXIgbmkgaSByb2YgICAgblxdY1tdY1tzd29yID0gdG92aXAgICAgblxdY1tzd29yICxdcFtzd29yID0gXXBbc3dvciAsXWNbc3dvciAgICBuXGthZXJiICAgICAgICBuXDAgc2kgdG5hbmltcmV0ZWQgZWh0IDpubXVsb2Mgc2lodCBuaSB0b3ZpcCBvbiAjICAgICAgZXVyVCA9IHJhbHVnbmlzICAgICAgICBuXDplbm9OIHNpIHAgZmkgICAgblwpZW5vTiAsKTAgPSEgXWNbXWlbc3dvciBmaSApbiAsYyhlZ25hciBuaSBpIHJvZiBpKCh0eGVuID0gcCAgICBuXDopbihlZ25hciBuaSBjIHJvZm5cZXNsYUYgPSByYWx1Z25pc25cMSA9IHRzYWxuXF0pbihlZ25hciBuaSBpIHJvZiBdKW4oZWduYXIgbmkgaiByb2YgMCBlc2xlIGogPT0gaSBmaSAxWyArIF1pW2FbID0gc3dvcm5cLmduaWRudW9yIG9uIHNpIGVyZWh0IG9zICx0Y2F4ZSBlcmEgd29sZWIgc25vaXNpdmlkIGxsQSAuZXNyZXZuaSBlaHQgc2VtaXQgZCBvdG5pIHl0aXRuZWRpIGVodCBucnV0ICNuXHl0aXRuZWRpIGVodCBzZW1pdCBkIG90bmkgQSBucnV0IHRhaHQgc25vaXRhcmVwbyB3b1IgLkEgb3QgdHhlbiB4aXJ0YW0geXRpdG5lZGkgZWh0IGV0aXJXICNuXG5cXSluKGVnbmFyIG5pIGkgcm9mIF1uICogKTEgKyBpKDpuICogaVtzbXVuWyA9IGFuXCkpXTEgKyBuICogbjoxW2F0YWQgLHRuaShwYW0odHNpbCA9IHNtdW5uXCldMFthdGFkKHRuaSA9IG5uXCkodGlscHMuKShkYWVyLm5pZHRzLnN5cyA9IGF0YWRuXG5cc3lzIHRyb3BtaSI6ImMiLCJzbm9pdGNhcmYgdHVvaHRpdyBub2l0YW5pbWlsZSBuYWRyb0qTgOJzc3VhRyI6InQie1s6InRzaWwiew=="},473:{x:"Compute det(A).",in:"One square integer matrix A.",out:"Print one integer.",lim:"1 ≤ n ≤ 25, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
+2 4`,0,"bad"],["A number just below the limits",`2
+-10001 2
+2 4`,0,"out"],["A number just above the limits",`2
+1 2
+2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`26
+⟦i,676,0,9,465,26⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2
+1 2
+2`,0,"miss"],["A number with 31 digits",`2
+1 2
+2 -1000000000000000000000000000000`,0,"over"],["A size with 31 digits",`1000000000000000000000000000000
+1 2
+2 4`,0,"over"]],big:{tpl:`{n}
+⟦i,{nn},-10000,10000,465,{n}⟧`,n:25},s:"fV01MiwzMSw2WzoibiIsMDoiZmVyIixdfV01LjAxLDUwOS4wLDI0OTAuMFs6InlwIixdMzE1NjMsOTg4NSwzOTdbOiJzcGV0cyIsIi5zcmVibXVuILLCbjIgc2Rsb2ggZWxiYXQgZWhUIC44MTEgZG5veWViIHJldmVuIGRuYSAsc3RpZ2lkIDYwMSB0dW9iYSBvdCB3b3JnIHllaHQgNTIgPSBuIHJvZiA7dG9ubmFjIHN0YW9sZiBoY2lodyAscmFsdWduaXMgc2kgeGlydGFtIGVodCByZWh0ZWh3IHlsdGNheGUgZWRpY2VkIHNyZWJtdW4gZWxvaFcgLjUyID0gbiByb2YgMDAwLDEzICxzcGV0cyCzwm4yIHR1b2JhIDpzcmVibXVuIG4yIGZvIHN3b3IgMSCSiOIgbiBzZWduYWhjIHRpIHNubXVsb2MgbiBlaHQgZm8gaGNhZSByb0YiOiJ5aHciLCIpssJuKE8iOiJlY2FwcyIsIimzwm4oTyI6ImVtaXQiLCJuXCldXTpuW11pW3N3b3IgbmkgeCByb2YgXWlbXWlbc3dvciAvIHhbKih0bmlycCAgICAgICAgblw6KW4oZWduYXIgbmkgaSByb2YgICAgblw6ZXNsZW5cKSJcRU5PTiJcKHRuaXJwICAgIG5cOnJhbHVnbmlzIGZpblx0b3ZpcCA9IHRzYWwgICAgblxdKV1jW3N3b3IgLF1pW3N3b3IocGl6IG5pIHkgLHggcm9mIHRzYWwgLy8gKXkgKiBmIC0geCAqIHRvdmlwKFsgPSBdaVtzd29yICAgICAgICAgICAgblxdY1tdaVtzd29yID0gZiAgICAgICAgICAgIG5cOmMgPSEgaSBmaSAgICAgICAgblw6KW4oZWduYXIgbmkgaSByb2YgICAgblxdY1tdY1tzd29yID0gdG92aXAgICAgblxdY1tzd29yICxdcFtzd29yID0gXXBbc3dvciAsXWNbc3dvciAgICBuXGthZXJiICAgICAgICBuXDAgc2kgdG5hbmltcmV0ZWQgZWh0IDpubXVsb2Mgc2lodCBuaSB0b3ZpcCBvbiAjICAgICAgZXVyVCA9IHJhbHVnbmlzICAgICAgICBuXDplbm9OIHNpIHAgZmkgICAgblwpZW5vTiAsKTAgPSEgXWNbXWlbc3dvciBmaSApbiAsYyhlZ25hciBuaSBpIHJvZiBpKCh0eGVuID0gcCAgICBuXDopbihlZ25hciBuaSBjIHJvZm5cZXNsYUYgPSByYWx1Z25pc25cMSA9IHRzYWxuXF0pbihlZ25hciBuaSBpIHJvZiBdKW4oZWduYXIgbmkgaiByb2YgMCBlc2xlIGogPT0gaSBmaSAxWyArIF1pW2FbID0gc3dvcm5cLmduaWRudW9yIG9uIHNpIGVyZWh0IG9zICx0Y2F4ZSBlcmEgd29sZWIgc25vaXNpdmlkIGxsQSAuZXNyZXZuaSBlaHQgc2VtaXQgZCBvdG5pIHl0aXRuZWRpIGVodCBucnV0ICNuXHl0aXRuZWRpIGVodCBzZW1pdCBkIG90bmkgQSBucnV0IHRhaHQgc25vaXRhcmVwbyB3b1IgLkEgb3QgdHhlbiB4aXJ0YW0geXRpdG5lZGkgZWh0IGV0aXJXICNuXG5cXSluKGVnbmFyIG5pIGkgcm9mIF1uICogKTEgKyBpKDpuICogaVtzbXVuWyA9IGFuXCkiXGVnbmFyIGZvIHR1byBzaSByZWJtdW4gYSJcKHJvcnJFZXVsYVYgZXNpYXIgICAgblw6NCoqMDEgPiApc211bih4YW0gcm8gNCoqMDEtIDwgKXNtdW4obmltIGZpblwpIlxnbm9ydyBzaSBlemlzIGVodCJcKHJvcnJFZXVsYVYgZXNpYXIgICAgblw6KW4gKiBuID09IClzbXVuKG5lbCBkbmEgNTIgPTwgbiA9PCAxKCB0b24gZmluXCkpXTEgKyBuICogbjoxW2F0YWQgLHRuaShwYW0odHNpbCA9IHNtdW5uXCldMFthdGFkKHRuaSA9IG5uXCkodGlscHMuKShkYWVyLm5pZHRzLnN5cyA9IGF0YWRuXG5cc3lzIHRyb3BtaSI6ImMiLCJzbm9pdGNhcmYgdHVvaHRpdyBub2l0YW5pbWlsZSBuYWRyb0qTgOJzc3VhRyI6InQie1s6InRzaWwiew=="},473:{x:"Compute det(A).",in:"One square integer matrix A.",out:"Print one integer.",lim:"1 ≤ n ≤ 25, −10⁴ ≤ aᵢⱼ ≤ 10⁴.",rd:`import sys
 
 data = sys.stdin.read().split()
 n = int(data[0])
 nums = list(map(int, data[1:n * n + 1]))
+if not (1 <= n <= 25 and len(nums) == n * n):
+    raise ValueError("the size is wrong")
+if min(nums) < -10**4 or max(nums) > 10**4:
+    raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,t:[["A single cell belongs to one row and one column",`1
 2`,"2"],["Singular",`2
@@ -3488,15 +4638,30 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 1
 2
 2
-4`,"0","layout"],["Text where a number should be",`2
+4`,"0","layout"],["The same numbers, written in unusual ways",`+2
+001 +02
++2 004`,"0","odd"],["Text where a number should be",`2
 1 2
 2 ?`,0,"bad"],["Almost a number",`2
 1 5a
-2 4`,0,"bad"]],big:{tpl:`{n}
-⟦i,{nn},-10000,10000,466,{n}⟧`,n:25},s:"fV01MiwzMSw2WzoibiIsMDoiZmVyIixdfV02OC4xLDkwMi4wLDcyMjAuMFs6InlwIixdNDMyMTEsODM3MSwzMzJbOiJzcGV0cyIsIi5zcGV0cyAhbiBla2F0IGRsdW93IHdvciBhIGdub2xhIGduaWRuYXB4RSAuODExIG5haHQgZXJvbSByZXZlbiBkbmEgLDUyID0gbiByb2Ygc3RpZ2lkIDYwMSB0dW9iYSA6ZWIgbmFjIHRuYW5pbXJldGVkIGEgc2EgbGxhbXMgc2EgZG5hIGVsb2h3IHJlYm11biB5cmV2ZSBzcGVlayBlcm9mZWIgdG92aXAgZWh0IHliIGduaWRpdmlEIC41MiA9IG4gcm9mIDAwMiw1ICxzcGV0cyAzL7PCbiB0dW9iQSI6InlodyIsIikxKE8iOiJlY2FwcyIsIimzwm4oTyI6ImVtaXQiLCJuXCl0c2FsICogbmdpcyh0bmlycG5cXWNbXWNbYSA9IHRzYWwgICAgblx0Y2F4ZSBzaSBub2lzaXZpZCBzaWh0ICMgICB0c2FsIC8vICldaltdY1thICogXWNbXWlbYSAtIF1qW11pW2EgKiBdY1tdY1thKCA9IF1qW11pW2EgICAgICAgICAgICBuXDopbiAsMSArIGMoZWduYXIgbmkgaiByb2YgICAgICAgIG5cOiluICwxICsgYyhlZ25hciBuaSBpIHJvZiAgICBuXG5naXMgZWh0IHNlZ25haGMgc3dvciBvd3QgZ25pZ25haGN4ZSAjICAgICAgICAgbmdpcy0gPSBuZ2lzICAgICAgICBuXF1jW2EgLF1wW2EgPSBdcFthICxdY1thICAgICAgICBuXDpjID0hIHAgZmkgICAgblxrYWVyYiAgICAgICAgblwwID0gdHNhbCA9IG5naXMgICAgICAgIG5cMCBzaSB0bmFuaW1yZXRlZCBlaHQgOnRvdmlwIGEgdHVvaHRpdyBubXVsb2MgYSAjICAgICAgICAgICAgOmVub04gc2kgcCBmaSAgICBuXCllbm9OICwpMCA9ISBdY1tdaVthIGZpICluICxjKGVnbmFyIG5pIGkgcm9mIGkoKHR4ZW4gPSBwICAgIG5cOiluKGVnbmFyIG5pIGMgcm9mblwxID0gdHNhbG5cMSA9IG5naXNuXG5cXSluKGVnbmFyIG5pIGkgcm9mIF1uICogKTEgKyBpKDpuICogaVtzbXVuWyA9IGFuXCkpXTEgKyBuICogbjoxW2F0YWQgLHRuaShwYW0odHNpbCA9IHNtdW5uXCldMFthdGFkKHRuaSA9IG5uXCkodGlscHMuKShkYWVyLm5pZHRzLnN5cyA9IGF0YWRuXG5cc3lzIHRyb3BtaSI6ImMiLCJzcmVibXVuIGVsb2h3IGh0aXcgbm9pdGFuaW1pbGUgJ3NzaWVyYUIiOiJ0IntbOiJ0c2lsIns="},474:{x:"Arrange 1, …, n² exactly once so that the sum of every row, column and both diagonals is the same.",in:"One integer n.",out:"Print any valid square, or `NONE` if impossible. Each example shows one possible output.",lim:"1 ≤ n ≤ 100.",rd:`import sys
+2 4`,0,"bad"],["A number just below the limits",`2
+-10001 2
+2 4`,0,"out"],["A number just above the limits",`2
+1 2
+2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`26
+⟦i,676,0,9,466,26⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2
+1 2
+2`,0,"miss"],["A number with 31 digits",`2
+1 2
+2 1000000000000000000000000000000`,0,"over"],["A size with 31 digits",`1000000000000000000000000000000
+1 2
+2 4`,0,"over"]],big:{tpl:`{n}
+⟦i,{nn},-10000,10000,466,{n}⟧`,n:25},s:"fV01MiwzMSw2WzoibiIsMDoiZmVyIixdfV05MS4yLDE0Mi4wLDU1MjAuMFs6InlwIixdNjg0MjEsODcwMiw3MDNbOiJzcGV0cyIsIi5zcGV0cyAhbiBla2F0IGRsdW93IHdvciBhIGdub2xhIGduaWRuYXB4RSAuODExIG5haHQgZXJvbSByZXZlbiBkbmEgLDUyID0gbiByb2Ygc3RpZ2lkIDYwMSB0dW9iYSA6ZWIgbmFjIHRuYW5pbXJldGVkIGEgc2EgbGxhbXMgc2EgZG5hIGVsb2h3IHJlYm11biB5cmV2ZSBzcGVlayBlcm9mZWIgdG92aXAgZWh0IHliIGduaWRpdmlEIC41MiA9IG4gcm9mIDAwMiw1ICxzcGV0cyAzL7PCbiB0dW9iQSI6InlodyIsIikxKE8iOiJlY2FwcyIsIimzwm4oTyI6ImVtaXQiLCJuXCl0c2FsICogbmdpcyh0bmlycG5cXWNbXWNbYSA9IHRzYWwgICAgblx0Y2F4ZSBzaSBub2lzaXZpZCBzaWh0ICMgICB0c2FsIC8vICldaltdY1thICogXWNbXWlbYSAtIF1qW11pW2EgKiBdY1tdY1thKCA9IF1qW11pW2EgICAgICAgICAgICBuXDopbiAsMSArIGMoZWduYXIgbmkgaiByb2YgICAgICAgIG5cOiluICwxICsgYyhlZ25hciBuaSBpIHJvZiAgICBuXG5naXMgZWh0IHNlZ25haGMgc3dvciBvd3QgZ25pZ25haGN4ZSAjICAgICAgICAgbmdpcy0gPSBuZ2lzICAgICAgICBuXF1jW2EgLF1wW2EgPSBdcFthICxdY1thICAgICAgICBuXDpjID0hIHAgZmkgICAgblxrYWVyYiAgICAgICAgblwwID0gdHNhbCA9IG5naXMgICAgICAgIG5cMCBzaSB0bmFuaW1yZXRlZCBlaHQgOnRvdmlwIGEgdHVvaHRpdyBubXVsb2MgYSAjICAgICAgICAgICAgOmVub04gc2kgcCBmaSAgICBuXCllbm9OICwpMCA9ISBdY1tdaVthIGZpICluICxjKGVnbmFyIG5pIGkgcm9mIGkoKHR4ZW4gPSBwICAgIG5cOiluKGVnbmFyIG5pIGMgcm9mblwxID0gdHNhbG5cMSA9IG5naXNuXG5cXSluKGVnbmFyIG5pIGkgcm9mIF1uICogKTEgKyBpKDpuICogaVtzbXVuWyA9IGFuXCkiXGVnbmFyIGZvIHR1byBzaSByZWJtdW4gYSJcKHJvcnJFZXVsYVYgZXNpYXIgICAgblw6NCoqMDEgPiApc211bih4YW0gcm8gNCoqMDEtIDwgKXNtdW4obmltIGZpblwpIlxnbm9ydyBzaSBlemlzIGVodCJcKHJvcnJFZXVsYVYgZXNpYXIgICAgblw6KW4gKiBuID09IClzbXVuKG5lbCBkbmEgNTIgPTwgbiA9PCAxKCB0b24gZmluXCkpXTEgKyBuICogbjoxW2F0YWQgLHRuaShwYW0odHNpbCA9IHNtdW5uXCldMFthdGFkKHRuaSA9IG5uXCkodGlscHMuKShkYWVyLm5pZHRzLnN5cyA9IGF0YWRuXG5cc3lzIHRyb3BtaSI6ImMiLCJzcmVibXVuIGVsb2h3IGh0aXcgbm9pdGFuaW1pbGUgJ3NzaWVyYUIiOiJ0IntbOiJ0c2lsIns="},474:{x:"Arrange 1, …, n² exactly once so that the sum of every row, column and both diagonals is the same.",in:"One integer n.",out:"Print any valid square, or `NONE` if impossible. Each example shows one possible output.",lim:"1 ≤ n ≤ 100.",rd:`import sys
 
 data = sys.stdin.read().split()
 n = int(data[0])
+if not 1 <= n <= 100:
+    raise ValueError("n is out of range")
 `,ck:"magic",t:[["Order 3 with all line sums equal to 15","3",`8 1 6
 3 5 7
 4 9 2`],["Order 4 with all line sums equal to 34","4",`16 2 3 13
@@ -3545,4 +4710,6 @@ n = int(data[0])
 
 `,`8 1 6
 3 5 7
-4 9 2`,"layout"],["Text where a number should be","five",0,"bad"],["Almost a number","2.0",0,"bad"]],big:{plain:1,i:"99"},s:"fV0iOTkiLCI5NCIsIjUyIls6InBuaSIsXTAwMSwwNSw1Mls6Im4iLDA6ImZlciIsXX1dOC4xLDc5My4wLDkwMS4wWzoieXAiLF01MTQ5NCw1MTIyMSw5MzIzWzoic3BldHMiLCIuc3JlYm11biCywm4gc2Rsb2ggZXJhdXFzIGVoVCAuZWNubyB0c29tIHRhIGRldm9tIGRuYSBlY25vIGRlbGxpZiBzaSBzbGxlYyCywm4gZWh0IGZvIGhjYUUiOiJ5aHciLCIpssJuKE8iOiJlY2FwcyIsIimywm4oTyI6ImVtaXQiLCJuXCl3b3IqKHRuaXJwICAgICAgICBuXDopbihjaWdhbSBuaSB3b3Igcm9mICAgIG5cOmVzbGVuXGVyYXVxcyBjaWdhbSBhIHR1b2h0aXcgZXppcyB5bG5vIGVodCAjICAgICAgICAgICAgKSJcRU5PTiJcKHRuaXJwICAgIG5cOjIgPT0gbiBmaW5cblxuXGEgbnJ1dGVyICAgIG5cXWpbXWlbYSAsXWpbXWggKyBpW2EgPSBdaltdaCArIGlbYSAsXWpbXWlbYSAgICAgICAgICAgIG5cOnNubXVsb2MgbmkgaiByb2YgICAgICAgIG5cKSluICwxICsgayAtIG4oZWduYXIodHNpbCArICkpMSArIGsgLDEoZWduYXIodHNpbCA9IHNubXVsb2MgICAgICAgICAgICBuXHRoZ2lyIGVodCBvdCBlY2FscCBlbm8gZXZvbSAsd29yIGVsZGRpbSBlaHQgbmkgIyAgICAgIDoyIC8vIGggPT0gaSBmaSAgICAgICAgblwpKW4gLDEgKyBrIC0gbihlZ25hcih0c2lsICsgKSlrKGVnbmFyKHRzaWwgPSBzbm11bG9jICAgICAgICBuXDopaChlZ25hciBuaSBpIHJvZiAgICBuXGggKiBoICogMyArIF1qW11pW3MgPSBdaltdaCArIGlbYSAgICAgICAgICAgIG5caCAqIGggKiAyICsgXWpbXWlbcyA9IF1oICsgaltdaVthICAgICAgICAgICAgblxoICogaCArIF1qW11pW3MgPSBdaCArIGpbXWggKyBpW2EgICAgICAgICAgICBuXF1qW11pW3MgPSBdaltdaVthICAgICAgICAgICAgblw6KWgoZWduYXIgbmkgaiByb2YgICAgICAgIG5cOiloKGVnbmFyIG5pIGkgcm9mICAgIG5cXSluKGVnbmFyIG5pIF8gcm9mIG4gKiBdMFtbID0gYSAgICBuXCloKGVyYXVxc19kZG8gPSBzICAgIG5cNCAvLyBuICwyIC8vIG4gPSBrICxoICAgIG5cLnNldmxhaCByZXdvbCBkbmEgcmVwcHUgZWh0IGZvIHNsbGVjIGVtb3MgZWduYWhjeGUgbmVodCAsZWRpcyB5YiBlZGlzIHNlcmF1cXMgZGRvIHJ1b2YgOjIgKyBrNCA9IG4gIyAgICBuXF0pbihlZ25hciBuaSBpIHJvZiBdKW4oZWduYXIgbmkgaiByb2YgICAgICAgICAgICAgICAgIG5cMSArIGogKyBuICogaSBlc2xlIDMgPT0gNCAlIGogKyA0ICUgaSBybyA0ICUgaiA9PSA0ICUgaSBmaSApaiArIG4gKiBpKCAtIG4gKiBuW1sgbnJ1dGVyICAgICAgICBuXC5rY29sYiA0IHggNCB5cmV2ZSBmbyBzbGFub2dhaWQgZWh0IG5vIG53b2QgdG51b2MgdHViICx3b3IgeWIgd29yIHB1IHRudW9DICMgICAgICAgIG5cOjAgPT0gNCAlIG4gZmkgICAgblwpbihlcmF1cXNfZGRvIG5ydXRlciAgICAgICAgblw6MSA9PSAyICUgbiBmaSAgICBuXDopbihjaWdhbSBmZWRuXG5cblxhIG5ydXRlciAgICBuXHRoZ2lyICxwdSA9IGogLGkgICAgICAgIG5caiAsbiAlICkxICsgaSggPSB0aGdpciAscHUgICAgICAgICAgICBuXDpddGhnaXJbXXB1W2EgZmkgICAgICAgIG5cbiAlICkxICsgaiggLG4gJSApMSAtIGkoID0gdGhnaXIgLHB1ICAgICAgICBuXHYgPSBdaltdaVthICAgICAgICBuXDopMSArIG4gKiBuICwxKGVnbmFyIG5pIHYgcm9mICAgIG5cMiAvLyBuICwwID0gaiAsaSAgICBuXF0pbihlZ25hciBuaSBfIHJvZiBuICogXTBbWyA9IGEgICAgblwiXCJcIlwuZGFldHNuaSBud29kIG9nICxuZWthdCBzaSBsbGVjIHRhaHQgZmkgO3RoZ2lyIGRuYSBwdSBvZyBkbmEgd29yIHBvdCBlaHQgZm8gZWxkZGltIGVodCBuaSB0cmF0UyJcIlwiXCAgICBuXDopbihlcmF1cXNfZGRvIGZlZG5cblxuXCldMFthdGFkKHRuaSA9IG5uXCkodGlscHMuKShkYWVyLm5pZHRzLnN5cyA9IGF0YWRuXG5cc3lzIHRyb3BtaSI6ImMiLCJuIGZvIGRuaWsgaGNhZSByb2YgZG9odGVtIGVuTyI6InQie1s6InRzaWwiew=="}};
+4 9 2`,"layout"],["The same numbers, written in unusual ways","+3",`8 1 6
+3 5 7
+4 9 2`,"odd"],["Text where a number should be","five",0,"bad"],["Almost a number","2.0",0,"bad"],["Just below the smallest allowed value","0",0,"out"],["A negative number","-7",0,"out"],["Just above the largest allowed value","101",0,"out"],["No input at all","",0,"miss"],["A number with 31 digits","1000000000000000000000000000000",0,"over"]],big:{plain:1,i:"99"},s:"fV0iOTkiLCI5NCIsIjUyIls6InBuaSIsXTAwMSwwNSw1Mls6Im4iLDA6ImZlciIsXX1dNjYuMSw1OTMuMCw2MDEuMFs6InlwIixdNzEyOTUsNzE2NDEsNTY4M1s6InNwZXRzIiwiLnNyZWJtdW4gssJuIHNkbG9oIGVyYXVxcyBlaFQgLmVjbm8gdHNvbSB0YSBkZXZvbSBkbmEgZWNubyBkZWxsaWYgc2kgc2xsZWMgssJuIGVodCBmbyBoY2FFIjoieWh3IiwiKbLCbihPIjoiZWNhcHMiLCIpssJuKE8iOiJlbWl0Iiwiblwpd29yKih0bmlycCAgICAgICAgblw6KW4oY2lnYW0gbmkgd29yIHJvZiAgICBuXDplc2xlblxlcmF1cXMgY2lnYW0gYSB0dW9odGl3IGV6aXMgeWxubyBlaHQgIyAgICAgICAgICAgICkiXEVOT04iXCh0bmlycCAgICBuXDoyID09IG4gZmluXG5cblxhIG5ydXRlciAgICBuXF1qW11pW2EgLF1qW11oICsgaVthID0gXWpbXWggKyBpW2EgLF1qW11pW2EgICAgICAgICAgICBuXDpzbm11bG9jIG5pIGogcm9mICAgICAgICBuXCkpbiAsMSArIGsgLSBuKGVnbmFyKHRzaWwgKyApKTEgKyBrICwxKGVnbmFyKHRzaWwgPSBzbm11bG9jICAgICAgICAgICAgblx0aGdpciBlaHQgb3QgZWNhbHAgZW5vIGV2b20gLHdvciBlbGRkaW0gZWh0IG5pICMgICAgICA6MiAvLyBoID09IGkgZmkgICAgICAgIG5cKSluICwxICsgayAtIG4oZWduYXIodHNpbCArICkpayhlZ25hcih0c2lsID0gc25tdWxvYyAgICAgICAgblw6KWgoZWduYXIgbmkgaSByb2YgICAgblxoICogaCAqIDMgKyBdaltdaVtzID0gXWpbXWggKyBpW2EgICAgICAgICAgICBuXGggKiBoICogMiArIF1qW11pW3MgPSBdaCArIGpbXWlbYSAgICAgICAgICAgIG5caCAqIGggKyBdaltdaVtzID0gXWggKyBqW11oICsgaVthICAgICAgICAgICAgblxdaltdaVtzID0gXWpbXWlbYSAgICAgICAgICAgIG5cOiloKGVnbmFyIG5pIGogcm9mICAgICAgICBuXDopaChlZ25hciBuaSBpIHJvZiAgICBuXF0pbihlZ25hciBuaSBfIHJvZiBuICogXTBbWyA9IGEgICAgblwpaChlcmF1cXNfZGRvID0gcyAgICBuXDQgLy8gbiAsMiAvLyBuID0gayAsaCAgICBuXC5zZXZsYWggcmV3b2wgZG5hIHJlcHB1IGVodCBmbyBzbGxlYyBlbW9zIGVnbmFoY3hlIG5laHQgLGVkaXMgeWIgZWRpcyBzZXJhdXFzIGRkbyBydW9mIDoyICsgazQgPSBuICMgICAgblxdKW4oZWduYXIgbmkgaSByb2YgXSluKGVnbmFyIG5pIGogcm9mICAgICAgICAgICAgICAgICBuXDEgKyBqICsgbiAqIGkgZXNsZSAzID09IDQgJSBqICsgNCAlIGkgcm8gNCAlIGogPT0gNCAlIGkgZmkgKWogKyBuICogaSggLSBuICogbltbIG5ydXRlciAgICAgICAgblwua2NvbGIgNCB4IDQgeXJldmUgZm8gc2xhbm9nYWlkIGVodCBubyBud29kIHRudW9jIHR1YiAsd29yIHliIHdvciBwdSB0bnVvQyAjICAgICAgICBuXDowID09IDQgJSBuIGZpICAgIG5cKW4oZXJhdXFzX2RkbyBucnV0ZXIgICAgICAgIG5cOjEgPT0gMiAlIG4gZmkgICAgblw6KW4oY2lnYW0gZmVkblxuXG5cYSBucnV0ZXIgICAgblx0aGdpciAscHUgPSBqICxpICAgICAgICBuXGogLG4gJSApMSArIGkoID0gdGhnaXIgLHB1ICAgICAgICAgICAgblw6XXRoZ2lyW11wdVthIGZpICAgICAgICBuXG4gJSApMSArIGooICxuICUgKTEgLSBpKCA9IHRoZ2lyICxwdSAgICAgICAgblx2ID0gXWpbXWlbYSAgICAgICAgblw6KTEgKyBuICogbiAsMShlZ25hciBuaSB2IHJvZiAgICBuXDIgLy8gbiAsMCA9IGogLGkgICAgblxdKW4oZWduYXIgbmkgXyByb2YgbiAqIF0wW1sgPSBhICAgIG5cIlwiXCJcLmRhZXRzbmkgbndvZCBvZyAsbmVrYXQgc2kgbGxlYyB0YWh0IGZpIDt0aGdpciBkbmEgcHUgb2cgZG5hIHdvciBwb3QgZWh0IGZvIGVsZGRpbSBlaHQgbmkgdHJhdFMiXCJcIlwgICAgblw6KW4oZXJhdXFzX2RkbyBmZWRuXG5cblwpIlxlZ25hciBmbyB0dW8gc2kgbiJcKHJvcnJFZXVsYVYgZXNpYXIgICAgblw6MDAxID08IG4gPTwgMSB0b24gZmluXCldMFthdGFkKHRuaSA9IG5uXCkodGlscHMuKShkYWVyLm5pZHRzLnN5cyA9IGF0YWRuXG5cc3lzIHRyb3BtaSI6ImMiLCJuIGZvIGRuaWsgaGNhZSByb2YgZG9odGVtIGVuTyI6InQie1s6InRzaWwiew=="}};

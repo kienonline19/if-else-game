@@ -150,7 +150,6 @@ def growth(claim, a, b, plain):
 # Where the numbers rightly do not follow the claim.
 KNOWN = {
     '119': 'most numbers have a small divisor: √n tries is the most, not the usual', 'F17': 'the same',
-    '236': 'comparing two slices counts as one step', '301': 'the same', '302': 'the same', '364': 'the same', '365': 'the same',
     '267': 'moving the entries over is one step, and so fast that the searches take most of the time', '270': 'the same',
 }
 

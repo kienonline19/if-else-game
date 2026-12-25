@@ -121,20 +121,20 @@ print(old.value, holder.cell.value)
 ''', 'O(1)', 'O(1)', FIXED)
 one('P10', 'mem,string,cond', 'Choose the conversion by the tag', '''
 def convert(tag, value):     # one function, three types of result
-    if tag == "I":
-        return int(value)
-    if tag == "R":
-        return float(value)
-    return value
+    if tag == "T":
+        return value
+    number = int(value) if tag == "I" else float(value)
+    if not -10**6 <= number <= 10**6:
+        raise ValueError("the number is out of range")
+    return number
 
 
-text = text.strip("\\n")
-value = convert(text[0], text[2:])   # one character stands between them: a new line or a space
+value = convert(tag, value)
 if isinstance(value, float) and value == int(value):
     value = int(value)       # 2.0 -> 2
 print(value)
 ''', 'O(L)', 'O(L)', 'L is the length of the value, at most 100 characters. Converting and copying it take one step for each.', text=True, real=False,
-    read='', start='tag, value = text[0], text[2:].strip("\\n")\n', edges=[('', 'Digits that are text', 'T\n007'), ('neg', 'A negative decimal', 'R\n-12.75'), ('max', 'The largest text', 'T\n' + 'Ab ' * 33 + 'Z'),
+    own=True, edges=[('', 'Digits that are text', 'T\n007'), ('neg', 'A negative decimal', 'R\n-12.75'), ('max', 'The largest text', 'T\n' + 'Ab ' * 33 + 'Z'),
         ('layout', 'Everything on one line', 'I -3'), ('layout', 'A text on the same line as its tag', 'T Red fox'), ('layout', 'Extra blank lines', '\nI\n-3\n\n')],
     bad=[('Text where a number should be', 'I\nabc'), ('Almost a number', 'R\n1.2.3'), ('A decimal where an integer should be', 'I\n2.5')])
 one('P11', 'mem,matrix', 'Follow the reference to each row', '''

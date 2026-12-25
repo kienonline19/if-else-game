@@ -1,5 +1,5 @@
 // ===================== Level workspace: tabs, resizable panes, submissions, solutions, re-attempt =====================
-// The level screen works like a coding site: the puzzle, its solutions and your submissions on the left,
+// The level screen works like a coding site: the puzzle, its references, solutions and your submissions on the left,
 // the editor on the right, and under it a dock with Try it (the test cases Run uses) and Result (the judge).
 
 // Wait for a part of the game before doing something with it. Only the latest wait counts, so a click on
@@ -19,7 +19,7 @@ function cancelWait() { waitTok++; document.body.classList.remove('busy'); }
 function prefetchRest() {
   const c = navigator.connection;
   if (c && c.saveData) return;
-  const parts = side === 'list' ? ['ex', 'pymini', 'editor', 'data', 'solutions'] : ['data', 'pymini', 'editor', 'solutions', 'ex'];
+  const parts = side === 'list' ? ['ex', 'pymini', 'editor', 'refs', 'data', 'solutions'] : ['data', 'pymini', 'editor', 'refs', 'solutions', 'ex'];
   const go = () => parts.reduce((p, n) => p.then(() => need(n)), Promise.resolve()).catch(() => {});
   if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 2500 }); else setTimeout(go, 600);
 }
@@ -50,11 +50,17 @@ function showPane(name) {
   pane = name;
   selectTab($('#ltabs'), 'data-tab', name);
   $('#prob').hidden = name !== 'desc';
+  $('#refs').hidden = name !== 'refs';
   $('#sols').hidden = name !== 'sols';
   $('#subs').hidden = name !== 'subs';
-  if (name === 'sols') renderSols();
-  else if (name === 'subs') renderSubs();
+  renderPane();
   $('#pbody').scrollTop = 0;
+}
+// Fill in the open tab. (The puzzle itself is there already.)
+function renderPane() {
+  if (pane === 'refs') renderRefs();
+  else if (pane === 'sols') renderSols();
+  else if (pane === 'subs') renderSubs();
 }
 function showDock(name) {
   dock = name;
@@ -81,6 +87,7 @@ function judgeChip(kind, text) {
   c.hidden = !kind;
   c.className = 'cnt ' + (kind || '');
   c.textContent = text || '';
+  $('#dockJudge').dataset.r = kind || ''; // colours the headline, whichever test is on display
 }
 
 // ---------- the two dividers: drag them, use the arrow keys, or double-click to put them back ----------
@@ -193,7 +200,8 @@ const codeBox = (code, from, i) => `<div class="codebox"><div class="codebar"><s
   `<button class="cpy" data-act="copy" data-from="${from}" data-i="${i}" aria-label="${esc(t('copyCode'))}"><svg class="i"><use href="#i-copy"/></svg><span>${t('copy')}</span></button></div>` +
   `<pre class="codeblk">${preHTML(code.replace(/\n+$/, ''))}</pre></div>`;
 async function copyCode(btn) {
-  const i = +btn.dataset.i, item = btn.dataset.from === 'sub' ? (S.subs[cur.k] || [])[i] : solsOf(cur)[i];
+  const i = +btn.dataset.i, from = btn.dataset.from;
+  const item = from === 'start' ? { c: cur.rd } : from === 'ref' ? { c: refsOf(cur)[i][3] } : from === 'sub' ? (S.subs[cur.k] || [])[i] : solsOf(cur)[i];
   if (!item) return;
   const ok = await copyText(item.c.replace(/\n+$/, '') + '\n'), lab = btn.querySelector('span'), use = btn.querySelector('use');
   if (!btn.isConnected) return;
@@ -207,6 +215,19 @@ async function copyCode(btn) {
   }
   clearTimeout(btn.tm);
   btn.tm = setTimeout(() => { btn.classList.remove('done'); use.setAttribute('href', '#i-copy'); lab.textContent = t('copy'); }, 1800);
+}
+
+// ---------- references: short lessons with links, from src/refs.js, which loads when the tab opens ----------
+const refHead = note => `<div class="sechead"><h2>${t('refsTitle')}</h2><p class="note">${note}</p></div>`;
+let refsTok = 0;
+async function renderRefs() {
+  const L = cur, box = $('#refs'), tok = ++refsTok;
+  if (typeof REFS === 'undefined') {
+    box.innerHTML = refHead(t('loading'));
+    try { await need('refs'); } catch (e) { if (tok === refsTok) box.innerHTML = refHead(t('loadFail')); return; }
+    if (tok !== refsTok || cur !== L || pane !== 'refs') return;
+  }
+  drawRefs(L);
 }
 
 // ---------- ways to solve the level ----------
@@ -303,13 +324,12 @@ function showKeys() {
 // What the level page shows besides the puzzle: the submissions count, and the open side tab.
 function renderSide() {
   subCount();
-  if (pane === 'sols') renderSols();
-  else if (pane === 'subs') renderSubs();
+  renderPane();
 }
 
 // ===================== Addresses: every level and tab has its own link =====================
-// #/levels/sign-spotter opens a level (its gate, if it is still locked), #/levels/sign-spotter/solutions and
-// /submissions open those tabs, and #/levels/12 works too. The address follows what is on screen, so a level can be
+// #/levels/sign-spotter opens a level (its gate, if it is still locked), #/levels/sign-spotter/references, /solutions
+// and /submissions open those tabs, and #/levels/12 works too. The address follows what is on screen, so a level can be
 // shared as a link and the browser's Back button goes back to the list of levels. GitHub Pages serves only files,
 // so the level goes after the #. The list of levels is the plain address.
 // #/problems is the list of practice problems, with its filters behind it (#/problems?topic=matrix&level=hard), and
@@ -317,7 +337,7 @@ function renderSide() {
 const slugOf = L => L.t.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 const SLUG = {};
 LEVELS.forEach(L => { SLUG[slugOf(L)] = L; });
-const TAB_PATH = { desc: '', sols: '/solutions', subs: '/submissions' };
+const TAB_PATH = { desc: '', refs: '/references', sols: '/solutions', subs: '/submissions' };
 const pageTitle = () => S.view === 'level' && cur ? `${cur.x ? `${cur.id}. ` : ''}${lt(cur, 't')} · If-Else Quest` : S.view === 'list' ? `${t('problems')} · If-Else Quest` : 'If-Else Quest';
 // Make the address match the screen: 'push' adds a page to the browser's history, 'replace' rewrites this one.
 function setURL(nav) {
@@ -333,11 +353,11 @@ function setURL(nav) {
 function routeOf(hash) {
   const p = /^#\/problems\/?(?:\?(.*))?$/i.exec(hash || '');
   if (p) return { x: true, key: '', query: p[1] || '' };
-  const m = /^#\/(levels|problems)\/([^/?#]+)(?:\/(solutions|submissions))?\/?$/i.exec(hash || '');
+  const m = /^#\/(levels|problems)\/([^/?#]+)(?:\/(references|solutions|submissions))?\/?$/i.exec(hash || '');
   if (!m) return null;
   let key;
   try { key = decodeURIComponent(m[2]).toLowerCase(); } catch (e) { return null; }
-  const tab = !m[3] ? 'desc' : m[3].toLowerCase() === 'solutions' ? 'sols' : 'subs';
+  const tab = Object.keys(TAB_PATH).find(k => TAB_PATH[k] === (m[3] ? '/' + m[3].toLowerCase() : ''));
   if (m[1].toLowerCase() === 'problems') return { x: true, key, tab };
   const L = /^\d+$/.test(key) ? LV(+key) : SLUG[key];
   return L ? { L, tab } : null;

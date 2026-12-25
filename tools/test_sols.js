@@ -1,7 +1,7 @@
 // Run every way to solve every level (sx_*.py, through solx.json) in PyMini, the game's own Python: node test_sols.js
 // Each way runs on every test exactly as the judge runs a submission.
 // A way marked slow must print the right answer on every test it finishes, and the judge must stop it on at least one.
-// Every other way must pass every test, with room to spare under the time limit.
+// Every other way must pass every test, with room to spare under the time limit. A wrong input (e) must stop it with an error.
 // The ways are shared out among a few threads, the slow ones first.
 const fs = require('fs'), path = require('path'), os = require('os');
 const { Worker, isMainThread, parentPort } = require('worker_threads');
@@ -45,6 +45,7 @@ if (isMainThread) {
         r = run(ast, tc.i); // the judge's own number of steps
         if (r.status === 'tle') { stopped++; continue; }
       }
+      if (tc.e) { if (r.status !== 're') return fail(`${r.status} on ${JSON.stringify(tc.i)}, which should stop it with an error`); continue; }
       if (r.status !== 'ok') return fail(`${r.status} on ${JSON.stringify(tc.i)}${r.error ? ': ' + r.error.msg : ''}`);
       if (words(r.stdout) !== words(tc.o)) return fail(`prints ${JSON.stringify(words(r.stdout))} for ${JSON.stringify(tc.i)}, not ${JSON.stringify(tc.o)}`);
       if (!slow && r.steps > m.steps[0]) m.steps = [r.steps, who];

@@ -159,7 +159,7 @@ test('list: groups, counts, filters, addresses', {}, async (P, U) => {
   // search
   await P.click('#xq');
   await P.type('077');
-  eq(await P.eval("$$('.xrow .xn').map(x => x.innerText)"), ['077.'], 'a number');
+  eq(await P.eval("$$('.xrow .xn').map(x => x.textContent.trim())"), ['077.'], 'a number');
   await change(P, '#xq', '', 'input');
   await P.click('#xq');
   await P.type('sum matrix');
@@ -233,9 +233,27 @@ test('list: open a row, Back and Forward, keyboard', {}, async (P, U) => {
 });
 
 // ---------- all pages ----------
+// What is wrong with the References tab of an exercise: its lessons, their examples and links. This runs on the page.
+const REFS_BAD = `window.refsBad = (L, lang) => {
+  showPane('refs');
+  const box = $('#refs'), text = box.textContent, list = refsOf(L), cards = $$('.ref', box), links = $$('.rlinks a', box), out = [], v = lang === 'vi' ? 1 : 0;
+  if (list.length < 3 || cards.length !== list.length + 1) out.push(cards.length + ' cards in References');
+  if (/undefined|\\[object|\\bnull\\b/.test(text)) out.push('strange text in References');
+  if (!list.every((c, i) => cards[i].querySelector('h3 span').textContent === c[1][v] && $$('.codebox .cl', cards[i]).length === c[3].split('\\n').length && cards[i].querySelector('.refout pre').textContent === c[4])) out.push('a lesson is not shown as it is');
+  if (!cards.every(c => c.querySelector('.rlinks a'))) out.push('a lesson without a link');
+  if (!links.every(a => /^https:/.test(a.href) && a.target === '_blank' && /noopener/.test(a.rel) && a.querySelector('.vh').textContent.trim())) out.push('a bad link');
+  if (lang === 'en' && links.some(a => a.hreflang === 'vi')) out.push('a Vietnamese page on the English site');
+  if (box.scrollWidth > box.clientWidth + 1 || $$('.codeblk', box).some(c => c.scrollWidth > c.clientWidth + 1)) out.push('References are too wide');
+  if (document.scrollingElement.scrollHeight > innerHeight) out.push('References make the page scroll');
+  if (edText().includes(list[0][3])) out.push('an example is in the editor');
+  showPane('desc');
+  return out;
+}; 1`;
 for (let part = 0; part < 4; part++) test(`all pages ${part + 1}/4`, {}, async (P, U) => {
   await open(P, U, '#/problems/001');
   await allUnits(P);
+  await P.eval("await need('refs'); 1");
+  await P.eval(REFS_BAD);
   const r = await P.eval(`{ const bad = [], seen = { formulas: 0 }, odd = s => (s.match(/undefined|NaN|\\[object|\\bnull\\b/g) || []).length;
     for (const X of XS.filter((_, i) => i % 4 === ${part})) for (const lang of ['en', 'vi']) {
       LANG = S.lang = lang;
@@ -251,11 +269,78 @@ for (let part = 0; part < 4; part++) test(`all pages ${part + 1}/4`, {}, async (
       if (box.querySelector('h1').textContent !== X.id + '. ' + X.t || document.title !== X.id + '. ' + X.t + ' · If-Else Quest') say('title');
       if (!isStarter(X, X.code) || !isStarter(X, X.vi.code) || edText() !== (lang === 'vi' ? X.vi.code : X.code)) say('starter code');
       if (box.scrollWidth > box.clientWidth + 1) say('too wide');
+      for (const m of refsBad(X, lang)) say(m);
       if (lang === 'en') for (const c of cats) seen[c.dataset.c] = (seen[c.dataset.c] || 0) + 1;
     }
     ({ bad: bad.slice(0, 12), n: bad.length, seen }) }`);
   eq(r.bad, [], r.n + ' pages');
   return J(r.seen).replace(/["{}]/g, '');
+});
+
+test('all pages: the levels', {}, async (P, U) => {
+  await open(P, U, '#/levels/1');
+  await P.eval("await need('refs'); 1");
+  await P.eval(REFS_BAD);
+  const r = await P.eval(`{ const bad = [], seen = {};
+    for (const L of LEVELS) S.unlocked.push(L.k);
+    for (const L of LEVELS) for (const lang of ['en', 'vi']) {
+      LANG = S.lang = lang;
+      openLevel(L.id, false, 'none');
+      const box = $('#prob'), text = box.innerText, say = m => bad.push(L.k + ' ' + lang + ': ' + m), kinds = new Set(L.tests.map(tc => tc.c)), zero = L.tests.find(tc => tc.c === 'zero');
+      if (cur !== L || /undefined|NaN|\\[object|\\bnull\\b/.test(box.textContent)) say('strange text');
+      if (!['odd', 'bad', 'miss'].every(c => kinds.has(c))) say('no wrong input');
+      if (!(lang === 'en' ? /Wrong input[\\s\\S]*must stop with an error/ : /Đầu vào sai[\\s\\S]*phải dừng với một lỗi/).test(text)) say('does not tell about wrong input');
+      if (/31/.test(box.querySelector('.io').innerText) !== kinds.has('big')) say('giant numbers');
+      if (zero && !(lang === 'en' ? 'if ' + zero.v + ' is 0' : zero.v + ' bằng 0').split(' ').every(w => box.querySelector('.io').innerText.includes(w))) say('division by zero');
+      if (L.tests.some(tc => !testNote(tc) && !tc.s || !tc.e && !testWhy(tc))) say('a test without a note or a reason');
+      if (box.scrollWidth > box.clientWidth + 1) say('too wide');
+      for (const m of refsBad(L, lang)) say(m);
+      if (lang === 'en') for (const tc of L.tests) seen[tc.c || 'own'] = (seen[tc.c || 'own'] || 0) + 1;
+    }
+    ({ bad: bad.slice(0, 12), n: bad.length, seen }) }`);
+  eq(r.bad, [], r.n + ' pages');
+  return J(r.seen).replace(/["{}]/g, '');
+});
+
+// ---------- References ----------
+test('references: the tab, its address, Copy, languages, keyboard', {}, async (P, U) => {
+  await open(P, U, '#/problems/031');
+  await P.click('#tab-refs');
+  await P.until("$$('#refs .ref').length > 3");
+  eq(await P.eval("[pane, location.hash, $('#refs').hidden, $('#prob').hidden, $('#tab-refs').getAttribute('aria-selected')]"), ['refs', '#/problems/primality/references', false, true, 'true'], 'the tab');
+  has(await P.eval("$('#refs').innerText"), /References[\s\S]*Prime numbers[\s\S]*It prints[\s\S]*Read more[\s\S]*Real Python[\s\S]*Always useful[\s\S]*The Python Tutorial/, 'lessons and links');
+  ok(await P.eval("$$('#refs a').some(a => a.href.startsWith('https://docs.python.org/3/')) && $$('#refs a').some(a => a.href.startsWith('https://realpython.com/'))"), 'the Python documentation and Real Python');
+  await P.eval("navigator.clipboard.writeText = s => { window.copied = s; return Promise.resolve(); }; 1");
+  await P.click('#refs .ref:nth-of-type(2) [data-act=copy]');
+  await sleep(200);
+  eq(await P.eval('window.copied.trim() === refsOf(cur)[1][3].trim()'), true, 'Copy');
+  await P.click('#langBtn');
+  await sleep(300);
+  has(await P.eval("$('#refs').innerText"), /Tài liệu tham khảo[\s\S]*Số nguyên tố[\s\S]*Kết quả in ra[\s\S]*Đọc thêm[\s\S]*Lúc nào cũng hữu ích/, 'Vietnamese');
+  eq(await P.eval("[pane, $('#refs .rlinks a').hreflang, $$('#refs a').some(a => a.hreflang === 'en')]"), ['refs', 'vi', true], 'pages in Vietnamese come first');
+  await P.eval("$('#tab-refs').focus()");
+  await P.key('ArrowRight', 39);
+  eq(await P.eval('[pane, document.activeElement.id, location.hash]'), ['sols', 'tab-sols', '#/problems/primality/solutions'], 'the arrow keys');
+  await open(P, U, '#/levels/1/references');
+  await P.until("$$('#refs .ref').length > 3");
+  eq(await P.eval('[pane, location.hash]'), ['refs', '#/levels/sign-spotter/references'], 'a level');
+  await P.click('#mapLink');
+  await P.until("S.view === 'map'");
+  await P.eval('openLevel(1)');
+  await P.until(READY);
+  eq(await P.eval("[pane, location.hash]"), ['desc', '#/levels/sign-spotter'], 'a level opens on its puzzle');
+});
+test('references: the part does not load, then it does', {}, async (P, U) => {
+  await P.send('Network.enable');
+  await P.send('Network.setBlockedURLs', { urls: ['*refs.js*'] });
+  await open(P, U, '#/problems/129');
+  await P.click('#tab-refs');
+  await P.until("/did not load/.test($('#refs').innerText)", 9000);
+  await P.send('Network.setBlockedURLs', { urls: [] });
+  await P.click('#tab-desc');
+  await P.click('#tab-refs');
+  await P.until("$$('#refs .ref').length > 3", 9000);
+  P.errors.length = 0; // the browser reports the blocked file
 });
 
 // ---------- Run ----------
@@ -279,7 +364,7 @@ test('run: examples, edge cases, text for a number, layouts', {}, async (P, U) =
   eq(r.cases, [true, true, true, false], 'catching the error is wrong');
   has(r.note, /ValueError/, 'and it says why');
   await code(P, await good(P));
-  for (const [input, want] of [['3 7 -8 9', '7 -8 9'], ['3\n7\n\n-8\n9\n', '7 -8 9'], ['  3\t7  -8\n 9  \n\n', '7 -8 9'], ['1 -999999999999999999999999', '-999999999999999999999999']]) {
+  for (const [input, want] of [['3 7 -8 9', '7 -8 9'], ['3\n7\n\n-8\n9\n', '7 -8 9'], ['  3\t7  -8\n 9  \n\n', '7 -8 9'], ['1 -10000', '-10000'], ['1 -999999999999999999999999', 'An error\nThis input breaks the rules, so the program must stop with an error, such as a ValueError.']]) {
     await change(P, '#stdin', input, 'input');
     r = await run(P);
     eq([r.exp.trim(), r.cases[3]], [want, true], 'the input ' + J(input));
@@ -369,6 +454,11 @@ test('judge: messages for text, decimals and wrong input', { motion: false }, as
   has((await submit(P)).text, /0\.000001|close|far/i, 'decimals: how close they must be');
   await code(P, 'import sys\ndata = sys.stdin.read().split()\ntry:\n    n = int(data[0])\nexcept ValueError:\n    n = 1\n' + src.split('\n').slice(4).join('\n'));
   has((await submit(P)).text, /ValueError/, 'text for a number must raise');
+  eq(await P.eval("[!!$('#verdict .xstart'), $('#verdict .xstart').open]"), [true, false], 'the starter code is at hand');
+  await P.eval("navigator.clipboard.writeText = s => { window.copied = s; return Promise.resolve(); }; $('#verdict .xstart').open = true; 1");
+  await P.click('#verdict .xstart [data-act=copy]');
+  await sleep(200);
+  eq(await P.eval('window.copied.trim() === cur.rd.trim() && /raise ValueError/.test(window.copied)'), true, 'and can be copied');
   await go(P, '#/problems/F01', 'F01'); // a text, where spaces and lines count
   await code(P, "import sys\ntext = sys.stdin.read()\nprint(' '.join(text.split()) or 'EMPTY')\n");
   has((await submit(P)).text, /line|space/i, 'spaces and lines');
@@ -578,6 +668,36 @@ test('the levels still work', {}, async (P, U) => {
   eq(await P.eval("$('#starCount').innerText"), '2 / 390', 'stars');
   has(await P.eval("$('#exCardText').innerText"), /752/, 'the card about the problems');
 });
+test('levels: wrong input, odd spellings, division by zero, giant numbers', { motion: false }, async (P, U) => {
+  await open(P, U, '#/levels/8', { unlocked: ['1', '3'] });
+  eq(await P.eval('cur.k'), '3', 'Divisible Door');
+  const kinds = () => P.eval("results.map((x, k) => x && !x.ok ? cur.tests[k].c || 'own' : '').filter(Boolean)"), read = 'a = int(input())\nb = int(input())\n', print = 'print("YES" if a % b == 0 else "NO")\n';
+  await code(P, 'try:\n    a = int(input())\n    b = int(input())\nexcept (ValueError, EOFError):\n    a = b = 1\n' + print);
+  let r = await submit(P);
+  eq(await kinds(), ['bad', 'bad', 'miss', 'miss'], 'a program that hides the errors');
+  has(r.text, /Text instead of a number[\s\S]*An error[\s\S]*must stop with an error[\s\S]*int\(input\(\)\)/, 'and is told why');
+  await code(P, read + 'print("YES" if b != 0 and a % b == 0 else "NO")\n');
+  has((await submit(P)).text, /Division by zero[\s\S]*ZeroDivisionError/, 'zero');
+  eq(await kinds(), ['zero'], 'only the zero');
+  await code(P, read + 'print("YES" if a / b == int(a / b) else "NO")\n');
+  has((await submit(P)).text, /Giant numbers[\s\S]*31 digits[\s\S]*\/\//, 'giant numbers and floats');
+  eq(await kinds(), ['big'], 'only the giant numbers');
+  await code(P, 'a = input()\nb = input()\nif a[0] == "+" or a[0] == " ":\n    print("?")\nelse:\n    a = int(a)\n    b = int(b)\n    ' + print);
+  has((await submit(P)).text, /another way[\s\S]*\+05/, 'odd spellings');
+  eq(await kinds(), ['odd'], 'only the odd spellings');
+  for (const [input, want, good] of [['12\n0', /An error/, true], ['x\n5', /An error/, true], ['12', /An error/, true], [' +12 \n007', /^NO$/, true], ['1000000000000000000000000000001\n10000000001', /^YES$/, true]]) {
+    await code(P, read + print);
+    await change(P, '#stdin', input, 'input');
+    r = await run(P);
+    has(r.exp.trim(), want, 'expected for ' + J(input));
+    eq(r.cases[0], good, 'and right for ' + J(input));
+  }
+  r = await submit(P);
+  eq([r.view, r.ok], ['pass', r.n], 'the plain program passes everything');
+  await P.eval('closeModal(true)');
+  await P.eval("$$('#dots .dot')[cur.tests.findIndex(tc => tc.c === 'bad')].click()");
+  has(await P.eval("$('#verdict').innerText"), /passed[\s\S]*stopped with ValueError, as it should/, 'a passed test shows the error');
+});
 test('header links and Escape', {}, async (P, U) => {
   await open(P, U, '#/problems');
   eq(await P.eval("$$('.hnav a').map(a => a.getAttribute('href'))"), ['#/', '#/problems'], 'links');
@@ -596,7 +716,7 @@ test('header links and Escape', {}, async (P, U) => {
 // ---------- sizes: nothing sticks out, nothing covers anything ----------
 const FITS = `{ const W = document.documentElement.clientWidth, out = [];
   if (document.documentElement.scrollWidth > W) out.push('page ' + document.documentElement.scrollWidth);
-  for (const [s, kids] of [['.top', ':scope > *, .hnav a'], ['.ed-bar', ':scope > *'], ['.xbar', ':scope > *'], ['.xfound', ':scope > *'], ['.xlv', ':scope > *'], ['.sechead', ':scope > *'], ['.xcat summary', ':scope > *'], ['#dots', ':scope > *']]) for (const box of $$(s)) {
+  for (const [s, kids] of [['.top', ':scope > *, .hnav a'], ['.ed-bar', ':scope > *'], ['.xbar', ':scope > *'], ['.xfound', ':scope > *'], ['.xlv', ':scope > *'], ['.sechead', ':scope > *'], ['.xcat summary', ':scope > *'], ['#dots', ':scope > *'], ['.ref h3', ':scope > *'], ['.ref', ':scope > *']]) for (const box of $$(s)) {
     const b = box.getBoundingClientRect(), name = e => e.id || e.className || e.tagName;
     if (!b.width) continue;
     const list = [...box.querySelectorAll(kids)].map(e => [e, e.getBoundingClientRect()]).filter(([e, r]) => r.width > 1);
@@ -605,30 +725,154 @@ const FITS = `{ const W = document.documentElement.clientWidth, out = [];
     for (const [e, r] of list) if (e.matches('button, a, .file') && e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).overflow === 'visible') out.push(s + ': text sticks out of ' + name(e));
   }
   [...new Set(out)].slice(0, 6) }`;
-for (const [w, lang, size] of [[320, 'en', 14], [360, 'vi', 14], [390, 'en', 14], [390, 'vi', 20], [320, 'vi', 20], [768, 'vi', 14], [1024, 'en', 14], [1360, 'en', 20]]) test(`sizes: ${w} px wide, ${lang}, font ${size}`, { w, h: 800, mob: w < 700, motion: false }, async (P, U) => {
-  await open(P, U, '#/problems', { lang, fs: size, solved: { x021: 1, x139: 1, x455: 1 }, theme: w === 768 ? 'light' : 'dark' });
-  const fits = async what => eq(await P.eval(FITS), [], what);
+// Texts that run into each other, or that a box cuts off, in what is on the screen. (A box that scrolls cuts nothing off.)
+const CLASH = `{ const list = [], out = new Set(), { max, min } = Math, name = e => e.id ? '#' + e.id : e.tagName.toLowerCase() + (typeof e.className === 'string' && e.className ? '.' + e.className.trim().split(/\\s+/).join('.') : '');
+  const say = (e, s) => name(e.parentElement) + ' > ' + name(e) + ' "' + s.trim().slice(0, 28) + '"', w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n; (n = w.nextNode());) {
+    const e = n.parentElement;
+    if (!n.data.trim() || e.closest('script, style, svg, option, textarea, [hidden], .vh, .skip, .cm-content') || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true, contentVisibilityAuto: true })) continue;
+    const boxes = []; // from the inside out: [place, hides what sticks out sideways, or below, the element, scrolls sideways, or down]
+    for (let p = e; p && p !== document.body; p = p.parentElement) {
+      const c = getComputedStyle(p), [x, y] = [c.overflowX, c.overflowY], hides = /hidden|clip/, scrolls = /auto|scroll/;
+      if (x !== 'visible' || y !== 'visible') boxes.push([p.getBoundingClientRect(), hides.test(x) && !boxes.some(b => b[4]), hides.test(y) && !boxes.some(b => b[5]), p, scrolls.test(x), scrolls.test(y)]);
+      if (c.position === 'fixed') break;
+    }
+    const g = document.createRange(); g.selectNodeContents(n);
+    for (const r of g.getClientRects()) {
+      let q = [max(r.left, 0), max(r.top, 0), min(r.right, innerWidth), min(r.bottom, innerHeight)], cut = '';
+      for (const [b, hx, hy, p] of boxes) {
+        if (hx && min(b.bottom, q[3]) - max(b.top, q[1]) > 3 && (r.right > b.right + 2 || r.left < b.left - 2) && r.left < b.right && r.right > b.left) cut = 'cut off by ' + name(p);
+        q = [max(q[0], b.left), max(q[1], b.top), min(q[2], b.right), min(q[3], b.bottom)];
+        if (hy && !cut && q[3] - q[1] > 3 && r.bottom > b.bottom + 3) cut = 'cut off below by ' + name(p);
+      }
+      if (q[2] - q[0] < 2 || q[3] - q[1] < 3) continue; // not on the screen
+      if (cut) out.add(cut + ': ' + say(e, n.data));
+      list.push([q, n, e]);
+    }
+  }
+  // the hint in an empty field, and the chosen entry of a menu (which has an arrow behind it)
+  const pen = document.createElement('canvas').getContext('2d');
+  for (const e of document.querySelectorAll('input[placeholder], select')) {
+    if (!e.checkVisibility() || !e.clientWidth || e.tagName !== 'SELECT' && e.value) continue;
+    let s = e.placeholder, cut;
+    if (e.tagName === 'SELECT') { const c = getComputedStyle(e); s = (e.selectedOptions[0] || {}).text || ''; pen.font = c.font; cut = pen.measureText(s).width > e.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight) - (c.appearance === 'none' ? 0 : 18); }
+    else { e.value = s; cut = e.scrollWidth > e.clientWidth; e.value = ''; }
+    if (cut) out.add('cut off: "' + s + '" in ' + name(e));
+  }
+  const solid = e => { const c = getComputedStyle(e); return !/rgba\\(.*, 0(\\.\\d+)?\\)|transparent/.test(c.backgroundColor) || c.backdropFilter !== 'none'; };
+  for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+    const [a, m, e] = list[i], [b, n, f] = list[j], x = [max(a[0], b[0]), min(a[2], b[2])], y = [max(a[1], b[1]), min(a[3], b[3])];
+    if (m === n || x[1] - x[0] < 1.5 || y[1] - y[0] < min(a[3] - a[1], b[3] - b[1]) * .4) continue;
+    const at = document.elementsFromPoint((x[0] + x[1]) / 2, (y[0] + y[1]) / 2), k = [e, f].map(z => at.findIndex(t => t === z || t.contains(z) || z.contains(t)));
+    if (!at.slice(max(min(...k), 0), max(...k)).some(solid)) out.add('overlap: ' + say(e, m.data) + ' and ' + say(f, n.data)); // else one is behind something: a header, a dialog
+  }
+  [...out].slice(0, 6) }`;
+// The same all the way down the page, or the pane that scrolls: at most this many screens.
+async function clash(P, what, most = 8) {
+  for (let i = 0; ; i++) {
+    eq(await P.eval(CLASH), [], what + (i ? `, screen ${i + 1}` : ''));
+    if (i === most || !await P.eval("{ const p = $('#pbody'), e = !$('#levelView').hidden && p.scrollHeight > p.clientHeight + 4 && getComputedStyle(p).overflowY !== 'visible' ? p : document.scrollingElement, t = e.scrollTop; e.scrollTop = t + e.clientHeight * .85; e.scrollTop > t + 4 }")) break;
+    await sleep(20);
+  }
+  await P.eval("$('#pbody').scrollTop = 0; document.scrollingElement.scrollTop = 0; 1");
+}
+for (const [w, lang, size] of [[320, 'en', 15], [320, 'en', 20], [360, 'vi', 15], [390, 'en', 15], [390, 'vi', 20], [320, 'vi', 20], [768, 'vi', 15], [890, 'vi', 15], [1024, 'vi', 15], [1024, 'en', 15], [1024, 'en', 20], [1360, 'en', 20]]) test(`sizes: ${w} px wide, ${lang}, font ${size}`, { w, h: 800, mob: w < 700, motion: false }, async (P, U) => {
+  await open(P, U, '#/problems', { lang, size, solved: { x021: 1, x139: 1, x455: 1 }, theme: w === 768 ? 'light' : 'dark' });
+  const fits = async (what, most) => { eq(await P.eval(FITS), [], what); await clash(P, what, most); };
   await fits('the list');
   for (const id of ['021', '139', '455', '074', 'F13']) {
     await go(P, '#/problems/' + id, id);
     await P.eval("$$('.xcat').forEach(d => d.open = true)");
     await fits(id);
     if (S_HAS_SOLS.includes(id)) { await P.eval("showPane('sols')"); await fits(id + ', solutions'); }
+    await P.eval("showPane('refs')");
+    await P.until("$$('#refs .ref').length > 3");
+    await fits(id + ', references');
+    if (w >= 1000) ok(await P.eval('document.scrollingElement.scrollHeight <= innerHeight'), id + ': the references scroll in their pane, not the page');
   }
   await go(P, '#/problems/074', '074'); // a long formula
-  if (w >= 360 && size === 14) ok(await P.eval("$$('.xmath math').every(m => m.scrollWidth <= m.clientWidth + 1)"), 'the formula fits its card');
+  if (w >= 360 && size === 15) ok(await P.eval("$$('.xmath math').every(m => m.scrollWidth <= m.clientWidth + 1)"), 'the formula fits its card');
   if (w < 700) { // the page scrolls under the header: what scrolls into view must not be behind it
     await P.eval("$('.ed-card').scrollIntoView(); 1");
     ok(await P.eval("{ const b = $('#submitBtn'), r = b.getBoundingClientRect(), e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); b === e || b.contains(e) }"), 'nothing covers Submit');
   }
   await submit(P);
   await fits('a verdict');
+  await go(P, '#/problems/021', '021');
+  await code(P, await good(P));
+  await run(P);
+  await fits('a run', 0);
+  await submit(P);
+  await P.until("!!$('#verdict .xtable')", 20000);
+  await code(P, 'print(1)\n');
+  await submit(P);
+  await P.eval("showPane('subs')");
+  await fits('submissions');
   await go(P, '#/levels/1', '1');
   await fits('a level');
+  await P.eval("showPane('refs')");
+  await fits('a level, references');
+  await code(P, 'try:\n    n = int(input())\nexcept ValueError:\n    n = 1\nprint("POSITIVE" if n > 0 else "NEGATIVE" if n < 0 else "ZERO")');
+  await submit(P);
+  await fits('a level, wrong input');
+  await P.eval("$$('#dots .dot')[cur.tests.findIndex(tc => tc.c === 'big')].click()");
+  await fits('a level, giant numbers');
+  await P.click('#dbgBtn');
+  await P.until("document.body.classList.contains('dbg')", 9000);
+  for (let i = 0; i < 3; i++) { await P.key('ArrowRight', 39); await sleep(40); }
+  await fits('the debugger');
+  await P.eval('dbgEnd()');
+  for (const id of ['#bookBtn', '#helpBtn', '#setBtn']) { await P.eval(`$('${id}').click()`); await P.until("!$('#modal').hidden"); await fits(id, 0); await P.eval('closeModal(true)'); }
   await P.eval('showMap()');
   await fits('the levels');
 });
 const S_HAS_SOLS = ['021', '139', '455'];
+
+// ---------- the text is easy to read ----------
+// Every text on the screen that is less than 4.5 times as light (or dark) as what is behind it (3 times for large text; the
+// numbers are the accessibility guidelines' own), or smaller than 12 px. What is switched off may be weaker.
+const WEAK = `{ const col = c => { const n = c.match(/-?[\\d.]+(?:e-?\\d+)?%?/g).map(Number), k = /^color\\(/.test(c) ? 255 : 1; return [n[0] * k, n[1] * k, n[2] * k, n[3] ?? 1]; };
+  const over = (a, b) => [0, 1, 2].map(i => a[i] * a[3] + b[i] * (1 - a[3])).concat(1);
+  const lum = c => { const f = c.slice(0, 3).map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * f[0] + .7152 * f[1] + .0722 * f[2]; };
+  const behind = e => { const list = []; for (; e; e = e.parentElement) { const c = col(getComputedStyle(e).backgroundColor); if (c[3]) list.push(c); if (c[3] === 1) break; } return list.reverse().reduce((b, c) => over(c, b), [255, 255, 255, 1]); };
+  const out = new Map(), look = (e, colour, text) => {
+    const st = getComputedStyle(e), r = e.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2 || st.visibility !== 'visible' || e.closest(':disabled, [aria-disabled=true], .vh, .cm-dbgSkip, .skip, [inert]')) return;
+    let c = col(colour); for (let p = e; p; p = p.parentElement) c[3] *= +getComputedStyle(p).opacity;
+    const b = behind(e), x = lum(over(c, b)), y = lum(b), k = (Math.max(x, y) + .05) / (Math.min(x, y) + .05), size = parseFloat(st.fontSize), big = size >= 24 || size >= 18.66 && +st.fontWeight >= 600;
+    const name = (e.id ? '#' + e.id : e.tagName.toLowerCase() + (typeof e.className === 'string' && e.className ? '.' + e.className.trim().split(/\\s+/).join('.') : '')), what = (k < (big ? 3 : 4.5) ? 'contrast ' + k.toFixed(2) : size < 11.9 ? size + ' px' : '');
+    if (what && !out.has(name)) out.set(name, what + ' ' + name + ' "' + text.trim().slice(0, 30) + '"');
+  };
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n; (n = w.nextNode());) { const e = n.parentElement; if (n.data.trim() && !e.closest('script, style, svg, [hidden], option')) look(e, getComputedStyle(e).color, n.data); }
+  for (const e of document.querySelectorAll('textarea, input')) if (!e.closest('[hidden]')) look(e, e.value ? getComputedStyle(e).color : getComputedStyle(e, '::placeholder').color, e.value || e.placeholder);
+  [...out.values()] }`;
+for (const theme of ['dark', 'light']) test(`text: easy to read, ${theme}`, { motion: false }, async (P, U) => {
+  const bad = [], weak = async what => { for (const x of await P.eval(WEAK)) bad.push(what + ': ' + x); };
+  await open(P, U, '#/problems', { theme, solved: { x021: 1, x139: 1, 1: 3, a1: 1 }, unlocked: ['1', 'a1', 'a2'] });
+  await weak('list');
+  await go(P, '#/problems/139', '139');
+  await P.eval("$$('.xcat').forEach(d => d.open = true)");
+  await weak('problem');
+  await code(P, await good(P));
+  await run(P); await weak('run');
+  await submit(P); await P.until("!!$('#verdict .xtable')", 20000); await weak('accepted');
+  await code(P, 'print(1)\n'); await submit(P); await weak('wrong answer');
+  await code(P, 'print(1/0)\n'); await submit(P); await weak('stopped with an error');
+  await code(P, 'print(1\n'); await submit(P); await weak('cannot be read');
+  await P.eval("showPane('refs')"); await P.until("$$('#refs .ref').length > 3"); await weak('references');
+  await P.eval("showPane('sols')"); await weak('solutions');
+  await P.eval("showPane('subs')"); await weak('submissions');
+  await go(P, '#/problems/391', '391'); await P.eval("showPane('sols')"); await weak('locked solutions');
+  await go(P, '#/levels/1', '1'); await weak('level');
+  await P.eval("showPane('refs')"); await weak('references of a level');
+  await code(P, 'try:\n    n = int(input())\nexcept ValueError:\n    n = 1\nprint("POSITIVE" if n > 0 else "NEGATIVE" if n < 0 else "ZERO")'); await submit(P); await weak('a level, wrong input');
+  await P.eval("showPane('sols')"); await P.until("$$('#sols .appr').length > 0", 9000); await weak('solutions of a level');
+  await P.click('#dbgBtn'); await P.until("document.body.classList.contains('dbg')", 9000); await P.key('F8', 119); await sleep(150); await weak('debugger'); await P.eval('dbgEnd()');
+  await P.eval('showMap()'); await weak('levels');
+  for (const id of ['#bookBtn', '#helpBtn', '#setBtn']) { await P.click(id); await P.until("!$('#modal').hidden"); await weak(id); await P.eval('closeModal(true)'); }
+  ok(!bad.length, bad.length + ' texts are hard to read: ' + bad.join(' | '));
+});
 
 // ---------- run them ----------
 (async () => {
@@ -647,7 +891,7 @@ const S_HAS_SOLS = ['021', '139', '455'];
         console.log(`ok    ${x.name} ${took()} ${note || ''}`);
       } catch (e) {
         failed++;
-        console.log(`FAIL  ${x.name} ${took()}\n      ${String(e.message).slice(0, 900)}` + (P ? P.errors.slice(0, 3).map(s => '\n      ' + s.slice(0, 300)).join('') : ''));
+        console.log(`FAIL  ${x.name} ${took()}\n      ${String(e.message).slice(0, +process.env.LONG || 900)}` + (P ? P.errors.slice(0, 3).map(s => '\n      ' + s.slice(0, 300)).join('') : ''));
       }
       if (P) P.ws.close();
     }

@@ -1,8 +1,10 @@
 """Unit 14. Text files and data processing."""
 from ex_05 import ONE as PASS, best, one, prime
 from ex_08 import SHOW
-from ex_09 import FIELDS, N30, WHY, spread
+from ex_09 import N30, WHY, parts, spread
 from ex_core import S
+from ex_read import records
+from ex_wrong import wrong_records
 
 L = 'L is the number of characters, at most 10,000. '
 LONG = {'tpl': 'Start\n⟦r,{n},Red fox-42, jumps over 7 lazy dogs!\n⟧\nThe End', 'max': 260}
@@ -141,13 +143,11 @@ with open("primes.txt", "w") as f:
 with open("primes.txt") as f:
     print(f.read() or "EMPTY")
 ''', 'O(P log log P)', 'O(P)', 'P is a limit above the n-th prime, at most 122,880 here. The sieve crosses out about P log log P numbers. It holds P + 1 values.')])
-S('F18', 'M', 'file,recd,string', ('Three fields for each student', SHOW + '''n = int(fields[0])
-for i in range(n):           # the next 3 fields belong to one student
-    name, math, literature = fields[1 + 3 * i:4 + 3 * i]
-    math, literature = int(math), int(literature)
+STUDENT, TWO = parts('name:str:30 math:int:0..10 literature:int:0..10')[0], '2\nBao;8;9\nMinh Anh;10;10'
+S('F18', 'M', 'file,recd,string', ('Three fields for each student', SHOW + '''for name, math, literature in rows:
     print(name, math, literature, show((math + literature) / 2), sep=";")
 if n == 0:
     print("EMPTY")
-''', 'O(L)', 'O(L)', WHY), text=True, read=FIELDS, real=True,
+''', 'O(L)', 'O(L)', WHY), text=True, read=records(STUDENT, 'student', '10**4'), real=True, wrong=wrong_records(STUDENT, TWO, 10 ** 4),
   bad=[('Text where a number should be', '2\nBao;eight;9\nMinh Anh;10;10'), ('Almost a number', '2\nBao;8;9\nMinh Anh;10;1O'), ('Text where the count should be', 'two\nBao;8;9\nMinh Anh;10;10')],
-  edges=[('max', 'A longer list with the longest names', '30\n' + '\n'.join(f'Student {i};{i % 11};{i * 7 % 11}' for i in range(1, 30)) + f'\n{N30};10;9')] + spread('2\nBao;8;9\nMinh Anh;10;10', True))
+  edges=[('max', 'A longer list with the longest names', '30\n' + '\n'.join(f'Student {i};{i % 11};{i * 7 % 11}' for i in range(1, 30)) + f'\n{N30};10;9')] + spread(TWO, True))

@@ -1,7 +1,8 @@
 """Unit 04. Functions."""
 import re
 import ex_03
-from ex_core import REG, S, split_imports
+from ex_core import READ, REG, S, join_imports, split_imports
+from ex_read import guard
 
 S('115', 'E', 'string,math', ('Join the words of the name', '''
 def mean(x, y):
@@ -39,24 +40,24 @@ print(sum_of_powers(x, n))
 def all_versions():
     """Exercises 082-113, each as a function, put together from their solutions."""
     from ex_gen import parse
-    from ex_core import READ
-    out, imps = [], set()
+    out, imps = [], []
     for e in parse()[1]:
         if not re.match(r'^\d+$', e['id']) or not 82 <= int(e['id']) <= 113:
             continue
         im, code = split_imports(REG[e['id']]['sols'][-1]['c'])
-        imps.update(im)
-        code = re.sub(r'\n\n\n+', '\n\n', READ[e['input']] + code.strip('\n'))
+        im2, read = split_imports(guard(REG[e['id']]['read'] or READ[e['input']], e['constraints']))
+        imps += im + im2
+        code = re.sub(r'\n\n\n+', '\n\n', read.strip('\n') + '\n' + code.strip('\n'))
         body = '\n'.join('    ' + ln if ln else '' for ln in code.split('\n'))
         out.append(f"def ex{int(e['id'])}(data):         # {e['title']}\n{body}\n")
     names = '\n'.join(f'    {k}: ex{k},' for k in range(82, 114))
-    return '\n'.join(sorted(imps)) + '\n\n' + '\n\n'.join(out) + '\n\nVERSIONS = {\n' + names + '\n}\nVERSIONS[number](rest)\n'
+    return '\n'.join(join_imports(imps)) + '\n\n' + '\n\n'.join(out) + '\n\nVERSIONS = {\n' + names + '\n}\nVERSIONS[number](rest)\n'
 
 
 S('118', 'H', 'sim,cond', ('One function for each exercise', all_versions(), 'O(chosen exercise)', 'O(chosen exercise)',
   'Finding the function in the dictionary takes one step, whichever number is asked for. Then it costs what that exercise costs: at most 10,201 steps, for exercise 110 with t = 200, or about 31,623, for the primality test of exercise 93.'),
   edges=[('max', 'The largest prime allowed', '93\n999999937'), ('neg', 'A negative number', '105\n-99'), ('', 'A drawing', '112\n3 4 H'), ('min', 'The first exercise', '82\n-3 -2 -1')],
-  real=True, bad=[('Text where a number should be', '85\nabc'), ('Almost a number', '93\n12x')])
+  real=True, own=True, bad=[('Text where a number should be', '85\nabc'), ('Almost a number', '93\n12x')])
 S('119', 'M', 'nt', [('Test each number', '''
 def is_prime(k):
     d = 2

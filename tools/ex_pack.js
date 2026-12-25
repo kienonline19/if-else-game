@@ -9,22 +9,16 @@ const UNITS_VI = ['Tổng, tích và tính chất của số', 'Chương trình 
   'Tham chiếu và bộ nhớ trong Python', 'Danh sách liên kết đơn', 'Hàm xử lý chuỗi', 'Tệp văn bản và xử lý dữ liệu'];
 const LONG = 2000; // a longer right answer is not stored: the page works it out with a solution
 
-// The code the editor starts with: it reads the input, on one line or many. The page adds a comment under it.
-function reading(X) {
-  const lines = (X.start || X.read || '').trim().split('\n'), isImport = l => /^(import|from) /.test(l);
-  const code = lines.filter(l => !isImport(l)).join('\n').trim();
-  return [...new Set(['import sys', ...lines.filter(isImport)])].join('\n') + '\n\n' +
-    (X.txt ? 'text = sys.stdin.read()' : 'data = sys.stdin.read().split()') + '\n' + (code ? code + '\n' : '');
-}
-
 function body(X, m) {
-  const b = { x: X.text, in: X.in, out: X.out, lim: X.lim, rd: reading(X) };
+  const b = { x: X.text, in: X.in, out: X.out, lim: X.lim, rd: X.start }; // rd: the code the editor starts with
   if (X.math) b.m = X.math;
   if (X.small) b.sm = X.small;
   if (X.real) b.real = X.real;
   if (X.txt) b.txt = 1;
   if (X.check) b.ck = X.check;
-  b.t = X.tests.map((t, k) => { // the tests after the first nfile ones were added to the exercise's own
+  if (X.own) b.own = 1;
+  // The tests after the first nfile ones were added to the exercise's own. 0 for the output: the program must stop with an error.
+  b.t = X.tests.map((t, k) => {
     const row = [t.n, t.i, t.e ? 0 : t.o.length > LONG ? null : t.o, t.c || (k < X.nfile ? '' : 'other')];
     return row[3] ? row : row.slice(0, 3);
   });

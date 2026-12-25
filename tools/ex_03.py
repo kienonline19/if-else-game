@@ -1,6 +1,7 @@
 """Unit 03. Conditions, loops and dates."""
 import ex_01
 from ex_core import S, like
+from ex_read import NEXT, PREVIOUS
 
 FEW = 'It keeps only a few numbers.'
 FIX = 'The same small number of steps for every input. '
@@ -185,7 +186,7 @@ else:
     d, m, y = 1, 1, y + 1
 print(d, m, y)
 ''', 'O(1)', 'O(1)', 'At most two steps: the day changes, and sometimes the month and the year.'),
-  edges=[('max', 'The last date that has a next day', '30 12 9999'), ('', 'End of February in the year 2000', '28 2 2000'), ('', 'Leap day', '29 2 2024')])
+  read=NEXT, edges=[('out', 'The last date has no next day', '31 12 9999'), ('max', 'The last date that has a next day', '30 12 9999'), ('', 'End of February in the year 2000', '28 2 2000'), ('', 'Leap day', '29 2 2024')])
 S('103', 'E', 'date,cond', ('Go to the previous day, month or year', LEAP + '''
 if d > 1:
     d -= 1
@@ -196,7 +197,7 @@ else:
     d, m, y = 31, 12, y - 1
 print(d, m, y)
 ''', 'O(1)', 'O(1)', 'At most two steps: the day changes, and sometimes the month and the year.'),
-  edges=[('max', 'The last date', '31 12 9999'), ('', 'The day after February in 1900', '1 3 1900'), ('', 'The day after February in 2000', '1 3 2000')])
+  read=PREVIOUS, edges=[('out', 'The first date has no day before it', '1 1 1'), ('max', 'The last date', '31 12 9999'), ('', 'The day after February in 1900', '1 3 1900'), ('', 'The day after February in 2000', '1 3 2000')])
 S('104', 'E', 'date', ('Add the days of the earlier months', '''
 days = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 if y % 4 == 0 and y % 100 != 0 or y % 400 == 0:

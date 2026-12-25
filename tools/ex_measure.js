@@ -1,6 +1,6 @@
 // Measure every solution of the practice problems: node ex_measure.js, then python ex_time.py. Both write ex_meas.json.
 // For a problem with a longest input (big in ex.json) it picks the size N the judge uses: the largest one that the
-// limits allow and that keeps the fastest solution under 1.2 million steps and 150,000 characters of output, so that it
+// limits allow and that keeps the fastest solution under 1.4 million steps and 150,000 characters of output, so that it
 // is quick on a slow phone too. Then it runs every solution at three sizes up to N and notes
 //   steps  how many steps the page's Python takes: the lines it runs, and the items that built-in functions go through.
 //          This is exact: the same program and the same input always take the same number.
@@ -41,7 +41,7 @@ if (isMainThread) {
   const PyMini = require('./pymini.js');
   const { exLong } = new Function(rd('src/exjudge.js') + '\nreturn { exLong };')();
   const { ex } = JSON.parse(rd('ex.json'));
-  const STEPS = 1.2e6, OUT = 150000, FAST = { maxSteps: STEPS, maxMs: 30000 }, JUDGE = { maxSteps: 12000000, maxMs: 60000 }; // only steps count: the clock depends on what else runs
+  const STEPS = 1.4e6, OUT = 150000, FAST = { maxSteps: STEPS, maxMs: 30000 }, JUDGE = { maxSteps: 12000000, maxMs: 60000 }; // only steps count: the clock depends on what else runs
   const run = (ast, input, lim = JUDGE) => PyMini.execute(ast, input && !input.endsWith('\n') ? input + '\n' : input, lim);
   // A single number: which one near n is the hardest? Try n itself, a prime, a square, a number with many divisors...
   const isPrime = n => { if (n < 4) return n > 1; if (n % 2 === 0) return false; for (let d = 3; d * d <= n; d += 2) if (n % d === 0) return false; return true; };

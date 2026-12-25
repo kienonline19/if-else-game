@@ -25,8 +25,8 @@ function bindUI() {
     const id = +st.dataset.id;
     if (isOpen(id)) openLevel(id); else gate(id);
   });
-  // Everything clickable on the left of the level page: tabs, level arrows, hints, submissions, solutions, and a problem's
-  // edge cases and links to the list.
+  // Everything clickable on the left of the level page: tabs, level arrows, hints, references, submissions, solutions, and a
+  // problem's edge cases and links to the list.
   $('#lpane').addEventListener('click', e => {
     const tab = e.target.closest('[data-tab]');
     if (tab) { if (tab.dataset.tab !== pane) { Sound.click(); showPane(tab.dataset.tab); setURL('replace'); } return; }
@@ -62,6 +62,8 @@ function bindUI() {
   });
   // After a problem is solved: on to its solutions, or to the next problem.
   $('#verdict').addEventListener('click', e => {
+    const c = e.target.closest('[data-act="copy"]');
+    if (c) { copyCode(c); return; }
     const b = e.target.closest('[data-jact]');
     if (!b) return;
     if (b.dataset.jact === 'next') { stepLevel(1); return; }

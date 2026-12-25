@@ -534,9 +534,9 @@ else:
     print("NO")
 '''),
      ('Compare with the reversed text', 'So với chuỗi đảo ngược', 'best', 'O(digits)',
-      'A number reads the same backwards when its text equals the reversed text, <code>s[::-1]</code>.',
-      'Một số đọc ngược vẫn như cũ khi chuỗi của nó bằng chuỗi đảo ngược, <code>s[::-1]</code>.', '''
-s = input().strip()
+      '<code>str</code> turns the number into text. It reads the same backwards when the text equals the reversed text, <code>s[::-1]</code>.',
+      '<code>str</code> đổi số thành chuỗi. Số đọc ngược vẫn như cũ khi chuỗi đó bằng chuỗi đảo ngược, <code>s[::-1]</code>.', '''
+s = str(int(input()))
 if s == s[::-1]:
     print("YES")
 else:
@@ -557,10 +557,10 @@ mid = a + b + c - hi - lo
 print(hi * 100 + mid * 10 + lo)
 '''),
      ('Sort the digits', 'Sắp xếp các chữ số', 'best', 'O(1)',
-      'Sort the digits of the text from biggest to smallest and join them back into a number.',
-      'Sắp xếp các chữ số trong chuỗi từ lớn đến nhỏ rồi ghép lại thành một số.', '''
-n = input().strip()
-print("".join(sorted(n, reverse=True)))
+      'Turn the number into text with <code>str</code>, sort its digits from biggest to smallest and join them back together.',
+      'Đổi số thành chuỗi bằng <code>str</code>, sắp xếp các chữ số từ lớn đến nhỏ rồi ghép lại với nhau.', '''
+s = str(int(input()))
+print("".join(sorted(s, reverse=True)))
 '''))
 
 ways('b15',

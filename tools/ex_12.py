@@ -1,7 +1,9 @@
 """Unit 12. Singly linked lists."""
 from ex_08 import REDUCE, SHOW
-from ex_09 import FIELDS, N30, parts, spread
+from ex_09 import N30, parts, spread
 from ex_core import S, like
+from ex_read import ARR, record, records
+from ex_wrong import wrong_record, wrong_records
 
 NODE = '''class Node:
     def __init__(self, value):
@@ -87,7 +89,7 @@ show(head)
 NULL = '# With no successor, next is None.\nprint("NULL" if node.next is None else node.next.value)\n'
 FIXED = 'Making one node and printing it take a fixed number of operations.'
 SN = dict(title='Make one node', time='O(1)', space='O(1)', why=FIXED)
-one('782', NODE + 'node = Node(text.strip("\\n"))\nprint(node.value)\n' + NULL, 'Make one node', 'll,string', 'O(L)', 'O(L)', 'L is the length of the text, at most 50 characters. The node keeps a reference to it.', text=True, real=False, bad=(), read='', edges=[
+one('782', NODE + 'node = Node(value)\nprint(node.value)\n' + NULL, 'Make one node', 'll,string', 'O(L)', 'O(L)', 'L is the length of the text, at most 50 characters. The node keeps a reference to it.', text=True, real=False, bad=(), edges=[
     ('', 'Digits that are text', '-12.50'), ('', 'Only punctuation', '; , . ! ?'), ('max', 'The longest text, with spaces', 'Ab ' * 16 + 'Zz'), ('layout', 'Extra blank lines', '\nRed fox\n\n')])
 one('783', REDUCE + NODE + 'node = Node(reduce(p, q))\nprint(*node.value)\n' + NULL, 'Make one node', 'll,frac', 'O(log V)', 'O(1)', "V is the largest number. Euclid's algorithm finds the gcd in at most about 5 steps for each digit of V.")
 FRONT = '''node = Node(x)
@@ -106,12 +108,16 @@ print(*(values or ["EMPTY"]))
 like('785', '779')
 one('786', NODE + LIST.replace('    def __iter__', '''    @classmethod
     def read(cls, words):    # the first word is the number of values
+        n = int(words[0])
+        values = list(map(int, words[1:n + 1]))
+        ?n; len(values) == n | the count is wrong
+        ?each int values aᵢ
         numbers = cls()
-        for word in words[1:int(words[0]) + 1]:
-            numbers.append(int(word))
+        for v in values:
+            numbers.append(v)
         return numbers
 
-    def __iter__''') + 'print(*(list(LinkedList.read(data)) or ["EMPTY"]))\n', 'A list that reads itself', read='', start='n = int(data[0])\na = list(map(int, data[1:n + 1]))\n')
+    def __iter__''') + 'print(*(list(LinkedList.read(data)) or ["EMPTY"]))\n', 'A list that reads itself', read='', start=ARR)
 one('787', NODE + BUILD + SHOWL + '''head = build(a)
 show(head)
 total = 0
@@ -175,12 +181,11 @@ like('795', '780')
 
 
 # ---------- Lists and nodes of records ----------
-def record(name, spec):
+def typed(name, spec):
     """The record as a dataclass that knows how to print itself."""
-    fields = [tuple(f.split(':')) for f in spec.split()]
-    names, body, args, _ = parts(fields)
-    out = ';'.join('{show(self.%s)}' % n if k == 'float' else '{self.%s}' % n for n, k in fields)
-    code = f'''from dataclasses import dataclass
+    fields, body, args, _ = parts(spec)
+    out = ';'.join('{show(self.%s)}' % n if k == 'float' else '{self.%s}' % n for n, k, _ in fields)
+    return fields, args, f'''from dataclasses import dataclass
 
 
 {SHOW}@dataclass                   # writes __init__ from the fields below
@@ -191,18 +196,14 @@ class {name}:
 
 
 {NODE}'''
-    return names, args, code
 
 
-def records(xid, xid1, name, spec, topics, some, bad):
-    """A list of records, and a single node with one."""
-    names, args, code = record(name, spec)
-    k = len(names)
-    listed = code + f'''n = int(fields[0])
-head = tail = None
-for i in range(n):           # the next {k} fields belong to one {name.lower()}
-    {', '.join(names)} = fields[1 + {k} * i:{k + 1} + {k} * i]
-    node = Node({name}({args}))
+def nodes(xid, xid1, name, spec, topics, some, bad, exact='', wrong=None):
+    """A list of records, and a single node with one. exact: see convert in ex_read.py. wrong: a record that breaks it."""
+    fields, args, code = typed(name, spec)
+    listed = code + f'''head = tail = None
+for row in rows:             # a tuple with the fields of one {name.lower()}
+    node = Node({name}(*row))
     if tail is None:
         head = node
     else:
@@ -214,18 +215,20 @@ while head is not None:
     print(head.value)
     head = head.next
 '''
-    one(xid, listed, 'A record in every node', 'll,' + topics, 'O(L)', 'O(L)', 'L is the length of the input. Splitting it, linking the n records and printing them take one step for each character.', text=True, read=FIELDS, real=True,
+    two = '2\n' + some[0] + '\n' + some[1]
+    one(xid, listed, 'A record in every node', 'll,' + topics, 'O(L)', 'O(L)', 'L is the length of the input. Splitting it, linking the n records and printing them take one step for each character.', text=True, read=records(fields, name.lower(), '10**4', exact=exact), real=True,
         bad=[('Text where a number should be', '2\n' + some[0] + '\n' + bad[0]), ('Almost a number', '2\n' + bad[1] + '\n' + some[1]), ('Text where the count should be', 'two\n' + '\n'.join(some[:2]))],
-        edges=[('max', 'A longer list with the longest names', f'{len(some)}\n' + '\n'.join(some))] + spread('2\n' + some[0] + '\n' + some[1], True))
-    one(xid1, code + f"{', '.join(names)} = fields\nnode = Node({name}({args}))\nprint(node.value)\n" + NULL, 'Make one node', 'll,' + topics, 'O(L)', 'O(L)', 'L is the length of the input. Splitting it, storing the fields and printing them take one step for each character.', text=True, read=FIELDS, real=True,
-        bad=[('Text where a number should be', bad[0]), ('Almost a number', bad[1])], edges=[('max', 'The longest name', some[-1])] + spread(some[0]))
+        wrong=wrong_records(fields, two, 10 ** 4, more=[(*wrong[:2], f'2\n{some[0]}\n{wrong[2]}')] if wrong else ()),
+        edges=[('max', 'A longer list with the longest names', f'{len(some)}\n' + '\n'.join(some))] + spread(two, True))
+    one(xid1, code + f"node = Node({name}({args}))\nprint(node.value)\n" + NULL, 'Make one node', 'll,' + topics, 'O(L)', 'O(L)', 'L is the length of the input. Splitting it, storing the fields and printing them take one step for each character.', text=True, read=record(fields, exact), real=True,
+        bad=[('Text where a number should be', bad[0]), ('Almost a number', bad[1])], wrong=wrong_record(fields, some[0], [wrong] if wrong else ()), edges=[('max', 'The longest name', some[-1])] + spread(some[0]))
 
 
-records('796', '803', 'Student', 'name:str math:int literature:int mean:float', 'recd', ['Le Mai;8;9;8.5', 'Hoa;10;10;10'] + [f'Student {i};{i % 11};{(i * 3) % 11};{(i % 11 + i * 3 % 11) / 2:g}' for i in range(1, 28)] + [N30 + ';10;9;9.5'],
-        ['Le Mai;eight;9;8.5', 'Le Mai;8;9;8.5.'.replace('8.5.', '8..5')])
-records('797', '804', 'Applicant', 'code:str name:str math:float physics:float chemistry:float total:float', 'recd', ['T1;Mai Anh;7.5;8;9;24.5', 'X1234;Giang;10;10;10;30'] + [f'P{i};Person {i};{i % 11};{i * 3 % 11};{i % 10}.25;{i % 11 + i * 3 % 11 + i % 10}.25' for i in range(1, 28)] + [f'ZZZZZ;{N30};10;10;10;30'],
-        ['T1;Mai Anh;good;8;9;24.5', 'T1;Mai Anh;7.5;8;9,5;24.5'])
-records('798', '805', 'Room', 'code:str name:str rate:float beds:int occupied:int', 'recd', ['A12;Twin;25.5;2;1', 'R1234;Hall;400;100;0'] + [f'R{i};Room {i};{i * 37}.5;{i};{i % 2}' for i in range(1, 28)] + [f'ZZZZZ;{N30};1000000000;100;1'],
+nodes('796', '803', 'Student', 'name:str:30 math:int:0..10 literature:int:0..10 mean:float:0..10', 'recd', ['Le Mai;8;9;8.5', 'Hoa;10;10;10'] + [f'Student {i};{i % 11};{(i * 3) % 11};{(i % 11 + i * 3 % 11) / 2:g}' for i in range(1, 28)] + [N30 + ';10;9;9.5'],
+        ['Le Mai;eight;9;8.5', 'Le Mai;8;9;8..5'], ('mean', '(math + literature) / 2'), ('out', 'The supplied mean is wrong', 'Le Mai;8;9;8'))
+nodes('797', '804', 'Applicant', 'code:str:5 name:str:30 math:float:0..10 physics:float:0..10 chemistry:float:0..10 total:float:0..30', 'recd', ['T1;Mai Anh;7.5;8;9;24.5', 'X1234;Giang;10;10;10;30'] + [f'P{i};Person {i};{i % 11};{i * 3 % 11};{i % 10}.25;{i % 11 + i * 3 % 11 + i % 10}.25' for i in range(1, 28)] + [f'ZZZZZ;{N30};10;10;10;30'],
+        ['T1;Mai Anh;good;8;9;24.5', 'T1;Mai Anh;7.5;8;9,5;24.5'], ('total', '(math + physics + chemistry)'), ('out', 'The supplied total is wrong', 'T1;Mai Anh;7.5;8;9;24'))
+nodes('798', '805', 'Room', 'code:str:5 name:str:30 rate:float:0..10**9 beds:int:1..100 occupied:int:0..1', 'recd', ['A12;Twin;25.5;2;1', 'R1234;Hall;400;100;0'] + [f'R{i};Room {i};{i * 37}.5;{i};{i % 2}' for i in range(1, 28)] + [f'ZZZZZ;{N30};1000000000;100;1'],
         ['A12;Twin;25.5;two;1', 'A12;Twin;25.5;2;0x1'])
 one('799', NODE + 'node = Node((a, b))          # a pair: the real and the imaginary part\nprint(*node.value)\n' + NULL, topics='ll,cplx', **SN)
 one('800', NODE + 'node = Node(n)\nprint(node.value)\n' + NULL, **SN)

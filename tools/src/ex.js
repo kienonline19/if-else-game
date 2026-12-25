@@ -178,10 +178,31 @@ const SUPS = Object.fromEntries([...'⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿᵏᵐ�
 const xText = s => s.split(/`([^`]*)`/).map((p, i) => i % 2 ? `<code>${esc(p)}</code>` : esc(p)
   .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿᵏᵐʸ]+/g, m => `<sup>${[...m].map(c => SUPS[c]).join('')}</sup>`)
   .replace(/[₀₁₂₃ᵢⱼₖₙ]+/g, m => `<sub>${[...m].map(c => SUBS[c]).join('')}</sub>`)).join('');
-// The limits, one on each line: "1 ≤ n ≤ 25, −10⁴ ≤ aᵢⱼ ≤ 10⁴." are two.
-const xLimits = s => s.split(/(?<=\.)\s+(?=[A-Z0-9−(])/).flatMap(p => { const q = p.replace(/\.$/, '').split(', '); return q.length > 1 && q.every(v => /[≤<]/.test(v)) ? q : [p.replace(/\.$/, '')]; })
-  .map(p => `<li${/[a-z]{4}/i.test(p) ? '' : ' class="xl"'}>${xText(p)}</li>`).join('');
-const xNoteOf = tc => (LANG === 'vi' && EX_NOTES[tc.n]) || tc.n;
+// The limits, one on each line: "1 ≤ m, n ≤ 100, −10⁴ ≤ aᵢⱼ ≤ 10⁴." are two. Commas inside brackets do not count, and a
+// part goes with the ones after it until it is a whole condition ("1 ≤ m" goes on with "n ≤ 100").
+function xLimitList(s) {
+  const out = [];
+  for (const p of s.split(/(?<=\.)\s+(?=[A-Z0-9−(]|a and )/)) {
+    const line = p.replace(/\.$/, ''), parts = line.split(/, (?![^([{]*[)\]}])/);
+    if (!/[≤<]/.test(line)) { out.push(line); continue; }
+    let part = '';
+    for (const q of parts) {
+      part += (part ? ', ' : '') + q;
+      if (/^(also|where|or) /.test(part)) out.push(out.pop() + ', ' + part);
+      else if ((part.match(/[≤<]/g) || []).length > 1 || /[≠∈]/.test(part)) out.push(part.replace(/^with /, ''));
+      else continue;
+      part = '';
+    }
+    if (part) out.push(part);
+  }
+  return out;
+}
+const xLimits = s => xLimitList(s).map(p => `<li${/[a-z]{4}/i.test(p) ? '' : ' class="xl"'}>${xText(p)}</li>`).join('');
+function xNoteOf(tc) {
+  if (LANG !== 'vi') return tc.n;
+  const p = !EX_NOTES[tc.n] && EX_NOTES2.find(([re]) => re.test(tc.n));
+  return p ? tc.n.replace(p[0], p[1]) : EX_NOTES[tc.n] || tc.n;
+}
 const xTol = X => X.real >= 1e-5 ? '0.00001' : X.real >= 1e-6 ? '0.000001' : '10<sup>−9</sup>';
 const xRulesOf = X => X.check ? [t('xRuleCheck')] : [X.txt ? t('xRuleText') : t('xRuleWords'), ...(X.real ? [t('xRuleReal', xTol(X))] : [])];
 // A long text is cut short. at: show the part around that word, and mark it.
@@ -195,15 +216,28 @@ function xClip(s, at = -1, cls = '') {
   const a = s.slice(0, from - 200).search(/\s\S*$/) + 1, part = s.slice(a, from + 400), before = s.slice(a, from).split(/\s+/).filter(Boolean).length;
   return more(a) + '\n' + markWord(part, before, cls) + (a + part.length < s.length ? ' ' + more(s.length - a - part.length) : '');
 }
-const xWant = (tc, at = -1) => tc.e ? `<b class="xerr">${t('xExpErr')}</b>` : tc.o == null ? `<i>${t('xLongOut')}</i>` : tc.o ? xClip(tc.o, at, 'ok') : `<i>${t('nothing')}</i>`;
+const xWant = (tc, at = -1) => tc.e ? `<b class="xerr">${t('expErr')}</b>` : tc.o == null ? `<i>${t('xLongOut')}</i>` : tc.o ? xClip(tc.o, at, 'ok') : `<i>${t('nothing')}</i>`;
 const xIn = tc => tc.i.trim() ? xClip(tc.i.replace(/\n$/, '')) : `<i>${t('nothing')}</i>`;
-const XMARK = { neg: '−', max: '▲', min: '▼', one: '1', other: '!', layout: '↵', bad: 'abc', long: 'n' };
+// The kinds of edge cases, with the mark of each. The last four are wrong inputs.
+const XMARK = { neg: '−', max: '▲', min: '▼', one: '1', other: '!', layout: '↵', odd: '+7', long: 'n', bad: 'abc', out: '±1', miss: '?', over: '∞' };
+const X_WRONG = ['bad', 'out', 'miss', 'over'], X_TRY = 5000; // a longer input than this has no Try it button
+// How many bits a whole number in the answer goes beyond: 64, 32 or 0.
+const xBits = tc => { const n = Math.max(0, ...(tc.o || '').split(/\s+/).map(w => /^-?\d{10,}$/.test(w) ? Math.abs(+w) : 0)); return n >= 2 ** 63 ? 64 : n >= 2 ** 31 ? 32 : 0; };
 const xLongText = X => t('xLongIs')[exUnit(X)](exSize(X, X.big.plain ? X.big.i : X.big.n));
 function exRender(X) {
   const ex = X.tests.filter(tc => tc.s), edge = X.tests.filter(tc => tc.c), st = xState(X), box = $('#prob');
   const open = box.dataset.k === X.k ? $$('.xcat[open]', box).map(d => d.dataset.c) : []; // drawn again: keep what was open
   box.dataset.k = X.k;
-  const pair = tc => `<div class="exio"><div><span>${t('input')}</span><pre>${xIn(tc)}</pre></div><div><span>${t('output')}</span><pre>${xWant(tc)}</pre></div></div>`;
+  const pair = tc => tc.e ? `<div class="exio"><pre>${xIn(tc)}</pre></div>` : `<div class="exio"><div><span>${t('input')}</span><pre>${xIn(tc)}</pre></div><div><span>${t('output')}</span><pre>${xWant(tc)}</pre></div></div>`;
+  const group = c => {
+    const list = edge.filter(tc => tc.c === c), [name, text] = t('xCats')[c];
+    return !list.length ? '' : `<details class="xcat ${c}" data-c="${c}"${open.includes(c) ? ' open' : ''}><summary><i class="xm">${XMARK[c]}</i><span><b>${name}</b><small>${text}</small></span><b class="cnt">${list.length}</b>${xIcon('i-back', ' chev')}</summary>` +
+      list.map(tc => {
+        const bits = xBits(tc), title = `<b>${c === 'long' ? esc(xLongText(X)) : xText(xNoteOf(tc))}</b>${bits ? `<span class="xbits">${t('xBits', bits)}</span>` : ''}`;
+        return `<div class="xcase"><p class="xcn"><span>${title}</span>${c === 'long' || tc.i.length > X_TRY ? '' : `<button class="btn sm" data-act="xtry" data-i="${X.tests.indexOf(tc)}">${xIcon('i-play')}${t('xTry')}</button>`}</p>` +
+          (c === 'long' ? `<p class="note">${t('xLongOut')}</p>` : pair(tc)) + `</div>`;
+      }).join('') + `</details>`;
+  };
   box.innerHTML = `<div class="xtitle"><h1>${X.id}. ${esc(X.t)}</h1>${st === 'solved' ? `<span class="xok">${xIcon('i-check')}${t('xSolved')}</span>` : ''}</div>` +
     `<div class="chips"><span class="chip d${X.d}">${t('xLevels')[X.d]}</span>${X.tp.map(k => `<a class="chip" href="#/problems${xQuery({ ...XF0, topic: k })}">${esc(xTopic(k))}</a>`).join('')}` +
     `<a class="chip" href="#/problems${xQuery({ ...XF0, unit: String(X.u) })}" title="${esc(xUnit(X.u))}">${t('xUnit')} ${X.u}</a>` +
@@ -211,16 +245,12 @@ function exRender(X) {
     (t('xEnglish') ? `<p class="note xeng">${t('xEnglish')}</p>` : '') +
     X.text.split('\n').map(p => `<p class="xtext">${xText(p)}</p>`).join('') +
     (X.math ? `<div class="xmath">${X.math}${X.small ? `<div class="xsmall"><span>${t('xSmall')}</span>${X.small}</div>` : ''}</div>` : '') +
-    `<dl class="io"><dt>${t('input')}</dt><dd>${xText(X.inp)}</dd><dt>${t('output')}</dt><dd>${xText(X.out)}</dd><dt>${t('limits')}</dt><dd><ul class="xlim">${xLimits(X.lim)}</ul></dd></dl>` +
+    `<dl class="io"><dt>${t('input')}</dt><dd>${xText(X.inp)}</dd><dt>${t('output')}</dt><dd>${xText(X.out)}</dd><dt>${t('limits')}</dt><dd><ul class="xlim">${xLimits(X.lim)}</ul></dd>` +
+    `<dt>${t('xWrong')}</dt><dd>${t('xWrongRule')} ${t(X.own ? 'xWrongOwn' : 'xWrongGiven')}</dd></dl>` +
     `<h3>${t('examples')}</h3><div class="exs">${ex.map((tc, k) => `<div class="exc"><p class="xcn"><b>${t('xExample', k + 1)}</b> ${xText(xNoteOf(tc))}</p>${pair(tc)}</div>`).join('')}</div>` +
     `<h3>${t('xRules')}</h3><ul class="xrules">${xRulesOf(X).map(r => `<li>${r}</li>`).join('')}</ul>` +
-    `<h3>${t('xEdges')}</h3><p class="note">${t('xEdgesText')}</p><div class="xcats">` +
-    Object.keys(XMARK).map(c => {
-      const list = edge.filter(tc => tc.c === c), [name, text] = t('xCats')[c];
-      return !list.length ? '' : `<details class="xcat ${c}" data-c="${c}"${open.includes(c) ? ' open' : ''}><summary><i class="xm">${XMARK[c]}</i><span><b>${name}</b><small>${text}</small></span><b class="cnt">${list.length}</b>${xIcon('i-back', ' chev')}</summary>` +
-        list.map(tc => `<div class="xcase"><p class="xcn"><b>${c === 'long' ? esc(xLongText(X)) : xText(xNoteOf(tc))}</b>${c === 'long' ? '' : `<button class="btn sm" data-act="xtry" data-i="${X.tests.indexOf(tc)}">${xIcon('i-play')}${t('xTry')}</button>`}</p>` +
-          (c === 'long' ? `<p class="note">${t('xLongOut')}</p>` : pair(tc)) + `</div>`).join('') + `</details>`;
-    }).join('') + `</div><p class="note">${t('xCount', X.tests.length, ex.length, X.tests.filter(tc => !tc.s && !tc.c).length)}</p>`;
+    `<h3>${t('xEdges')}</h3><p class="note">${t('xEdgesText')}</p><div class="xcats">${Object.keys(XMARK).filter(c => !X_WRONG.includes(c)).map(group).join('')}</div>` +
+    `<h3>${t('xWrong')}</h3><p class="note">${t('xWrongText')}</p><div class="xcats">${X_WRONG.map(group).join('')}</div><p class="note">${t('xCount', X.tests.length, ex.length, X.tests.filter(tc => !tc.s && !tc.c).length)}</p>`;
   xFit();
 }
 // A formula that is wider than its card is drawn smaller, down to 60 %. An even wider one scrolls.
@@ -261,11 +291,11 @@ function exTryCase(k) {
 const exSols = X => X.sols || (X.sols = JSON.parse(unpack(X.pack)));
 const exRef = (X, input, ms) => { const s = exSols(X); return pyRun(s.list[s.ref].c, exStdin(input), ms); }; // the solution that works out right answers
 const xTrim = s => s.replace(/\n+$/, '');
-// What a program should do with an input the player typed: { o } print this, { err } stop with a ValueError, or { bad }: the
-// problem does not allow this input. Only text in the place of a number counts as an error, not a missing number.
+// What a program should do with an input the player typed: { o } print this, { err } stop with an error, because the input is
+// wrong (the solutions check it), or { bad }: the solution takes too long, so there is no answer to compare with.
 async function exAnswer(X, input) {
   const r = await exRef(X, input, 3000);
-  return !r ? null : r.status === 'ok' ? { o: xTrim(r.stdout) } : r.status === 're' && r.error.value && /invalid literal|could not convert/i.test(r.error.msg) ? { err: true } : { bad: true };
+  return !r ? null : r.status === 'ok' ? { o: xTrim(r.stdout) } : r.status === 're' ? { err: true } : { bad: true };
 }
 // A test, with its long input made and its right answer worked out.
 async function exTest(X, tc) {
@@ -295,8 +325,9 @@ function exVerdict(X, tc, res, name) {
   const body = `<div class="diff">${box(t('input'), xIn(tc))}${box(t('diffRight'), xWant(tc, d ? d.at : -1))}` +
     box(t('diffMine'), (mine ? xClip(mine, d ? d.at : -1) : error ? '' : `<i>${t('nothing')}</i>`) + (mine && error ? '\n' : '') + error) + `</div>`;
   const diag = html => `<div class="diag">${xIcon('i-close')}<span>${html}</span></div>`, why = tc.c && t('xWhy')[tc.c];
-  if (res.ok) return { cls: 'good', head: t('tPassed', name), body: body + (tc.e ? `<div class="why">${t('xErrRight', esc(r.error.type), esc(r.error.msg))}</div>` : ''), tips: [] };
-  if (tc.e) return { cls: 'bad', head: t('tWrong', name), body: body + diag(t('xWhyBad', bad ? t('xGotErr', esc(r.error ? r.error.type : bad.title)) : mine ? t('xGotOut') : t('xGotNone'))), tips: [] };
+  if (res.ok) return { cls: 'good', head: t('tPassed', name), body: body + (tc.e ? `<div class="why">${t('errRight', esc(r.error.type), esc(r.error.msg))}</div>` : ''), tips: [] };
+  if (tc.e) return { cls: 'bad', head: t('tWrong', name), body: body + diag(whyWrong(X, tc, r)) + // the player's own program stays in the editor
+    (X.own ? '' : `<details class="xstart"><summary>${t('xStarterHas')}</summary>${codeBox(X.rd, 'start', 0)}</details>`), tips: [] };
   return { cls: 'bad', head: d ? t('tWrong', name) : r.status === 'tle' ? t('tSlow', name) : r.status === 'ole' ? t('tMuch', name) : t('tCrash', name),
     body: body + (d ? diag(d.msg) : '') + (why ? `<div class="why">${why}</div>` : ''), tips: bad ? [bad.tip] : [] };
 }

@@ -6,13 +6,16 @@ For every exercise it takes the text and the cases from Exercises.md, and the so
 solution in CPython on every case of the file, and stops if one gives a wrong answer. Then it adds edge cases, whose
 answers come from those checked solutions (all of them must agree):
 - negative numbers, the largest and the smallest values the limits allow, a single value, equal values;
-- text where a number should be: the program must stop with a ValueError;
-- the same input on one line, and with one number on each line;
+- the same input on one line, and with one number on each line, and with its numbers written in unusual ways (+7, 1e2);
+- wrong inputs: text where a number should be, values just past the limits, missing parts, and numbers with 31 digits,
+  1e400 or nan (ex_wrong.py). Every solution must stop with an error, and so must the starter code: the code that reads
+  the input checks it, too (ex_read.py);
 - the longest input the limits allow. It is written as a recipe, ⟦i,count,low,high,seed,width,options⟧, which the page
   and this file turn into the same numbers.
 The formulas come out as MathML, written out term by term (ex_math.py) and checked against the file (ex_tex.py).
 """
 import importlib, io, json, os, re, shutil, sys, tempfile, traceback
+from concurrent.futures import ProcessPoolExecutor
 from decimal import Decimal
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -20,6 +23,8 @@ sys.path.insert(0, HERE)
 import ex_core
 import ex_tex
 from ex_core import AUTO, PLINE, REG, READ, program
+from ex_read import guard
+from ex_wrong import ODD, WRONG, odd, wrong_for
 
 SRC = os.path.abspath(os.path.join(HERE, '..', 'Exercises.md'))
 
@@ -166,13 +171,11 @@ def run(code, inp):
         try:
             exec(code, {'__name__': '__main__'})
             st = 'ok'
-        except SystemExit:
-            st = 'ok'
+        except SystemExit as x:
+            st = 'SystemExit' if x.code else 'ok'
         except Exception as x:
             st = type(x).__name__
-            if isinstance(x, ValueError):
-                st = 'ValueError'
-            elif os.environ.get('EX_TRACE'):
+            if os.environ.get('EX_TRACE'):
                 traceback.print_exc()
         return st, sys.stdout.getvalue()
     finally:
@@ -256,7 +259,9 @@ def tidy(out, real):
 
 
 # ===================== Edge cases =====================
-CATS = ('neg', 'max', 'min', 'one', 'bad', 'layout', 'long')
+T2 = 'Six decimals x₁, y₁, x₂, y₂, x₃, y₃ for vertices A, B, C. Line 2 gives two decimal coordinates for P.'
+CATS = ('neg', 'max', 'min', 'one', 'other', 'layout', 'odd', 'long', 'bad', 'out', 'miss', 'over')
+WRONG_CATS = ('bad', 'out', 'miss', 'over')      # the program must stop with an error
 BAD_INT = [('abc', '12x'), ('x', '3.5'), ('two', '1O'), ('hello', '--4'), ('?', '5a'), ('five', '2.0')]
 BAD_DEC = [('abc', '1.2.3'), ('x', '2,5'), ('two', '4..5'), ('hello', '--1.5'), ('?', '3.5a'), ('ten', '0.5.')]
 # Input line -> kind. A kind that starts with ':' lists single numbers; a dot after a name means a decimal.
@@ -297,7 +302,7 @@ KINDS = {
     'Decimals x, y, z, r for center and radius. Line 2 gives the second center and radius in the same order.': ':x. y. z. r. / x. y. z. r.',
     'Decimals x, y, r for center and radius. Line 2 gives the point in 2 dimensions.': ':x. y. r. / x. y.',
     'Decimals x, y, z, r for center and radius. Line 2 gives the point in 3 dimensions.': ':x. y. z. r. / x. y. z.',
-    'Six decimals x₁, y₁, x₂, y₂, x₃, y₃ for vertices A, B, C.': ':x. y. x. y. x. y.',
+    'Six decimals x₁, y₁, x₂, y₂, x₃, y₃ for vertices A, B, C.': ':x. y. x. y. x. y.', T2: ':x. y. x. y. x. y. / x. y.',
     'One integer matrix A.': 'mat', 'One decimal matrix A.': 'matd',
     'One square integer matrix A. Next line gives one region code.': 'sq|code', 'One square decimal matrix A. Next line gives one region code.': 'sqd|code',
     'One square integer matrix A. Next line gives an integer k.': 'sq|rk', 'One square integer matrix A. Next line gives row indices p, q.': 'sq|rpq',
@@ -457,7 +462,7 @@ def edges_for(e, seed):
 
 def big_for(e, seed):
     """The recipe for inputs of any size: {'tpl': text with {n}, 'max': the largest n}.
-    {nn} is n * n, {2n} is 2 * n, {h} is half of n, rounded up, {hh} is {h} * {h}, and {hh-} is one less than {hh}."""
+    {nn} is n * n, {2n} is 2 * n, {h} is half of n, rounded up, {hh} is {h} * {h}, {h-} and {hh-} are one less."""
     kind, lim = KINDS.get(e['input']), limits(e['constraints'])
     if kind and kind.startswith('arr'):
         kind, _, more = kind.partition('|')
@@ -483,7 +488,7 @@ def big_for(e, seed):
 
 def fill(tpl, n):
     h = (n + 1) // 2
-    return tpl.replace('{nn}', str(n * n)).replace('{2n}', str(2 * n)).replace('{n}', str(n)).replace('{hh-}', str(h * h - 1)).replace('{hh}', str(h * h)).replace('{h}', str(h))
+    return tpl.replace('{nn}', str(n * n)).replace('{2n}', str(2 * n)).replace('{n}', str(n)).replace('{hh-}', str(h * h - 1)).replace('{hh}', str(h * h)).replace('{h-}', str(h - 1)).replace('{h}', str(h))
 
 
 def bad_for(e, base, seed):
@@ -532,95 +537,127 @@ def slug(s):
     return re.sub(r'[^a-z0-9]+', '-', s).strip('-')
 
 
-def main():
-    want = [int(a) for a in sys.argv[1:] if a.isdigit()]
+EXS = []          # the exercises of the file, in each process
+
+
+def prepare(want):
+    """Read the file and the units (all, or only those in want), and work in a new folder: some solutions write files."""
     units, exs = parse()
     for u in units:
-        if not want or u['n'] in want:
-            if os.path.exists(os.path.join(HERE, f"ex_{u['n']:02d}.py")):
-                importlib.import_module(f"ex_{u['n']:02d}")
-    todo = [e for e in exs if not want or e['unit'] in want]
-    home, room = os.getcwd(), tempfile.mkdtemp(prefix='ex_gen_')
-    os.chdir(room)                                       # some solutions write files
-    missing = [e['id'] for e in todo if e['id'] not in REG]
-    problems, tests_n, extra_n, out = [], 0, 0, []
-    for k, e in enumerate(todo):
-        r = REG.get(e['id'])
-        if not r:
-            continue
-        seed = 1 + exs.index(e)
-        real = r['real'] if r['real'] is not None else 'ecimal' in e['input'] or any(re.search(r'(?<![\w.:/])-?\d+\.\d+(?![\w.:/])', c[2]) for c in e['cases'])
-        real = r['tol'] if real else 0
-        read = r['read'] if r['read'] is not None else READ.get(e['input'], '' if r['text'] else None)
-        if read is None:
-            problems.append(f"{e['id']}: no reading code for the input {e['input']!r}")
-            continue
-        progs = [program(s['c'], read, r['text']) for s in r['sols']]
-        codes = [compile(p, f"{e['id']}#{i + 1}", 'exec') for i, p in enumerate(progs)]
-        check = CHECKS.get(r['check'])
+        if (not want or u['n'] in want) and os.path.exists(os.path.join(HERE, f"ex_{u['n']:02d}.py")):
+            importlib.import_module(f"ex_{u['n']:02d}")
+    EXS[:] = exs
+    os.chdir(tempfile.mkdtemp(prefix='ex_gen_'))
+    return units
 
-        def right(inp, got, want_out):
-            return check(inp, got, want_out) if check else same(got, want_out, real, r['text'])
-        tests, seen = [], {}
 
-        def add(cat, note, inp, want_out=None, bad=False):
-            if inp in seen:                       # the file has this case already: say what it checks
-                if cat and 'c' not in seen[inp]:
-                    seen[inp]['c'] = cat
-                return
-            res = [run(c, inp + ('\n' if inp else '')) for c in codes]
-            for i, (st, got) in enumerate(res):
-                where = f"{e['id']} {e['title']}, solution {i + 1}, {note}: {inp[:120]!r}"
-                if bad:
-                    if st != 'ValueError':
-                        problems.append(f'{where} should raise ValueError, got {st} {got[:80]!r}')
-                elif st != 'ok':
-                    problems.append(f'{where} stopped with {st}')
-                elif re.search(r'(?<![A-Za-z])(inf|nan)(?![A-Za-z])', got):
-                    problems.append(f'{where} printed a number that is too large')
-                elif not right(inp, got, want_out if want_out is not None else res[0][1]):
-                    problems.append(f'{where} printed {got[:200]!r}, not {(want_out if want_out is not None else res[0][1])[:200]!r}')
-            exp = want_out if want_out is not None else tidy(res[0][1], real)
-            seen[inp] = {'i': inp, 'o': '' if bad else exp, 'n': note, **({'c': cat} if cat else {}), **({'e': 1} if bad else {})}
-            tests.append(seen[inp])
-        for note, inp, exp in e['cases']:
-            add('', note, inp, exp)
-        nfile = len(tests)
-        base = max((c[1] for c in e['cases'][:4]), key=lambda s: (min(len(s.split()), 12), -len(s)))
-        if r['auto'] and not r['text']:
-            for cat, note, inp in edges_for(e, seed):
-                add(cat, note, inp)
-        for ed in r['edges']:
-            cat, note, inp = ed if len(ed) == 3 else ('', *ed)
+def make(at):
+    """Everything about exercise number `at` of the file, for ex.json, and the problems found: (exercise, problems)."""
+    e, problems = EXS[at], []
+    r, seed = REG[e['id']], 1 + at
+    real = r['real'] if r['real'] is not None else 'ecimal' in e['input'] or any(re.search(r'(?<![\w.:/])-?\d+\.\d+(?![\w.:/])', c[2]) for c in e['cases'])
+    real = r['tol'] if real else 0
+    read = r['read'] if r['read'] is not None else READ.get(e['input'])
+    if read is None:
+        return None, [f"{e['id']}: no reading code for the input {e['input']!r}"]
+    read, start = (c and guard(c, e['constraints']) for c in (read, r['start']))
+    progs = [program(guard(s['c'], e['constraints'], False), read, r['text']) for s in r['sols']]
+    codes = [compile(p, f"{e['id']}#{i + 1}", 'exec') for i, p in enumerate(progs)]
+    first = program('', start or read, r['text']).rstrip('\n') + '\n'
+    starter = compile(first, f"{e['id']}#start", 'exec')
+    check = CHECKS.get(r['check'])
+    name = f"{e['id']} {e['title']}"
+
+    def right(inp, got, want_out):
+        return check(inp, got, want_out) if check else same(got, want_out, real, r['text'])
+    tests, seen = [], {}
+
+    def add(cat, note, inp, want_out=None):
+        bad = cat in WRONG_CATS
+        if inp in seen:                       # the file has this case already: say what it checks
+            if cat and 'c' not in seen[inp]:
+                seen[inp]['c'] = cat
+            return
+        whole = expand(inp)
+        whole += '\n' if whole else ''
+        where = f'{note}: {inp[:120]!r}'
+        st = run(starter, whole)[0]
+        if (st == 'ok') == bad and not (bad and r['own']):
+            problems.append(f"{name}, starter code, {where} {'should stop with an error' if bad else 'stopped with ' + st}")
+        res = [run(c, whole) for c in codes]
+        for i, (st, got) in enumerate(res):
+            if bad:
+                if st == 'ok':
+                    problems.append(f'{name}, solution {i + 1}, {where} should stop with an error, but prints {got[:80]!r}')
+            elif st != 'ok':
+                problems.append(f'{name}, solution {i + 1}, {where} stopped with {st}')
+            elif re.search(r'(?<![A-Za-z])(inf|nan)(?![A-Za-z])', got):
+                problems.append(f'{name}, solution {i + 1}, {where} printed a number that is too large')
+            elif not right(inp, got, want_out if want_out is not None else res[0][1]):
+                problems.append(f'{name}, solution {i + 1}, {where} printed {got[:200]!r}, not {(want_out if want_out is not None else res[0][1])[:200]!r}')
+        exp = want_out if want_out is not None else tidy(res[0][1], real)
+        seen[inp] = {'i': inp, 'o': '' if bad else exp, 'n': note, **({'c': cat} if cat else {}), **({'e': 1} if bad else {})}
+        tests.append(seen[inp])
+    for note, inp, exp in e['cases']:
+        add('', note, inp, exp)
+    nfile = len(tests)
+    base = max((c[1] for c in e['cases'][:4]), key=lambda s: (min(len(s.split()), 12), -len(s)))
+    if r['auto'] and not r['text']:
+        for cat, note, inp in edges_for(e, seed):
             add(cat, note, inp)
-        if r['layout'] is AUTO and not r['text']:
-            for note, inp in layouts_for(base):
-                add('layout', note, inp)
-        bads = bad_for(e, base, seed) if r['bad'] is AUTO and not r['text'] else [] if r['bad'] is AUTO else r['bad']
-        for note, inp in bads:
-            add('bad', note, inp, bad=True)
-        big = (big_for(e, seed) if not r['text'] else None) if r['big'] is AUTO else r['big'] or None
-        if big and not big.get('plain'):
-            n = min(big['max'], big.get('try', 2000))
-            inp = expand(fill(big['tpl'], n))
-            res = [run(c, inp + '\n') for c in codes]
-            for i, (st, got) in enumerate(res):
-                if st != 'ok' or not right(inp, got, res[0][1]) or re.search(r'(?<![A-Za-z])(inf|nan)(?![A-Za-z])', got):
-                    problems.append(f"{e['id']} {e['title']}, solution {i + 1} on a long input: {st}, {got[:100]!r} not {res[0][1][:100]!r}")
-        tests_n += len(tests)
-        extra_n += len(tests) - nfile
-        math = small = None
-        try:
-            math, small = ex_tex.formula(e, lambda v: run(codes[0], (f"{v['x']} " if 'x' in v else '') + f"{v['n']}\n")[1])
-        except (AssertionError, ArithmeticError, KeyError, ValueError) as x:
-            problems.append(f"{e['id']} {e['title']}: the formula {e['math']}: {x!r}")
-        out.append({'id': e['id'], 't': e['title'], 'slug': slug(e['title']), 'u': e['unit'], 'd': r['diff'], 'tp': r['topics'],
-                    'text': e['text'], 'math': math, 'small': small, 'in': e['input'], 'out': e['output'], 'lim': e['constraints'],
-                    'real': real, 'txt': r['text'], 'check': r['check'], 'tests': tests, 'nfile': nfile, 'big': big,
-                    'start': r['start'], 'read': read, 'sols': [dict(s, c=p) for s, p in zip(r['sols'], progs)]})
+    for ed in r['edges']:
+        add(*(ed if len(ed) == 3 else ('', *ed)))
+    if r['layout'] is AUTO and not r['text']:
+        for note, inp in layouts_for(base):
+            add('layout', note, inp)
+    # wrong inputs, and right ones that look odd
+    kind = KINDS.get(e['input'])
+    wrong = r['wrong'] if r['wrong'] is not AUTO else WRONG.get(e['input']) or (wrong_for(kind, e['constraints'], base, seed) + [('odd', ODD, odd(kind, base))] if kind else None)
+    if wrong is None:
+        problems.append(f"{e['id']}: no wrong inputs for the input {e['input']!r}")
+    bads = bad_for(e, base, seed) if r['bad'] is AUTO and not r['text'] else [] if r['bad'] is AUTO else r['bad']
+    for test in sorted([w if len(w) == 3 else ('bad', *w) for w in bads] + (wrong or []), key=lambda w: CATS.index(w[0])):
+        add(*test)
+    big = (big_for(e, seed) if not r['text'] else None) if r['big'] is AUTO else r['big'] or None
+    if big and not big.get('plain'):
+        n = min(big['max'], big.get('try', 2000))
+        inp = expand(fill(big['tpl'], n))
+        res = [run(c, inp + '\n') for c in codes]
+        for i, (st, got) in enumerate(res):
+            if st != 'ok' or not right(inp, got, res[0][1]) or re.search(r'(?<![A-Za-z])(inf|nan)(?![A-Za-z])', got):
+                problems.append(f"{name}, solution {i + 1} on a long input: {st}, {got[:100]!r} not {res[0][1][:100]!r}")
+    math = small = None
+    try:
+        math, small = ex_tex.formula(e, lambda v: run(codes[0], (f"{v['x']} " if 'x' in v else '') + f"{v['n']}\n")[1])
+    except (AssertionError, ArithmeticError, KeyError, ValueError) as x:
+        problems.append(f"{name}: the formula {e['math']}: {x!r}")
+    return {'id': e['id'], 't': e['title'], 'slug': slug(e['title']), 'u': e['unit'], 'd': r['diff'], 'tp': r['topics'],
+            'text': e['text'], 'math': math, 'small': small, 'in': e['input'], 'out': e['output'], 'lim': e['constraints'],
+            'real': real, 'txt': r['text'], 'check': r['check'], 'tests': tests, 'nfile': nfile, 'big': big,
+            'start': first, 'own': r['own'], 'sols': [dict(s, c=p) for s, p in zip(r['sols'], progs)]}, problems
+
+
+def main():
+    want = [int(a) for a in sys.argv[1:] if a.isdigit()]
+    home, rooms = os.getcwd(), tempfile.gettempdir()
+    old = {f for f in os.listdir(rooms) if f.startswith('ex_gen_')}
+    units = prepare(want)
+    todo = [k for k, e in enumerate(EXS) if not want or e['unit'] in want]
+    missing = [EXS[k]['id'] for k in todo if EXS[k]['id'] not in REG]
+    todo = [k for k in todo if EXS[k]['id'] in REG]
+    with ProcessPoolExecutor(max(1, min(8, (os.cpu_count() or 2) - 3)), initializer=prepare, initargs=(want,)) as pool:
+        made = list(pool.map(make, todo, chunksize=4))
     os.chdir(home)
-    shutil.rmtree(room, ignore_errors=True)
-    print(f"{len(out)} exercises, {sum(len(x['sols']) for x in out)} solutions, {tests_n} cases ({extra_n} added)")
+    for f in os.listdir(rooms):                          # the folders these processes worked in
+        if f.startswith('ex_gen_') and f not in old:
+            shutil.rmtree(os.path.join(rooms, f), ignore_errors=True)
+    out, problems, kinds = [x for x, _ in made if x], [p for _, ps in made for p in ps], {}
+    for x in out:
+        for k, tc in enumerate(x['tests']):
+            kind = tc.get('c') or ('file' if k < x['nfile'] else 'other')
+            kinds[kind] = kinds.get(kind, 0) + 1
+    print(f"{len(out)} exercises, {sum(len(x['sols']) for x in out)} solutions, {sum(kinds.values())} cases ({sum(len(x['tests']) - x['nfile'] for x in out)} added)")
+    print('  '.join(f'{k} {v}' for k, v in sorted(kinds.items(), key=lambda kv: -kv[1])))
     if missing:
         print(f'{len(missing)} without a solution: {" ".join(missing[:30])}{" …" if len(missing) > 30 else ""}')
     for p in problems[:40]:

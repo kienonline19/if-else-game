@@ -16,6 +16,7 @@ From the repo root:
 ```
 python tools/gen.py
 python tools/ex_gen.py
+python tools/refs.py
 node tools/build.js
 ```
 
@@ -24,11 +25,14 @@ node tools/build.js
 - every English and Vietnamese explanation reaches the same answer as the reference solution;
 - each new level's starter code fails every test;
 - every buggy solution listed for a level fails at least one test ("0 weak spots");
-- every way to solve a level (`sx_*.py`) that is not marked slow passes every test.
+- every way to solve a level (`sx_*.py`) that is not marked slow passes every test;
+- the solution and those ways stop with an error on every wrong input (see [Tests of the levels](#tests-of-the-levels)).
 
 It then writes `gen.js`, `sols.json` and `solx.json`. `python tools/gen.py --partial` runs the checks without writing anything.
 
-`ex_gen.py` does the same for the practice problems and writes `ex.json` (see [Practice problems](#practice-problems)).
+`ex_gen.py` does the same for the practice problems and writes `ex.json` (see [Practice problems](#practice-problems)). It shares the work out among a few processes and takes about ten seconds.
+
+`refs.py` runs the examples of the References tab, chooses the lessons of every exercise and writes `refs.json` (see [References](#references)). It needs `ex.json`.
 
 `build.js` writes `index.html`, `css/style.css` and `js/*.js` into the repo root, each linked with `?v=<hash>`, so browsers load new files right after a deploy. It bundles the CodeMirror editor with esbuild (with the packages' licenses on top of `js/codemirror.js`) and minifies every script. Pass a folder to build somewhere else: `node tools/build.js some/folder`. It prints the size of what the first screen loads and of each part loaded later.
 
@@ -41,6 +45,7 @@ Only the first screen's scripts are in `index.html`: `boot.js`, `i18n.js`, `leve
 | `data.js` | when a level opens | every level's texts, tests and hints |
 | `pymini.js` | on Run, Submit or Debug | the Python interpreter, and the debugger's step recorder |
 | `codemirror.js`, `editor.js` | when a level opens | the code editor (CodeMirror 6, with autocomplete, hover help and error marks) and the debugger |
+| `refs.js` | on the References tab | the lessons with their links, and which exercise gets which |
 | `solutions.js` | on the Solutions tab of a level | every level's ways to solve it |
 | `ex.js` | when the list of problems opens | the list, the problem page, and how answers are compared |
 | `ex-01.js` … `ex-14.js` | when a problem of that unit opens | the unit's texts, formulas, tests, solutions and measurements |
@@ -90,6 +95,20 @@ Recursion: Python's default limit of 1,000 nested calls works. A program that ra
 
 `src/pydebug.js` records the steps. `debug(code, input)` runs the program once in the same interpreter, with its own versions of `evalExpr`, `execStmt` and `callFunc` swapped in for that run, and keeps up to 20,000 steps. Each step holds everything the screen shows at that moment, sharing whatever did not change with the step before, so going forwards or back is only a matter of showing another step. The parser gives every expression its place in the code for the box. Library code, lambdas, generators and the inside of comprehensions run without steps of their own, and values are shown without running any of the program's own code (an object of one of its classes shows as `<Name object>`). `src/dbg.js` is the page side: the buttons, the keys, the box, the windows and the Debug tab. The editor's part (breakpoints, the marks and the read-only lock) is in `src/editor.js`.
 
+## Tests of the levels
+
+A level's own tests (`p_*.py`) are its examples and hidden tests with a note each: zero, negative numbers, the limits, and what is special about the level. `p_extra.py` adds more to every level:
+
+| Kind | What it tests |
+| --- | --- |
+| `odd` | the first example written another way: `+05`, `007`, spaces around the numbers |
+| `bad` | text, or a decimal number, where a whole number should be |
+| `miss` | nothing at all, or no last number |
+| `zero` | a zero where every good way to solve the level divides by that number |
+| `big` | numbers with up to 31 digits: beyond 64 bits, and too long for a float to keep exactly |
+
+On `bad`, `miss` and `zero` the program must stop with an error; it does not matter which. `int(input())`, `//` and `%` do that by themselves, so a plain program passes, and one that hides errors with `try` does not. The level page says so under Limits, and says when a level has giant numbers. A level about something small (a month, a die, a chessboard), or one where a loop up to the limit is a fair way to solve it, has none. Numbers just outside a level's limits are not tested, because beginners would have to write checks before they have learned how.
+
 ## Practice problems
 
 The Problems page has the 752 exercises of `Exercises.md` in the file's 14 units. Each problem has a difficulty (easy, medium or hard) and one to four of 34 topics. The list filters by topic, difficulty, status and unit, searches names and numbers, and sorts.
@@ -98,9 +117,9 @@ A problem's page shows, in this order:
 
 - the exercise's text (in English in both languages) and its formula, written out term by term: `ex_math.py` has no summation signs, and `ex_tex.py` checks that each formula says the same as the one in the file and turns it into MathML, which the browser draws itself;
 - three examples, and how answers are compared (spaces do not matter, unless the problem is about text; decimals may be off by 0.000001 unless the problem says otherwise);
-- the edge cases, by kind, each with a button that puts it among the test cases of the Try it tab.
+- the edge cases and the wrong inputs, by kind, each with a button that puts it among the test cases of the Try it tab.
 
-`ex_gen.py` adds edge cases to the file's own tests, where a problem allows them:
+The file has 10 to 26 tests for each problem. `ex_gen.py` adds edge cases, where a problem allows them; with those, a problem has 20 to 44 tests:
 
 | Kind | What it tests |
 | --- | --- |
@@ -108,23 +127,38 @@ A problem's page shows, in this order:
 | `max`, `min` | the largest and the smallest values the limits allow |
 | `one` | the smallest sizes: one entry, one row |
 | `layout` | the same input on one line, on many lines, and with extra spaces and blank lines |
-| `bad` | text where a number should be: the program must stop with a `ValueError` |
+| `odd` | the same numbers written another way: `+7`, `007`, `.5`, `1e2` |
 | `long` | the longest input, made in the browser from a recipe |
 | `other` | what is special about this problem |
+| `bad` | wrong: text where a number should be |
+| `out` | wrong: just past a limit, or a rule that is broken |
+| `miss` | wrong: nothing at all, or a part is missing |
+| `over` | wrong: a number with 31 digits, `1e400` (infinite as a float), `nan` |
+
+An input that does not follow the Input line and the Limits must stop the program with an error. The code that reads the input checks all of that (`ex_read.py` writes it from the Limits line), and the player gets it as the starter code. In the four problems marked `own` (118, P10, S11 and S12) a part of the checks is the task itself. `ex_wrong.py` makes the wrong inputs.
 
 Every solution names its time and space complexity and says why. `ex_meas.json` holds measurements at three sizes: the steps the page's Python takes (always the same) and the time in CPython. `ex_time.py` checks that both grow as the claimed complexity says. After an accepted submission, the page measures the player's program at the same three sizes and compares it with the fastest solution. On the Solutions tab, which opens once the problem is solved, a button times every solution on the reader's own device.
 
 Progress is kept with the levels', under `x` and the problem's number (`x077`). Problems need no password and have no stars.
 
+## References
+
+Every level and every problem has a References tab: three to six short lessons, each with a small example, what it prints, and two to four links to pages to read more. The tab is open from the start, so no example is the solution of an exercise. A lesson is in both languages; pages in Vietnamese are listed only in the Vietnamese interface, first. The links go to the official Python documentation, Real Python, Math is Fun, Wikipedia (English and Vietnamese), VNOI Wiki, CP-Algorithms, VisuAlgo and MathWorld.
+
+- `ref_cards.py` has the lessons: `card(id, group, titles, texts, example, links)`. A link is written `py:tutorial/controlflow.html#if-statements`; `SITES` has the addresses, `TITLES` the pages' titles.
+- `ref_rules.py` says which exercise gets which lessons: by hand for the levels, and with rules for the problems (words of the text or the solutions, topics, units, numbers).
+- `refs.py` runs every example in CPython, so what a lesson says it prints is what it prints, and writes `refs.json`. `python tools/refs.py --show` lists the lessons of every exercise.
+- `npm run check-links` (`python tools/refs.py --links`) asks every page whether it is still there, with that section or title. It takes half a minute and needs the internet. Real Python does not answer programs, so open its pages by hand now and then.
+
 ## The look
 
 Dark by default, like a coding-practice site, with a light theme in Settings. Every colour is a CSS variable at the top of `src/style.css` (`:root` for dark, `:root[data-theme=light]` for light), and the code editor takes its colours from the same variables, so switching themes needs no reload.
 
-Settings also has a font size, from 12px to 20px (14px by default), for the whole page. `src/style.css` is written in px; `build.js` turns those sizes into rem (16px = 1rem), leaving hairlines of 2px or less and media queries in px, and the editor's theme in `editor.js` does the same. The setting changes the page's root font size, so everything grows or shrinks together.
+Settings also has a font size, from 12px to 20px (15px by default), for the whole page. `src/style.css` is written in px; `build.js` turns those sizes into rem (16px = 1rem), leaving hairlines of 2px or less and media queries in px, and the editor's theme in `editor.js` does the same. The setting changes the page's root font size, so everything grows or shrinks together.
 
 ## Addresses
 
-Every level has its own link: `#/levels/<its English title>`, such as `#/levels/sign-spotter`, and `/solutions` or `/submissions` after it for those tabs (`#/levels/12` works too). The address follows what is on screen: opening a level adds a page to the browser's history, so Back returns to the list of levels, while switching tabs only rewrites the address. A link to a locked level shows its password gate. The list of levels is the plain address.
+Every level has its own link: `#/levels/<its English title>`, such as `#/levels/sign-spotter`, and `/references`, `/solutions` or `/submissions` after it for those tabs (`#/levels/12` works too). The address follows what is on screen: opening a level adds a page to the browser's history, so Back returns to the list of levels, while switching tabs only rewrites the address. A link to a locked level shows its password gate. The list of levels is the plain address.
 
 The practice problems work the same way: `#/problems` is the list, with its filters after a question mark (`#/problems?topic=matrix&level=hard`), and `#/problems/<name>` a problem, such as `#/problems/divisor-sum`. Its number works too (`#/problems/021`). The part after `#` never reaches the server, so GitHub Pages needs no setup for it.
 
@@ -133,16 +167,17 @@ The practice problems work the same way: `#/problems` is the list, with its filt
 From `tools/`, `npm run check` runs them all after a rebuild:
 
 ```
-node tools/verify.js          # the browser's Python interpreter gives CPython's answer on all 1235 tests
+node tools/verify.js          # the browser's Python interpreter gives CPython's answer on all 1990 tests of the levels
 node tools/test_ac.js         # autocomplete suggestions and what accepting one inserts
 node tools/fuzz_ac.js         # autocomplete at every caret position of every program
 node tools/test_sols.js       # every way to solve every level, in the browser's interpreter, as the judge runs it
 node tools/test_debug.js      # the debugger on those ways and on programs that try its parts, against a normal run
 node tools/difftest.js        # the interpreter against CPython on tricky programs (needs python on the PATH)
 node tools/test_ex.js         # every solution of every practice problem on every test, as the page judges them
+node tools/test_refs.js       # the lessons of the References tab: examples, links, both languages, three to six for every exercise
 ```
 
-`npm run check-site` (`node tools/test_site.js`) checks the built site in Chrome or Edge, without opening a window. It goes through the pages as a player does: filters, Back and Forward, Run and Submit, both languages, phone and desktop sizes, small and large fonts. `node tools/test_site.js judge` runs only the checks with that word in their name.
+`npm run check-site` (`node tools/test_site.js`) checks the built site in Chrome or Edge, without opening a window. It goes through all the pages as a player does: filters, Back and Forward, Run and Submit, wrong input, references, both languages, phone and desktop sizes, small and large fonts, whether every text stands out enough from what is behind it, and whether texts run into each other or are cut off. `node tools/test_site.js judge` runs only the checks with that word in their name.
 
 ## What is where
 
@@ -157,18 +192,23 @@ node tools/test_ex.js         # every solution of every practice problem on ever
 | `ex_gen.py`, `ex_math.py`, `ex_tex.py` | Reads `Exercises.md`, adds the edge cases, runs every solution in CPython; the formulas, and their translation to MathML. |
 | `ex_measure.js`, `ex_time.py`, `ex_meas.json` | The measurements: steps, times, and what they wrote. |
 | `ex_pack.js` | Packs the problems for the page: the list, and a part for each unit. |
+| `ex_read.py` | The code that reads and checks the input of a problem, made from its Input and Limits lines. |
+| `ex_wrong.py` | The wrong inputs of the problems, and right ones written in unusual ways. |
+| `p_extra.py` | More tests for every level: wrong input, unusual spellings, giant numbers. |
+| `ref_cards.py`, `ref_rules.py`, `refs.py` | The References tab: the lessons with their links, which exercise gets which, and the program that runs the examples and checks the links. |
 | `core.py` | `prob()` and `vi()`, which register a level and its Vietnamese texts, plus small text helpers. |
 | `gen.py` | The map order (`ORDER`: 5 worlds of 26 levels) and all the checks above. |
 | `dump_old.js` | Copies the original levels' English texts out of `src/levels.js`; `gen.py` runs it. |
 | `extract.py` | Prints one level file's English texts compactly, for translating: `python tools/extract.py p_a`. |
 | `src/cm.js` | What `build.js` takes from CodeMirror. |
-| `src/` | The page: `head.html` and `body.html`, `style.css`, the loader (`boot.js`), the map skeleton (`worlds.js`), the screens (`ui1.js`–`ui4.js`, `main.js`), the practice problems (`ex.js`, and `exjudge.js`, which `test_ex.js` uses too), interface texts in both languages (`i18n.js`, `i18n_ex.js`), the thread that runs programs (`run.js`), the editor (`editor.js`, with the autocomplete engine `ac.js` and its Vietnamese texts `ac_vi.js`), sound and effects (`fx.js`), the Python interpreter (`py1.js`–`py10.js`, `pyend.js`), and the debugger (`pydebug.js` records the steps, `dbg.js` shows them). |
+| `src/` | The page: `head.html` and `body.html`, `style.css`, the loader (`boot.js`), the map skeleton (`worlds.js`), the screens (`ui1.js`–`ui4.js`, `main.js`), the practice problems (`ex.js`, and `exjudge.js`, which `test_ex.js` uses too), the References tab (`refs.js`), interface texts in both languages (`i18n.js`, `i18n_ex.js`), the thread that runs programs (`run.js`), the editor (`editor.js`, with the autocomplete engine `ac.js` and its Vietnamese texts `ac_vi.js`), sound and effects (`fx.js`), the Python interpreter (`py1.js`–`py10.js`, `pyend.js`), and the debugger (`pydebug.js` records the steps, `dbg.js` shows them). |
 
 ## Changing levels and translations
 
 - To change a level, edit its entry in its `p_*.py` file, or `src/levels.js` and `p_old.py` for an original level, then rebuild. The map holds exactly 26 levels per world, and `gen.py` and `verify.js` check those counts.
-- A level's Vietnamese entry in `vi_*.py` must match its English one. It needs the same number of hints, with each code hint in the same place, written `(text,)` or `(text, [Vietnamese comments])`. It needs one note per hidden test and one Vietnamese comment for each comment in the starter code. `gen.py` names the level and the field when something doesn't match. A level without a Vietnamese entry shows its English texts.
+- A level's Vietnamese entry in `vi_*.py` must match its English one. It needs the same number of hints, with each code hint in the same place, written `(text,)` or `(text, [Vietnamese comments])`. It needs one note per hidden test (not for those of `p_extra.py`) and one Vietnamese comment for each comment in the starter code. `gen.py` names the level and the field when something doesn't match. A level without a Vietnamese entry shows its English texts.
 - Program outputs such as YES and NO stay in English in every language, because they are what the programs must print.
+- A new level gets wrong inputs and unusual spellings by itself. Its giant numbers go into `BIG` in `p_extra.py`, and, if it divides by an input, that number into `ZERO`. It also needs lessons in `LEVELS` in `ref_rules.py`.
 
 ## Changing the ways to solve a level
 
@@ -177,8 +217,8 @@ Each level in `sx_*.py` lists its ways with `ways(key, ...)`, from the slowest t
 ## Changing the practice problems
 
 - Texts, limits and the first tests are in `Exercises.md`; difficulty, topics, solutions and more edge cases are in the unit's `ex_*.py`. A solution is `(title, code, time, space, why)`. Leave out the lines that read the input: `ex_gen.py` puts them in front. Explanations are plain text, with `` `code` `` for code.
-- `python tools/ex_gen.py` runs everything in CPython and names the problem when a solution stops or gives a wrong answer, when two solutions disagree on an added case, when text for a number does not end in a `ValueError`, or when a formula does not say the same as the one in the file. It makes most edge cases from the problem's Limits line.
+- `python tools/ex_gen.py` runs everything in CPython and names the problem when a solution stops or gives a wrong answer, when two solutions disagree on an added case, when a wrong input does not stop a solution with an error, or when a formula does not say the same as the one in the file. It makes most edge cases from the problem's Limits line.
 - After changing a solution or a limit, measure again: `node tools/ex_measure.js 077 078` (or without numbers for all of them, about a minute), then `python tools/ex_time.py`. Do not run anything else meanwhile, or the times come out too long. Then build and run `node tools/test_ex.js 077 078`.
-- A new problem needs an entry in both files and a number that is not taken.
+- A new problem needs an entry in both files and a number that is not taken. If its Input line is a new one, say in `ex_read.py` how to read it and in `ex_wrong.py` what a wrong input looks like. Then run `python tools/refs.py --show` to see which lessons it gets.
 
 The `p_*.py`, `sx_*.py` and `ex_*.py` files hold the solutions in plain text. The built site only carries them reversed and base64-encoded, so that reading the page's code does not give answers away at a glance.

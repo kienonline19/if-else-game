@@ -72,9 +72,9 @@ def _check_date_fields(year, month, day):
     month = _check_int(month)
     day = _check_int(day)
     if not MINYEAR <= year <= MAXYEAR:
-        raise ValueError(f'year {year} is out of range')
+        raise ValueError(f'year must be in {MINYEAR}..{MAXYEAR}, not {year}')
     if not 1 <= month <= 12:
-        raise ValueError('month must be in 1..12')
+        raise ValueError(f'month must be in 1..12, not {month}')
     dim = _days_in_month(year, month)
     if not 1 <= day <= dim:
         raise ValueError(f'day {day} must be in range 1..{dim} for month {month} in year {year}')
@@ -84,7 +84,7 @@ def _check_time_fields(hour, minute, second, microsecond):
     for name, v, hi in (('hour', hour, 23), ('minute', minute, 59), ('second', second, 59), ('microsecond', microsecond, 999999)):
         _check_int(v)
         if not 0 <= v <= hi:
-            raise ValueError(f'{name} must be in 0..{hi}')
+            raise ValueError(f'{name} must be in 0..{hi}, not {v}')
 
 def _strftime(fmt, y, mo, d, h, mi, s, us, wd, yd, tz=None):
     out = []

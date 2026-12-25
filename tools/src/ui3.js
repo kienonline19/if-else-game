@@ -26,11 +26,12 @@ let cases = [], csel = 0, runs = [], runSum = null, runMsg = null, running = fal
 const refOut = new Map();
 const inKey = s => cur.x ? normIn(s) : normIn(s).trim(); // some problems are about text, where every space counts
 const exampleInputs = () => samples.map(tc => tc.i.replace(/\n$/, ''));
-// What case s should print: { o } (the right output), { err: true } (nothing: it must stop with a ValueError), { bad: true }
-// (Bit's program can't read this input), or null (not worked out yet).
-// The page has the answers of the examples, and of nearly all tests of a practice problem.
+// What case s should print: { o } (the right output), { err: true } (nothing: it must stop with an error), { bad: true }
+// (Bit's program takes too long), or null (not worked out yet).
+// The page has the answers of the examples and the wrong inputs, and of nearly all tests of a practice problem.
+const caseTest = s => { const key = inKey(s); return (cur.x ? cur.tests : cur.tests.filter(tc => tc.s || tc.e)).find(tc => tc.i !== null && inKey(tc.i) === key); }; // the test with this input
 function expected(s) {
-  const key = inKey(s), tc = (cur.x ? cur.tests : samples).find(tc => tc.i !== null && inKey(tc.i) === key);
+  const key = inKey(s), tc = caseTest(s);
   return tc && tc.e ? { err: true } : tc && tc.o !== null ? { o: tc.o } : refOut.get(key) || null;
 }
 async function workOut(L, s) {
@@ -41,11 +42,15 @@ async function workOut(L, s) {
   else if (SOLS[L.k]) {
     const r = await pyRun(unpack(SOLS[L.k]), normIn(s), 1000);
     if (r && r.status === 'ok') e = { o: r.stdout.replace(/\n+$/, '') };
+    else if (r && r.status === 're') e = { err: true }; // int(), // and % stop it on a wrong input
   }
   if (turn === pyTurn) refOut.set(key, e);
 }
+// Why a run is wrong that should have stopped with an error (HTML). tc: the test with this input, if there is one.
+const whyWrong = (L, tc, r) => [t('whyBad', r.status !== 'ok' ? t('gotErr', esc(explain(r).title)) : r.stdout.trim() ? t('gotOut') : t('gotNone')),
+  (tc && t(L.x ? 'xWhyBads' : 'whyBads')[tc.c]) || ''].join(' ');
 // Did a run on input s do the right thing? e: what expected(s) says.
-const runRight = (L, s, r, e) => e.err ? r.status === 're' && !!r.error && r.error.value === true
+const runRight = (L, s, r, e) => e.err ? r.status === 're'
   : r.status === 'ok' && (L.x ? exRight(L, normIn(s), r.stdout, e.o) : sameOut(r.stdout, e.o));
 // While a program runs or is judged, the buttons that would change it wait.
 const busy = () => judging || running;
@@ -87,7 +92,7 @@ function drawCases(keepInput) {
 function drawCase() {
   const s = cases[csel], e = expected(s), x = runs[csel], r = x && !x.skip ? x.r : null;
   const d = r && r.status === 'ok' && e && e.o != null && x.ok === false ? (cur.x ? exDiagnose(cur, { i: normIn(s), o: e.o }, r.stdout) : diagnose(r.stdout, e.o)) : null;
-  $('#expOut').innerHTML = !e ? dim(t('expRun')) : e.bad ? dim(t(cur.x ? 'xExpBad' : 'expBad')) : e.err ? `<span class="err">${t('xExpErr')}</span>\n${dim(t('xExpErrNote'))}` : e.o ? markWord(e.o, d ? d.at : -1, 'ok') : dim(t('nothing'));
+  $('#expOut').innerHTML = !e ? dim(t('expRun')) : e.bad ? dim(t(cur.x ? 'xExpBad' : 'expBad')) : e.err ? `<span class="err">${t('expErr')}</span>\n${dim(t('expErrNote'))}` : e.o ? markWord(e.o, d ? d.at : -1, 'ok') : dim(t('nothing'));
   let out, note = '';
   if (!x) out = dim(runMsg ? runMsg() : x === null && runSum ? t('caseStale') : t('pressRun'));
   else if (x.skip) out = dim(t('caseSkipped'));
@@ -95,13 +100,13 @@ function drawCase() {
     const mine = r.stdout.replace(/\n$/, '');
     out = mine ? markWord(mine, d ? d.at : -1, '') : dim(t('printedNothing'));
     if (r.inputLeft > 0) out += '\n' + dim(t('inputLeft', r.inputLeft));
-    const wrong = d ? d.msg : e && e.err ? t('xWhyBad', t(mine ? 'xGotOut' : 'xGotNone')) : '';
+    const wrong = d ? d.msg : e && e.err ? whyWrong(cur, caseTest(s), r) : '';
     if (wrong) note = `<div class="diag"><svg class="i"><use href="#i-close"/></svg><span>${wrong}</span></div>`;
   } else {
     const xp = explain(r);
     out = (r.stdout ? esc(r.stdout.replace(/\n$/, '')) + '\n' : '') + `<span class="err">${esc(xp.title)} ${esc(xp.msg)}</span>`;
-    note = e && e.err ? (x.ok ? `<p class="note">${t('xErrRight', esc(r.error.type), esc(r.error.msg))}</p>`
-      : `<div class="diag"><svg class="i"><use href="#i-close"/></svg><span>${t('xWhyBad', t('xGotErr', esc(r.error ? r.error.type : xp.title)))}</span></div>`) : tipHTML(xp.tip);
+    note = e && e.err ? (x.ok ? `<p class="note">${t('errRight', esc(r.error.type), esc(r.error.msg))}</p>`
+      : `<div class="diag"><svg class="i"><use href="#i-close"/></svg><span>${whyWrong(cur, caseTest(s), r)}</span></div>`) : tipHTML(xp.tip);
   }
   if (r && r.usedPrompt) note += tipHTML(t('promptTip'));
   if (!note && x && runSum && runSum.v === 'ac') note = `<p class="note">${t('allCasesPass', cur.tests.length)}</p>`;
@@ -162,7 +167,7 @@ async function runCode() {
     const e = expected(s);
     ms += r.ms;
     if (r.status === 'tle') slow = true;
-    // An input the puzzle does not allow (Bit's program fails on it too) is shown but not judged.
+    // An input without a right answer (Bit's program takes too long on it, too) is shown but not judged.
     res.push({ r, ok: !e || e.bad ? null : runRight(L, s, r, e) });
   }
   clearTimeout(say);
@@ -262,7 +267,7 @@ async function submit() {
     if (gone()) return;
     const tc = L.x ? await exTest(L, tests[k]) : tests[k], r = await pyRun(src, L.x ? exStdin(tc.i) : tc.i);
     if (gone()) return;
-    const ok = L.x ? exPassed(L, tc, r) : r.status === 'ok' && sameOut(r.stdout, tc.o);
+    const ok = L.x ? exPassed(L, tc, r) : tc.e ? r.status === 're' : r.status === 'ok' && sameOut(r.stdout, tc.o);
     ms += r.ms;
     results[k] = { r, ok };
     dots[k].classList.remove('run');
@@ -287,7 +292,7 @@ async function submit() {
   }
   setBusy('');
   const passed = results.filter(x => x && x.ok).length, bad = results[firstBad];
-  // A program that should have stopped with an error, or stopped with another one, gave a wrong answer.
+  // A program that should have stopped with an error gave a wrong answer.
   recordSub(L, src, firstBad < 0 ? 'ac' : bad.r.status === 'ok' || tests[firstBad].e ? 'wa' : bad.r.status, passed, L.x && firstBad < 0 ? ms : null);
   if (firstBad < 0) { judgeChip('ok', '✓'); if (L.x) passProblem(L, src, ms); else showPass(L); }
   else { judgeChip('bad', String(tests.length - passed)); finishFail(L, firstBad); }
@@ -334,11 +339,12 @@ function markWord(txt, at, cls) {
     return n === at ? `<mark class="${cls}">${esc(p)}</mark>` : esc(p);
   }).join('');
 }
-function diffHTML(tc, out, at) {
-  const box = (lab, html) => `<div>${lab}<pre>${html}</pre></div>`;
-  const mine = out == null ? null : out.replace(/\n$/, '');
-  return `<div class="diff">${box(t('input'), esc(tc.i.replace(/\n$/, '')))}${box(t('diffRight'), markWord(tc.o, at, 'ok'))}` +
-    (mine == null ? '' : box(t('diffMine'), mine ? markWord(mine, at, '') : `<i>${t('nothing')}</i>`)) + `</div>`;
+// The input, the right answer and the program's: at is the word that is different, x the error that stopped the program.
+function diffHTML(tc, out, at, x) {
+  const box = (lab, html) => `<div>${lab}<pre>${html}</pre></div>`, none = `<i>${t('nothing')}</i>`;
+  const mine = out.replace(/\n$/, ''), error = x ? `<span class="xerr">${esc(x.title)} ${esc(x.msg)}</span>` : '';
+  return `<div class="diff">${box(t('input'), esc(tc.i.replace(/\n$/, '')) || none)}${box(t('diffRight'), tc.e ? `<b class="xerr">${t('expErr')}</b>` : markWord(tc.o, at, 'ok'))}` +
+    box(t('diffMine'), (mine ? markWord(mine, at, '') : error ? '' : none) + (mine && error ? '\n' : '') + error) + `</div>`;
 }
 const isInt = s => /^-?\d+$/.test(s);
 // Work out what exactly is different between the printed answer and the right one.
@@ -386,7 +392,13 @@ function showTest(k) {
     if (!res.ok && r.error && r.error.line) markLine(r.error.line);
     return;
   }
-  if (res.ok) {
+  if (tc.e) {
+    // wrong input: the program must stop with an error, and it does not matter which one
+    if (res.ok) cls = 'verdict good';
+    head = t(res.ok ? 'tPassed' : 'tWrong', name);
+    body = diffHTML(tc, r.stdout || '', -1, r.status === 'ok' ? null : explain(r)) + (res.ok ? `<div class="why">${t('errRight', esc(r.error.type), esc(r.error.msg))}</div>`
+      : `<div class="diag"><svg class="i"><use href="#i-close"/></svg><span>${whyWrong(L, tc, r)}</span></div>`);
+  } else if (res.ok) {
     cls = 'verdict good';
     head = t('tPassed', name);
     body = diffHTML(tc, r.stdout, -1) + whyHTML(tc);
@@ -401,6 +413,7 @@ function showTest(k) {
     tips.push(x.tip);
     if (r.error && r.error.line) markLine(r.error.line);
   }
+  if (!res.ok && r.status !== 'tle') tips.push(t('kindTips')[tc.c]);
   if (!res.ok && r.usedPrompt) tips.unshift(t('promptTip'));
   const v = $('#verdict');
   v.className = cls;
@@ -617,7 +630,7 @@ function settingsHTML() {
     `<h3 id="setLang">${t('language')}</h3>` + seg('data-lang', Object.entries(LANGS).map(([k, name]) => [k, k === LANG, name, '', k])).replace('role="group"', 'role="group" aria-labelledby="setLang"') +
     `<h3 id="setThm">${t('theme')}</h3>` + seg('data-thm', [['dark', S.theme !== 'light', t('dark'), 'i-moon'], ['light', S.theme === 'light', t('light'), 'i-sun']]).replace('role="group"', 'role="group" aria-labelledby="setThm"') +
     `<h3 id="setFs">${t('fontSize')}</h3><div class="fsrow"><select class="sel" data-fs aria-labelledby="setFs" aria-describedby="fsNote">` +
-    FONT_SIZES.map(n => `<option value="${n}"${n === S.fs ? ' selected' : ''}>${n}px${n === 14 ? ` (${t('fsDefault')})` : ''}</option>`).join('') +
+    FONT_SIZES.map(n => `<option value="${n}"${n === S.size ? ' selected' : ''}>${n}px${n === 15 ? ` (${t('fsDefault')})` : ''}</option>`).join('') +
     `</select><span class="note" id="fsNote">${t('fontSizeNote')}</span></div>` +
     `<h3 id="setSnd">${t('sound')}</h3>` + seg('data-snd', [['1', S.sound, t('on'), 'i-sound'], ['0', !S.sound, t('off'), 'i-mute']]).replace('role="group"', 'role="group" aria-labelledby="setSnd"') +
     `<h3>${t('howToPlay')}</h3><button class="btn sm" data-help><svg class="i"><use href="#i-help"/></svg>${t('howToPlay')}</button>` +
@@ -630,7 +643,7 @@ function showSettings(focusSel) {
   const c = openModal({ html: settingsHTML(), focus: focusSel || '[data-close]' });
   c.onchange = e => {
     const fs = e.target.closest('[data-fs]');
-    if (fs) { S.fs = +fs.value; applyFontSize(); save(); Sound.click(); }
+    if (fs) { S.size = +fs.value; applyFontSize(); save(); Sound.click(); }
   };
   c.onclick = e => {
     const lb = e.target.closest('[data-lang]'), sb = e.target.closest('[data-snd]'), tb = e.target.closest('[data-thm]');
@@ -653,14 +666,14 @@ function askReset(c) {
 }
 function resetProgress() {
   const before = JSON.parse(JSON.stringify(S));
-  S = Object.assign(freshState(), { sound: S.sound, lang: S.lang, ws: S.ws, theme: S.theme, fs: S.fs, seenHelp: true });
+  S = Object.assign(freshState(), { sound: S.sound, lang: S.lang, ws: S.ws, theme: S.theme, size: S.size, seenHelp: true });
   const home = () => { if (side === 'list') showList(); else showMap(); };
   save(true);
   closeModal(true);
   home();
   Sound.pop();
   toast(t('erased'), t('undo'), () => {
-    S = Object.assign(before, { view: 'map', sound: S.sound, lang: S.lang, theme: S.theme, fs: S.fs });
+    S = Object.assign(before, { view: 'map', sound: S.sound, lang: S.lang, theme: S.theme, size: S.size });
     save(true); home(); Sound.pop(); toast(t('restored'));
   });
 }

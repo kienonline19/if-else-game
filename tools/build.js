@@ -1,10 +1,11 @@
 // Build the game as a static site: node tools/build.js [site folder]   (default: the repo root, one folder up)
-// First run python tools/gen.py and python tools/ex_gen.py, and once npm ci in tools/ (esbuild and CodeMirror).
+// First run python tools/gen.py, python tools/ex_gen.py and python tools/refs.py, and once npm ci in tools/ (esbuild and
+// CodeMirror).
 // The site is index.html + css/style.css + js/*.js, ready for GitHub Pages. The map needs only the scripts
 // index.html lists, all deferred and minified. The other parts load when the game needs them, and in the background
 // once the map is up (see src/boot.js): the level data, the Python interpreter, the code editor (CodeMirror),
-// the ways to solve each level and the list of practice problems. Each unit of problems is a part of its own, which
-// loads when one of its problems opens.
+// the lessons of the References tab, the ways to solve each level and the list of practice problems. Each unit of problems
+// is a part of its own, which loads when one of its problems opens.
 // Each file is linked with ?v=<hash of its content>, so a new deploy never mixes old and new files in a browser cache.
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const dir = __dirname, read = p => fs.readFileSync(path.join(dir, p), 'utf8');
@@ -13,6 +14,7 @@ try { esbuild = require('esbuild'); } catch (e) { throw new Error('esbuild not f
 const missing = (files, how) => { files = files.filter(p => !fs.existsSync(path.join(dir, p))); if (files.length) throw new Error(`tools/${files.join(' and tools/')} not found: run ${how} first`); };
 missing(['gen.js', 'sols.json'], 'python tools/gen.py');
 missing(['ex.json'], 'python tools/ex_gen.py');
+missing(['refs.json'], 'python tools/refs.py');
 const J = x => JSON.stringify(x);
 
 // The level data, and from it the map's small index: each level's two titles and whether it is a boss.
@@ -61,7 +63,7 @@ const SRC = {
   boot: ['src/boot.js'], i18n: ['src/i18n.js'], levels: ['src/worlds.js'], fx: ['src/fx.js'],
   ui: ['src/ui1.js', 'src/ui2.js'], app: ['src/run.js', 'src/ui3.js', 'src/ui4.js', 'src/main.js'],
   data: ['src/levels.js'], pymini: ['src/py1.js', 'src/py2.js', 'src/py3.js', 'src/py4.js', 'src/py5.js', 'src/py6.js', 'src/py7.js', 'src/py8.js', 'src/py9.js', 'src/py10.js', 'src/pydebug.js', 'src/pyend.js'],
-  codemirror: [], editor: ['src/ac.js', 'src/ac_vi.js', 'src/editor.js', 'src/dbg.js'], solutions: [],
+  codemirror: [], editor: ['src/ac.js', 'src/ac_vi.js', 'src/editor.js', 'src/dbg.js'], refs: ['src/refs.js'], solutions: [],
   ex: ['src/exjudge.js', 'src/i18n_ex.js', 'src/ex.js'], ...Object.fromEntries(EX_PARTS.map(n => [n, []])),
 };
 const FIRST = ['boot', 'i18n', 'levels', 'fx', 'ui', 'app'];
@@ -70,6 +72,7 @@ const before = {
   // EX_LEVELS: how many practice problems are easy, medium and hard
   levels: `const ORDER = ${J(G.ORDER)};\nconst IDX = ${J(IDX)};\nconst EX_LEVELS = ${J(EX.levels)};\n`,
   data: `const TESTS = ${J(G.TESTS)};\nconst NEWL = ${J(G.NEWL)};\nconst VI = ${J(G.VI)};\n` + solsJs,
+  refs: `// The lessons of the References tab, and which exercise gets which (see refs.py).\nconst REFS = ${J(JSON.parse(read('refs.json')))};\n`,
   solutions: solxJs,
   ex: EX.index, ...Object.fromEntries(EX_PARTS.map((n, i) => [n, EX.parts[i]])),
 };

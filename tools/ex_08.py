@@ -1,5 +1,5 @@
 """Unit 08. Data types, algebra and geometry."""
-from ex_core import READ, S, like
+from ex_core import READ, S, like, split_imports
 
 FIXED = 'A fixed number of operations, whatever the numbers are.'
 EXACT = ' Fraction reads 0.1 as exactly one tenth. A float cannot hold it exactly, so comparing floats could give the wrong answer.'
@@ -32,11 +32,12 @@ def define(xid, name, var, fields, kind, topics='recd', **kw):
          + ''.join(f'    {f}: {kind}\n' for f in names) + f'\n\n{var} = {name}({fields})\nprint({fields_of(var, fields)})\n', 'O(1)', 'O(1)', REC)], **kw)
 
 
-def reads(xid, name, var, fields, kind, line, topics='recd'):
+def reads(xid, name, var, fields, line, topics='recd', **kw):
     """The type reads itself from the words of the input."""
-    n = len(fields.split(', '))
-    more = f'\n    @classmethod\n    def read(cls, words):    # make the object from the words of the input\n        return cls(*map({kind}, words[:{n}]))\n'
-    one(xid, topics, 'A class that reads itself', f'{cls(name, fields, more)}\n\n{var} = {name}.read(data)\nprint({fields_of(var, fields)})\n', REC, read='', start=READ[line])
+    imps, code = split_imports(READ[line].replace('data[', 'words['))
+    more = '\n    @classmethod\n    def read(cls, words):    # check the words of the input and make the object from them\n'
+    more += ''.join(f'        {ln}\n' for ln in code.strip('\n').split('\n') + ['?rule', f'return cls({fields})'])
+    one(xid, topics, 'A class that reads itself', '\n'.join(imps) + '\n\n\n' * bool(imps) + f'{cls(name, fields, more)}\n\n{var} = {name}.read(data)\nprint({fields_of(var, fields)})\n', REC, read='', start=READ[line], **kw)
 
 
 SHOW = '''def show(v):                 # 2.0 -> 2, but 1.5 -> 1.5
@@ -46,10 +47,10 @@ SHOW = '''def show(v):                 # 2.0 -> 2, but 1.5 -> 1.5
 '''
 
 
-def writes(xid, name, fields, out, topics='recd', show=True):
+def writes(xid, name, fields, out, topics='recd', show=True, **kw):
     """The type knows how to write itself."""
     more = f'\n    def __str__(self):       # what print shows\n        return f"{out}"\n'
-    one(xid, topics, 'A class with __str__', f"{SHOW if show else ''}{cls(name, fields, more)}\n\nprint({name}({fields}))\n", REC)
+    one(xid, topics, 'A class with __str__', f"{SHOW if show else ''}{cls(name, fields, more)}\n\nprint({name}({fields}))\n", REC, **kw)
 
 
 def point(names):
@@ -71,7 +72,7 @@ class Polynomial:
 poly = Polynomial(n, p)
 print(poly.degree, *poly.coefficients)
 ''', 'Reading and printing take one step for each of the n + 1 coefficients. The list holds them all.', time='O(n)', space='O(n)')
-define('481', 'Date', 'date', 'd, m, y', 'int', 'recd,date')
+define('481', 'Date', 'day', 'd, m, y', 'int', 'recd,date')
 define('482', 'Line', 'line', 'a, b, c', 'float', 'recd,geo')
 define('483', 'Circle', 'circle', CI, 'float', 'recd,geo')
 one('484', 'geo,math', 'Use the two formulas', 'import math\n\nprint(math.pi * r * r, 2 * math.pi * r)   # the center does not matter\n')
@@ -372,7 +373,7 @@ one('521', 'frac,nt', 'Subtract q from the numerator', REDUCE + 'print(*reduce(p
 
 # ---------- Mixed numbers ----------
 like('522', '476')
-reads('523', 'MixedNumber', 'number', 'w, p, q', 'int', 'Integers w, p, q representing w + p/q.', 'recd,frac')
+reads('523', 'MixedNumber', 'number', 'w, p, q', 'Integers w, p, q representing w + p/q.', 'recd,frac')
 writes('524', 'MixedNumber', 'w, p, q', '{self.w} {self.p} {self.q}', 'recd,frac', show=False)
 MIXED = '''from math import gcd
 
@@ -403,7 +404,7 @@ for w, p, q in (first, second):
 
 # ---------- Complex numbers ----------
 define('532', 'Complex', 'z', 'a, b', 'float', 'recd,cplx')
-reads('533', 'Complex', 'z', 'a, b', 'float', 'Decimals a, b for a + bi.', 'recd,cplx')
+reads('533', 'Complex', 'z', 'a, b', 'Decimals a, b for a + bi.', 'recd,cplx')
 one('534', 'recd,cplx', 'A class with __str__', cls('Complex', 'a, b', '\n    def __str__(self):       # what print shows\n        return f"{self.a} {self.b}"\n') + '\n\nprint(Complex(a, b))\n', REC)
 one('535', 'cplx,alg', 'Add the parts', 'print(a + c, b + d)\n')
 one('536', 'cplx,alg', 'Subtract the parts', 'print(a - c, b - d)\n')
@@ -433,7 +434,7 @@ print(x, y)
 
 # ---------- Points ----------
 like('540', '477')
-reads('541', 'Point', 'point', PT, 'float', 'Decimal coordinates x, y.', 'recd,geo')
+reads('541', 'Point', 'point', PT, 'Decimal coordinates x, y.', 'recd,geo')
 writes('542', 'Point', PT, point('x y'), 'recd,geo')
 one('543', 'geo,math', "Pythagoras' theorem", 'import math\n\nprint(math.hypot(x1 - x2, y1 - y2))   # the square root of dx * dx + dy * dy\n')
 one('544', 'geo,math', 'Use the absolute value', 'print(abs(x1 - x2))\n')
@@ -451,7 +452,7 @@ one('552', 'geo,cond', QD, 'print(1 if x < 0 and y > 0 else 0)   # points on an 
 one('553', 'geo,cond', QD, 'print(1 if x < 0 and y < 0 else 0)   # points on an axis do not count\n')
 one('554', 'geo,cond', QD, 'print(1 if x > 0 and y < 0 else 0)   # points on an axis do not count\n')
 like('555', '478')
-reads('556', 'Point', 'point', SP, 'float', 'Decimal coordinates x, y, z.', 'recd,geo')
+reads('556', 'Point', 'point', SP, 'Decimal coordinates x, y, z.', 'recd,geo')
 writes('557', 'Point', SP, point('x y z'), 'recd,geo')
 one('558', 'geo,math', "Pythagoras' theorem in space", 'import math\n\nprint(math.sqrt((x1 - x2) ** 2 + (y1 - y2) ** 2 + (z1 - z2) ** 2))\n')
 one('559', 'geo,math', 'Use the absolute value', 'print(abs(x1 - x2))\n')
@@ -464,7 +465,7 @@ one('565', 'geo', RF, 'print(0 - x, y, z)\n', ZERO)
 
 # ---------- Circles and spheres ----------
 like('566', '483')
-reads('567', 'Circle', 'circle', CI, 'float', 'Decimals x, y, r for center and radius.', 'recd,geo')
+reads('567', 'Circle', 'circle', CI, 'Decimals x, y, r for center and radius.', 'recd,geo')
 writes('568', 'Circle', CI, f"({point('x y')}, {{show(self.r)}})", 'recd,geo')
 one('569', 'geo,math', 'Use the formula', 'import math\n\nprint(2 * math.pi * r)        # the center does not matter\n')
 one('570', 'geo,math', 'Use the formula', 'import math\n\nprint(math.pi * r * r)        # the center does not matter\n')
@@ -513,7 +514,7 @@ else:                        # the overlap: a slice of each disk, cut off by the
 ''', FIXED + ' The overlap is made of two circular segments: a sector minus a triangle, one from each disk.', diff='M', edges=[
     ('max', 'The largest disks, overlapping', '0 0 1000\n1000 0 1000'), ('neg', 'Negative centers', '-3 -4 2\n-3 -6 1.5'), ('min', 'The smallest disks, overlapping', '0 0 0.01\n0.01 0 0.01')])
 define('574', 'Sphere', 'sphere', BA, 'float', 'recd,geo')
-reads('575', 'Sphere', 'sphere', BA, 'float', 'Decimals x, y, z, r for center and radius.', 'recd,geo')
+reads('575', 'Sphere', 'sphere', BA, 'Decimals x, y, z, r for center and radius.', 'recd,geo')
 writes('576', 'Sphere', BA, f"({point('x y z')}, {{show(self.r)}})", 'recd,geo')
 one('577', 'geo,math', 'Use the formula', 'import math\n\nprint(4 * math.pi * r ** 2)   # the center does not matter\n')
 one('578', 'geo,math', 'Use the formula', 'import math\n\nprint(4 / 3 * math.pi * r ** 3)   # the center does not matter\n')
@@ -527,8 +528,8 @@ one('580', 'geo,cond', 'Compare the squares of two distances', 'print(1 if (px -
 T1 = 'Six decimals x₁, y₁, x₂, y₂, x₃, y₃ for vertices A, B, C.'
 T2 = T1 + ' Line 2 gives two decimal coordinates for P.'
 define('581', 'Triangle', 't', TRI, 'float', 'recd,geo', auto=False, edges=TRIS)
-reads('582', 'Triangle', 't', TRI, 'float', T1, 'recd,geo')
-writes('583', 'Triangle', TRI, f"({point('x1 y1')}, {point('x2 y2')}, {point('x3 y3')})", 'recd,geo')
+reads('582', 'Triangle', 't', TRI, T1, 'recd,geo', auto=False, edges=TRIS)
+writes('583', 'Triangle', TRI, f"({point('x1 y1')}, {point('x2 y2')}, {point('x3 y3')})", 'recd,geo', auto=False, edges=TRIS)
 one('584', 'geo,cond', 'The cross product must not be 0', '''
 # Twice the area of the triangle, with a sign. It is 0 exactly when the points lie on one line.
 cross = (x2 - x1) * (y3 - y1) - (x3 - x1) * (y2 - y1)

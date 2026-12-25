@@ -795,7 +795,7 @@ function minmax(name, a, kw, op) {
     else throw err('TypeError', `${name}() got an unexpected keyword argument '${k}'`);
   }
   let items;
-  if (a.length === 1) items = seqItems(a[0]);
+  if (a.length === 1) items = eachItem(a[0]);
   else if (a.length > 1) { if (dflt !== undefined) throw err('TypeError', `Cannot specify a default for ${name}() with multiple positional arguments`); items = a; }
   else throw err('TypeError', `${name} expected at least 1 argument, got 0`);
   if (!items.length) {

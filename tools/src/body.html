@@ -21,6 +21,8 @@
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.4 4.6 12 10.2l5.6-5.6 1.8 1.8-5.6 5.6 5.6 5.6-1.8 1.8-5.6-5.6-5.6 5.6-1.8-1.8 5.6-5.6-5.6-5.6z"/></symbol>
   <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 1.6V8h4.4zM7.5 11.5h9v2h-9zm0 4h9v2h-9z"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2.2a7.8 7.8 0 1 1 0 15.6 7.8 7.8 0 0 1 0-15.6zM11 6.5h2v5.1l3.6 2.2-1 1.7-4.6-2.8z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.2C10.3 4.8 7.8 4 4.5 4H3a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h1.5c3 0 5.2.7 6.8 2 .4.3 1 .3 1.4 0 1.6-1.3 3.8-2 6.8-2H21a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1h-1.5c-3.3 0-5.8.8-7.5 2.2zM11 18.4C9.3 17.5 7 17 4.5 17H4V6h.5c2.9 0 5.1.7 6.5 1.9zm9-1.4h-.5c-2.5 0-4.8.5-6.5 1.4V7.9C14.4 6.7 16.6 6 19.5 6h.5z"/></symbol>
+  <symbol id="i-open" viewBox="0 0 24 24"><path d="M14 4h6v6h-2V7.4l-7.3 7.3-1.4-1.4L16.6 6H14zM5 6h6v2H6v10h10v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z"/></symbol>
   <symbol id="i-spark" viewBox="0 0 24 24"><path d="M10.5 2.5l2 5.6 5.6 2-5.6 2-2 5.6-2-5.6-5.6-2 5.6-2zM18.5 13.5l1 2.8 2.8 1-2.8 1-1 2.8-1-2.8-2.8-1 2.8-1z"/></symbol>
   <symbol id="i-code" viewBox="0 0 24 24"><path d="M8.6 17.4 3.2 12l5.4-5.4L7.2 5.2.4 12l6.8 6.8zm6.8 0 5.4-5.4-5.4-5.4 1.4-1.4 6.8 6.8-6.8 6.8z"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.6"/><path d="M12 1.8v2.8M12 19.4v2.8M1.8 12h2.8M19.4 12h2.8M4.8 4.8l2 2M17.2 17.2l2 2M4.8 19.2l2-2M17.2 6.8l2-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
@@ -75,6 +77,7 @@
         <div class="tabs">
           <div class="tlist" role="tablist" id="ltabs" data-ta="aria-label:paneTabs">
           <button class="ptab on" role="tab" id="tab-desc" data-tab="desc" aria-controls="prob" aria-selected="true"><svg class="i"><use href="#i-doc"/></svg><span data-t="tabDesc">Puzzle</span></button>
+          <button class="ptab" role="tab" id="tab-refs" data-tab="refs" aria-controls="refs" aria-selected="false" tabindex="-1"><svg class="i"><use href="#i-book"/></svg><span data-t="tabRefs">References</span></button>
           <button class="ptab" role="tab" id="tab-sols" data-tab="sols" aria-controls="sols" aria-selected="false" tabindex="-1"><svg class="i"><use href="#i-spark"/></svg><span data-t="tabSols">Solutions</span></button>
           <button class="ptab" role="tab" id="tab-subs" data-tab="subs" aria-controls="subs" aria-selected="false" tabindex="-1"><svg class="i"><use href="#i-clock"/></svg><span data-t="tabSubs">Submissions</span><b class="cnt" id="subCount" hidden></b></button>
           </div>
@@ -86,6 +89,7 @@
         </div>
         <div class="pbody" id="pbody">
           <article class="prob" id="prob" role="tabpanel" aria-labelledby="tab-desc" tabindex="0"></article>
+          <div class="prob" id="refs" role="tabpanel" aria-labelledby="tab-refs" tabindex="0" hidden></div>
           <div class="prob" id="sols" role="tabpanel" aria-labelledby="tab-sols" tabindex="0" hidden></div>
           <div class="prob" id="subs" role="tabpanel" aria-labelledby="tab-subs" tabindex="0" hidden></div>
         </div>

@@ -92,6 +92,13 @@ function tick() {
   if (++CTX.steps > CTX.maxSteps) throw new TimeLimit();
   if ((CTX.steps & 8191) === 0 && now() - CTX.t0 > CTX.maxMs) throw new TimeLimit();
 }
+// A built-in function went through n items of a list by itself. Each item is a step, as a round of a loop would be.
+function ticks(n) {
+  if (!CTX || !n) return;
+  const old = CTX.steps;
+  if ((CTX.steps += n) > CTX.maxSteps) throw new TimeLimit();
+  if (old >> 13 !== CTX.steps >> 13 && now() - CTX.t0 > CTX.maxMs) throw new TimeLimit();
+}
 
 function typeOf(v) {
   switch (typeof v) {
@@ -502,7 +509,12 @@ function pyEq(a, b) {
   if (isNumber(a) && isNumber(b)) return toBig(a) == toBig(b); // eslint-disable-line eqeqeq
   return false;
 }
-function seqEq(a, b) { if (a.length !== b.length) return false; for (let i = 0; i < a.length; i++) if (a[i] !== b[i] && !pyEq(a[i], b[i])) return false; return true; }
+function seqEq(a, b) {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i] && !pyEq(a[i], b[i])) { ticks(i); return false; }
+  ticks(a.length);
+  return true;
+}
 function objEq(a, b) {
   if (userish(a) || userish(b)) {
     const r = richCompare('==', a, b);
@@ -608,8 +620,8 @@ function contains(c, x) {
     if (f !== undefined) return truthy(callDunder(f, c, [x]));
     if (userLookup(c.cls, '__iter__') !== undefined || c instanceof PyInstance) return iterContains(c, x);
   }
-  if (Array.isArray(c)) { for (let i = 0; i < c.length; i++) if (c[i] === x || pyEq(x, c[i])) return true; return false; }
-  if (c instanceof PyTuple) { for (const y of c.items) if (y === x || pyEq(x, y)) return true; return false; }
+  if (Array.isArray(c)) return seqHas(c, x);
+  if (c instanceof PyTuple) return seqHas(c.items, x);
   if (c instanceof PyDict) return dictHas(c, x);
   if (c instanceof PySet) return setHas(c, x);
   if (c instanceof PyRange) {
@@ -635,6 +647,11 @@ function contains(c, x) {
     throw err('TypeError', `a bytes-like object is required, not '${typeName(x)}'`);
   }
   return iterContains(c, x);
+}
+function seqHas(a, x) {
+  for (let i = 0; i < a.length; i++) if (a[i] === x || pyEq(x, a[i])) { ticks(i); return true; }
+  ticks(a.length);
+  return false;
 }
 function iterContains(c, x) {
   const next = getIter(c);
@@ -1109,5 +1126,11 @@ function seqItems(v) {
   if (Array.isArray(v) && !v.cls) return v;
   if (v instanceof PyTuple && !v.cls) return v.items;
   return toArray(v);
+}
+// The same for a function that looks at every item: each one is a step.
+function eachItem(v) {
+  const a = seqItems(v);
+  if (Array.isArray(v) && !v.cls || v instanceof PyTuple && !v.cls) ticks(a.length);
+  return a;
 }
 const latin1 = a => { let s = ''; for (let i = 0; i < a.length; i += 8192) s += String.fromCharCode.apply(null, a.slice(i, i + 8192)); return s; };

@@ -1,5 +1,6 @@
 """Unit 13. String functions."""
 from ex_core import S
+from ex_wrong import DIGITS31, FLOAT400, HUGE, NAN, NOTHING
 
 L = 'L is the length of the string, at most 1,000. '
 EACH = L + 'One step for each character. '
@@ -97,7 +98,10 @@ while i < j:
     i, j = i + 1, j - 1
 print("".join(letters))
 ''', 'O(L)', 'O(L)', L + 'It makes L/2 exchanges. The list holds L characters.'), ('Use a slice', 'print(s[::-1])               # from the end to the start\n', 'O(L)', 'O(L)', L + 'The slice copies every character once.')])
-BADINT = [('Text where a number should be', 'abc'), ('Almost a number', '12a3'), ('Two signs', '+-5'), ('A sign without digits', '-')]
+BADINT = [('Text where a number should be', 'abc'), ('Almost a number', '12a3'), ('Two signs', '+-5'), ('A decimal where an integer should be', '3.5'), ('Two numbers', '12 34'), ('miss', 'A sign without digits', '-')]
+INTS = [('out', 'One digit more than the limits allow', '1234567890123456789'), ('out', 'One digit too many after a minus sign', '-1234567890123456789'), ('miss', NOTHING, ''), ('over', DIGITS31, HUGE), ('odd', 'A plus sign and zeros in front', '+007')]
+DECIMALS = [('out', 'Seven digits before the point', '1234567.5'), ('out', 'Seven digits after the point', '0.1234567'), ('out', 'An exponent', '1e3'), ('miss', NOTHING, ''), ('miss', 'No digit before the point', '.5'),
+            ('miss', 'No digit after the point', '5.'), ('miss', 'A sign without digits', '-'), ('over', FLOAT400, '1e400'), ('over', NAN, 'nan'), ('over', DIGITS31, HUGE), ('odd', 'A plus sign and zeros on both sides', '+007.500')]
 DG = 'd is the number of digits, at most 18. '
 S('S11', 'E', 'string,digits,math', [('Build the number digit by digit', '''sign, digits = 1, s
 if s[0] in "+-":
@@ -111,7 +115,10 @@ for c in digits:
     value = value * 10 + ord(c) - ord("0")     # the codes of the digits follow each other
 print(sign * value)
 ''', 'O(d)', 'O(1)', DG + 'One multiplication and one addition for each digit.'), ('Use int', 'print(int(s))                # raises ValueError if s is not a whole number\n', 'O(d)', 'O(1)', DG + 'int goes through the digits in the same way.')],
-  text=True, real=False, read='s = text.strip()\n', bad=BADINT, edges=[('max', 'The longest number, with a plus sign', '+987654321012345678'), ('min', 'Only zeros', '-000000000000000000'), ('layout', 'Extra spaces and blank lines', '\n  -19  \n\n')])
+  text=True, real=False, own=True, wrong=INTS, bad=BADINT, read='''s = text.strip()
+if not 1 <= len(s.lstrip("+-")) <= 18:
+    raise ValueError("a number has 1 to 18 digits here")
+''', edges=[('max', 'The longest number, with a plus sign', '+987654321012345678'), ('min', 'Only zeros', '-000000000000000000'), ('layout', 'Extra spaces and blank lines', '\n  -19  \n\n')])
 S('S12', 'M', 'string,digits,math', [('Take the text apart', '''sign, number = "", s
 if s[0] in "+-":
     sign, number = s[0], s[1:]
@@ -123,10 +130,16 @@ part = part.rstrip("0")                        # no zeros at the end
 result = whole + "." + part if part else whole
 print("-" + result if sign == "-" and result != "0" else result)
 ''', 'O(d)', 'O(d)', 'd is the number of digits, at most 12. It goes over them a fixed number of times. Nothing is rounded, because the digits stay text.'),
-    ('Use float', '''value = float(s) + 0         # raises ValueError if s is not a number; + 0 turns -0.0 into 0.0
+    ('Use float', '''if not set(s) <= set("0123456789.+-"):          # float would also take 1e3 and nan
+    raise ValueError(f"not a number: {s}")
+value = float(s) + 0         # raises ValueError if s is not a number; + 0 turns -0.0 into 0.0
 print(f"{value:.6f}".rstrip("0").rstrip("."))  # 6 decimals, without the zeros at the end
 ''', 'O(d)', 'O(d)', 'd is the number of digits, at most 12. A float holds at least 15 digits, so 12 of them come out right.')],
-  text=True, real=True, tol=1e-9, read='s = text.strip()\n', bad=[('Text where a number should be', 'abc'), ('Almost a number', '1.2.3'), ('Two signs', '--1.5'), ('A comma instead of a point', '3,25')],
+  text=True, real=True, tol=1e-9, own=True, wrong=DECIMALS, read='''s = text.strip()
+whole, _, part = s.lstrip("+-").partition(".")
+if not (1 <= len(whole) <= 6 and len(part) <= 6) or s[-1] == ".":
+    raise ValueError("this number has too few or too many digits")
+''', bad=[('Text where a number should be', 'abc'), ('Almost a number', '1.2.3'), ('Two signs', '--1.5'), ('A comma instead of a point', '3,25')],
   edges=[('min', 'The largest negative size', '-999999.999999'), ('', 'Zeros on both sides', '+000100.500000'), ('layout', 'Extra spaces and blank lines', '\n  -19.50  \n\n')])
 S('S13', 'E', 'string,digits,math', [('Take off the last digit again and again', '''sign = "-" if n < 0 else ""
 n = abs(n)

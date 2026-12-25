@@ -758,7 +758,7 @@ const STR_M = {
   count: (s, a) => strCount(s, a),
   join: (s, a) => {
     nargs('join', a, 1, 1);
-    const items = seqItems(a[0]);
+    const items = eachItem(a[0]);
     for (let i = 0; i < items.length; i++) if (typeof items[i] !== 'string') throw err('TypeError', `sequence item ${i}: expected str instance, ${typeName(items[i])} found`);
     return items.join(s);
   },
@@ -804,10 +804,11 @@ function itemEq(item, x) { return item === x || pyEq(item, x); }
 function seqIndex(arr, a, what) {
   nargs('index', a, 1, 3);
   const [st, en] = spanArgs(arr.length, a, 1);
-  for (let i = st; i < en && i < arr.length; i++) if (itemEq(arr[i], a[0])) return BigInt(i);
+  for (let i = st; i < en && i < arr.length; i++) if (itemEq(arr[i], a[0])) { ticks(i - st); return BigInt(i); }
+  ticks(Math.max(0, Math.min(en, arr.length) - st));
   throw err('ValueError', `${what}.index(x): x not in ${what}`);
 }
-function seqCount(arr, x) { let c = 0; for (let i = 0; i < arr.length; i++) if (itemEq(arr[i], x)) c++; return BigInt(c); }
+function seqCount(arr, x) { let c = 0; ticks(arr.length); for (let i = 0; i < arr.length; i++) if (itemEq(arr[i], x)) c++; return BigInt(c); }
 // Sorts in place, like CPython: stable, only '<' comparisons, and reverse keeps equal items in order.
 function sortList(l, key, reverse) {
   const items = l.slice();
@@ -870,7 +871,8 @@ const LIST_M = {
   },
   remove: (l, a) => {
     nargs('list.remove', a, 1, 1);
-    for (let i = 0; i < l.length; i++) if (itemEq(l[i], a[0])) { l.splice(i, 1); return null; }
+    for (let i = 0; i < l.length; i++) if (itemEq(l[i], a[0])) { ticks(i); l.splice(i, 1); return null; }
+    ticks(l.length);
     throw err('ValueError', 'list.remove(x): x not in list');
   },
   index: (l, a) => seqIndex(l, a, 'list'),

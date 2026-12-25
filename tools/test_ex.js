@@ -1,16 +1,16 @@
 // Check every practice problem in PyMini, the page's own Python: node test_ex.js [ids…]
 // It takes the problems packed as the page loads them (ex_pack.js), opens them with the page's own code
 // (src/exjudge.js) and judges with it, as the page does with a submission. Every solution must
-// - give the right answer on every test, well inside the limits (a test of the kind "bad" must end in a ValueError);
+// - give the right answer on every test, well inside the limits, and stop with an error on every wrong input;
 // - give the right answer on the longest input too, unless ex_meas.json says it needs too many steps for it: then the
 //   judge must stop it.
-// The starter code of every problem must compile, must stop with a ValueError on every "bad" test, must read every other
-// test without an error, and must not pass. (In OWN, the program itself has to find out which words are numbers.)
+// The starter code of every problem must compile, must stop with an error on every wrong input, must read every other test
+// without one, and must not pass. (For a few problems, marked own, finding the wrong inputs is part of the task.) Every
+// problem needs wrong inputs: values outside the limits, and missing parts (unless it takes an empty input).
 // The problems are shared out among a few threads.
 const fs = require('fs'), path = require('path'), os = require('os');
 const { Worker, isMainThread, parentPort } = require('worker_threads');
 const rd = p => fs.readFileSync(path.join(__dirname, p), 'utf8');
-const OWN = { 118: 'the values belong to one of 32 exercises', 709: 'a dot stands for an empty subtree' };
 function load() {
   const { index, parts } = require('./ex_pack.js')(JSON.parse(rd('ex.json')), JSON.parse(rd('ex_meas.json')));
   return new Function(index + rd('src/exjudge.js') + '\n' + parts.join('') + `
@@ -53,6 +53,8 @@ if (isMainThread) {
     const answer = (code, input) => { const r = run(PyMini.compile(code), input); if (r.status !== 'ok') fail('the solution for right answers', `${r.status} on ${clip(input)}`); return r.stdout.replace(/\n+$/, ''); };
     if (X.tests.slice(0, 3).some(tc => tc.o === null || tc.e || !tc.s)) fail('examples', 'the first three tests must be examples with an answer');
     X.tests.forEach(tc => exReady(X, tc, S, answer));
+    for (const c of ['out', 'miss']) if (!X.tests.some(tc => tc.c === c && tc.e) && !(c === 'miss' && X.tests.some(tc => tc.i === '' && !tc.e))) fail('tests', `no wrong input of the kind ${c}`);
+    if (X.tests.some(tc => tc.e !== +['bad', 'out', 'miss', 'over'].includes(tc.c))) fail('tests', 'the kind of a test does not fit its answer');
     S.list.forEach((s, j) => {
       m.sols++;
       const who = `solution ${j + 1}`;
@@ -65,14 +67,14 @@ if (isMainThread) {
         if (long && s.steps[s.steps.length - 1] === null) { if (r.status === 'tle') m.stopped++; else fail(who, `should be too slow for the longest input, but ends with ${r.status}`); continue; }
         if (r.steps > m.steps[0]) m.steps = [r.steps, `${X.id} solution ${j + 1}, ${name}`];
         if (r.ms > m.ms[0]) m.ms = [r.ms, `${X.id} solution ${j + 1}, ${name}`];
-        if (!exPassed(X, tc, r)) { fail(who, `${name}: ${clip(tc.i)} gives ${r.status} ${r.error ? `${r.error.type}: ${r.error.msg} (line ${r.error.line})` : clip(r.stdout)}, not ${tc.e ? 'a ValueError' : clip(tc.o)}`); break; }
+        if (!exPassed(X, tc, r)) { fail(who, `${name}: ${clip(tc.i)} gives ${r.status} ${r.error ? `${r.error.type}: ${r.error.msg} (line ${r.error.line})` : clip(r.stdout)}, not ${tc.e ? 'an error' : clip(tc.o)}`); break; }
       }
     });
     try {
       const ast = PyMini.compile(X.rd + '\n# Write your code here\n'), rs = X.tests.map(tc => run(ast, tc.i));
       m.runs += rs.length;
       if (X.tests.every((tc, k) => exPassed(X, tc, rs[k]))) fail('starter code', 'passes every test');
-      X.tests.forEach((tc, k) => { if (tc.e ? !exPassed(X, tc, rs[k]) && !X.txt && !OWN[X.id] : rs[k].status !== 'ok') fail('starter code', `${rs[k].status} ${rs[k].error ? rs[k].error.type : ''} on ${tc.n}: ${clip(tc.i)}`); });
+      X.tests.forEach((tc, k) => { if (tc.e ? !exPassed(X, tc, rs[k]) && !X.own : rs[k].status !== 'ok') fail('starter code', `${rs[k].status} ${rs[k].error ? rs[k].error.type : ''} on ${tc.n}: ${clip(tc.i)}`); });
     } catch (e) { fail('starter code', `does not compile: ${e.message} (line ${e.line})`); }
     parentPort.postMessage(m);
   });

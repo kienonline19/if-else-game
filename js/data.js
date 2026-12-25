@@ -6,7 +6,12 @@ const TESTS={1:[{i:`5
 `,n:"minus one",o:"NEGATIVE",y:"-1 is less than 0: NEGATIVE.",yv:"-1 nhỏ hơn 0: NEGATIVE.",nv:"trừ một"},{i:`1000000000
 `,n:"biggest number",o:"POSITIVE",y:"1000000000 is greater than 0: POSITIVE.",yv:"1000000000 lớn hơn 0: POSITIVE.",nv:"số lớn nhất"},{i:`-1000000000
 `,n:"smallest number",o:"NEGATIVE",y:"-1000000000 is less than 0: NEGATIVE.",yv:"-1000000000 nhỏ hơn 0: NEGATIVE.",nv:"số nhỏ nhất"},{i:`42
-`,n:"ordinary number",o:"POSITIVE",y:"42 is greater than 0: POSITIVE.",yv:"42 lớn hơn 0: POSITIVE.",nv:"một số bình thường"}],2:[{i:`4
+`,n:"ordinary number",o:"POSITIVE",y:"42 is greater than 0: POSITIVE.",yv:"42 lớn hơn 0: POSITIVE.",nv:"một số bình thường"},{i:` +05
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"POSITIVE",y:"5 is greater than 0: POSITIVE.",yv:"5 lớn hơn 0: POSITIVE."},{i:`abc
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`1000000000000000000000000000000
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"POSITIVE",y:"1000000000000000000000000000000 is greater than 0: POSITIVE.",yv:"1000000000000000000000000000000 lớn hơn 0: POSITIVE."},{i:`-1000000000000000000000000000000
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"NEGATIVE",y:"-1000000000000000000000000000000 is less than 0: NEGATIVE.",yv:"-1000000000000000000000000000000 nhỏ hơn 0: NEGATIVE."}],2:[{i:`4
 `,s:1,o:"EVEN",y:"4 % 2 = 0, so 4 divides by 2 with nothing left: EVEN.",yv:"4 % 2 = 0, nên 4 chia hết cho 2, không dư gì: EVEN."},{i:`7
 `,s:1,o:"ODD",y:"7 % 2 = 1, so 1 is left over when you divide 7 by 2: ODD.",yv:"7 % 2 = 1, nên chia 7 cho 2 còn dư 1: ODD."},{i:`0
 `,n:"zero is even",o:"EVEN",y:"0 % 2 = 0, so 0 divides by 2 with nothing left: EVEN. Zero counts as even!",yv:"0 % 2 = 0, nên 0 chia hết cho 2, không dư gì: EVEN. Số 0 được tính là số chẵn!",nv:"số 0 là số chẵn"},{i:`-7
@@ -15,7 +20,12 @@ const TESTS={1:[{i:`5
 `,n:"huge even",o:"EVEN",y:"1000000000000000000 % 2 = 0, so 1000000000000000000 divides by 2 with nothing left: EVEN.",yv:"1000000000000000000 % 2 = 0, nên 1000000000000000000 chia hết cho 2, không dư gì: EVEN.",nv:"số chẵn khổng lồ"},{i:`999999999999999999
 `,n:"huge odd",o:"ODD",y:"999999999999999999 % 2 = 1, so 1 is left over when you divide 999999999999999999 by 2: ODD.",yv:"999999999999999999 % 2 = 1, nên chia 999999999999999999 cho 2 còn dư 1: ODD.",nv:"số lẻ khổng lồ"},{i:`1
 `,n:"one",o:"ODD",y:"1 % 2 = 1, so 1 is left over when you divide 1 by 2: ODD.",yv:"1 % 2 = 1, nên chia 1 cho 2 còn dư 1: ODD.",nv:"một"},{i:`-1
-`,n:"minus one",o:"ODD",y:"-1 % 2 = 1, so 1 is left over when you divide -1 by 2: ODD.",yv:"-1 % 2 = 1, nên chia -1 cho 2 còn dư 1: ODD.",nv:"trừ một"}],3:[{i:`12
+`,n:"minus one",o:"ODD",y:"-1 % 2 = 1, so 1 is left over when you divide -1 by 2: ODD.",yv:"-1 % 2 = 1, nên chia -1 cho 2 còn dư 1: ODD.",nv:"trừ một"},{i:` +04
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"EVEN",y:"4 % 2 = 0, so 4 divides by 2 with nothing left: EVEN.",yv:"4 % 2 = 0, nên 4 chia hết cho 2, không dư gì: EVEN."},{i:`3+4
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`1000000000000000000000000000001
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"ODD",y:"1000000000000000000000000000001 % 2 = 1, so 1 is left over when you divide 1000000000000000000000000000001 by 2: ODD.",yv:"1000000000000000000000000000001 % 2 = 1, nên chia 1000000000000000000000000000001 cho 2 còn dư 1: ODD."},{i:`-1000000000000000000000000000000
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"EVEN",y:"-1000000000000000000000000000000 % 2 = 0, so -1000000000000000000000000000000 divides by 2 with nothing left: EVEN.",yv:"-1000000000000000000000000000000 % 2 = 0, nên -1000000000000000000000000000000 chia hết cho 2, không dư gì: EVEN."}],3:[{i:`12
 4
 `,s:1,o:"YES",y:"12 % 4 = 0, because 12 = 4 × 3: YES.",yv:"12 % 4 = 0, vì 12 = 4 × 3: YES."},{i:`7
 3
@@ -41,7 +51,20 @@ const TESTS={1:[{i:`5
 2
 `,n:"negative odd",o:"NO",y:"-7 % 2 = 1, not 0, so -7 is not divisible by 2: NO.",yv:"-7 % 2 = 1, khác 0, nên -7 không chia hết cho 2: NO.",nv:"số lẻ âm"},{i:`17
 1000000000
-`,n:"small by big",o:"NO",y:"17 % 1000000000 = 17, not 0, so 17 is not divisible by 1000000000: NO.",yv:"17 % 1000000000 = 17, khác 0, nên 17 không chia hết cho 1000000000: NO.",nv:"số nhỏ chia cho số lớn"}],4:[{i:`95
+`,n:"small by big",o:"NO",y:"17 % 1000000000 = 17, not 0, so 17 is not divisible by 1000000000: NO.",yv:"17 % 1000000000 = 17, khác 0, nên 17 không chia hết cho 1000000000: NO.",nv:"số nhỏ chia cho số lớn"},{i:` +012
+004 
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"YES",y:"12 % 4 = 0, because 12 = 4 × 3: YES.",yv:"12 % 4 = 0, vì 12 = 4 × 3: YES."},{i:`one
+4
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`12
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`12
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`12
+0
+`,c:"zero",n:"Division by zero",nv:"Chia cho 0",e:1,v:"b"},{i:`1000000000000000000000000000001
+10000000001
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"YES",y:"1000000000000000000000000000001 % 10000000001 = 0, because 1000000000000000000000000000001 = 10000000001 × 99999999990000000001: YES.",yv:"1000000000000000000000000000001 % 10000000001 = 0, vì 1000000000000000000000000000001 = 10000000001 × 99999999990000000001: YES."},{i:`1000000000000000000000000000000
+3
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"NO",y:"1000000000000000000000000000000 % 3 = 1, not 0, so 1000000000000000000000000000000 is not divisible by 3: NO.",yv:"1000000000000000000000000000000 % 3 = 1, khác 0, nên 1000000000000000000000000000000 không chia hết cho 3: NO."}],4:[{i:`95
 `,s:1,o:"A",y:"95 is at least 90, so the grade is A.",yv:"95 ít nhất là 90, nên xếp loại A."},{i:`72
 `,s:1,o:"C",y:"72 is at least 65 but less than 80, so the grade is C.",yv:"72 ít nhất là 65 nhưng nhỏ hơn 80, nên xếp loại C."},{i:`100
 `,n:"perfect score",o:"A",y:"100 is at least 90, so the grade is A.",yv:"100 ít nhất là 90, nên xếp loại A.",nv:"điểm tuyệt đối"},{i:`90
@@ -53,7 +76,10 @@ const TESTS={1:[{i:`5
 `,n:"just below 65",o:"D",y:"64 is at least 50 but less than 65, so the grade is D.",yv:"64 ít nhất là 50 nhưng nhỏ hơn 65, nên xếp loại D.",nv:"ngay dưới 65"},{i:`50
 `,n:"exactly 50",o:"D",y:"50 is at least 50 but less than 65, so the grade is D.",yv:"50 ít nhất là 50 nhưng nhỏ hơn 65, nên xếp loại D.",nv:"đúng 50"},{i:`49
 `,n:"just below 50",o:"F",y:"49 is less than 50, so the grade is F.",yv:"49 nhỏ hơn 50, nên xếp loại F.",nv:"ngay dưới 50"},{i:`0
-`,n:"zero",o:"F",y:"0 is less than 50, so the grade is F.",yv:"0 nhỏ hơn 50, nên xếp loại F.",nv:"điểm 0"}],5:[{i:`1234
+`,n:"zero",o:"F",y:"0 is less than 50, so the grade is F.",yv:"0 nhỏ hơn 50, nên xếp loại F.",nv:"điểm 0"},{i:` +095
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"A",y:"95 is at least 90, so the grade is A.",yv:"95 ít nhất là 90, nên xếp loại A."},{i:`abc
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1}],5:[{i:`1234
 `,s:1,o:"4",y:"1234 % 10 = 4, the last digit.",yv:"1234 % 10 = 4, chính là chữ số cuối."},{i:`-56
 `,s:1,o:"6",y:"-56 ends with the digit 6. (Careful: in Python -56 % 10 is 4, so use abs() first.)",yv:"-56 kết thúc bằng chữ số 6. (Cẩn thận: trong Python -56 % 10 bằng 4, nên hãy dùng abs() trước.)"},{i:`0
 `,n:"zero",o:"0",y:"0 % 10 = 0, the last digit.",yv:"0 % 10 = 0, chính là chữ số cuối.",nv:"số 0"},{i:`-10
@@ -64,7 +90,12 @@ const TESTS={1:[{i:`5
 `,n:"big negative",o:"1",y:"-987654321 ends with the digit 1. (Careful: in Python -987654321 % 10 is 9, so use abs() first.)",yv:"-987654321 kết thúc bằng chữ số 1. (Cẩn thận: trong Python -987654321 % 10 bằng 9, nên hãy dùng abs() trước.)",nv:"số âm lớn"},{i:`987654321
 `,n:"big positive",o:"1",y:"987654321 % 10 = 1, the last digit.",yv:"987654321 % 10 = 1, chính là chữ số cuối.",nv:"số dương lớn"},{i:`-1000000000000000000
 `,n:"huge negative",o:"0",y:"-1000000000000000000 ends with the digit 0. (Careful: in Python -1000000000000000000 % 10 is 0, so use abs() first.)",yv:"-1000000000000000000 kết thúc bằng chữ số 0. (Cẩn thận: trong Python -1000000000000000000 % 10 bằng 0, nên hãy dùng abs() trước.)",nv:"số âm khổng lồ"},{i:`20
-`,n:"ends with 0",o:"0",y:"20 % 10 = 0, the last digit.",yv:"20 % 10 = 0, chính là chữ số cuối.",nv:"tận cùng bằng 0"}],6:[{i:`9
+`,n:"ends with 0",o:"0",y:"20 % 10 = 0, the last digit.",yv:"20 % 10 = 0, chính là chữ số cuối.",nv:"tận cùng bằng 0"},{i:` +01234
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"4",y:"1234 % 10 = 4, the last digit.",yv:"1234 % 10 = 4, chính là chữ số cuối."},{i:`-
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`123456789012345678901234567897
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"7",y:"123456789012345678901234567897 % 10 = 7, the last digit.",yv:"123456789012345678901234567897 % 10 = 7, chính là chữ số cuối."},{i:`-1000000000000000000000000000003
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"3",y:"-1000000000000000000000000000003 ends with the digit 3. (Careful: in Python -1000000000000000000000000000003 % 10 is 7, so use abs() first.)",yv:"-1000000000000000000000000000003 kết thúc bằng chữ số 3. (Cẩn thận: trong Python -1000000000000000000000000000003 % 10 bằng 7, nên hãy dùng abs() trước.)"}],6:[{i:`9
 `,s:1,o:"Fizz",y:"9 is divisible by 3 but not by 5: Fizz.",yv:"9 chia hết cho 3 nhưng không chia hết cho 5: Fizz."},{i:`15
 `,s:1,o:"FizzBuzz",y:"15 is divisible by 3 and by 5: FizzBuzz.",yv:"15 chia hết cho 3 và cho 5: FizzBuzz."},{i:`10
 `,n:"Buzz",o:"Buzz",y:"10 is divisible by 5 but not by 3: Buzz.",yv:"10 chia hết cho 5 nhưng không chia hết cho 3: Buzz.",nv:"Buzz"},{i:`7
@@ -79,7 +110,12 @@ const TESTS={1:[{i:`5
 `,n:"five",o:"Buzz",y:"5 is divisible by 5 but not by 3: Buzz.",yv:"5 chia hết cho 5 nhưng không chia hết cho 3: Buzz.",nv:"năm"},{i:`1000000000
 `,n:"big Buzz",o:"Buzz",y:"1000000000 is divisible by 5 but not by 3: Buzz.",yv:"1000000000 chia hết cho 5 nhưng không chia hết cho 3: Buzz.",nv:"Buzz lớn"},{i:`999999999
 `,n:"big Fizz",o:"Fizz",y:"999999999 is divisible by 3 but not by 5: Fizz.",yv:"999999999 chia hết cho 3 nhưng không chia hết cho 5: Fizz.",nv:"Fizz lớn"},{i:`999999990
-`,n:"big FizzBuzz",o:"FizzBuzz",y:"999999990 is divisible by 3 and by 5: FizzBuzz.",yv:"999999990 chia hết cho 3 và cho 5: FizzBuzz.",nv:"FizzBuzz lớn"}],7:[{i:`2024
+`,n:"big FizzBuzz",o:"FizzBuzz",y:"999999990 is divisible by 3 and by 5: FizzBuzz.",yv:"999999990 chia hết cho 3 và cho 5: FizzBuzz.",nv:"FizzBuzz lớn"},{i:` +09
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"Fizz",y:"9 is divisible by 3 but not by 5: Fizz.",yv:"9 chia hết cho 3 nhưng không chia hết cho 5: Fizz."},{i:`ten
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`1500000000000000000000000000000
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"FizzBuzz",y:"1500000000000000000000000000000 is divisible by 3 and by 5: FizzBuzz.",yv:"1500000000000000000000000000000 chia hết cho 3 và cho 5: FizzBuzz."},{i:`1000000000000000000000000000001
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"1000000000000000000000000000001",y:"1000000000000000000000000000001 is divisible by neither 3 nor 5, so print the number itself.",yv:"1000000000000000000000000000001 không chia hết cho 3, cũng không chia hết cho 5, nên in ra chính số đó."}],7:[{i:`2024
 `,s:1,o:"YES",y:"2024 is divisible by 4 and not by 100: a leap year.",yv:"2024 chia hết cho 4 và không chia hết cho 100: năm nhuận."},{i:`2023
 `,s:1,o:"NO",y:"2023 is not divisible by 4 (2023 % 4 = 3): not a leap year.",yv:"2023 không chia hết cho 4 (2023 % 4 = 3): không phải năm nhuận."},{i:`1900
 `,n:"century year",o:"NO",y:"1900 is divisible by 100 but not by 400, so it is NOT a leap year.",yv:"1900 chia hết cho 100 nhưng không chia hết cho 400, nên đó KHÔNG phải năm nhuận.",nv:"năm tròn thế kỷ"},{i:`2000
@@ -93,7 +129,12 @@ const TESTS={1:[{i:`5
 `,n:"huge year",o:"YES",y:"1000000000 is divisible by 400, so it is a leap year.",yv:"1000000000 chia hết cho 400, nên đó là năm nhuận.",nv:"một năm khổng lồ"},{i:`999999996
 `,n:"huge leap year",o:"YES",y:"999999996 is divisible by 4 and not by 100: a leap year.",yv:"999999996 chia hết cho 4 và không chia hết cho 100: năm nhuận.",nv:"một năm nhuận khổng lồ"},{i:`2019
 `,n:"odd year",o:"NO",y:"2019 is not divisible by 4 (2019 % 4 = 3): not a leap year.",yv:"2019 không chia hết cho 4 (2019 % 4 = 3): không phải năm nhuận.",nv:"một năm lẻ"},{i:`1996
-`,n:"normal leap year",o:"YES",y:"1996 is divisible by 4 and not by 100: a leap year.",yv:"1996 chia hết cho 4 và không chia hết cho 100: năm nhuận.",nv:"một năm nhuận bình thường"}],8:[{i:`10
+`,n:"normal leap year",o:"YES",y:"1996 is divisible by 4 and not by 100: a leap year.",yv:"1996 chia hết cho 4 và không chia hết cho 100: năm nhuận.",nv:"một năm nhuận bình thường"},{i:` +02024
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"YES",y:"2024 is divisible by 4 and not by 100: a leap year.",yv:"2024 chia hết cho 4 và không chia hết cho 100: năm nhuận."},{i:`1,000
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`1000000000000000000000000000000
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"YES",y:"1000000000000000000000000000000 is divisible by 400, so it is a leap year.",yv:"1000000000000000000000000000000 chia hết cho 400, nên đó là năm nhuận."},{i:`1000000000000000000000000000100
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"NO",y:"1000000000000000000000000000100 is divisible by 100 but not by 400, so it is NOT a leap year.",yv:"1000000000000000000000000000100 chia hết cho 100 nhưng không chia hết cho 400, nên đó KHÔNG phải năm nhuận."}],8:[{i:`10
 3
 `,s:1,o:"4",y:"3 full camels carry 9 travelers, and the 1 left over need one more camel: 4.",yv:"3 con lạc đà đầy chở 9 lữ khách, và 1 người còn dư cần thêm một con nữa: 4."},{i:`12
 4
@@ -117,7 +158,18 @@ const TESTS={1:[{i:`5
 3
 `,n:"big with leftovers",o:"333333334",y:"333333333 full camels carry 999999999 travelers, and the 1 left over need one more camel: 333333334.",yv:"333333333 con lạc đà đầy chở 999999999 lữ khách, và 1 người còn dư cần thêm một con nữa: 333333334.",nv:"số lớn, có người dư"},{i:`1
 1
-`,n:"one and one",o:"1",y:"1 travelers fill exactly 1 camel of 1.",yv:"1 lữ khách lấp đầy vừa đúng 1 con lạc đà, mỗi con 1 người.",nv:"một và một"}],9:[{i:`17
+`,n:"one and one",o:"1",y:"1 travelers fill exactly 1 camel of 1.",yv:"1 lữ khách lấp đầy vừa đúng 1 con lạc đà, mỗi con 1 người.",nv:"một và một"},{i:` +010
+003 
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"4",y:"3 full camels carry 9 travelers, and the 1 left over need one more camel: 4.",yv:"3 con lạc đà đầy chở 9 lữ khách, và 1 người còn dư cần thêm một con nữa: 4."},{i:`one
+3
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`10
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`10
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`10
+0
+`,c:"zero",n:"Division by zero",nv:"Chia cho 0",e:1,v:"k"},{i:`1000000000000000000000000000001
+100000000000000000000000000000
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"11",y:"10 full camels carry 1000000000000000000000000000000 travelers, and the 1 left over need one more camel: 11.",yv:"10 con lạc đà đầy chở 1000000000000000000000000000000 lữ khách, và 1 người còn dư cần thêm một con nữa: 11."}],9:[{i:`17
 5
 `,s:1,o:"20",y:"17 % 5 = 2, so walk 5 − 2 = 3 more kilometres: 17 + 3 = 20.",yv:"17 % 5 = 2, nên hãy đi thêm 5 − 2 = 3 ki-lô-mét: 17 + 3 = 20."},{i:`20
 5
@@ -143,7 +195,18 @@ const TESTS={1:[{i:`5
 1000
 `,n:"round up",o:"123457000",y:"123456789 % 1000 = 789, so walk 1000 − 789 = 211 more kilometres: 123456789 + 211 = 123457000.",yv:"123456789 % 1000 = 789, nên hãy đi thêm 1000 − 789 = 211 ki-lô-mét: 123456789 + 211 = 123457000.",nv:"làm tròn lên"},{i:`1
 1000000000
-`,n:"far from the next multiple",o:"1000000000",y:"1 % 1000000000 = 1, so walk 1000000000 − 1 = 999999999 more kilometres: 1 + 999999999 = 1000000000.",yv:"1 % 1000000000 = 1, nên hãy đi thêm 1000000000 − 1 = 999999999 ki-lô-mét: 1 + 999999999 = 1000000000.",nv:"còn rất xa mới tới bội tiếp theo"}],10:[{i:`12
+`,n:"far from the next multiple",o:"1000000000",y:"1 % 1000000000 = 1, so walk 1000000000 − 1 = 999999999 more kilometres: 1 + 999999999 = 1000000000.",yv:"1 % 1000000000 = 1, nên hãy đi thêm 1000000000 − 1 = 999999999 ki-lô-mét: 1 + 999999999 = 1000000000.",nv:"còn rất xa mới tới bội tiếp theo"},{i:` +017
+005 
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"20",y:"17 % 5 = 2, so walk 5 − 2 = 3 more kilometres: 17 + 3 = 20.",yv:"17 % 5 = 2, nên hãy đi thêm 5 − 2 = 3 ki-lô-mét: 17 + 3 = 20."},{i:`12a
+5
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`17
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`17
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`17
+0
+`,c:"zero",n:"Division by zero",nv:"Chia cho 0",e:1,v:"k"},{i:`1000000000000000000000000000001
+100000000000000000000000000000
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"1100000000000000000000000000000",y:"1000000000000000000000000000001 % 100000000000000000000000000000 = 1, so walk 100000000000000000000000000000 − 1 = 99999999999999999999999999999 more kilometres: 1000000000000000000000000000001 + 99999999999999999999999999999 = 1100000000000000000000000000000.",yv:"1000000000000000000000000000001 % 100000000000000000000000000000 = 1, nên hãy đi thêm 100000000000000000000000000000 − 1 = 99999999999999999999999999999 ki-lô-mét: 1000000000000000000000000000001 + 99999999999999999999999999999 = 1100000000000000000000000000000."}],10:[{i:`12
 3
 4
 `,s:1,o:"BOTH",y:"12 is divisible by 3 and by 4: BOTH.",yv:"12 chia hết cho 3 và cho 4: BOTH."},{i:`9
@@ -182,7 +245,24 @@ const TESTS={1:[{i:`5
 `,n:"big, first",o:"FIRST",y:"1000000000 is divisible by 1000000000 but not by 7: FIRST.",yv:"1000000000 chia hết cho 1000000000 nhưng không chia hết cho 7: FIRST.",nv:"số lớn, số thứ nhất"},{i:`7
 1000000000
 7
-`,n:"second only",o:"SECOND",y:"7 is divisible by 7 but not by 1000000000: SECOND.",yv:"7 chia hết cho 7 nhưng không chia hết cho 1000000000: SECOND.",nv:"chỉ số thứ hai"}],11:[{i:`1
+`,n:"second only",o:"SECOND",y:"7 is divisible by 7 but not by 1000000000: SECOND.",yv:"7 chia hết cho 7 nhưng không chia hết cho 1000000000: SECOND.",nv:"chỉ số thứ hai"},{i:` +012
+003 
+ +04
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"BOTH",y:"12 is divisible by 3 and by 4: BOTH.",yv:"12 chia hết cho 3 và cho 4: BOTH."},{i:`-
+3
+4
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`12
+3
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`12
+3
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`12
+3
+0
+`,c:"zero",n:"Division by zero",nv:"Chia cho 0",e:1,v:"b"},{i:`1000000000000000000000000000000
+100000000000000000000000000000
+3
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"FIRST",y:"1000000000000000000000000000000 is divisible by 100000000000000000000000000000 but not by 3: FIRST.",yv:"1000000000000000000000000000000 chia hết cho 100000000000000000000000000000 nhưng không chia hết cho 3: FIRST."}],11:[{i:`1
 `,s:1,o:"Monday",y:"(1 − 1) % 7 = 0, and remainder 0 means Monday.",yv:"(1 − 1) % 7 = 0, và số dư 0 nghĩa là Monday (Thứ Hai)."},{i:`10
 `,s:1,o:"Wednesday",y:"(10 − 1) % 7 = 2, and remainder 2 means Wednesday, the same weekday as day 3.",yv:"(10 − 1) % 7 = 2, và số dư 2 nghĩa là Wednesday (Thứ Tư), cùng thứ với ngày 3."},{i:`2
 `,n:"day two",o:"Tuesday",y:"(2 − 1) % 7 = 1, and remainder 1 means Tuesday.",yv:"(2 − 1) % 7 = 1, và số dư 1 nghĩa là Tuesday (Thứ Ba).",nv:"ngày 2"},{i:`4
@@ -194,7 +274,11 @@ const TESTS={1:[{i:`5
 `,n:"second week",o:"Sunday",y:"(14 − 1) % 7 = 6, and remainder 6 means Sunday, the same weekday as day 7.",yv:"(14 − 1) % 7 = 6, và số dư 6 nghĩa là Sunday (Chủ Nhật), cùng thứ với ngày 7.",nv:"tuần thứ hai"},{i:`365
 `,n:"end of the year",o:"Monday",y:"(365 − 1) % 7 = 0, and remainder 0 means Monday, the same weekday as day 1.",yv:"(365 − 1) % 7 = 0, và số dư 0 nghĩa là Monday (Thứ Hai), cùng thứ với ngày 1.",nv:"cuối năm"},{i:`1000000000
 `,n:"huge day",o:"Saturday",y:"(1000000000 − 1) % 7 = 5, and remainder 5 means Saturday, the same weekday as day 6.",yv:"(1000000000 − 1) % 7 = 5, và số dư 5 nghĩa là Saturday (Thứ Bảy), cùng thứ với ngày 6.",nv:"một ngày khổng lồ"},{i:`3
-`,n:"day three",o:"Wednesday",y:"(3 − 1) % 7 = 2, and remainder 2 means Wednesday.",yv:"(3 − 1) % 7 = 2, và số dư 2 nghĩa là Wednesday (Thứ Tư).",nv:"ngày 3"}],12:[{i:`754
+`,n:"day three",o:"Wednesday",y:"(3 − 1) % 7 = 2, and remainder 2 means Wednesday.",yv:"(3 − 1) % 7 = 2, và số dư 2 nghĩa là Wednesday (Thứ Tư).",nv:"ngày 3"},{i:` +01
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"Monday",y:"(1 − 1) % 7 = 0, and remainder 0 means Monday.",yv:"(1 − 1) % 7 = 0, và số dư 0 nghĩa là Monday (Thứ Hai)."},{i:`abc
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`1000000000000000000000000000005
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"Saturday",y:"(1000000000000000000000000000005 − 1) % 7 = 5, and remainder 5 means Saturday, the same weekday as day 6.",yv:"(1000000000000000000000000000005 − 1) % 7 = 5, và số dư 5 nghĩa là Saturday (Thứ Bảy), cùng thứ với ngày 6."}],12:[{i:`754
 `,s:1,o:"12:34",y:"754 minutes = 12 hours and 34 minutes, written 12:34.",yv:"754 phút = 12 giờ 34 phút, viết là 12:34."},{i:`65
 `,s:1,o:"01:05",y:"65 minutes = 1 hours and 5 minutes, written 01:05.",yv:"65 phút = 1 giờ 5 phút, viết là 01:05."},{i:`0
 `,n:"midnight",o:"00:00",y:"0 minutes = 0 hours and 0 minutes, written 00:00.",yv:"0 phút = 0 giờ 0 phút, viết là 00:00.",nv:"nửa đêm"},{i:`5
@@ -207,7 +291,11 @@ const TESTS={1:[{i:`5
 `,n:"just after midnight",o:"00:01",y:"1441 % 1440 = 1 minutes into the day. 1 minutes = 0 hours and 1 minutes, written 00:01.",yv:"1441 % 1440 = 1 phút kể từ đầu ngày. 1 phút = 0 giờ 1 phút, viết là 00:01.",nv:"ngay sau nửa đêm"},{i:`3000
 `,n:"second day",o:"02:00",y:"3000 % 1440 = 120 minutes into the day. 120 minutes = 2 hours and 0 minutes, written 02:00.",yv:"3000 % 1440 = 120 phút kể từ đầu ngày. 120 phút = 2 giờ 0 phút, viết là 02:00.",nv:"ngày thứ hai"},{i:`1000000000
 `,n:"huge",o:"10:40",y:"1000000000 % 1440 = 640 minutes into the day. 640 minutes = 10 hours and 40 minutes, written 10:40.",yv:"1000000000 % 1440 = 640 phút kể từ đầu ngày. 640 phút = 10 giờ 40 phút, viết là 10:40.",nv:"số khổng lồ"},{i:`719
-`,n:"just before noon",o:"11:59",y:"719 minutes = 11 hours and 59 minutes, written 11:59.",yv:"719 phút = 11 giờ 59 phút, viết là 11:59.",nv:"ngay trước giữa trưa"}],13:[{i:`1
+`,n:"just before noon",o:"11:59",y:"719 minutes = 11 hours and 59 minutes, written 11:59.",yv:"719 phút = 11 giờ 59 phút, viết là 11:59.",nv:"ngay trước giữa trưa"},{i:` +0754
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"12:34",y:"754 minutes = 12 hours and 34 minutes, written 12:34.",yv:"754 phút = 12 giờ 34 phút, viết là 12:34."},{i:`3+4
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`1000000000000000000000000000000
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"10:40",y:"1000000000000000000000000000000 % 1440 = 640 minutes into the day. 640 minutes = 10 hours and 40 minutes, written 10:40.",yv:"1000000000000000000000000000000 % 1440 = 640 phút kể từ đầu ngày. 640 phút = 10 giờ 40 phút, viết là 10:40."}],13:[{i:`1
 3
 5
 `,s:1,o:"YES",y:"Both jumps are equal: 3 − 1 = 2 and 5 − 3 = 2: YES.",yv:"Hai bước nhảy bằng nhau: 3 − 1 = 2 và 5 − 3 = 2: YES."},{i:`1
@@ -246,7 +334,24 @@ const TESTS={1:[{i:`5
 `,n:"two equal",o:"NO",y:"The jumps differ: 3 − 3 = 0 but 4 − 3 = 1: NO.",yv:"Hai bước nhảy khác nhau: 3 − 3 = 0 nhưng 4 − 3 = 1: NO.",nv:"hai số bằng nhau"},{i:`-5
 0
 4
-`,n:"almost an AP",o:"NO",y:"The jumps differ: 0 − (-5) = 5 but 4 − 0 = 4: NO.",yv:"Hai bước nhảy khác nhau: 0 − (-5) = 5 nhưng 4 − 0 = 4: NO.",nv:"suýt là cấp số cộng"}],14:[{i:`2
+`,n:"almost an AP",o:"NO",y:"The jumps differ: 0 − (-5) = 5 but 4 − 0 = 4: NO.",yv:"Hai bước nhảy khác nhau: 0 − (-5) = 5 nhưng 4 − 0 = 4: NO.",nv:"suýt là cấp số cộng"},{i:` +01
+003 
+ +05
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"YES",y:"Both jumps are equal: 3 − 1 = 2 and 5 − 3 = 2: YES.",yv:"Hai bước nhảy bằng nhau: 3 − 1 = 2 và 5 − 3 = 2: YES."},{i:`-
+3
+5
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`1
+3
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`1
+3
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`100000000000000000000000000000
+500000000000000000000000000000
+900000000000000000000000000000
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"YES",y:"Both jumps are equal: 500000000000000000000000000000 − 100000000000000000000000000000 = 400000000000000000000000000000 and 900000000000000000000000000000 − 500000000000000000000000000000 = 400000000000000000000000000000: YES.",yv:"Hai bước nhảy bằng nhau: 500000000000000000000000000000 − 100000000000000000000000000000 = 400000000000000000000000000000 và 900000000000000000000000000000 − 500000000000000000000000000000 = 400000000000000000000000000000: YES."},{i:`100000000000000000000000000000
+500000000000000000000000000000
+900000000000000000000000000001
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"NO",y:"The jumps differ: 500000000000000000000000000000 − 100000000000000000000000000000 = 400000000000000000000000000000 but 900000000000000000000000000001 − 500000000000000000000000000000 = 400000000000000000000000000001: NO.",yv:"Hai bước nhảy khác nhau: 500000000000000000000000000000 − 100000000000000000000000000000 = 400000000000000000000000000000 nhưng 900000000000000000000000000001 − 500000000000000000000000000000 = 400000000000000000000000000001: NO."}],14:[{i:`2
 3
 4
 `,s:1,o:"11",y:"Stone 4 is 3 jumps after stone 1: 2 + 3 × 3 = 11.",yv:"Hòn đá 4 cách hòn đá 1 là 3 bước nhảy: 2 + 3 × 3 = 11."},{i:`10
@@ -279,7 +384,21 @@ const TESTS={1:[{i:`5
 `,n:"tiny",o:"1",y:"Stone 1 is 0 jumps after stone 1: 1 + 0 × 1 = 1.",yv:"Hòn đá 1 cách hòn đá 1 là 0 bước nhảy: 1 + 0 × 1 = 1.",nv:"số tí hon"},{i:`-5
 2
 3
-`,n:"negative start",o:"-1",y:"Stone 3 is 2 jumps after stone 1: -5 + 2 × 2 = -1.",yv:"Hòn đá 3 cách hòn đá 1 là 2 bước nhảy: -5 + 2 × 2 = -1.",nv:"bắt đầu bằng số âm"}],15:[{i:`1
+`,n:"negative start",o:"-1",y:"Stone 3 is 2 jumps after stone 1: -5 + 2 × 2 = -1.",yv:"Hòn đá 3 cách hòn đá 1 là 2 bước nhảy: -5 + 2 × 2 = -1.",nv:"bắt đầu bằng số âm"},{i:` +02
+003 
+ +04
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"11",y:"Stone 4 is 3 jumps after stone 1: 2 + 3 × 3 = 11.",yv:"Hòn đá 4 cách hòn đá 1 là 3 bước nhảy: 2 + 3 × 3 = 11."},{i:`7x
+3
+4
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`2
+3
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`2
+3
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`1000000000000000000000000000000
+-1000000000000000000000000000000
+1000000000000000000000000000000
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"-999999999999999999999999999998000000000000000000000000000000",y:"Stone 1000000000000000000000000000000 is 999999999999999999999999999999 jumps after stone 1: 1000000000000000000000000000000 + 999999999999999999999999999999 × (-1000000000000000000000000000000) = -999999999999999999999999999998000000000000000000000000000000.",yv:"Hòn đá 1000000000000000000000000000000 cách hòn đá 1 là 999999999999999999999999999999 bước nhảy: 1000000000000000000000000000000 + 999999999999999999999999999999 × (-1000000000000000000000000000000) = -999999999999999999999999999998000000000000000000000000000000."}],15:[{i:`1
 5
 `,s:1,o:"3",y:"1 + 5 = 6 is even, so the middle is 6 ÷ 2 = 3.",yv:"1 + 5 = 6 là số chẵn, nên số ở giữa là 6 ÷ 2 = 3."},{i:`1
 4
@@ -305,7 +424,18 @@ const TESTS={1:[{i:`5
 0
 `,n:"odd sum",o:"NO",y:"-1 + 0 = -1 is odd, so the middle would be -0.5, which is not a whole number: NO.",yv:"-1 + 0 = -1 là số lẻ, nên số ở giữa sẽ là -0,5, không phải số nguyên: NO.",nv:"tổng lẻ"},{i:`999999999
 1000000000
-`,n:"big odd sum",o:"NO",y:"999999999 + 1000000000 = 1999999999 is odd, so the middle would be 999999999.5, which is not a whole number: NO.",yv:"999999999 + 1000000000 = 1999999999 là số lẻ, nên số ở giữa sẽ là 999999999,5, không phải số nguyên: NO.",nv:"tổng lẻ lớn"}],16:[{i:`5
+`,n:"big odd sum",o:"NO",y:"999999999 + 1000000000 = 1999999999 is odd, so the middle would be 999999999.5, which is not a whole number: NO.",yv:"999999999 + 1000000000 = 1999999999 là số lẻ, nên số ở giữa sẽ là 999999999,5, không phải số nguyên: NO.",nv:"tổng lẻ lớn"},{i:` +01
+005 
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"3",y:"1 + 5 = 6 is even, so the middle is 6 ÷ 2 = 3.",yv:"1 + 5 = 6 là số chẵn, nên số ở giữa là 6 ÷ 2 = 3."},{i:`12a
+5
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`1
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`1
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`1000000000000000000000000000000
+1000000000000000000000000000002
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"1000000000000000000000000000001",y:"1000000000000000000000000000000 + 1000000000000000000000000000002 = 2000000000000000000000000000002 is even, so the middle is 2000000000000000000000000000002 ÷ 2 = 1000000000000000000000000000001.",yv:"1000000000000000000000000000000 + 1000000000000000000000000000002 = 2000000000000000000000000000002 là số chẵn, nên số ở giữa là 2000000000000000000000000000002 ÷ 2 = 1000000000000000000000000000001."},{i:`1000000000000000000000000000000
+1000000000000000000000000000001
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"NO",y:"1000000000000000000000000000000 + 1000000000000000000000000000001 = 2000000000000000000000000000001 is odd, so the middle would be 1e+30, which is not a whole number: NO.",yv:"1000000000000000000000000000000 + 1000000000000000000000000000001 = 2000000000000000000000000000001 là số lẻ, nên số ở giữa sẽ là 1e+30, không phải số nguyên: NO."}],16:[{i:`5
 1
 3
 `,s:1,o:"YES",y:"Put 3 in the middle: 1, 3, 5 has two equal jumps of 2: YES.",yv:"Đặt 3 vào giữa: 1, 3, 5 có hai bước nhảy bằng nhau, đều là 2: YES."},{i:`1
@@ -350,7 +480,21 @@ const TESTS={1:[{i:`5
 `,n:"already sorted",o:"YES",y:"Put 2 in the middle: 1, 2, 3 has two equal jumps of 1: YES.",yv:"Đặt 2 vào giữa: 1, 2, 3 có hai bước nhảy bằng nhau, đều là 1: YES.",nv:"đã sắp xếp sẵn"},{i:`-3
 9
 3
-`,n:"mixed signs",o:"YES",y:"Put 3 in the middle: -3, 3, 9 has two equal jumps of 6: YES.",yv:"Đặt 3 vào giữa: -3, 3, 9 có hai bước nhảy bằng nhau, đều là 6: YES.",nv:"khác dấu"}],17:[{i:`2
+`,n:"mixed signs",o:"YES",y:"Put 3 in the middle: -3, 3, 9 has two equal jumps of 6: YES.",yv:"Đặt 3 vào giữa: -3, 3, 9 có hai bước nhảy bằng nhau, đều là 6: YES.",nv:"khác dấu"},{i:` +05
+001 
+ +03
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"YES",y:"Put 3 in the middle: 1, 3, 5 has two equal jumps of 2: YES.",yv:"Đặt 3 vào giữa: 1, 3, 5 có hai bước nhảy bằng nhau, đều là 2: YES."},{i:`7x
+1
+3
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`5
+1
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`5
+1
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`900000000000000000000000000000
+100000000000000000000000000000
+500000000000000000000000000000
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"YES",y:"Put 500000000000000000000000000000 in the middle: 100000000000000000000000000000, 500000000000000000000000000000, 900000000000000000000000000000 has two equal jumps of 400000000000000000000000000000: YES.",yv:"Đặt 500000000000000000000000000000 vào giữa: 100000000000000000000000000000, 500000000000000000000000000000, 900000000000000000000000000000 có hai bước nhảy bằng nhau, đều là 400000000000000000000000000000: YES."}],17:[{i:`2
 3
 11
 `,s:1,o:"YES 4",y:"11 − 2 = 9, which is 3 jumps of 3. So 11 is stone 4.",yv:"11 − 2 = 9, tức là 3 bước nhảy 3. Vậy 11 là hòn đá thứ 4."},{i:`2
@@ -395,7 +539,24 @@ const TESTS={1:[{i:`5
 `,n:"giant step down",o:"YES 3",y:"-1000000000 − 1000000000 = -2000000000, which is 2 jumps of (-1000000000). So -1000000000 is stone 3.",yv:"-1000000000 − 1000000000 = -2000000000, tức là 2 bước nhảy (-1000000000). Vậy -1000000000 là hòn đá thứ 3.",nv:"bước nhảy khổng lồ đi xuống"},{i:`3
 5
 4
-`,n:"between two stones",o:"NO",y:"4 − 3 = 1 is not a multiple of the step 5, so the path jumps over 4: NO.",yv:"4 − 3 = 1 không phải bội số của bước nhảy 5, nên con đường nhảy qua 4: NO.",nv:"nằm giữa hai hòn đá"}],18:[{i:`1
+`,n:"between two stones",o:"NO",y:"4 − 3 = 1 is not a multiple of the step 5, so the path jumps over 4: NO.",yv:"4 − 3 = 1 không phải bội số của bước nhảy 5, nên con đường nhảy qua 4: NO.",nv:"nằm giữa hai hòn đá"},{i:` +02
+003 
+ +011
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"YES 4",y:"11 − 2 = 9, which is 3 jumps of 3. So 11 is stone 4.",yv:"11 − 2 = 9, tức là 3 bước nhảy 3. Vậy 11 là hòn đá thứ 4."},{i:`3+4
+3
+11
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`2
+3
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`2
+3
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`1000000000000000000000000000000
+-100000000000000000000000000000
+-1000000000000000000000000000000
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"YES 21",y:"-1000000000000000000000000000000 − 1000000000000000000000000000000 = -2000000000000000000000000000000, which is 20 jumps of (-100000000000000000000000000000). So -1000000000000000000000000000000 is stone 21.",yv:"-1000000000000000000000000000000 − 1000000000000000000000000000000 = -2000000000000000000000000000000, tức là 20 bước nhảy (-100000000000000000000000000000). Vậy -1000000000000000000000000000000 là hòn đá thứ 21."},{i:`1
+2
+1000000000000000000000000000000
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"NO",y:"1000000000000000000000000000000 − 1 = 999999999999999999999999999999 is not a multiple of the step 2, so the path jumps over 1000000000000000000000000000000: NO.",yv:"1000000000000000000000000000000 − 1 = 999999999999999999999999999999 không phải bội số của bước nhảy 2, nên con đường nhảy qua 1000000000000000000000000000000: NO."}],18:[{i:`1
 1
 100
 `,s:1,o:"5050",y:"The first term is 1 and term 100 is 100. Sum = 100 × (1 + 100) ÷ 2 = 5050.",yv:"Số hạng đầu là 1 và số hạng thứ 100 là 100. Tổng = 100 × (1 + 100) ÷ 2 = 5050."},{i:`2
@@ -431,7 +592,21 @@ const TESTS={1:[{i:`5
 `,n:"crossing zero",o:"0",y:"The first term is -5 and term 6 is 5. Sum = 6 × (-5 + 5) ÷ 2 = 0.",yv:"Số hạng đầu là -5 và số hạng thứ 6 là 5. Tổng = 6 × (-5 + 5) ÷ 2 = 0.",nv:"đi qua số 0"},{i:`3
 -1000000000
 999999999
-`,n:"big steps down",o:"-499999998499999998000000003",y:"The first term is 3 and term 999999999 is -999999997999999997. Sum = 999999999 × (3 + (-999999997999999997)) ÷ 2 = -499999998499999998000000003.",yv:"Số hạng đầu là 3 và số hạng thứ 999999999 là -999999997999999997. Tổng = 999999999 × (3 + (-999999997999999997)) ÷ 2 = -499999998499999998000000003.",nv:"những bước lớn đi xuống"}],19:[{i:`1
+`,n:"big steps down",o:"-499999998499999998000000003",y:"The first term is 3 and term 999999999 is -999999997999999997. Sum = 999999999 × (3 + (-999999997999999997)) ÷ 2 = -499999998499999998000000003.",yv:"Số hạng đầu là 3 và số hạng thứ 999999999 là -999999997999999997. Tổng = 999999999 × (3 + (-999999997999999997)) ÷ 2 = -499999998499999998000000003.",nv:"những bước lớn đi xuống"},{i:` +01
+001 
+ +0100
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"5050",y:"The first term is 1 and term 100 is 100. Sum = 100 × (1 + 100) ÷ 2 = 5050.",yv:"Số hạng đầu là 1 và số hạng thứ 100 là 100. Tổng = 100 × (1 + 100) ÷ 2 = 5050."},{i:`1,000
+1
+100
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`1
+1
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`1
+1
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`1000000000000000000000000000000
+1000000000000000000000000000000
+1000000000000000000000000000000
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"500000000000000000000000000000500000000000000000000000000000000000000000000000000000000000",y:"The first term is 1000000000000000000000000000000 and term 1000000000000000000000000000000 is 1000000000000000000000000000000000000000000000000000000000000. Sum = 1000000000000000000000000000000 × (1000000000000000000000000000000 + 1000000000000000000000000000000000000000000000000000000000000) ÷ 2 = 500000000000000000000000000000500000000000000000000000000000000000000000000000000000000000.",yv:"Số hạng đầu là 1000000000000000000000000000000 và số hạng thứ 1000000000000000000000000000000 là 1000000000000000000000000000000000000000000000000000000000000. Tổng = 1000000000000000000000000000000 × (1000000000000000000000000000000 + 1000000000000000000000000000000000000000000000000000000000000) ÷ 2 = 500000000000000000000000000000500000000000000000000000000000000000000000000000000000000000."}],19:[{i:`1
 2
 4
 `,s:1,o:"YES",y:"2 × 2 = 4 and 1 × 4 = 4 are equal, so the ratio stays the same: YES.",yv:"2 × 2 = 4 và 1 × 4 = 4 bằng nhau, nên công bội giữ nguyên: YES."},{i:`2
@@ -479,7 +654,24 @@ const TESTS={1:[{i:`5
 `,n:"fraction going down",o:"YES",y:"6 × 6 = 36 and 9 × 4 = 36 are equal, so the ratio stays the same: YES.",yv:"6 × 6 = 36 và 9 × 4 = 36 bằng nhau, nên công bội giữ nguyên: YES.",nv:"phân số đi xuống"},{i:`-3
 3
 -3
-`,n:"flip flop",o:"YES",y:"3 × 3 = 9 and -3 × (-3) = 9 are equal, so the ratio stays the same: YES.",yv:"3 × 3 = 9 và -3 × (-3) = 9 bằng nhau, nên công bội giữ nguyên: YES.",nv:"lật qua lật lại"}],20:[{i:`3
+`,n:"flip flop",o:"YES",y:"3 × 3 = 9 and -3 × (-3) = 9 are equal, so the ratio stays the same: YES.",yv:"3 × 3 = 9 và -3 × (-3) = 9 bằng nhau, nên công bội giữ nguyên: YES.",nv:"lật qua lật lại"},{i:` +01
+002 
+ +04
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"YES",y:"2 × 2 = 4 and 1 × 4 = 4 are equal, so the ratio stays the same: YES.",yv:"2 × 2 = 4 và 1 × 4 = 4 bằng nhau, nên công bội giữ nguyên: YES."},{i:`7x
+2
+4
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`1
+2
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`1
+2
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`100000000000000000000000000000
+-300000000000000000000000000000
+900000000000000000000000000000
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"YES",y:"(-300000000000000000000000000000) × (-300000000000000000000000000000) = 90000000000000000000000000000000000000000000000000000000000 and 100000000000000000000000000000 × 900000000000000000000000000000 = 90000000000000000000000000000000000000000000000000000000000 are equal, so the ratio stays the same: YES.",yv:"(-300000000000000000000000000000) × (-300000000000000000000000000000) = 90000000000000000000000000000000000000000000000000000000000 và 100000000000000000000000000000 × 900000000000000000000000000000 = 90000000000000000000000000000000000000000000000000000000000 bằng nhau, nên công bội giữ nguyên: YES."},{i:`100000000000000000000000000000
+300000000000000000000000000000
+900000000000000000000000000001
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"NO",y:"300000000000000000000000000000 × 300000000000000000000000000000 = 90000000000000000000000000000000000000000000000000000000000 but 100000000000000000000000000000 × 900000000000000000000000000001 = 90000000000000000000000000000100000000000000000000000000000. They differ, so the ratio changes: NO.",yv:"300000000000000000000000000000 × 300000000000000000000000000000 = 90000000000000000000000000000000000000000000000000000000000 nhưng 100000000000000000000000000000 × 900000000000000000000000000001 = 90000000000000000000000000000100000000000000000000000000000. Hai số khác nhau, nên công bội thay đổi: NO."}],20:[{i:`3
 2
 5
 `,s:1,o:"48",y:"Stage 5 comes after 4 boosts: 3 × 2 ** 4 = 48.",yv:"Giai đoạn 5 đến sau 4 lần tăng tốc: 3 × 2 ** 4 = 48."},{i:`5
@@ -518,7 +710,21 @@ const TESTS={1:[{i:`5
 `,n:"negative big power",o:"-536870912",y:"Stage 30 comes after 29 boosts: -1 × 2 ** 29 = -536870912.",yv:"Giai đoạn 30 đến sau 29 lần tăng tốc: -1 × 2 ** 29 = -536870912.",nv:"lũy thừa lớn của số âm"},{i:`4
 -1
 1
-`,n:"first term again",o:"4",y:"Stage 1 is the start, before any boost: 4.",yv:"Giai đoạn 1 là lúc xuất phát, trước mọi lần tăng tốc: 4.",nv:"lại là số hạng đầu"}],21:[{i:`5
+`,n:"first term again",o:"4",y:"Stage 1 is the start, before any boost: 4.",yv:"Giai đoạn 1 là lúc xuất phát, trước mọi lần tăng tốc: 4.",nv:"lại là số hạng đầu"},{i:` +03
+002 
+ +05
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"48",y:"Stage 5 comes after 4 boosts: 3 × 2 ** 4 = 48.",yv:"Giai đoạn 5 đến sau 4 lần tăng tốc: 3 × 2 ** 4 = 48."},{i:`ten
+2
+5
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`3
+2
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`3
+2
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`-1000000000000000000000000000000
+10
+30
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"-100000000000000000000000000000000000000000000000000000000000",y:"Stage 30 comes after 29 boosts: -1000000000000000000000000000000 × 10 ** 29 = -100000000000000000000000000000000000000000000000000000000000.",yv:"Giai đoạn 30 đến sau 29 lần tăng tốc: -1000000000000000000000000000000 × 10 ** 29 = -100000000000000000000000000000000000000000000000000000000000."}],21:[{i:`5
 2
 3
 `,s:1,o:"35",y:"5 + 10 + 20 = 35.",yv:"5 + 10 + 20 = 35."},{i:`3
@@ -557,7 +763,21 @@ const TESTS={1:[{i:`5
 `,n:"powers of two",o:"1073741823",y:"1 + 2 + 4 + … + 536870912 = 1073741823.",yv:"1 + 2 + 4 + … + 536870912 = 1073741823.",nv:"lũy thừa của 2"},{i:`2
 10
 18
-`,n:"all twos",o:"222222222222222222",y:"2 + 20 + 200 + … + 200000000000000000 = 222222222222222222.",yv:"2 + 20 + 200 + … + 200000000000000000 = 222222222222222222.",nv:"toàn số 2"}],22:[{i:`1
+`,n:"all twos",o:"222222222222222222",y:"2 + 20 + 200 + … + 200000000000000000 = 222222222222222222.",yv:"2 + 20 + 200 + … + 200000000000000000 = 222222222222222222.",nv:"toàn số 2"},{i:` +05
+002 
+ +03
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"35",y:"5 + 10 + 20 = 35.",yv:"5 + 10 + 20 = 35."},{i:`1,000
+2
+3
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`5
+2
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`5
+2
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`100000000000000000000000000000
+10
+30
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"11111111111111111111111111111100000000000000000000000000000",y:"100000000000000000000000000000 + 1000000000000000000000000000000 + 10000000000000000000000000000000 + … + 10000000000000000000000000000000000000000000000000000000000 = 11111111111111111111111111111100000000000000000000000000000.",yv:"100000000000000000000000000000 + 1000000000000000000000000000000 + 10000000000000000000000000000000 + … + 10000000000000000000000000000000000000000000000000000000000 = 11111111111111111111111111111100000000000000000000000000000."}],22:[{i:`1
 2
 3
 `,s:1,o:"AP",y:"Jumps: 1 and 1 (equal). GP check: 2 × 2 = 4, 1 × 3 = 3 (different). So the answer is AP.",yv:"Các bước nhảy: 1 và 1 (bằng nhau). Kiểm tra cấp số nhân: 2 × 2 = 4, 1 × 3 = 3 (khác nhau). Vậy đáp án là AP."},{i:`1
@@ -602,7 +822,24 @@ const TESTS={1:[{i:`5
 `,n:"AP going down",o:"AP",y:"Jumps: -2 and -2 (equal). GP check: (-1) × (-1) = 1, 1 × (-3) = -3 (different). So the answer is AP.",yv:"Các bước nhảy: -2 và -2 (bằng nhau). Kiểm tra cấp số nhân: (-1) × (-1) = 1, 1 × (-3) = -3 (khác nhau). Vậy đáp án là AP.",nv:"cấp số cộng đi xuống"},{i:`2
 3
 5
-`,n:"tricky neither",o:"NONE",y:"Jumps: 1 and 2 (different). GP check: 3 × 3 = 9, 2 × 5 = 10 (different). So the answer is NONE.",yv:"Các bước nhảy: 1 và 2 (khác nhau). Kiểm tra cấp số nhân: 3 × 3 = 9, 2 × 5 = 10 (khác nhau). Vậy đáp án là NONE.",nv:"không phải cả hai, dễ nhầm"}],23:[{i:`2
+`,n:"tricky neither",o:"NONE",y:"Jumps: 1 and 2 (different). GP check: 3 × 3 = 9, 2 × 5 = 10 (different). So the answer is NONE.",yv:"Các bước nhảy: 1 và 2 (khác nhau). Kiểm tra cấp số nhân: 3 × 3 = 9, 2 × 5 = 10 (khác nhau). Vậy đáp án là NONE.",nv:"không phải cả hai, dễ nhầm"},{i:` +01
+002 
+ +03
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"AP",y:"Jumps: 1 and 1 (equal). GP check: 2 × 2 = 4, 1 × 3 = 3 (different). So the answer is AP.",yv:"Các bước nhảy: 1 và 1 (bằng nhau). Kiểm tra cấp số nhân: 2 × 2 = 4, 1 × 3 = 3 (khác nhau). Vậy đáp án là AP."},{i:`abc
+2
+3
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`1
+2
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`1
+2
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`100000000000000000000000000000
+300000000000000000000000000000
+500000000000000000000000000000
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"AP",y:"Jumps: 200000000000000000000000000000 and 200000000000000000000000000000 (equal). GP check: 300000000000000000000000000000 × 300000000000000000000000000000 = 90000000000000000000000000000000000000000000000000000000000, 100000000000000000000000000000 × 500000000000000000000000000000 = 50000000000000000000000000000000000000000000000000000000000 (different). So the answer is AP.",yv:"Các bước nhảy: 200000000000000000000000000000 và 200000000000000000000000000000 (bằng nhau). Kiểm tra cấp số nhân: 300000000000000000000000000000 × 300000000000000000000000000000 = 90000000000000000000000000000000000000000000000000000000000, 100000000000000000000000000000 × 500000000000000000000000000000 = 50000000000000000000000000000000000000000000000000000000000 (khác nhau). Vậy đáp án là AP."},{i:`100000000000000000000000000000
+300000000000000000000000000000
+900000000000000000000000000000
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"GP",y:"Jumps: 200000000000000000000000000000 and 600000000000000000000000000000 (different). GP check: 300000000000000000000000000000 × 300000000000000000000000000000 = 90000000000000000000000000000000000000000000000000000000000, 100000000000000000000000000000 × 900000000000000000000000000000 = 90000000000000000000000000000000000000000000000000000000000 (equal). So the answer is GP.",yv:"Các bước nhảy: 200000000000000000000000000000 và 600000000000000000000000000000 (khác nhau). Kiểm tra cấp số nhân: 300000000000000000000000000000 × 300000000000000000000000000000 = 90000000000000000000000000000000000000000000000000000000000, 100000000000000000000000000000 × 900000000000000000000000000000 = 90000000000000000000000000000000000000000000000000000000000 (bằng nhau). Vậy đáp án là GP."}],23:[{i:`2
 8
 `,s:1,o:"4",y:"b × b must equal 2 × 8 = 16, and 4 × 4 = 16. So b = 4.",yv:"b × b phải bằng 2 × 8 = 16, và 4 × 4 = 16. Vậy b = 4."},{i:`2
 3
@@ -632,7 +869,14 @@ const TESTS={1:[{i:`5
 999999
 `,n:"almost a square",o:"NO",y:"b × b would have to be 1 × 999999 = 999999, but 999 × 999 = 998001 is too small and 1000 × 1000 = 1000000 is too big: NO.",yv:"b × b sẽ phải bằng 1 × 999999 = 999999, nhưng 999 × 999 = 998001 thì quá nhỏ còn 1000 × 1000 = 1000000 thì quá lớn: NO.",nv:"suýt là số chính phương"},{i:`2
 18
-`,n:"mean 6",o:"6",y:"b × b must equal 2 × 18 = 36, and 6 × 6 = 36. So b = 6.",yv:"b × b phải bằng 2 × 18 = 36, và 6 × 6 = 36. Vậy b = 6.",nv:"trung bình nhân 6"}],24:[{i:`5
+`,n:"mean 6",o:"6",y:"b × b must equal 2 × 18 = 36, and 6 × 6 = 36. So b = 6.",yv:"b × b phải bằng 2 × 18 = 36, và 6 × 6 = 36. Vậy b = 6.",nv:"trung bình nhân 6"},{i:` +02
+008 
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"4",y:"b × b must equal 2 × 8 = 16, and 4 × 4 = 16. So b = 4.",yv:"b × b phải bằng 2 × 8 = 16, và 4 × 4 = 16. Vậy b = 4."},{i:`-
+8
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`2
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`2
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1}],24:[{i:`5
 3
 1
 2
@@ -702,7 +946,31 @@ const TESTS={1:[{i:`5
 1
 2
 3
-`,n:"tie on day 3",o:"TIE",y:"Day 3: Plan A has 2 + 2 × 1 = 4 coins and Plan B has 1 × 2 ** 2 = 4 coins. They are equal: TIE.",yv:"Ngày 3: kế hoạch A có 2 + 2 × 1 = 4 đồng xu và kế hoạch B có 1 × 2 ** 2 = 4 đồng xu. Hai kế hoạch bằng nhau: TIE.",nv:"hòa vào ngày 3"}],25:[{i:`18
+`,n:"tie on day 3",o:"TIE",y:"Day 3: Plan A has 2 + 2 × 1 = 4 coins and Plan B has 1 × 2 ** 2 = 4 coins. They are equal: TIE.",yv:"Ngày 3: kế hoạch A có 2 + 2 × 1 = 4 đồng xu và kế hoạch B có 1 × 2 ** 2 = 4 đồng xu. Hai kế hoạch bằng nhau: TIE.",nv:"hòa vào ngày 3"},{i:` +05
+003 
+ +01
+002 
+ +04
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"A",y:"Day 4: Plan A has 5 + 3 × 3 = 14 coins and Plan B has 1 × 2 ** 3 = 8 coins. Plan A has more: A.",yv:"Ngày 4: kế hoạch A có 5 + 3 × 3 = 14 đồng xu và kế hoạch B có 1 × 2 ** 3 = 8 đồng xu. Kế hoạch A có nhiều hơn: A."},{i:`one
+3
+1
+2
+4
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`5
+3
+1
+2
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`5
+3
+1
+2
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`1000000000000000000000000000000
+1000000000000000000000000000000
+1000000000000000000000000000000
+2
+5
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"B",y:"Day 5: Plan A has 1000000000000000000000000000000 + 4 × 1000000000000000000000000000000 = 5000000000000000000000000000000 coins and Plan B has 1000000000000000000000000000000 × 2 ** 4 = 16000000000000000000000000000000 coins. Plan B has more: B.",yv:"Ngày 5: kế hoạch A có 1000000000000000000000000000000 + 4 × 1000000000000000000000000000000 = 5000000000000000000000000000000 đồng xu và kế hoạch B có 1000000000000000000000000000000 × 2 ** 4 = 16000000000000000000000000000000 đồng xu. Kế hoạch B có nhiều hơn: B."}],25:[{i:`18
 `,s:1,o:"YES",y:"Digit sum: 1 + 8 = 9, and 18 = 9 × 2: YES.",yv:"Tổng các chữ số: 1 + 8 = 9, và 18 = 9 × 2: YES."},{i:`19
 `,s:1,o:"NO",y:"Digit sum: 1 + 9 = 10, but 19 % 10 = 9, not 0: NO.",yv:"Tổng các chữ số: 1 + 9 = 10, nhưng 19 % 10 = 9, khác 0: NO."},{i:`1
 `,n:"single digit",o:"YES",y:"The digit sum of 1 is 1 itself, and every number is divisible by itself: YES.",yv:"Tổng các chữ số của 1 chính là 1, và số nào cũng chia hết cho chính nó: YES.",nv:"một chữ số"},{i:`9
@@ -718,7 +986,11 @@ const TESTS={1:[{i:`5
 `,n:"twelve",o:"YES",y:"Digit sum: 1 + 2 = 3, and 12 = 3 × 4: YES.",yv:"Tổng các chữ số: 1 + 2 = 3, và 12 = 3 × 4: YES.",nv:"mười hai"},{i:`13
 `,n:"thirteen",o:"NO",y:"Digit sum: 1 + 3 = 4, but 13 % 4 = 1, not 0: NO.",yv:"Tổng các chữ số: 1 + 3 = 4, nhưng 13 % 4 = 1, khác 0: NO.",nv:"mười ba"},{i:`550
 `,n:"digit sum 10",o:"YES",y:"Digit sum: 5 + 5 + 0 = 10, and 550 = 10 × 55: YES.",yv:"Tổng các chữ số: 5 + 5 + 0 = 10, và 550 = 10 × 55: YES.",nv:"tổng chữ số bằng 10"},{i:`777
-`,n:"sevens",o:"YES",y:"Digit sum: 7 + 7 + 7 = 21, and 777 = 21 × 37: YES.",yv:"Tổng các chữ số: 7 + 7 + 7 = 21, và 777 = 21 × 37: YES.",nv:"toàn số 7"}],26:[{i:`1
+`,n:"sevens",o:"YES",y:"Digit sum: 7 + 7 + 7 = 21, and 777 = 21 × 37: YES.",yv:"Tổng các chữ số: 7 + 7 + 7 = 21, và 777 = 21 × 37: YES.",nv:"toàn số 7"},{i:` +018
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"YES",y:"Digit sum: 1 + 8 = 9, and 18 = 9 × 2: YES.",yv:"Tổng các chữ số: 1 + 8 = 9, và 18 = 9 × 2: YES."},{i:`12a
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`0
+`,c:"zero",n:"Division by zero",nv:"Chia cho 0",e:1,v:"n"}],26:[{i:`1
 10
 3
 `,s:1,o:"3",y:"From 1 to 10 there are 10 // 3 = 3 multiples of 3. From 1 to 0 there are 0 // 3 = 0. So 3 − 0 = 3.",yv:"Từ 1 đến 10 có 10 // 3 = 3 bội số của 3. Từ 1 đến 0 có 0 // 3 = 0. Vậy 3 − 0 = 3."},{i:`6
@@ -763,7 +1035,24 @@ const TESTS={1:[{i:`5
 `,n:"medium range",o:"864198",y:"From 1 to 987654321 there are 987654321 // 1000 = 987654 multiples of 1000. From 1 to 123456788 there are 123456788 // 1000 = 123456. So 987654 − 123456 = 864198.",yv:"Từ 1 đến 987654321 có 987654321 // 1000 = 987654 bội số của 1000. Từ 1 đến 123456788 có 123456788 // 1000 = 123456. Vậy 987654 − 123456 = 864198.",nv:"khoảng vừa phải"},{i:`1
 999999999999999999
 1000000000000000000
-`,n:"k bigger than R",o:"0",y:"From 1 to 999999999999999999 there are 999999999999999999 // 1000000000000000000 = 0 multiples of 1000000000000000000. From 1 to 0 there are 0 // 1000000000000000000 = 0. So 0 − 0 = 0.",yv:"Từ 1 đến 999999999999999999 có 999999999999999999 // 1000000000000000000 = 0 bội số của 1000000000000000000. Từ 1 đến 0 có 0 // 1000000000000000000 = 0. Vậy 0 − 0 = 0.",nv:"k lớn hơn R"}],27:[{i:`4
+`,n:"k bigger than R",o:"0",y:"From 1 to 999999999999999999 there are 999999999999999999 // 1000000000000000000 = 0 multiples of 1000000000000000000. From 1 to 0 there are 0 // 1000000000000000000 = 0. So 0 − 0 = 0.",yv:"Từ 1 đến 999999999999999999 có 999999999999999999 // 1000000000000000000 = 0 bội số của 1000000000000000000. Từ 1 đến 0 có 0 // 1000000000000000000 = 0. Vậy 0 − 0 = 0.",nv:"k lớn hơn R"},{i:` +01
+0010 
+ +03
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"3",y:"From 1 to 10 there are 10 // 3 = 3 multiples of 3. From 1 to 0 there are 0 // 3 = 0. So 3 − 0 = 3.",yv:"Từ 1 đến 10 có 10 // 3 = 3 bội số của 3. Từ 1 đến 0 có 0 // 3 = 0. Vậy 3 − 0 = 3."},{i:`one
+10
+3
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`1
+10
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`1
+10
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`1
+10
+0
+`,c:"zero",n:"Division by zero",nv:"Chia cho 0",e:1,v:"k"},{i:`1
+1000000000000000000000000000000
+7
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"142857142857142857142857142857",y:"From 1 to 1000000000000000000000000000000 there are 1000000000000000000000000000000 // 7 = 142857142857142857142857142857 multiples of 7. From 1 to 0 there are 0 // 7 = 0. So 142857142857142857142857142857 − 0 = 142857142857142857142857142857.",yv:"Từ 1 đến 1000000000000000000000000000000 có 1000000000000000000000000000000 // 7 = 142857142857142857142857142857 bội số của 7. Từ 1 đến 0 có 0 // 7 = 0. Vậy 142857142857142857142857142857 − 0 = 142857142857142857142857142857."}],27:[{i:`4
 5
 `,s:1,o:"YES 2",y:"1 + 2 + 3 + 4 = 10 coins. 10 ÷ 5 = 2 exactly: YES 2.",yv:"1 + 2 + 3 + 4 = 10 đồng xu. 10 ÷ 5 = 2, vừa chia hết: YES 2."},{i:`4
 3
@@ -793,7 +1082,18 @@ const TESTS={1:[{i:`5
 1000000000
 `,n:"tricky giant",o:"NO 500000001",y:"1 + 2 + … + 999999998 = 999999998 × 999999999 ÷ 2 = 499999998500000001 coins. 499999998500000001 % 1000000000 = 500000001 coins are left over: NO 500000001.",yv:"1 + 2 + … + 999999998 = 999999998 × 999999999 ÷ 2 = 499999998500000001 đồng xu. 499999998500000001 % 1000000000 = 500000001 đồng xu còn dư: NO 500000001.",nv:"khổng lồ và dễ nhầm"},{i:`999999997
 3
-`,n:"odd giant",o:"NO 1",y:"1 + 2 + … + 999999997 = 999999997 × 999999998 ÷ 2 = 499999997500000003 coins. 499999997500000003 % 3 = 1 coins are left over: NO 1.",yv:"1 + 2 + … + 999999997 = 999999997 × 999999998 ÷ 2 = 499999997500000003 đồng xu. 499999997500000003 % 3 = 1 đồng xu còn dư: NO 1.",nv:"khổng lồ và lẻ"}],28:[{i:`0
+`,n:"odd giant",o:"NO 1",y:"1 + 2 + … + 999999997 = 999999997 × 999999998 ÷ 2 = 499999997500000003 coins. 499999997500000003 % 3 = 1 coins are left over: NO 1.",yv:"1 + 2 + … + 999999997 = 999999997 × 999999998 ÷ 2 = 499999997500000003 đồng xu. 499999997500000003 % 3 = 1 đồng xu còn dư: NO 1.",nv:"khổng lồ và lẻ"},{i:` +04
+005 
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"YES 2",y:"1 + 2 + 3 + 4 = 10 coins. 10 ÷ 5 = 2 exactly: YES 2.",yv:"1 + 2 + 3 + 4 = 10 đồng xu. 10 ÷ 5 = 2, vừa chia hết: YES 2."},{i:`-
+5
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`4
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`4
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`4
+0
+`,c:"zero",n:"Division by zero",nv:"Chia cho 0",e:1,v:"k"},{i:`1000000000000000000000000000000
+7
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"NO 1",y:"1 + 2 + … + 1000000000000000000000000000000 = 1000000000000000000000000000000 × 1000000000000000000000000000001 ÷ 2 = 500000000000000000000000000000500000000000000000000000000000 coins. 500000000000000000000000000000500000000000000000000000000000 % 7 = 1 coins are left over: NO 1.",yv:"1 + 2 + … + 1000000000000000000000000000000 = 1000000000000000000000000000000 × 1000000000000000000000000000001 ÷ 2 = 500000000000000000000000000000500000000000000000000000000000 đồng xu. 500000000000000000000000000000500000000000000000000000000000 % 7 = 1 đồng xu còn dư: NO 1."}],28:[{i:`0
 2
 10
 1
@@ -853,7 +1153,26 @@ const TESTS={1:[{i:`5
 1
 1000000000
 -1
-`,n:"long walk",o:"1000000000",y:"They meet when t × (1 − (-1)) = 1000000000 − (-1000000000), so t = 2000000000 ÷ 2 = 1000000000. At minute 1000000000 both stand on 0.",yv:"Họ gặp nhau khi t × (1 − (-1)) = 1000000000 − (-1000000000), nên t = 2000000000 ÷ 2 = 1000000000. Ở phút 1000000000, cả hai đứng ở 0.",nv:"một chuyến đi dài"}],29:[{i:`8
+`,n:"long walk",o:"1000000000",y:"They meet when t × (1 − (-1)) = 1000000000 − (-1000000000), so t = 2000000000 ÷ 2 = 1000000000. At minute 1000000000 both stand on 0.",yv:"Họ gặp nhau khi t × (1 − (-1)) = 1000000000 − (-1000000000), nên t = 2000000000 ÷ 2 = 1000000000. Ở phút 1000000000, cả hai đứng ở 0.",nv:"một chuyến đi dài"},{i:` +00
+002 
+ +010
+001 
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"10",y:"They meet when t × (2 − 1) = 10 − 0, so t = 10 ÷ 1 = 10. At minute 10 both stand on 20.",yv:"Họ gặp nhau khi t × (2 − 1) = 10 − 0, nên t = 10 ÷ 1 = 10. Ở phút 10, cả hai đứng ở 20."},{i:`12a
+2
+10
+1
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`0
+2
+10
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`0
+2
+10
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`0
+2
+2000000000000000000000000000000
+1
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"2000000000000000000000000000000",y:"They meet when t × (2 − 1) = 2000000000000000000000000000000 − 0, so t = 2000000000000000000000000000000 ÷ 1 = 2000000000000000000000000000000. At minute 2000000000000000000000000000000 both stand on 4000000000000000000000000000000.",yv:"Họ gặp nhau khi t × (2 − 1) = 2000000000000000000000000000000 − 0, nên t = 2000000000000000000000000000000 ÷ 1 = 2000000000000000000000000000000. Ở phút 2000000000000000000000000000000, cả hai đứng ở 4000000000000000000000000000000."}],29:[{i:`8
 `,s:1,o:"YES",y:"8 = 1 × 5 + 1 × 3: YES.",yv:"8 = 1 × 5 + 1 × 3: YES."},{i:`7
 `,s:1,o:"NO",y:"7 is not a multiple of 3, and 7 − 5 = 2 is not either. No mix of 3s and 5s makes 7: NO.",yv:"7 không phải bội số của 3, và 7 − 5 = 2 cũng không phải. Không có cách ghép 3 và 5 nào tạo ra 7: NO."},{i:`0
 `,n:"no toys",o:"YES",y:"Zero toys need zero boxes: YES.",yv:"Không có đồ chơi thì không cần hộp nào: YES.",nv:"không có đồ chơi"},{i:`1
@@ -869,7 +1188,11 @@ const TESTS={1:[{i:`5
 `,n:"thirteen",o:"YES",y:"13 = 2 × 5 + 1 × 3: YES.",yv:"13 = 2 × 5 + 1 × 3: YES.",nv:"mười ba"},{i:`1000000000000000000
 `,n:"huge",o:"YES",y:"1000000000000000000 = 2 × 5 + 333333333333333330 × 3: YES.",yv:"1000000000000000000 = 2 × 5 + 333333333333333330 × 3: YES.",nv:"khổng lồ"},{i:`999999999999999999
 `,n:"huge minus one",o:"YES",y:"999999999999999999 = 0 × 5 + 333333333333333333 × 3: YES.",yv:"999999999999999999 = 0 × 5 + 333333333333333333 × 3: YES.",nv:"khổng lồ trừ một"},{i:`14
-`,n:"fourteen",o:"YES",y:"14 = 1 × 5 + 3 × 3: YES.",yv:"14 = 1 × 5 + 3 × 3: YES.",nv:"mười bốn"}],30:[{i:`2
+`,n:"fourteen",o:"YES",y:"14 = 1 × 5 + 3 × 3: YES.",yv:"14 = 1 × 5 + 3 × 3: YES.",nv:"mười bốn"},{i:` +08
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"YES",y:"8 = 1 × 5 + 1 × 3: YES.",yv:"8 = 1 × 5 + 1 × 3: YES."},{i:`7x
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`1000000000000000000000000000000
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"YES",y:"1000000000000000000000000000000 = 2 × 5 + 333333333333333333333333333330 × 3: YES.",yv:"1000000000000000000000000000000 = 2 × 5 + 333333333333333333333333333330 × 3: YES."}],30:[{i:`2
 4
 6
 8
@@ -957,7 +1280,30 @@ const TESTS={1:[{i:`5
 0
 5
 10
-`,n:"zeros then AP",o:"NONE",y:"Jumps: 0, 5, 5 (not all equal). The first term is 0, and 0 × q is always 0, so a GP would need all zeros (it does not). So the answer is NONE.",yv:"Các bước nhảy: 0, 5, 5 (không bằng nhau hết). Số hạng đầu là 0, và 0 × q luôn bằng 0, nên muốn là cấp số nhân thì phải toàn số 0 (dãy này thì không). Vậy đáp án là NONE.",nv:"các số 0 rồi đến cấp số cộng"}],a1:[{i:`4
+`,n:"zeros then AP",o:"NONE",y:"Jumps: 0, 5, 5 (not all equal). The first term is 0, and 0 × q is always 0, so a GP would need all zeros (it does not). So the answer is NONE.",yv:"Các bước nhảy: 0, 5, 5 (không bằng nhau hết). Số hạng đầu là 0, và 0 × q luôn bằng 0, nên muốn là cấp số nhân thì phải toàn số 0 (dãy này thì không). Vậy đáp án là NONE.",nv:"các số 0 rồi đến cấp số cộng"},{i:` +02
+004 
+ +06
+008 
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"AP",y:"Jumps: 2, 2, 2 (all equal). For a GP the ratio must be 4 ÷ 2 = 2, but 4 × 2 = 8, not 6. So the answer is AP.",yv:"Các bước nhảy: 2, 2, 2 (đều bằng nhau). Muốn là cấp số nhân thì công bội phải là 4 ÷ 2 = 2, nhưng 4 × 2 = 8, không phải 6. Vậy đáp án là AP."},{i:`ten
+4
+6
+8
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`2
+4
+6
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`2
+4
+6
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`100000000000000000000000000000
+300000000000000000000000000000
+500000000000000000000000000000
+700000000000000000000000000000
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"AP",y:"Jumps: 200000000000000000000000000000, 200000000000000000000000000000, 200000000000000000000000000000 (all equal). For a GP the ratio must be 300000000000000000000000000000 ÷ 100000000000000000000000000000 = 3, but 300000000000000000000000000000 × 3 = 900000000000000000000000000000, not 500000000000000000000000000000. So the answer is AP.",yv:"Các bước nhảy: 200000000000000000000000000000, 200000000000000000000000000000, 200000000000000000000000000000 (đều bằng nhau). Muốn là cấp số nhân thì công bội phải là 300000000000000000000000000000 ÷ 100000000000000000000000000000 = 3, nhưng 300000000000000000000000000000 × 3 = 900000000000000000000000000000, không phải 500000000000000000000000000000. Vậy đáp án là AP."},{i:`100000000000000000000000000000
+300000000000000000000000000000
+900000000000000000000000000000
+2700000000000000000000000000000
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"GP",y:"Jumps: 200000000000000000000000000000, 600000000000000000000000000000, 1800000000000000000000000000000 (not all equal). Every term is the one before times 3: a GP. So the answer is GP.",yv:"Các bước nhảy: 200000000000000000000000000000, 600000000000000000000000000000, 1800000000000000000000000000000 (không bằng nhau hết). Mỗi số hạng bằng số hạng trước nó nhân với 3: một cấp số nhân. Vậy đáp án là GP."}],a1:[{i:`4
 `,s:1,o:"0",y:"Age 4 is under 5, so the ticket is free: 0 coins.",yv:"4 tuổi là dưới 5, nên được vào miễn phí: 0 xu."},{i:`30
 `,s:1,o:"10",y:"Age 30 is from 13 to 59, so the ticket costs 10 coins.",yv:"30 tuổi nằm trong khoảng 13 đến 59, nên vé giá 10 xu."},{i:`5
 `,n:"exactly 5",o:"5",y:"Age 5 is from 5 to 12, so the ticket costs 5 coins.",yv:"5 tuổi nằm trong khoảng 5 đến 12, nên vé giá 5 xu.",nv:"đúng 5 tuổi"},{i:`12
@@ -966,7 +1312,10 @@ const TESTS={1:[{i:`5
 `,n:"exactly 59",o:"10",y:"Age 59 is from 13 to 59, so the ticket costs 10 coins.",yv:"59 tuổi nằm trong khoảng 13 đến 59, nên vé giá 10 xu.",nv:"đúng 59 tuổi"},{i:`60
 `,n:"exactly 60",o:"6",y:"Age 60 is 60 or more, so the ticket costs 6 coins.",yv:"60 tuổi là từ 60 trở lên, nên vé giá 6 xu.",nv:"đúng 60 tuổi"},{i:`0
 `,n:"a newborn baby",o:"0",y:"Age 0 is under 5, so the ticket is free: 0 coins.",yv:"0 tuổi là dưới 5, nên được vào miễn phí: 0 xu.",nv:"em bé sơ sinh"},{i:`95
-`,n:"a great-grandma",o:"6",y:"Age 95 is 60 or more, so the ticket costs 6 coins.",yv:"95 tuổi là từ 60 trở lên, nên vé giá 6 xu.",nv:"cụ bà"}],a2:[{i:`50
+`,n:"a great-grandma",o:"6",y:"Age 95 is 60 or more, so the ticket costs 6 coins.",yv:"95 tuổi là từ 60 trở lên, nên vé giá 6 xu.",nv:"cụ bà"},{i:` +04
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"0",y:"Age 4 is under 5, so the ticket is free: 0 coins.",yv:"4 tuổi là dưới 5, nên được vào miễn phí: 0 xu."},{i:`ten
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1}],a2:[{i:`50
 45
 `,s:1,o:"OK",y:"45 is not above the limit 50: OK.",yv:"45 không vượt quá giới hạn 50: OK."},{i:`50
 57
@@ -982,7 +1331,18 @@ const TESTS={1:[{i:`5
 81
 `,n:"just 1 over",o:"WARNING",y:"81 is 1 above the limit 80. That is 10 or less: WARNING.",yv:"81 vượt giới hạn 80 là 1. Không quá 10: WARNING.",nv:"chỉ vượt 1"},{i:`100
 1
-`,n:"very slow",o:"OK",y:"1 is not above the limit 100: OK.",yv:"1 không vượt quá giới hạn 100: OK.",nv:"rất chậm"}],a3:[{i:`90
+`,n:"very slow",o:"OK",y:"1 is not above the limit 100: OK.",yv:"1 không vượt quá giới hạn 100: OK.",nv:"rất chậm"},{i:` +050
+0045 
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"OK",y:"45 is not above the limit 50: OK.",yv:"45 không vượt quá giới hạn 50: OK."},{i:`12a
+45
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`50
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`50
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`1000000000000000000000000000000
+1000000000000000000000000000010
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"WARNING",y:"1000000000000000000000000000010 is 10 above the limit 1000000000000000000000000000000. That is 10 or less: WARNING.",yv:"1000000000000000000000000000010 vượt giới hạn 1000000000000000000000000000000 là 10. Không quá 10: WARNING."},{i:`1000000000000000000000000000000
+1000000000000000000000000000011
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"FINE",y:"1000000000000000000000000000011 is 11 above the limit 1000000000000000000000000000000. That is more than 10: FINE.",yv:"1000000000000000000000000000011 vượt giới hạn 1000000000000000000000000000000 là 11. Hơn 10: FINE."}],a3:[{i:`90
 104
 `,s:1,o:"SECOND",y:"90 is 10 away from 100 and 104 is 4 away. 4 is smaller: SECOND.",yv:"90 cách 100 một khoảng 10, còn 104 cách 100 một khoảng 4. 4 nhỏ hơn: SECOND."},{i:`97
 103
@@ -1000,7 +1360,16 @@ const TESTS={1:[{i:`5
 200
 `,n:"both at the ends",o:"TIE",y:"0 is 100 away from 100 and 200 is 100 away. Equally close: TIE.",yv:"0 cách 100 một khoảng 100, còn 200 cách 100 một khoảng 100. Gần như nhau: TIE.",nv:"cả hai ở hai đầu"},{i:`120
 70
-`,n:"first wins",o:"FIRST",y:"120 is 20 away from 100 and 70 is 30 away. 20 is smaller: FIRST.",yv:"120 cách 100 một khoảng 20, còn 70 cách 100 một khoảng 30. 20 nhỏ hơn: FIRST.",nv:"người thứ nhất thắng"}],a4:[{i:`2
+`,n:"first wins",o:"FIRST",y:"120 is 20 away from 100 and 70 is 30 away. 20 is smaller: FIRST.",yv:"120 cách 100 một khoảng 20, còn 70 cách 100 một khoảng 30. 20 nhỏ hơn: FIRST.",nv:"người thứ nhất thắng"},{i:` +090
+00104 
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"SECOND",y:"90 is 10 away from 100 and 104 is 4 away. 4 is smaller: SECOND.",yv:"90 cách 100 một khoảng 10, còn 104 cách 100 một khoảng 4. 4 nhỏ hơn: SECOND."},{i:`-
+104
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`90
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`90
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`1000000000000000000000000000002
+1000000000000000000000000000001
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"SECOND",y:"1000000000000000000000000000002 is 999999999999999999999999999902 away from 100 and 1000000000000000000000000000001 is 999999999999999999999999999901 away. 999999999999999999999999999901 is smaller: SECOND.",yv:"1000000000000000000000000000002 cách 100 một khoảng 999999999999999999999999999902, còn 1000000000000000000000000000001 cách 100 một khoảng 999999999999999999999999999901. 999999999999999999999999999901 nhỏ hơn: SECOND."}],a4:[{i:`2
 7
 `,s:1,o:"UP 5",y:"Floor 7 is above floor 2: 7 − 2 = 5 floors up.",yv:"Tầng 7 cao hơn tầng 2: 7 − 2 = 5 tầng đi lên."},{i:`6
 1
@@ -1016,7 +1385,16 @@ const TESTS={1:[{i:`5
 100
 `,n:"bottom to top",o:"UP 110",y:"Floor 100 is above floor -10: 100 − (-10) = 110 floors up.",yv:"Tầng 100 cao hơn tầng -10: 100 − (-10) = 110 tầng đi lên.",nv:"từ dưới cùng lên trên cùng"},{i:`-5
 -1
-`,n:"underground, going up",o:"UP 4",y:"Floor -1 is above floor -5: -1 − (-5) = 4 floors up.",yv:"Tầng -1 cao hơn tầng -5: -1 − (-5) = 4 tầng đi lên.",nv:"dưới lòng đất, đi lên"}],a5:[{i:`4
+`,n:"underground, going up",o:"UP 4",y:"Floor -1 is above floor -5: -1 − (-5) = 4 floors up.",yv:"Tầng -1 cao hơn tầng -5: -1 − (-5) = 4 tầng đi lên.",nv:"dưới lòng đất, đi lên"},{i:` +02
+007 
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"UP 5",y:"Floor 7 is above floor 2: 7 − 2 = 5 floors up.",yv:"Tầng 7 cao hơn tầng 2: 7 − 2 = 5 tầng đi lên."},{i:`1,000
+7
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`2
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`2
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`-1000000000000000000000000000000
+1000000000000000000000000000000
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"UP 2000000000000000000000000000000",y:"Floor 1000000000000000000000000000000 is above floor -1000000000000000000000000000000: 1000000000000000000000000000000 − (-1000000000000000000000000000000) = 2000000000000000000000000000000 floors up.",yv:"Tầng 1000000000000000000000000000000 cao hơn tầng -1000000000000000000000000000000: 1000000000000000000000000000000 − (-1000000000000000000000000000000) = 2000000000000000000000000000000 tầng đi lên."}],a5:[{i:`4
 `,s:1,o:"SPRING",y:"Month 4 is one of 3, 4, 5: SPRING.",yv:"Tháng 4 là một trong các tháng 3, 4, 5: SPRING."},{i:`12
 `,s:1,o:"WINTER",y:"Month 12 is one of 12, 1, 2: WINTER. Winter wraps around the new year!",yv:"Tháng 12 là một trong các tháng 12, 1, 2: WINTER. Mùa đông vắt qua cả năm mới!"},{i:`1
 `,n:"January",o:"WINTER",y:"Month 1 is one of 12, 1, 2: WINTER.",yv:"Tháng 1 là một trong các tháng 12, 1, 2: WINTER.",nv:"tháng Một"},{i:`2
@@ -1026,7 +1404,10 @@ const TESTS={1:[{i:`5
 `,n:"June",o:"SUMMER",y:"Month 6 is one of 6, 7, 8: SUMMER.",yv:"Tháng 6 là một trong các tháng 6, 7, 8: SUMMER.",nv:"tháng Sáu"},{i:`8
 `,n:"August",o:"SUMMER",y:"Month 8 is one of 6, 7, 8: SUMMER.",yv:"Tháng 8 là một trong các tháng 6, 7, 8: SUMMER.",nv:"tháng Tám"},{i:`9
 `,n:"September",o:"AUTUMN",y:"Month 9 is one of 9, 10, 11: AUTUMN.",yv:"Tháng 9 là một trong các tháng 9, 10, 11: AUTUMN.",nv:"tháng Chín"},{i:`11
-`,n:"November",o:"AUTUMN",y:"Month 11 is one of 9, 10, 11: AUTUMN.",yv:"Tháng 11 là một trong các tháng 9, 10, 11: AUTUMN.",nv:"tháng Mười Một"}],a7:[{i:`5
+`,n:"November",o:"AUTUMN",y:"Month 11 is one of 9, 10, 11: AUTUMN.",yv:"Tháng 11 là một trong các tháng 9, 10, 11: AUTUMN.",nv:"tháng Mười Một"},{i:` +04
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"SPRING",y:"Month 4 is one of 3, 4, 5: SPRING.",yv:"Tháng 4 là một trong các tháng 3, 4, 5: SPRING."},{i:`7x
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1}],a7:[{i:`5
 1
 9
 `,s:1,o:"5",y:"From small to big the numbers are 1, 5, 9. The middle one is 5.",yv:"Xếp từ nhỏ đến lớn, các số là 1, 5, 9. Số ở giữa là 5."},{i:`10
@@ -1053,7 +1434,21 @@ const TESTS={1:[{i:`5
 `,n:"negative numbers",o:"7",y:"From small to big the numbers are -100, 7, 100. The middle one is 7.",yv:"Xếp từ nhỏ đến lớn, các số là -100, 7, 100. Số ở giữa là 7.",nv:"số âm"},{i:`8
 9
 1
-`,n:"middle at the start",o:"8",y:"From small to big the numbers are 1, 8, 9. The middle one is 8.",yv:"Xếp từ nhỏ đến lớn, các số là 1, 8, 9. Số ở giữa là 8.",nv:"số ở giữa đứng trước"}],a8:[{i:`1
+`,n:"middle at the start",o:"8",y:"From small to big the numbers are 1, 8, 9. The middle one is 8.",yv:"Xếp từ nhỏ đến lớn, các số là 1, 8, 9. Số ở giữa là 8.",nv:"số ở giữa đứng trước"},{i:` +05
+001 
+ +09
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"5",y:"From small to big the numbers are 1, 5, 9. The middle one is 5.",yv:"Xếp từ nhỏ đến lớn, các số là 1, 5, 9. Số ở giữa là 5."},{i:`ten
+1
+9
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`5
+1
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`5
+1
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`1000000000000000000000000000000
+-1000000000000000000000000000000
+999999999999999999999999999999
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"999999999999999999999999999999",y:"From small to big the numbers are -1000000000000000000000000000000, 999999999999999999999999999999, 1000000000000000000000000000000. The middle one is 999999999999999999999999999999.",yv:"Xếp từ nhỏ đến lớn, các số là -1000000000000000000000000000000, 999999999999999999999999999999, 1000000000000000000000000000000. Số ở giữa là 999999999999999999999999999999."}],a8:[{i:`1
 3
 `,s:1,o:"FIRST",y:"The first player’s rock beats scissors: FIRST.",yv:"Búa của người thứ nhất thắng kéo: FIRST."},{i:`1
 2
@@ -1071,7 +1466,14 @@ const TESTS={1:[{i:`5
 1
 `,n:"two rocks",o:"DRAW",y:"Both show rock: DRAW.",yv:"Cả hai đều ra búa: DRAW.",nv:"hai cái búa"},{i:`3
 3
-`,n:"two scissors",o:"DRAW",y:"Both show scissors: DRAW.",yv:"Cả hai đều ra kéo: DRAW.",nv:"hai cái kéo"}],a16:[{i:`1
+`,n:"two scissors",o:"DRAW",y:"Both show scissors: DRAW.",yv:"Cả hai đều ra kéo: DRAW.",nv:"hai cái kéo"},{i:` +01
+003 
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"FIRST",y:"The first player’s rock beats scissors: FIRST.",yv:"Búa của người thứ nhất thắng kéo: FIRST."},{i:`12a
+3
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`1
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`1
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1}],a16:[{i:`1
 1
 `,s:1,o:"BLACK",y:"1 + 1 = 2 is even, like 1 + 1 = 2 for the black corner square: BLACK.",yv:"1 + 1 = 2 là số chẵn, giống 1 + 1 = 2 của ô góc màu đen: BLACK."},{i:`2
 1
@@ -1087,7 +1489,14 @@ const TESTS={1:[{i:`5
 5
 `,n:"odd and odd",o:"BLACK",y:"3 + 5 = 8 is even, like 1 + 1 = 2 for the black corner square: BLACK.",yv:"3 + 5 = 8 là số chẵn, giống 1 + 1 = 2 của ô góc màu đen: BLACK.",nv:"lẻ và lẻ"},{i:`5
 2
-`,n:"odd and even",o:"WHITE",y:"5 + 2 = 7 is odd, unlike 1 + 1 = 2 for the black corner square: WHITE.",yv:"5 + 2 = 7 là số lẻ, khác với 1 + 1 = 2 của ô góc màu đen: WHITE.",nv:"lẻ và chẵn"}],a6:[{i:`9
+`,n:"odd and even",o:"WHITE",y:"5 + 2 = 7 is odd, unlike 1 + 1 = 2 for the black corner square: WHITE.",yv:"5 + 2 = 7 là số lẻ, khác với 1 + 1 = 2 của ô góc màu đen: WHITE.",nv:"lẻ và chẵn"},{i:` +01
+001 
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"BLACK",y:"1 + 1 = 2 is even, like 1 + 1 = 2 for the black corner square: BLACK.",yv:"1 + 1 = 2 là số chẵn, giống 1 + 1 = 2 của ô góc màu đen: BLACK."},{i:`3+4
+1
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`1
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`1
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1}],a6:[{i:`9
 5
 `,s:1,o:"14 AFTERNOON",y:"9 + 5 = 14. Hour 14 is from 12 to 17: 14 AFTERNOON.",yv:"9 + 5 = 14. 14 giờ nằm trong khoảng từ 12 đến 17: 14 AFTERNOON."},{i:`20
 6
@@ -1107,7 +1516,14 @@ const TESTS={1:[{i:`5
 30
 `,n:"more than a day",o:"16 AFTERNOON",y:"10 + 30 = 40 goes past midnight: 40 % 24 = 16. Hour 16 is from 12 to 17: 16 AFTERNOON.",yv:"10 + 30 = 40 đã qua nửa đêm: 40 % 24 = 16. 16 giờ nằm trong khoảng từ 12 đến 17: 16 AFTERNOON.",nv:"hơn một ngày"},{i:`3
 0
-`,n:"no hours added",o:"3 NIGHT",y:"3 + 0 = 3. Hour 3 is from 22 to 4: 3 NIGHT.",yv:"3 + 0 = 3. 3 giờ nằm trong khoảng từ 22 đến 4: 3 NIGHT.",nv:"không cộng thêm giờ nào"}],a11:[{i:`3
+`,n:"no hours added",o:"3 NIGHT",y:"3 + 0 = 3. Hour 3 is from 22 to 4: 3 NIGHT.",yv:"3 + 0 = 3. 3 giờ nằm trong khoảng từ 22 đến 4: 3 NIGHT.",nv:"không cộng thêm giờ nào"},{i:` +09
+005 
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"14 AFTERNOON",y:"9 + 5 = 14. Hour 14 is from 12 to 17: 14 AFTERNOON.",yv:"9 + 5 = 14. 14 giờ nằm trong khoảng từ 12 đến 17: 14 AFTERNOON."},{i:`1,000
+5
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`9
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`9
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1}],a11:[{i:`3
 5
 `,s:1,o:"1",y:"x = 3 is positive and y = 5 is positive: quadrant 1.",yv:"x = 3 là số dương và y = 5 là số dương: góc phần tư 1."},{i:`-2
 -7
@@ -1125,7 +1541,16 @@ const TESTS={1:[{i:`5
 1
 `,n:"close to the center",o:"2",y:"x = -1 is negative and y = 1 is positive: quadrant 2.",yv:"x = -1 là số âm và y = 1 là số dương: góc phần tư 2.",nv:"gần tâm"},{i:`1
 -1
-`,n:"close to the center again",o:"4",y:"x = 1 is positive and y = -1 is negative: quadrant 4.",yv:"x = 1 là số dương và y = -1 là số âm: góc phần tư 4.",nv:"lại gần tâm"}],a12:[{i:`10
+`,n:"close to the center again",o:"4",y:"x = 1 is positive and y = -1 is negative: quadrant 4.",yv:"x = 1 là số dương và y = -1 là số âm: góc phần tư 4.",nv:"lại gần tâm"},{i:` +03
+005 
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"1",y:"x = 3 is positive and y = 5 is positive: quadrant 1.",yv:"x = 3 là số dương và y = 5 là số dương: góc phần tư 1."},{i:`7x
+5
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`3
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`3
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`-1000000000000000000000000000000
+1000000000000000000000000000000
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"2",y:"x = -1000000000000000000000000000000 is negative and y = 1000000000000000000000000000000 is positive: quadrant 2.",yv:"x = -1000000000000000000000000000000 là số âm và y = 1000000000000000000000000000000 là số dương: góc phần tư 2."}],a12:[{i:`10
 6
 3
 2
@@ -1165,7 +1590,30 @@ const TESTS={1:[{i:`5
 6
 0
 8
-`,n:"in line with the left edge, but too high",o:"OUTSIDE",y:"y = 8 is more than H = 6, so the seed is above the bed: OUTSIDE.",yv:"y = 8 lớn hơn H = 6, nên hạt giống ở phía trên luống: OUTSIDE.",nv:"thẳng hàng với mép trái, nhưng quá cao"}],a9:[{i:`3
+`,n:"in line with the left edge, but too high",o:"OUTSIDE",y:"y = 8 is more than H = 6, so the seed is above the bed: OUTSIDE.",yv:"y = 8 lớn hơn H = 6, nên hạt giống ở phía trên luống: OUTSIDE.",nv:"thẳng hàng với mép trái, nhưng quá cao"},{i:` +010
+006 
+ +03
+002 
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"INSIDE",y:"0 < 3 < 10 and 0 < 2 < 6, so the seed is strictly inside: INSIDE.",yv:"0 < 3 < 10 và 0 < 2 < 6, nên hạt giống nằm hẳn bên trong: INSIDE."},{i:`one
+6
+3
+2
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`10
+6
+3
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`10
+6
+3
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`1000000000000000000000000000000
+1000000000000000000000000000000
+999999999999999999999999999999
+1
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"INSIDE",y:"0 < 999999999999999999999999999999 < 1000000000000000000000000000000 and 0 < 1 < 1000000000000000000000000000000, so the seed is strictly inside: INSIDE.",yv:"0 < 999999999999999999999999999999 < 1000000000000000000000000000000 và 0 < 1 < 1000000000000000000000000000000, nên hạt giống nằm hẳn bên trong: INSIDE."},{i:`1000000000000000000000000000000
+1000000000000000000000000000000
+1000000000000000000000000000000
+5
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"BORDER",y:"The seed is not outside, and x = 1000000000000000000000000000000 (right edge): BORDER.",yv:"Hạt giống không nằm ngoài, và x = 1000000000000000000000000000000 (mép phải): BORDER."}],a9:[{i:`3
 4
 5
 `,s:1,o:"YES",y:"Even the two shortest sticks, 3 + 4 = 7, are longer than the longest one, 5. Every check passes: YES.",yv:"Ngay cả hai que ngắn nhất, 3 + 4 = 7, cũng dài hơn que dài nhất là 5. Mọi phép kiểm tra đều đúng: YES."},{i:`1
@@ -1192,7 +1640,24 @@ const TESTS={1:[{i:`5
 `,n:"mixed order",o:"YES",y:"Even the two shortest sticks, 3 + 5 = 8, are longer than the longest one, 7. Every check passes: YES.",yv:"Ngay cả hai que ngắn nhất, 3 + 5 = 8, cũng dài hơn que dài nhất là 7. Mọi phép kiểm tra đều đúng: YES.",nv:"thứ tự lộn xộn"},{i:`100
 50
 49
-`,n:"just too short",o:"NO",y:"The two shorter sticks give only 49 + 50 = 99, less than the longest stick, 100. They can’t meet: NO.",yv:"Hai que ngắn hơn cộng lại chỉ được 49 + 50 = 99, ngắn hơn que dài nhất là 100. Chúng không chạm được vào nhau: NO.",nv:"thiếu một chút"}],a10:[{i:`5
+`,n:"just too short",o:"NO",y:"The two shorter sticks give only 49 + 50 = 99, less than the longest stick, 100. They can’t meet: NO.",yv:"Hai que ngắn hơn cộng lại chỉ được 49 + 50 = 99, ngắn hơn que dài nhất là 100. Chúng không chạm được vào nhau: NO.",nv:"thiếu một chút"},{i:` +03
+004 
+ +05
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"YES",y:"Even the two shortest sticks, 3 + 4 = 7, are longer than the longest one, 5. Every check passes: YES.",yv:"Ngay cả hai que ngắn nhất, 3 + 4 = 7, cũng dài hơn que dài nhất là 5. Mọi phép kiểm tra đều đúng: YES."},{i:`abc
+4
+5
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`3
+4
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`3
+4
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`500000000000000000000000000000
+500000000000000000000000000001
+1000000000000000000000000000000
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"YES",y:"Even the two shortest sticks, 500000000000000000000000000000 + 500000000000000000000000000001 = 1000000000000000000000000000001, are longer than the longest one, 1000000000000000000000000000000. Every check passes: YES.",yv:"Ngay cả hai que ngắn nhất, 500000000000000000000000000000 + 500000000000000000000000000001 = 1000000000000000000000000000001, cũng dài hơn que dài nhất là 1000000000000000000000000000000. Mọi phép kiểm tra đều đúng: YES."},{i:`500000000000000000000000000000
+500000000000000000000000000000
+1000000000000000000000000000000
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"NO",y:"The two shorter sticks give 500000000000000000000000000000 + 500000000000000000000000000000 = 1000000000000000000000000000000, exactly the longest stick. The triangle would be flat: NO.",yv:"Hai que ngắn hơn cộng lại được 500000000000000000000000000000 + 500000000000000000000000000000 = 1000000000000000000000000000000, đúng bằng que dài nhất. Tam giác sẽ bị dẹt: NO."}],a10:[{i:`5
 5
 5
 `,s:1,o:"EQUILATERAL",y:"All three sides are 5: EQUILATERAL.",yv:"Cả ba cạnh đều bằng 5: EQUILATERAL."},{i:`3
@@ -1219,7 +1684,21 @@ const TESTS={1:[{i:`5
 `,n:"all different",o:"SCALENE",y:"It is a real triangle (6 + 7 > 8), and all three sides are different: SCALENE.",yv:"Đây là một tam giác thật (6 + 7 > 8), và cả ba cạnh đều khác nhau: SCALENE.",nv:"cả ba khác nhau"},{i:`10
 10
 1
-`,n:"tall and thin",o:"ISOSCELES",y:"It is a real triangle (1 + 10 > 10), and exactly two sides are equal (10 and 10): ISOSCELES.",yv:"Đây là một tam giác thật (1 + 10 > 10), và có đúng hai cạnh bằng nhau (10 và 10): ISOSCELES.",nv:"cao và mảnh"}],a13:[{i:`70
+`,n:"tall and thin",o:"ISOSCELES",y:"It is a real triangle (1 + 10 > 10), and exactly two sides are equal (10 and 10): ISOSCELES.",yv:"Đây là một tam giác thật (1 + 10 > 10), và có đúng hai cạnh bằng nhau (10 và 10): ISOSCELES.",nv:"cao và mảnh"},{i:` +05
+005 
+ +05
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"EQUILATERAL",y:"All three sides are 5: EQUILATERAL.",yv:"Cả ba cạnh đều bằng 5: EQUILATERAL."},{i:`ten
+5
+5
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`5
+5
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`5
+5
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`1000000000000000000000000000000
+999999999999999999999999999999
+1000000000000000000000000000000
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"ISOSCELES",y:"It is a real triangle (999999999999999999999999999999 + 1000000000000000000000000000000 > 1000000000000000000000000000000), and exactly two sides are equal (1000000000000000000000000000000 and 1000000000000000000000000000000): ISOSCELES.",yv:"Đây là một tam giác thật (999999999999999999999999999999 + 1000000000000000000000000000000 > 1000000000000000000000000000000), và có đúng hai cạnh bằng nhau (1000000000000000000000000000000 và 1000000000000000000000000000000): ISOSCELES."}],a13:[{i:`70
 60
 50
 `,s:1,o:"PASS",y:"Not honors (a score is below 90), but the total 70 + 60 + 50 = 180 is at least 150 and no score is below 30: PASS.",yv:"Không xuất sắc (có điểm dưới 90), nhưng tổng 70 + 60 + 50 = 180 ít nhất là 150 và không có điểm nào dưới 30: PASS."},{i:`95
@@ -1246,7 +1725,18 @@ const TESTS={1:[{i:`5
 `,n:"lowest 29",o:"FAIL",y:"One score, 29, is below 30. That is a FAIL, even though the total is 229.",yv:"Có một điểm, 29, dưới 30. Như vậy là FAIL, dù tổng điểm là 229.",nv:"điểm thấp nhất là 29"},{i:`90
 90
 90
-`,n:"exactly 90s",o:"HONORS",y:"The lowest score is 90, so every score is at least 90: HONORS.",yv:"Điểm thấp nhất là 90, nên mọi điểm đều từ 90 trở lên: HONORS.",nv:"toàn điểm 90"}],a18:[{i:`5
+`,n:"exactly 90s",o:"HONORS",y:"The lowest score is 90, so every score is at least 90: HONORS.",yv:"Điểm thấp nhất là 90, nên mọi điểm đều từ 90 trở lên: HONORS.",nv:"toàn điểm 90"},{i:` +070
+0060 
+ +050
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"PASS",y:"Not honors (a score is below 90), but the total 70 + 60 + 50 = 180 is at least 150 and no score is below 30: PASS.",yv:"Không xuất sắc (có điểm dưới 90), nhưng tổng 70 + 60 + 50 = 180 ít nhất là 150 và không có điểm nào dưới 30: PASS."},{i:`12a
+60
+50
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`70
+60
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`70
+60
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1}],a18:[{i:`5
 14
 `,s:1,o:"9",y:"5 km is 3 km more than 2: 3 + 2 × 3 = 9 coins. Hour 14 is daytime, so it stays 9.",yv:"5 km dài hơn 2 km là 3 km: 3 + 2 × 3 = 9 xu. 14 giờ là ban ngày, nên giữ nguyên 9."},{i:`1
 23
@@ -1264,7 +1754,14 @@ const TESTS={1:[{i:`5
 0
 `,n:"midnight",o:"6",y:"1 km is within the first 2 km: 3 coins. Hour 0 is night, so it doubles: 6.",yv:"1 km nằm trong 2 km đầu tiên: 3 xu. 0 giờ là ban đêm, nên tính gấp đôi: 6.",nv:"nửa đêm"},{i:`20
 13
-`,n:"a long ride",o:"39",y:"20 km is 18 km more than 2: 3 + 2 × 18 = 39 coins. Hour 13 is daytime, so it stays 39.",yv:"20 km dài hơn 2 km là 18 km: 3 + 2 × 18 = 39 xu. 13 giờ là ban ngày, nên giữ nguyên 39.",nv:"một cuốc xe dài"}],a14:[{i:`4
+`,n:"a long ride",o:"39",y:"20 km is 18 km more than 2: 3 + 2 × 18 = 39 coins. Hour 13 is daytime, so it stays 39.",yv:"20 km dài hơn 2 km là 18 km: 3 + 2 × 18 = 39 xu. 13 giờ là ban ngày, nên giữ nguyên 39.",nv:"một cuốc xe dài"},{i:` +05
+0014 
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"9",y:"5 km is 3 km more than 2: 3 + 2 × 3 = 9 coins. Hour 14 is daytime, so it stays 9.",yv:"5 km dài hơn 2 km là 3 km: 3 + 2 × 3 = 9 xu. 14 giờ là ban ngày, nên giữ nguyên 9."},{i:`3+4
+14
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`5
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`5
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1}],a14:[{i:`4
 4
 4
 `,s:1,o:"TRIPLE",y:"All three dice show 4: TRIPLE.",yv:"Cả ba viên đều ra 4: TRIPLE."},{i:`2
@@ -1294,7 +1791,18 @@ const TESTS={1:[{i:`5
 `,n:"a pair far apart",o:"PAIR",y:"Two dice show 1 and the third one is different: PAIR.",yv:"Hai viên ra 1 và viên thứ ba khác: PAIR.",nv:"một đôi và một số ở xa"},{i:`2
 4
 6
-`,n:"even numbers",o:"NOTHING",y:"All different, but sorted they are 2, 4, 6, not three in a row (6 − 2 = 4, not 2): NOTHING.",yv:"Cả ba khác nhau, nhưng khi sắp xếp lại là 2, 4, 6, không phải ba số liên tiếp (6 − 2 = 4, không phải 2): NOTHING.",nv:"toàn số chẵn"}],a17:[{i:`3
+`,n:"even numbers",o:"NOTHING",y:"All different, but sorted they are 2, 4, 6, not three in a row (6 − 2 = 4, not 2): NOTHING.",yv:"Cả ba khác nhau, nhưng khi sắp xếp lại là 2, 4, 6, không phải ba số liên tiếp (6 − 2 = 4, không phải 2): NOTHING.",nv:"toàn số chẵn"},{i:` +04
+004 
+ +04
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"TRIPLE",y:"All three dice show 4: TRIPLE.",yv:"Cả ba viên đều ra 4: TRIPLE."},{i:`-
+4
+4
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`4
+4
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`4
+4
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1}],a17:[{i:`3
 1
 2
 `,s:1,o:"1 2 3",y:"The smallest is 1, the largest is 3, and the one left over is 2: 1 2 3.",yv:"Số nhỏ nhất là 1, số lớn nhất là 3, và số còn lại là 2: 1 2 3."},{i:`5
@@ -1321,7 +1829,21 @@ const TESTS={1:[{i:`5
 `,n:"two equal",o:"4 4 9",y:"The smallest is 4, the largest is 9, and the one left over is 4: 4 4 9.",yv:"Số nhỏ nhất là 4, số lớn nhất là 9, và số còn lại là 4: 4 4 9.",nv:"hai số bằng nhau"},{i:`0
 -2
 9
-`,n:"with a zero",o:"-2 0 9",y:"The smallest is -2, the largest is 9, and the one left over is 0: -2 0 9.",yv:"Số nhỏ nhất là -2, số lớn nhất là 9, và số còn lại là 0: -2 0 9.",nv:"có số 0"}],a19:[{i:`10
+`,n:"with a zero",o:"-2 0 9",y:"The smallest is -2, the largest is 9, and the one left over is 0: -2 0 9.",yv:"Số nhỏ nhất là -2, số lớn nhất là 9, và số còn lại là 0: -2 0 9.",nv:"có số 0"},{i:` +03
+001 
+ +02
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"1 2 3",y:"The smallest is 1, the largest is 3, and the one left over is 2: 1 2 3.",yv:"Số nhỏ nhất là 1, số lớn nhất là 3, và số còn lại là 2: 1 2 3."},{i:`1,000
+1
+2
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`3
+1
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`3
+1
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`1000000000000000000000000000000
+-1000000000000000000000000000000
+999999999999999999999999999999
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"-1000000000000000000000000000000 999999999999999999999999999999 1000000000000000000000000000000",y:"The smallest is -1000000000000000000000000000000, the largest is 1000000000000000000000000000000, and the one left over is 999999999999999999999999999999: -1000000000000000000000000000000 999999999999999999999999999999 1000000000000000000000000000000.",yv:"Số nhỏ nhất là -1000000000000000000000000000000, số lớn nhất là 1000000000000000000000000000000, và số còn lại là 999999999999999999999999999999: -1000000000000000000000000000000 999999999999999999999999999999 1000000000000000000000000000000."}],a19:[{i:`10
 10
 10
 `,s:1,o:"NONE",y:"All three coins weigh 10, so none of them is fake.",yv:"Cả ba đồng xu đều nặng 10, nên không có đồng nào là giả."},{i:`10
@@ -1345,7 +1867,21 @@ const TESTS={1:[{i:`5
 `,n:"heavy coins",o:"3",y:"Coins 1 and 2 both weigh 100, so they are real. Coin 3 weighs only 99: it is the fake.",yv:"Đồng xu 1 và 2 đều nặng 100, nên chúng là thật. Đồng xu 3 chỉ nặng 99: đó là đồng giả.",nv:"những đồng xu nặng"},{i:`3
 3
 3
-`,n:"no crow today",o:"NONE",y:"All three coins weigh 3, so none of them is fake.",yv:"Cả ba đồng xu đều nặng 3, nên không có đồng nào là giả.",nv:"hôm nay không có quạ"}],a15:[{i:`6
+`,n:"no crow today",o:"NONE",y:"All three coins weigh 3, so none of them is fake.",yv:"Cả ba đồng xu đều nặng 3, nên không có đồng nào là giả.",nv:"hôm nay không có quạ"},{i:` +010
+0010 
+ +010
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"NONE",y:"All three coins weigh 10, so none of them is fake.",yv:"Cả ba đồng xu đều nặng 10, nên không có đồng nào là giả."},{i:`7x
+10
+10
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`10
+10
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`10
+10
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`1000000000000000000000000000000
+999999999999999999999999999999
+1000000000000000000000000000000
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"2",y:"Coins 1 and 3 both weigh 1000000000000000000000000000000, so they are real. Coin 2 weighs only 999999999999999999999999999999: it is the fake.",yv:"Đồng xu 1 và 3 đều nặng 1000000000000000000000000000000, nên chúng là thật. Đồng xu 2 chỉ nặng 999999999999999999999999999999: đó là đồng giả."}],a15:[{i:`6
 2
 3
 7
@@ -1381,7 +1917,26 @@ const TESTS={1:[{i:`5
 9
 8
 8
-`,n:"too long both ways",o:"NO",y:"As it is, 9 is not less than 8. Turned, 9 is not less than 8. It does not fit either way: NO.",yv:"Đặt nguyên thì 9 không nhỏ hơn 8. Xoay lại thì 9 không nhỏ hơn 8. Cách nào cũng không vừa: NO.",nv:"cách nào cũng quá dài"}],a20:[{i:`1
+`,n:"too long both ways",o:"NO",y:"As it is, 9 is not less than 8. Turned, 9 is not less than 8. It does not fit either way: NO.",yv:"Đặt nguyên thì 9 không nhỏ hơn 8. Xoay lại thì 9 không nhỏ hơn 8. Cách nào cũng không vừa: NO.",nv:"cách nào cũng quá dài"},{i:` +06
+002 
+ +03
+007 
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"YES",y:"As it is, 6 is not less than 3. But turned: 6 < 7 and 2 < 3. The gift fits!",yv:"Đặt nguyên thì 6 không nhỏ hơn 3. Nhưng khi xoay lại: 6 < 7 và 2 < 3. Món quà vừa!"},{i:`one
+2
+3
+7
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`6
+2
+3
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`6
+2
+3
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`100000000000000000000000000000
+999999999999999999999999999999
+1000000000000000000000000000000
+100000000000000000000000000001
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"YES",y:"As it is, 999999999999999999999999999999 is not less than 100000000000000000000000000001. But turned: 100000000000000000000000000000 < 100000000000000000000000000001 and 999999999999999999999999999999 < 1000000000000000000000000000000. The gift fits!",yv:"Đặt nguyên thì 999999999999999999999999999999 không nhỏ hơn 100000000000000000000000000001. Nhưng khi xoay lại: 100000000000000000000000000000 < 100000000000000000000000000001 và 999999999999999999999999999999 < 1000000000000000000000000000000. Món quà vừa!"}],a20:[{i:`1
 2
 1
 3
@@ -1417,7 +1972,26 @@ const TESTS={1:[{i:`5
 100
 1
 2
-`,n:"half each",o:"SAME",y:"Cut both pizzas into 100 × 2 = 200 slices: 50/100 = 100/200 and 1/2 = 100/200. The same number of slices: SAME.",yv:"Cắt cả hai chiếc bánh thành 100 × 2 = 200 miếng: 50/100 = 100/200 và 1/2 = 100/200. Số miếng bằng nhau: SAME.",nv:"mỗi bạn một nửa"}],b1:[{i:`17
+`,n:"half each",o:"SAME",y:"Cut both pizzas into 100 × 2 = 200 slices: 50/100 = 100/200 and 1/2 = 100/200. The same number of slices: SAME.",yv:"Cắt cả hai chiếc bánh thành 100 × 2 = 200 miếng: 50/100 = 100/200 và 1/2 = 100/200. Số miếng bằng nhau: SAME.",nv:"mỗi bạn một nửa"},{i:` +01
+002 
+ +01
+003 
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"ANN",y:"Cut both pizzas into 2 × 3 = 6 slices: 1/2 = 3/6 and 1/3 = 2/6. 3 slices beat 2: ANN.",yv:"Cắt cả hai chiếc bánh thành 2 × 3 = 6 miếng: 1/2 = 3/6 và 1/3 = 2/6. 3 miếng nhiều hơn 2 miếng: ANN."},{i:`abc
+2
+1
+3
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`1
+2
+1
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`1
+2
+1
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`100000000000000000000000000000
+200000000000000000000000000000
+300000000000000000000000000000
+500000000000000000000000000000
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"BEN",y:"Cut both pizzas into 200000000000000000000000000000 × 500000000000000000000000000000 = 100000000000000000000000000000000000000000000000000000000000 slices: 100000000000000000000000000000/200000000000000000000000000000 = 50000000000000000000000000000000000000000000000000000000000/100000000000000000000000000000000000000000000000000000000000 and 300000000000000000000000000000/500000000000000000000000000000 = 60000000000000000000000000000000000000000000000000000000000/100000000000000000000000000000000000000000000000000000000000. 60000000000000000000000000000000000000000000000000000000000 slices beat 50000000000000000000000000000000000000000000000000000000000: BEN.",yv:"Cắt cả hai chiếc bánh thành 200000000000000000000000000000 × 500000000000000000000000000000 = 100000000000000000000000000000000000000000000000000000000000 miếng: 100000000000000000000000000000/200000000000000000000000000000 = 50000000000000000000000000000000000000000000000000000000000/100000000000000000000000000000000000000000000000000000000000 và 300000000000000000000000000000/500000000000000000000000000000 = 60000000000000000000000000000000000000000000000000000000000/100000000000000000000000000000000000000000000000000000000000. 60000000000000000000000000000000000000000000000000000000000 miếng nhiều hơn 50000000000000000000000000000000000000000000000000000000000 miếng: BEN."}],b1:[{i:`17
 5
 `,s:1,o:"3 2",y:"17 ÷ 5 = 3 with 2 left over, because 5 × 3 = 15 and 17 − 15 = 2.",yv:"17 ÷ 5 = 3 dư 2, vì 5 × 3 = 15 và 17 − 15 = 2."},{i:`12
 4
@@ -1433,7 +2007,16 @@ const TESTS={1:[{i:`5
 7
 `,n:"one each",o:"1 0",y:"7 ÷ 7 = 1 with 0 left over, because 7 × 1 = 7 and 7 − 7 = 0.",yv:"7 ÷ 7 = 1 dư 0, vì 7 × 1 = 7 và 7 − 7 = 0.",nv:"mỗi người một quả"},{i:`1000
 3
-`,n:"a big pile",o:"333 1",y:"1000 ÷ 3 = 333 with 1 left over, because 3 × 333 = 999 and 1000 − 999 = 1.",yv:"1000 ÷ 3 = 333 dư 1, vì 3 × 333 = 999 và 1000 − 999 = 1.",nv:"một đống lớn"}],b2:[{i:`0
+`,n:"a big pile",o:"333 1",y:"1000 ÷ 3 = 333 with 1 left over, because 3 × 333 = 999 and 1000 − 999 = 1.",yv:"1000 ÷ 3 = 333 dư 1, vì 3 × 333 = 999 và 1000 − 999 = 1.",nv:"một đống lớn"},{i:` +017
+005 
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"3 2",y:"17 ÷ 5 = 3 with 2 left over, because 5 × 3 = 15 and 17 − 15 = 2.",yv:"17 ÷ 5 = 3 dư 2, vì 5 × 3 = 15 và 17 − 15 = 2."},{i:`12a
+5
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`17
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`17
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`1000000000000000000000000000000
+100000000000000000000000000001
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"9 99999999999999999999999999991",y:"1000000000000000000000000000000 ÷ 100000000000000000000000000001 = 9 with 99999999999999999999999999991 left over, because 100000000000000000000000000001 × 9 = 900000000000000000000000000009 and 1000000000000000000000000000000 − 900000000000000000000000000009 = 99999999999999999999999999991.",yv:"1000000000000000000000000000000 ÷ 100000000000000000000000000001 = 9 dư 99999999999999999999999999991, vì 100000000000000000000000000001 × 9 = 900000000000000000000000000009 và 1000000000000000000000000000000 − 900000000000000000000000000009 = 99999999999999999999999999991."}],b2:[{i:`0
 3
 `,s:1,o:"ON",y:"3 is odd: the presses cancel out in pairs, and the one left over flips OFF to ON.",yv:"3 là số lẻ: các lần bấm triệt tiêu nhau theo từng cặp, và lần bấm còn lại đổi OFF thành ON."},{i:`1
 4
@@ -1449,7 +2032,16 @@ const TESTS={1:[{i:`5
 999999999
 `,n:"an odd billion",o:"OFF",y:"999999999 is odd: the presses cancel out in pairs, and the one left over flips ON to OFF.",yv:"999999999 là số lẻ: các lần bấm triệt tiêu nhau theo từng cặp, và lần bấm còn lại đổi ON thành OFF.",nv:"gần một tỉ, số lẻ"},{i:`0
 2
-`,n:"two presses",o:"OFF",y:"2 is even, so the presses cancel out in pairs. The lamp stays OFF.",yv:"2 là số chẵn, nên các lần bấm triệt tiêu nhau theo từng cặp. Đèn vẫn OFF.",nv:"bấm hai lần"}],b3:[{i:`8
+`,n:"two presses",o:"OFF",y:"2 is even, so the presses cancel out in pairs. The lamp stays OFF.",yv:"2 là số chẵn, nên các lần bấm triệt tiêu nhau theo từng cặp. Đèn vẫn OFF.",nv:"bấm hai lần"},{i:` +00
+003 
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"ON",y:"3 is odd: the presses cancel out in pairs, and the one left over flips OFF to ON.",yv:"3 là số lẻ: các lần bấm triệt tiêu nhau theo từng cặp, và lần bấm còn lại đổi OFF thành ON."},{i:`3+4
+3
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`0
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`0
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`0
+1000000000000000000000000000001
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"ON",y:"1000000000000000000000000000001 is odd: the presses cancel out in pairs, and the one left over flips OFF to ON.",yv:"1000000000000000000000000000001 là số lẻ: các lần bấm triệt tiêu nhau theo từng cặp, và lần bấm còn lại đổi OFF thành ON."}],b3:[{i:`8
 `,s:1,o:"YES",y:"8 = 2 + 6, and both parts are even: YES.",yv:"8 = 2 + 6, và cả hai phần đều chẵn: YES."},{i:`7
 `,s:1,o:"NO",y:"7 is odd, but two even parts always add up to an even number: NO.",yv:"7 là số lẻ, nhưng hai phần chẵn cộng lại luôn ra số chẵn: NO."},{i:`2
 `,n:"two kilos",o:"NO",y:"The only way to split 2 is 1 + 1, and 1 is odd: NO.",yv:"Cách duy nhất để chia 2 là 1 + 1, mà 1 là số lẻ: NO.",nv:"hai ký"},{i:`4
@@ -1457,7 +2049,10 @@ const TESTS={1:[{i:`5
 `,n:"one kilo",o:"NO",y:"1 is odd, but two even parts always add up to an even number: NO.",yv:"1 là số lẻ, nhưng hai phần chẵn cộng lại luôn ra số chẵn: NO.",nv:"một ký"},{i:`100
 `,n:"a giant melon",o:"YES",y:"100 = 2 + 98, and both parts are even: YES.",yv:"100 = 2 + 98, và cả hai phần đều chẵn: YES.",nv:"một quả dưa khổng lồ"},{i:`99
 `,n:"odd and big",o:"NO",y:"99 is odd, but two even parts always add up to an even number: NO.",yv:"99 là số lẻ, nhưng hai phần chẵn cộng lại luôn ra số chẵn: NO.",nv:"lẻ và to"},{i:`6
-`,n:"six kilos",o:"YES",y:"6 = 2 + 4, and both parts are even: YES.",yv:"6 = 2 + 4, và cả hai phần đều chẵn: YES.",nv:"sáu ký"}],b4:[{i:`43
+`,n:"six kilos",o:"YES",y:"6 = 2 + 4, and both parts are even: YES.",yv:"6 = 2 + 4, và cả hai phần đều chẵn: YES.",nv:"sáu ký"},{i:` +08
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"YES",y:"8 = 2 + 6, and both parts are even: YES.",yv:"8 = 2 + 6, và cả hai phần đều chẵn: YES."},{i:`-
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1}],b4:[{i:`43
 `,s:1,o:"40",y:"43 ends in 3, which is less than 5: round down to 40.",yv:"43 tận cùng bằng 3, nhỏ hơn 5: làm tròn xuống thành 40."},{i:`67
 `,s:1,o:"70",y:"67 ends in 7, which is 5 or more: round up to 70.",yv:"67 tận cùng bằng 7, từ 5 trở lên: làm tròn lên thành 70."},{i:`25
 `,n:"ends in 5",o:"30",y:"25 ends in 5, which is 5 or more: round up to 30.",yv:"25 tận cùng bằng 5, từ 5 trở lên: làm tròn lên thành 30.",nv:"tận cùng bằng 5"},{i:`40
@@ -1466,7 +2061,11 @@ const TESTS={1:[{i:`5
 `,n:"just five",o:"10",y:"5 ends in 5, which is 5 or more: round up to 10.",yv:"5 tận cùng bằng 5, từ 5 trở lên: làm tròn lên thành 10.",nv:"chỉ là 5"},{i:`4
 `,n:"just four",o:"0",y:"4 ends in 4, which is less than 5: round down to 0.",yv:"4 tận cùng bằng 4, nhỏ hơn 5: làm tròn xuống thành 0.",nv:"chỉ là 4"},{i:`9995
 `,n:"rounds up to 10000",o:"10000",y:"9995 ends in 5, which is 5 or more: round up to 10000.",yv:"9995 tận cùng bằng 5, từ 5 trở lên: làm tròn lên thành 10000.",nv:"làm tròn lên thành 10000"},{i:`1234
-`,n:"a big price",o:"1230",y:"1234 ends in 4, which is less than 5: round down to 1230.",yv:"1234 tận cùng bằng 4, nhỏ hơn 5: làm tròn xuống thành 1230.",nv:"một giá lớn"}],b6:[{i:`13
+`,n:"a big price",o:"1230",y:"1234 ends in 4, which is less than 5: round down to 1230.",yv:"1234 tận cùng bằng 4, nhỏ hơn 5: làm tròn xuống thành 1230.",nv:"một giá lớn"},{i:` +043
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"40",y:"43 ends in 3, which is less than 5: round down to 40.",yv:"43 tận cùng bằng 3, nhỏ hơn 5: làm tròn xuống thành 40."},{i:`7x
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`1000000000000000000000000000045
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"1000000000000000000000000000050",y:"1000000000000000000000000000045 ends in 5, which is 5 or more: round up to 1000000000000000000000000000050.",yv:"1000000000000000000000000000045 tận cùng bằng 5, từ 5 trở lên: làm tròn lên thành 1000000000000000000000000000050."}],b6:[{i:`13
 `,s:1,o:"4",y:"13 = 2 × 5 + 1 × 2 + 1 × 1, which is 4 coins.",yv:"13 = 2 × 5 + 1 × 2 + 1 × 1, tức là 4 đồng xu."},{i:`4
 `,s:1,o:"2",y:"4 = 2 × 2, which is 2 coins.",yv:"4 = 2 × 2, tức là 2 đồng xu."},{i:`0
 `,n:"nothing to pay",o:"0",y:"There is nothing to pay, so no coins are needed.",yv:"Không phải trả gì, nên không cần đồng xu nào.",nv:"không phải trả gì"},{i:`5
@@ -1475,7 +2074,11 @@ const TESTS={1:[{i:`5
 `,n:"nine",o:"3",y:"9 = 1 × 5 + 2 × 2, which is 3 coins.",yv:"9 = 1 × 5 + 2 × 2, tức là 3 đồng xu.",nv:"chín"},{i:`1000000000
 `,n:"a billion",o:"200000000",y:"1000000000 = 200000000 × 5, which is 200000000 coins.",yv:"1000000000 = 200000000 × 5, tức là 200000000 đồng xu.",nv:"một tỉ"},{i:`999999999
 `,n:"a billion minus one",o:"200000001",y:"999999999 = 199999999 × 5 + 2 × 2, which is 200000001 coins.",yv:"999999999 = 199999999 × 5 + 2 × 2, tức là 200000001 đồng xu.",nv:"một tỉ trừ một"},{i:`7
-`,n:"seven",o:"2",y:"7 = 1 × 5 + 1 × 2, which is 2 coins.",yv:"7 = 1 × 5 + 1 × 2, tức là 2 đồng xu.",nv:"bảy"}],b5:[{i:`123
+`,n:"seven",o:"2",y:"7 = 1 × 5 + 1 × 2, which is 2 coins.",yv:"7 = 1 × 5 + 1 × 2, tức là 2 đồng xu.",nv:"bảy"},{i:` +013
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"4",y:"13 = 2 × 5 + 1 × 2 + 1 × 1, which is 4 coins.",yv:"13 = 2 × 5 + 1 × 2 + 1 × 1, tức là 4 đồng xu."},{i:`abc
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`1000000000000000000000000000003
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"200000000000000000000000000002",y:"1000000000000000000000000000003 = 200000000000000000000000000000 × 5 + 1 × 2 + 1 × 1, which is 200000000000000000000000000002 coins.",yv:"1000000000000000000000000000003 = 200000000000000000000000000000 × 5 + 1 × 2 + 1 × 1, tức là 200000000000000000000000000002 đồng xu."}],b5:[{i:`123
 `,s:1,o:"321",y:"The digits are 1, 2, 3. Backwards: 3 × 100 + 2 × 10 + 1 = 321.",yv:"Các chữ số là 1, 2, 3. Viết ngược: 3 × 100 + 2 × 10 + 1 = 321."},{i:`120
 `,s:1,o:"21",y:"The digits are 1, 2, 0. Backwards: 0 × 100 + 2 × 10 + 1 = 21. The zero in front disappears.",yv:"Các chữ số là 1, 2, 0. Viết ngược: 0 × 100 + 2 × 10 + 1 = 21. Số 0 ở đầu biến mất."},{i:`100
 `,n:"ends with two zeros",o:"1",y:"The digits are 1, 0, 0. Backwards: 0 × 100 + 0 × 10 + 1 = 1. The zero in front disappears.",yv:"Các chữ số là 1, 0, 0. Viết ngược: 0 × 100 + 0 × 10 + 1 = 1. Số 0 ở đầu biến mất.",nv:"tận cùng bằng hai số 0"},{i:`999
@@ -1483,7 +2086,10 @@ const TESTS={1:[{i:`5
 `,n:"the same both ways",o:"505",y:"The digits are 5, 0, 5. Backwards: 5 × 100 + 0 × 10 + 5 = 505.",yv:"Các chữ số là 5, 0, 5. Viết ngược: 5 × 100 + 0 × 10 + 5 = 505.",nv:"đọc xuôi ngược như nhau"},{i:`907
 `,n:"a zero in the middle",o:"709",y:"The digits are 9, 0, 7. Backwards: 7 × 100 + 0 × 10 + 9 = 709.",yv:"Các chữ số là 9, 0, 7. Viết ngược: 7 × 100 + 0 × 10 + 9 = 709.",nv:"có số 0 ở giữa"},{i:`310
 `,n:"ends with a zero",o:"13",y:"The digits are 3, 1, 0. Backwards: 0 × 100 + 1 × 10 + 3 = 13. The zero in front disappears.",yv:"Các chữ số là 3, 1, 0. Viết ngược: 0 × 100 + 1 × 10 + 3 = 13. Số 0 ở đầu biến mất.",nv:"tận cùng bằng số 0"},{i:`481
-`,n:"mixed digits",o:"184",y:"The digits are 4, 8, 1. Backwards: 1 × 100 + 8 × 10 + 4 = 184.",yv:"Các chữ số là 4, 8, 1. Viết ngược: 1 × 100 + 8 × 10 + 4 = 184.",nv:"các chữ số lẫn lộn"}],b7:[{i:`10
+`,n:"mixed digits",o:"184",y:"The digits are 4, 8, 1. Backwards: 1 × 100 + 8 × 10 + 4 = 184.",yv:"Các chữ số là 4, 8, 1. Viết ngược: 1 × 100 + 8 × 10 + 4 = 184.",nv:"các chữ số lẫn lộn"},{i:` +0123
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"321",y:"The digits are 1, 2, 3. Backwards: 3 × 100 + 2 × 10 + 1 = 321.",yv:"Các chữ số là 1, 2, 3. Viết ngược: 3 × 100 + 2 × 10 + 1 = 321."},{i:`ten
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1}],b7:[{i:`10
 3
 1
 `,s:1,o:"4",y:"10 cards = 3 full rounds of 3 plus 1 extra card. The extras go to players 1 to 1, so player 1 gets 3 + 1 = 4.",yv:"10 lá bài = 3 vòng đầy đủ, mỗi vòng 3 lá, cộng thêm 1 lá dư. Các lá dư được chia cho người chơi 1 đến 1, nên người chơi 1 nhận 3 + 1 = 4 lá."},{i:`10
@@ -1510,7 +2116,24 @@ const TESTS={1:[{i:`5
 `,n:"a full deck",o:"13",y:"52 cards = 13 full rounds of 4 plus 0 extra cards. So every player gets 13.",yv:"52 lá bài = 13 vòng đầy đủ, mỗi vòng 4 lá, cộng thêm 0 lá dư. Vậy mỗi người chơi nhận 13 lá.",nv:"cả bộ bài"},{i:`1000
 7
 6
-`,n:"a big deck",o:"143",y:"1000 cards = 142 full rounds of 7 plus 6 extra cards. The extras go to players 1 to 6, so player 6 gets 142 + 1 = 143.",yv:"1000 lá bài = 142 vòng đầy đủ, mỗi vòng 7 lá, cộng thêm 6 lá dư. Các lá dư được chia cho người chơi 1 đến 6, nên người chơi 6 nhận 142 + 1 = 143 lá.",nv:"một bộ bài lớn"}],b8:[{i:`3
+`,n:"a big deck",o:"143",y:"1000 cards = 142 full rounds of 7 plus 6 extra cards. The extras go to players 1 to 6, so player 6 gets 142 + 1 = 143.",yv:"1000 lá bài = 142 vòng đầy đủ, mỗi vòng 7 lá, cộng thêm 6 lá dư. Các lá dư được chia cho người chơi 1 đến 6, nên người chơi 6 nhận 142 + 1 = 143 lá.",nv:"một bộ bài lớn"},{i:` +010
+003 
+ +01
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"4",y:"10 cards = 3 full rounds of 3 plus 1 extra card. The extras go to players 1 to 1, so player 1 gets 3 + 1 = 4.",yv:"10 lá bài = 3 vòng đầy đủ, mỗi vòng 3 lá, cộng thêm 1 lá dư. Các lá dư được chia cho người chơi 1 đến 1, nên người chơi 1 nhận 3 + 1 = 4 lá."},{i:`3+4
+3
+1
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`10
+3
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`10
+3
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`10
+0
+1
+`,c:"zero",n:"Division by zero",nv:"Chia cho 0",e:1,v:"p"},{i:`10
+1000000000000000000000000000000
+3
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"1",y:"10 cards = 0 full rounds of 1000000000000000000000000000000 plus 10 extra cards. The extras go to players 1 to 10, so player 3 gets 0 + 1 = 1.",yv:"10 lá bài = 0 vòng đầy đủ, mỗi vòng 1000000000000000000000000000000 lá, cộng thêm 10 lá dư. Các lá dư được chia cho người chơi 1 đến 10, nên người chơi 3 nhận 0 + 1 = 1 lá."}],b8:[{i:`3
 4
 `,s:1,o:"1",y:"4 % 3 = 1: after the full rounds, candy 4 is number 1 in its round, so kid 1 gets it.",yv:"4 % 3 = 1: sau các vòng đầy đủ, viên kẹo 4 là viên thứ 1 trong vòng của nó, nên bạn 1 nhận được."},{i:`5
 10
@@ -1526,7 +2149,18 @@ const TESTS={1:[{i:`5
 999
 `,n:"a big circle",o:"999",y:"999 % 1000 = 999: after the full rounds, candy 999 is number 999 in its round, so kid 999 gets it.",yv:"999 % 1000 = 999: sau các vòng đầy đủ, viên kẹo 999 là viên thứ 999 trong vòng của nó, nên bạn 999 nhận được.",nv:"một vòng tròn lớn"},{i:`4
 9
-`,n:"the third round",o:"1",y:"9 % 4 = 1: after the full rounds, candy 9 is number 1 in its round, so kid 1 gets it.",yv:"9 % 4 = 1: sau các vòng đầy đủ, viên kẹo 9 là viên thứ 1 trong vòng của nó, nên bạn 1 nhận được.",nv:"vòng thứ ba"}],b9:[{i:`10
+`,n:"the third round",o:"1",y:"9 % 4 = 1: after the full rounds, candy 9 is number 1 in its round, so kid 1 gets it.",yv:"9 % 4 = 1: sau các vòng đầy đủ, viên kẹo 9 là viên thứ 1 trong vòng của nó, nên bạn 1 nhận được.",nv:"vòng thứ ba"},{i:` +03
+004 
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"1",y:"4 % 3 = 1: after the full rounds, candy 4 is number 1 in its round, so kid 1 gets it.",yv:"4 % 3 = 1: sau các vòng đầy đủ, viên kẹo 4 là viên thứ 1 trong vòng của nó, nên bạn 1 nhận được."},{i:`1,000
+4
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`3
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`3
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`0
+4
+`,c:"zero",n:"Division by zero",nv:"Chia cho 0",e:1,v:"k"},{i:`7
+1000000000000000000000000000004
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"5",y:"1000000000000000000000000000004 % 7 = 5: after the full rounds, candy 1000000000000000000000000000004 is number 5 in its round, so kid 5 gets it.",yv:"1000000000000000000000000000004 % 7 = 5: sau các vòng đầy đủ, viên kẹo 1000000000000000000000000000004 là viên thứ 5 trong vòng của nó, nên bạn 5 nhận được."}],b9:[{i:`10
 23
 `,s:1,o:"3 3",y:"Carriages 1 to 2 hold 2 × 10 = 20 seats. Seat 23 comes after them: carriage 3, seat 23 − 20 = 3.",yv:"Các toa 1 đến 2 có 2 × 10 = 20 ghế. Ghế 23 nằm sau đó: toa 3, ghế 23 − 20 = 3."},{i:`10
 20
@@ -1542,7 +2176,18 @@ const TESTS={1:[{i:`5
 1000000
 `,n:"a very long train",o:"10000 100",y:"Carriages 1 to 9999 hold 9999 × 100 = 999900 seats. Seat 1000000 comes after them: carriage 10000, seat 1000000 − 999900 = 100.",yv:"Các toa 1 đến 9999 có 9999 × 100 = 999900 ghế. Ghế 1000000 nằm sau đó: toa 10000, ghế 1000000 − 999900 = 100.",nv:"một đoàn tàu rất dài"},{i:`6
 31
-`,n:"the sixth carriage",o:"6 1",y:"Carriages 1 to 5 hold 5 × 6 = 30 seats. Seat 31 comes after them: carriage 6, seat 31 − 30 = 1.",yv:"Các toa 1 đến 5 có 5 × 6 = 30 ghế. Ghế 31 nằm sau đó: toa 6, ghế 31 − 30 = 1.",nv:"toa thứ sáu"}],b10:[{i:`10
+`,n:"the sixth carriage",o:"6 1",y:"Carriages 1 to 5 hold 5 × 6 = 30 seats. Seat 31 comes after them: carriage 6, seat 31 − 30 = 1.",yv:"Các toa 1 đến 5 có 5 × 6 = 30 ghế. Ghế 31 nằm sau đó: toa 6, ghế 31 − 30 = 1.",nv:"toa thứ sáu"},{i:` +010
+0023 
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"3 3",y:"Carriages 1 to 2 hold 2 × 10 = 20 seats. Seat 23 comes after them: carriage 3, seat 23 − 20 = 3.",yv:"Các toa 1 đến 2 có 2 × 10 = 20 ghế. Ghế 23 nằm sau đó: toa 3, ghế 23 − 20 = 3."},{i:`7x
+23
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`10
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`10
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`0
+23
+`,c:"zero",n:"Division by zero",nv:"Chia cho 0",e:1,v:"s"},{i:`100
+1000000000000000000000000000001
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"10000000000000000000000000001 1",y:"Carriages 1 to 10000000000000000000000000000 hold 10000000000000000000000000000 × 100 = 1000000000000000000000000000000 seats. Seat 1000000000000000000000000000001 comes after them: carriage 10000000000000000000000000001, seat 1000000000000000000000000000001 − 1000000000000000000000000000000 = 1.",yv:"Các toa 1 đến 10000000000000000000000000000 có 10000000000000000000000000000 × 100 = 1000000000000000000000000000000 ghế. Ghế 1000000000000000000000000000001 nằm sau đó: toa 10000000000000000000000000001, ghế 1000000000000000000000000000001 − 1000000000000000000000000000000 = 1."}],b10:[{i:`10
 `,s:1,o:"4 3 3",y:"10 = 3 × 3 + 1. Everyone gets 3, and the 1 leftover bar goes to the first brother.",yv:"10 = 3 × 3 + 1. Mỗi người được 3 thỏi, và 1 thỏi dư thuộc về người thứ nhất."},{i:`9
 `,s:1,o:"3 3 3",y:"9 = 3 × 3, so everyone gets 3.",yv:"9 = 3 × 3, nên mỗi người được 3 thỏi."},{i:`11
 `,n:"two bars left over",o:"4 4 3",y:"11 = 3 × 3 + 2. Everyone gets 3, and the 2 leftover bars go to the first two brothers.",yv:"11 = 3 × 3 + 2. Mỗi người được 3 thỏi, và 2 thỏi dư thuộc về hai người đầu tiên.",nv:"dư hai thỏi"},{i:`0
@@ -1550,7 +2195,11 @@ const TESTS={1:[{i:`5
 `,n:"one bar",o:"1 0 0",y:"1 = 3 × 0 + 1. Everyone gets 0, and the 1 leftover bar goes to the first brother.",yv:"1 = 3 × 0 + 1. Mỗi người được 0 thỏi, và 1 thỏi dư thuộc về người thứ nhất.",nv:"một thỏi"},{i:`2
 `,n:"two bars",o:"1 1 0",y:"2 = 3 × 0 + 2. Everyone gets 0, and the 2 leftover bars go to the first two brothers.",yv:"2 = 3 × 0 + 2. Mỗi người được 0 thỏi, và 2 thỏi dư thuộc về hai người đầu tiên.",nv:"hai thỏi"},{i:`1000000000
 `,n:"a billion bars",o:"333333334 333333333 333333333",y:"1000000000 = 3 × 333333333 + 1. Everyone gets 333333333, and the 1 leftover bar goes to the first brother.",yv:"1000000000 = 3 × 333333333 + 1. Mỗi người được 333333333 thỏi, và 1 thỏi dư thuộc về người thứ nhất.",nv:"một tỉ thỏi"},{i:`100
-`,n:"a hundred bars",o:"34 33 33",y:"100 = 3 × 33 + 1. Everyone gets 33, and the 1 leftover bar goes to the first brother.",yv:"100 = 3 × 33 + 1. Mỗi người được 33 thỏi, và 1 thỏi dư thuộc về người thứ nhất.",nv:"một trăm thỏi"}],b11:[{i:`3
+`,n:"a hundred bars",o:"34 33 33",y:"100 = 3 × 33 + 1. Everyone gets 33, and the 1 leftover bar goes to the first brother.",yv:"100 = 3 × 33 + 1. Mỗi người được 33 thỏi, và 1 thỏi dư thuộc về người thứ nhất.",nv:"một trăm thỏi"},{i:` +010
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"4 3 3",y:"10 = 3 × 3 + 1. Everyone gets 3, and the 1 leftover bar goes to the first brother.",yv:"10 = 3 × 3 + 1. Mỗi người được 3 thỏi, và 1 thỏi dư thuộc về người thứ nhất."},{i:`one
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`1000000000000000000000000000000
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"333333333333333333333333333334 333333333333333333333333333333 333333333333333333333333333333",y:"1000000000000000000000000000000 = 3 × 333333333333333333333333333333 + 1. Everyone gets 333333333333333333333333333333, and the 1 leftover bar goes to the first brother.",yv:"1000000000000000000000000000000 = 3 × 333333333333333333333333333333 + 1. Mỗi người được 333333333333333333333333333333 thỏi, và 1 thỏi dư thuộc về người thứ nhất."}],b11:[{i:`3
 4
 8
 `,s:1,o:"YES",y:"8 = 2 full rows of 4 squares, so one break between rows does it: YES.",yv:"8 = 2 hàng đầy đủ, mỗi hàng 4 ô, nên một lần bẻ giữa hai hàng là được: YES."},{i:`3
@@ -1577,7 +2226,18 @@ const TESTS={1:[{i:`5
 `,n:"a single row",o:"YES",y:"7 = 7 full columns of 1 squares, so one break between columns does it: YES.",yv:"7 = 7 cột đầy đủ, mỗi cột 1 ô, nên một lần bẻ giữa hai cột là được: YES.",nv:"chỉ một hàng"},{i:`10
 10
 99
-`,n:"almost the whole bar",o:"NO",y:"Full rows give a multiple of 10 squares and full columns a multiple of 10. 99 is neither: NO.",yv:"Các hàng đầy đủ cho một bội số của 10 ô, còn các cột đầy đủ cho một bội số của 10 ô. 99 không chia hết cho 10, cũng không chia hết cho 10: NO.",nv:"gần như cả thanh"}],b12:[{i:`5
+`,n:"almost the whole bar",o:"NO",y:"Full rows give a multiple of 10 squares and full columns a multiple of 10. 99 is neither: NO.",yv:"Các hàng đầy đủ cho một bội số của 10 ô, còn các cột đầy đủ cho một bội số của 10 ô. 99 không chia hết cho 10, cũng không chia hết cho 10: NO.",nv:"gần như cả thanh"},{i:` +03
+004 
+ +08
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"YES",y:"8 = 2 full rows of 4 squares, so one break between rows does it: YES.",yv:"8 = 2 hàng đầy đủ, mỗi hàng 4 ô, nên một lần bẻ giữa hai hàng là được: YES."},{i:`ten
+4
+8
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`3
+4
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`3
+4
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1}],b12:[{i:`5
 2
 3
 `,s:1,o:"8",y:"In 3 jumps the frog goes forward 2 times and back 1 time: 2 × 5 − 1 × 2 = 8.",yv:"Trong 3 lần nhảy, chú ếch nhảy tới 2 lần và lùi lại 1 lần: 2 × 5 − 1 × 2 = 8."},{i:`1
@@ -1601,7 +2261,21 @@ const TESTS={1:[{i:`5
 `,n:"giant steps back",o:"-499999998500000000",y:"In 999999999 jumps the frog goes forward 500000000 times and back 499999999 times: 500000000 × 1 − 499999999 × 1000000000 = -499999998500000000.",yv:"Trong 999999999 lần nhảy, chú ếch nhảy tới 500000000 lần và lùi lại 499999999 lần: 500000000 × 1 − 499999999 × 1000000000 = -499999998500000000.",nv:"những bước lùi khổng lồ"},{i:`4
 9
 5
-`,n:"drifting back",o:"-6",y:"In 5 jumps the frog goes forward 3 times and back 2 times: 3 × 4 − 2 × 9 = -6.",yv:"Trong 5 lần nhảy, chú ếch nhảy tới 3 lần và lùi lại 2 lần: 3 × 4 − 2 × 9 = -6.",nv:"trôi dần về phía sau"}],b13:[{i:`121
+`,n:"drifting back",o:"-6",y:"In 5 jumps the frog goes forward 3 times and back 2 times: 3 × 4 − 2 × 9 = -6.",yv:"Trong 5 lần nhảy, chú ếch nhảy tới 3 lần và lùi lại 2 lần: 3 × 4 − 2 × 9 = -6.",nv:"trôi dần về phía sau"},{i:` +05
+002 
+ +03
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"8",y:"In 3 jumps the frog goes forward 2 times and back 1 time: 2 × 5 − 1 × 2 = 8.",yv:"Trong 3 lần nhảy, chú ếch nhảy tới 2 lần và lùi lại 1 lần: 2 × 5 − 1 × 2 = 8."},{i:`12a
+2
+3
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`5
+2
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`5
+2
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`5
+2
+1000000000000000000000000000001
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"1500000000000000000000000000005",y:"In 1000000000000000000000000000001 jumps the frog goes forward 500000000000000000000000000001 times and back 500000000000000000000000000000 times: 500000000000000000000000000001 × 5 − 500000000000000000000000000000 × 2 = 1500000000000000000000000000005.",yv:"Trong 1000000000000000000000000000001 lần nhảy, chú ếch nhảy tới 500000000000000000000000000001 lần và lùi lại 500000000000000000000000000000 lần: 500000000000000000000000000001 × 5 − 500000000000000000000000000000 × 2 = 1500000000000000000000000000005."}],b13:[{i:`121
 `,s:1,o:"YES",y:"121 backwards is 121, the same number: YES.",yv:"121 đọc ngược là 121, vẫn là số đó: YES."},{i:`123
 `,s:1,o:"NO",y:"123 backwards is 321, a different number: NO.",yv:"123 đọc ngược là 321, một số khác: NO."},{i:`7
 `,n:"one digit",o:"YES",y:"7 has only one digit, so it reads the same both ways: YES.",yv:"7 chỉ có một chữ số, nên đọc xuôi hay ngược đều như nhau: YES.",nv:"một chữ số"},{i:`44
@@ -1613,7 +2287,10 @@ const TESTS={1:[{i:`5
 `,n:"zeros inside",o:"YES",y:"1001 backwards is 1001, the same number: YES.",yv:"1001 đọc ngược là 1001, vẫn là số đó: YES.",nv:"có số 0 ở trong"},{i:`1000
 `,n:"ends with zeros",o:"NO",y:"1000 backwards is 0001, a different number: NO.",yv:"1000 đọc ngược là 0001, một số khác: NO.",nv:"tận cùng bằng số 0"},{i:`9999
 `,n:"all nines",o:"YES",y:"9999 backwards is 9999, the same number: YES.",yv:"9999 đọc ngược là 9999, vẫn là số đó: YES.",nv:"toàn số 9"},{i:`10
-`,n:"ten",o:"NO",y:"10 backwards is 01, a different number: NO.",yv:"10 đọc ngược là 01, một số khác: NO.",nv:"số mười"}],b14:[{i:`329
+`,n:"ten",o:"NO",y:"10 backwards is 01, a different number: NO.",yv:"10 đọc ngược là 01, một số khác: NO.",nv:"số mười"},{i:` +0121
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"YES",y:"121 backwards is 121, the same number: YES.",yv:"121 đọc ngược là 121, vẫn là số đó: YES."},{i:`3+4
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1}],b14:[{i:`329
 `,s:1,o:"932",y:"The digits are 3, 2 and 9. Biggest first: 9, 3, 2, which makes 932.",yv:"Các chữ số là 3, 2 và 9. Xếp chữ số lớn nhất lên đầu: 9, 3, 2, thành 932."},{i:`901
 `,s:1,o:"910",y:"The digits are 9, 0 and 1. Biggest first: 9, 1, 0, which makes 910.",yv:"Các chữ số là 9, 0 và 1. Xếp chữ số lớn nhất lên đầu: 9, 1, 0, thành 910."},{i:`100
 `,n:"two zeros",o:"100",y:"The digits are 1, 0 and 0. Biggest first: 1, 0, 0, which makes 100.",yv:"Các chữ số là 1, 0 và 0. Xếp chữ số lớn nhất lên đầu: 1, 0, 0, thành 100.",nv:"hai số 0"},{i:`999
@@ -1621,7 +2298,10 @@ const TESTS={1:[{i:`5
 `,n:"counting up",o:"321",y:"The digits are 1, 2 and 3. Biggest first: 3, 2, 1, which makes 321.",yv:"Các chữ số là 1, 2 và 3. Xếp chữ số lớn nhất lên đầu: 3, 2, 1, thành 321.",nv:"tăng dần"},{i:`321
 `,n:"already the biggest",o:"321",y:"The digits are 3, 2 and 1. Biggest first: 3, 2, 1, which makes 321.",yv:"Các chữ số là 3, 2 và 1. Xếp chữ số lớn nhất lên đầu: 3, 2, 1, thành 321.",nv:"đã lớn nhất sẵn"},{i:`505
 `,n:"a zero in the middle",o:"550",y:"The digits are 5, 0 and 5. Biggest first: 5, 5, 0, which makes 550.",yv:"Các chữ số là 5, 0 và 5. Xếp chữ số lớn nhất lên đầu: 5, 5, 0, thành 550.",nv:"có số 0 ở giữa"},{i:`748
-`,n:"mixed digits",o:"874",y:"The digits are 7, 4 and 8. Biggest first: 8, 7, 4, which makes 874.",yv:"Các chữ số là 7, 4 và 8. Xếp chữ số lớn nhất lên đầu: 8, 7, 4, thành 874.",nv:"các chữ số lẫn lộn"}],b15:[{i:`14
+`,n:"mixed digits",o:"874",y:"The digits are 7, 4 and 8. Biggest first: 8, 7, 4, which makes 874.",yv:"Các chữ số là 7, 4 và 8. Xếp chữ số lớn nhất lên đầu: 8, 7, 4, thành 874.",nv:"các chữ số lẫn lộn"},{i:` +0329
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"932",y:"The digits are 3, 2 and 9. Biggest first: 9, 3, 2, which makes 932.",yv:"Các chữ số là 3, 2 và 9. Xếp chữ số lớn nhất lên đầu: 9, 3, 2, thành 932."},{i:`-
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1}],b15:[{i:`14
 `,s:1,o:"4 4",y:"14 days = 2 full weeks (4 days off) + 0 extra days. No extra days, so it is always 4.",yv:"14 ngày = 2 tuần đầy đủ (4 ngày nghỉ) + 0 ngày dư. Không có ngày dư, nên luôn là 4."},{i:`2
 `,s:1,o:"0 2",y:"2 days = 0 full weeks (0 days off) + 2 extra days. At best 2 of the extra days are off, at worst 0: from 0 to 2.",yv:"2 ngày = 0 tuần đầy đủ (0 ngày nghỉ) + 2 ngày dư. Tốt nhất thì 2 ngày dư là ngày nghỉ, tệ nhất thì 0: từ 0 đến 2."},{i:`1
 `,n:"a one-day year",o:"0 1",y:"1 days = 0 full weeks (0 days off) + 1 extra day. At best 1 of the extra days is off, at worst 0: from 0 to 1.",yv:"1 ngày = 0 tuần đầy đủ (0 ngày nghỉ) + 1 ngày dư. Tốt nhất thì 1 ngày dư là ngày nghỉ, tệ nhất thì 0: từ 0 đến 1.",nv:"một năm chỉ có một ngày"},{i:`6
@@ -1630,7 +2310,11 @@ const TESTS={1:[{i:`5
 `,n:"one week and a day",o:"2 3",y:"8 days = 1 full week (2 days off) + 1 extra day. At best 1 of the extra days is off, at worst 0: from 2 to 3.",yv:"8 ngày = 1 tuần đầy đủ (2 ngày nghỉ) + 1 ngày dư. Tốt nhất thì 1 ngày dư là ngày nghỉ, tệ nhất thì 0: từ 2 đến 3.",nv:"một tuần và một ngày"},{i:`13
 `,n:"almost two weeks",o:"3 4",y:"13 days = 1 full week (2 days off) + 6 extra days. At best 2 of the extra days are off, at worst 1: from 3 to 4.",yv:"13 ngày = 1 tuần đầy đủ (2 ngày nghỉ) + 6 ngày dư. Tốt nhất thì 2 ngày dư là ngày nghỉ, tệ nhất thì 1: từ 3 đến 4.",nv:"gần hai tuần"},{i:`365
 `,n:"an Earth-sized year",o:"104 105",y:"365 days = 52 full weeks (104 days off) + 1 extra day. At best 1 of the extra days is off, at worst 0: from 104 to 105.",yv:"365 ngày = 52 tuần đầy đủ (104 ngày nghỉ) + 1 ngày dư. Tốt nhất thì 1 ngày dư là ngày nghỉ, tệ nhất thì 0: từ 104 đến 105.",nv:"một năm dài như trên Trái Đất"},{i:`1000000
-`,n:"a long year",o:"285714 285715",y:"1000000 days = 142857 full weeks (285714 days off) + 1 extra day. At best 1 of the extra days is off, at worst 0: from 285714 to 285715.",yv:"1000000 ngày = 142857 tuần đầy đủ (285714 ngày nghỉ) + 1 ngày dư. Tốt nhất thì 1 ngày dư là ngày nghỉ, tệ nhất thì 0: từ 285714 đến 285715.",nv:"một năm rất dài"}],b16:[{i:`13
+`,n:"a long year",o:"285714 285715",y:"1000000 days = 142857 full weeks (285714 days off) + 1 extra day. At best 1 of the extra days is off, at worst 0: from 285714 to 285715.",yv:"1000000 ngày = 142857 tuần đầy đủ (285714 ngày nghỉ) + 1 ngày dư. Tốt nhất thì 1 ngày dư là ngày nghỉ, tệ nhất thì 0: từ 285714 đến 285715.",nv:"một năm rất dài"},{i:` +014
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"4 4",y:"14 days = 2 full weeks (4 days off) + 0 extra days. No extra days, so it is always 4.",yv:"14 ngày = 2 tuần đầy đủ (4 ngày nghỉ) + 0 ngày dư. Không có ngày dư, nên luôn là 4."},{i:`1,000
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`1000000000000000000000000000000
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"285714285714285714285714285714 285714285714285714285714285715",y:"1000000000000000000000000000000 days = 142857142857142857142857142857 full weeks (285714285714285714285714285714 days off) + 1 extra day. At best 1 of the extra days is off, at worst 0: from 285714285714285714285714285714 to 285714285714285714285714285715.",yv:"1000000000000000000000000000000 ngày = 142857142857142857142857142857 tuần đầy đủ (285714285714285714285714285714 ngày nghỉ) + 1 ngày dư. Tốt nhất thì 1 ngày dư là ngày nghỉ, tệ nhất thì 0: từ 285714285714285714285714285714 đến 285714285714285714285714285715."}],b16:[{i:`13
 `,s:1,o:"YES",y:"13 does not divide by 2, 3, 5 or 7, so it is prime: YES.",yv:"13 không chia hết cho 2, 3, 5 hay 7, nên nó là số nguyên tố: YES."},{i:`91
 `,s:1,o:"NO",y:"91 = 7 × 13, so it divides by 7: NO.",yv:"91 = 7 × 13, nên nó chia hết cho 7: NO."},{i:`1
 `,n:"one is not prime",o:"NO",y:"1 is not a prime number: a prime must be bigger than 1.",yv:"1 không phải số nguyên tố: số nguyên tố phải lớn hơn 1.",nv:"1 không phải số nguyên tố"},{i:`2
@@ -1641,7 +2325,10 @@ const TESTS={1:[{i:`5
 `,n:"one hundred",o:"NO",y:"100 = 2 × 50, so it divides by 2: NO.",yv:"100 = 2 × 50, nên nó chia hết cho 2: NO.",nv:"một trăm"},{i:`77
 `,n:"seven times eleven",o:"NO",y:"77 = 7 × 11, so it divides by 7: NO.",yv:"77 = 7 × 11, nên nó chia hết cho 7: NO.",nv:"bảy nhân mười một"},{i:`11
 `,n:"eleven",o:"YES",y:"11 does not divide by 2, 3, 5 or 7, so it is prime: YES.",yv:"11 không chia hết cho 2, 3, 5 hay 7, nên nó là số nguyên tố: YES.",nv:"mười một"},{i:`9
-`,n:"nine",o:"NO",y:"9 = 3 × 3, so it divides by 3: NO.",yv:"9 = 3 × 3, nên nó chia hết cho 3: NO.",nv:"chín"}],b17:[{i:`2023
+`,n:"nine",o:"NO",y:"9 = 3 × 3, so it divides by 3: NO.",yv:"9 = 3 × 3, nên nó chia hết cho 3: NO.",nv:"chín"},{i:` +013
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"YES",y:"13 does not divide by 2, 3, 5 or 7, so it is prime: YES.",yv:"13 không chia hết cho 2, 3, 5 hay 7, nên nó là số nguyên tố: YES."},{i:`7x
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1}],b17:[{i:`2023
 `,s:1,o:"2024",y:"The next multiple of 4 after 2023 is 2024. It does not divide by 100, so it is a leap year.",yv:"Bội số tiếp theo của 4 sau 2023 là 2024. Nó không chia hết cho 100, nên là năm nhuận."},{i:`2024
 `,s:1,o:"2028",y:"The next multiple of 4 after 2024 is 2028. It does not divide by 100, so it is a leap year.",yv:"Bội số tiếp theo của 4 sau 2024 là 2028. Nó không chia hết cho 100, nên là năm nhuận."},{i:`1896
 `,n:"skips 1900",o:"1904",y:"The next multiple of 4 after 1896 is 1900. But 1900 divides by 100 and not by 400, so it is not a leap year. The next one is 1904.",yv:"Bội số tiếp theo của 4 sau 1896 là 1900. Nhưng 1900 chia hết cho 100 mà không chia hết cho 400, nên không phải năm nhuận. Năm nhuận kế tiếp là 1904.",nv:"bỏ qua năm 1900"},{i:`2000
@@ -1650,7 +2337,11 @@ const TESTS={1:[{i:`5
 `,n:"skips 2100",o:"2104",y:"The next multiple of 4 after 2096 is 2100. But 2100 divides by 100 and not by 400, so it is not a leap year. The next one is 2104.",yv:"Bội số tiếp theo của 4 sau 2096 là 2100. Nhưng 2100 chia hết cho 100 mà không chia hết cho 400, nên không phải năm nhuận. Năm nhuận kế tiếp là 2104.",nv:"bỏ qua năm 2100"},{i:`1
 `,n:"year 1",o:"4",y:"The next multiple of 4 after 1 is 4. It does not divide by 100, so it is a leap year.",yv:"Bội số tiếp theo của 4 sau 1 là 4. Nó không chia hết cho 100, nên là năm nhuận.",nv:"năm 1"},{i:`399
 `,n:"just before 400",o:"400",y:"The next multiple of 4 after 399 is 400. It divides by 400, so it is a leap year.",yv:"Bội số tiếp theo của 4 sau 399 là 400. Nó chia hết cho 400, nên là năm nhuận.",nv:"ngay trước năm 400"},{i:`999999
-`,n:"the far future",o:"1000000",y:"The next multiple of 4 after 999999 is 1000000. It divides by 400, so it is a leap year.",yv:"Bội số tiếp theo của 4 sau 999999 là 1000000. Nó chia hết cho 400, nên là năm nhuận.",nv:"tương lai xa"}],b18:[{i:`4
+`,n:"the far future",o:"1000000",y:"The next multiple of 4 after 999999 is 1000000. It divides by 400, so it is a leap year.",yv:"Bội số tiếp theo của 4 sau 999999 là 1000000. Nó chia hết cho 400, nên là năm nhuận.",nv:"tương lai xa"},{i:` +02023
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"2024",y:"The next multiple of 4 after 2023 is 2024. It does not divide by 100, so it is a leap year.",yv:"Bội số tiếp theo của 4 sau 2023 là 2024. Nó không chia hết cho 100, nên là năm nhuận."},{i:`one
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`1000000000000000000000000000000
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"1000000000000000000000000000004",y:"The next multiple of 4 after 1000000000000000000000000000000 is 1000000000000000000000000000004. It does not divide by 100, so it is a leap year.",yv:"Bội số tiếp theo của 4 sau 1000000000000000000000000000000 là 1000000000000000000000000000004. Nó không chia hết cho 100, nên là năm nhuận."}],b18:[{i:`4
 `,s:1,o:"2",y:"The 4 numbers make 2 pairs like (−1 + 2), and each pair adds 1: 2.",yv:"4 số tạo thành 2 cặp như (−1 + 2), và mỗi cặp cộng thêm 1: 2."},{i:`5
 `,s:1,o:"-3",y:"The first 4 numbers make 2 pairs worth 1 each, and −5 is left alone: 2 − 5 = -3.",yv:"4 số đầu tiên tạo thành 2 cặp, mỗi cặp bằng 1, và −5 còn lại một mình: 2 − 5 = -3."},{i:`1
 `,n:"just −1",o:"-1",y:"There is only −1, so the total is −1.",yv:"Chỉ có −1, nên tổng là −1.",nv:"chỉ có −1"},{i:`2
@@ -1658,7 +2349,12 @@ const TESTS={1:[{i:`5
 `,n:"a billion",o:"500000000",y:"The 1000000000 numbers make 500000000 pairs like (−1 + 2), and each pair adds 1: 500000000.",yv:"1000000000 số tạo thành 500000000 cặp như (−1 + 2), và mỗi cặp cộng thêm 1: 500000000.",nv:"một tỉ"},{i:`999999999
 `,n:"an odd billion",o:"-500000000",y:"The first 999999998 numbers make 499999999 pairs worth 1 each, and −999999999 is left alone: 499999999 − 999999999 = -500000000.",yv:"999999998 số đầu tiên tạo thành 499999999 cặp, mỗi cặp bằng 1, và −999999999 còn lại một mình: 499999999 − 999999999 = -500000000.",nv:"gần một tỉ, số lẻ"},{i:`10
 `,n:"ten",o:"5",y:"The 10 numbers make 5 pairs like (−1 + 2), and each pair adds 1: 5.",yv:"10 số tạo thành 5 cặp như (−1 + 2), và mỗi cặp cộng thêm 1: 5.",nv:"mười"},{i:`7
-`,n:"seven",o:"-4",y:"The first 6 numbers make 3 pairs worth 1 each, and −7 is left alone: 3 − 7 = -4.",yv:"6 số đầu tiên tạo thành 3 cặp, mỗi cặp bằng 1, và −7 còn lại một mình: 3 − 7 = -4.",nv:"bảy"}],b19:[{i:`10
+`,n:"seven",o:"-4",y:"The first 6 numbers make 3 pairs worth 1 each, and −7 is left alone: 3 − 7 = -4.",yv:"6 số đầu tiên tạo thành 3 cặp, mỗi cặp bằng 1, và −7 còn lại một mình: 3 − 7 = -4.",nv:"bảy"},{i:` +04
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"2",y:"The 4 numbers make 2 pairs like (−1 + 2), and each pair adds 1: 2.",yv:"4 số tạo thành 2 cặp như (−1 + 2), và mỗi cặp cộng thêm 1: 2."},{i:`abc
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`1000000000000000000000000000000
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"500000000000000000000000000000",y:"The 1000000000000000000000000000000 numbers make 500000000000000000000000000000 pairs like (−1 + 2), and each pair adds 1: 500000000000000000000000000000.",yv:"1000000000000000000000000000000 số tạo thành 500000000000000000000000000000 cặp như (−1 + 2), và mỗi cặp cộng thêm 1: 500000000000000000000000000000."},{i:`1000000000000000000000000000001
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"-500000000000000000000000000001",y:"The first 1000000000000000000000000000000 numbers make 500000000000000000000000000000 pairs worth 1 each, and −1000000000000000000000000000001 is left alone: 500000000000000000000000000000 − 1000000000000000000000000000001 = -500000000000000000000000000001.",yv:"1000000000000000000000000000000 số đầu tiên tạo thành 500000000000000000000000000000 cặp, mỗi cặp bằng 1, và −1000000000000000000000000000001 còn lại một mình: 500000000000000000000000000000 − 1000000000000000000000000000001 = -500000000000000000000000000001."}],b19:[{i:`10
 7
 2
 `,s:1,o:"16",y:"10 % 7 = 3, but we need 2. Counting up from 10, the remainder reaches 2 after 6 steps: 16 % 7 = 2.",yv:"10 % 7 = 3, nhưng ta cần 2. Đếm tăng dần từ 10, số dư đạt 2 sau 6 bước: 16 % 7 = 2."},{i:`9
@@ -1682,7 +2378,24 @@ const TESTS={1:[{i:`5
 `,n:"the next one up",o:"7",y:"6 % 3 = 0, but we need 1. Counting up from 6, the remainder reaches 1 after 1 step: 7 % 3 = 1.",yv:"6 % 3 = 0, nhưng ta cần 1. Đếm tăng dần từ 6, số dư đạt 1 sau 1 bước: 7 % 3 = 1.",nv:"ngay số kế tiếp"},{i:`5
 1
 0
-`,n:"k is one",o:"5",y:"5 % 1 = 0 already, so 5 itself is the answer.",yv:"5 % 1 = 0 rồi, nên chính 5 là đáp án.",nv:"k bằng 1"}],b20:[{i:`100
+`,n:"k is one",o:"5",y:"5 % 1 = 0 already, so 5 itself is the answer.",yv:"5 % 1 = 0 rồi, nên chính 5 là đáp án.",nv:"k bằng 1"},{i:` +010
+007 
+ +02
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"16",y:"10 % 7 = 3, but we need 2. Counting up from 10, the remainder reaches 2 after 6 steps: 16 % 7 = 2.",yv:"10 % 7 = 3, nhưng ta cần 2. Đếm tăng dần từ 10, số dư đạt 2 sau 6 bước: 16 % 7 = 2."},{i:`ten
+7
+2
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`10
+7
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`10
+7
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`10
+0
+2
+`,c:"zero",n:"Division by zero",nv:"Chia cho 0",e:1,v:"k"},{i:`1000000000000000000000000000000
+1000
+7
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"1000000000000000000000000000007",y:"1000000000000000000000000000000 % 1000 = 0, but we need 7. Counting up from 1000000000000000000000000000000, the remainder reaches 7 after 7 steps: 1000000000000000000000000000007 % 1000 = 7.",yv:"1000000000000000000000000000000 % 1000 = 0, nhưng ta cần 7. Đếm tăng dần từ 1000000000000000000000000000000, số dư đạt 7 sau 7 bước: 1000000000000000000000000000007 % 1000 = 7."}],b20:[{i:`100
 30
 `,s:1,o:"4 4",y:"100 ÷ 30 rounded up is 4 days. Day 4 is a Thursday: (4 − 1) % 7 + 1 = 4.",yv:"100 ÷ 30 làm tròn lên là 4 ngày. Ngày 4 là Thứ Năm: (4 − 1) % 7 + 1 = 4."},{i:`70
 10
@@ -1698,7 +2411,18 @@ const TESTS={1:[{i:`5
 10
 `,n:"exactly two weeks",o:"14 7",y:"140 ÷ 10 = 14 days exactly. Day 14 is a Sunday: (14 − 1) % 7 + 1 = 7.",yv:"140 ÷ 10 = 14 ngày, vừa tròn. Ngày 14 là Chủ Nhật: (14 − 1) % 7 + 1 = 7.",nv:"đúng hai tuần"},{i:`141
 10
-`,n:"just over two weeks",o:"15 1",y:"141 ÷ 10 rounded up is 15 days. Day 15 is a Monday: (15 − 1) % 7 + 1 = 1.",yv:"141 ÷ 10 làm tròn lên là 15 ngày. Ngày 15 là Thứ Hai: (15 − 1) % 7 + 1 = 1.",nv:"hơn hai tuần một chút"}],c1:[{i:`3
+`,n:"just over two weeks",o:"15 1",y:"141 ÷ 10 rounded up is 15 days. Day 15 is a Monday: (15 − 1) % 7 + 1 = 1.",yv:"141 ÷ 10 làm tròn lên là 15 ngày. Ngày 15 là Thứ Hai: (15 − 1) % 7 + 1 = 1.",nv:"hơn hai tuần một chút"},{i:` +0100
+0030 
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"4 4",y:"100 ÷ 30 rounded up is 4 days. Day 4 is a Thursday: (4 − 1) % 7 + 1 = 4.",yv:"100 ÷ 30 làm tròn lên là 4 ngày. Ngày 4 là Thứ Năm: (4 − 1) % 7 + 1 = 4."},{i:`12a
+30
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`100
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`100
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`100
+0
+`,c:"zero",n:"Division by zero",nv:"Chia cho 0",e:1,v:"p"},{i:`1000000000000000000000000000000
+1000
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"1000000000000000000000000000 6",y:"1000000000000000000000000000000 ÷ 1000 = 1000000000000000000000000000 days exactly. Day 1000000000000000000000000000 is a Saturday: (1000000000000000000000000000 − 1) % 7 + 1 = 6.",yv:"1000000000000000000000000000000 ÷ 1000 = 1000000000000000000000000000 ngày, vừa tròn. Ngày 1000000000000000000000000000 là Thứ Bảy: (1000000000000000000000000000 − 1) % 7 + 1 = 6."}],c1:[{i:`3
 7
 `,s:1,o:"11 15",y:"The jump is 7 − 3 = 4. Next: 7 + 4 = 11, then 11 + 4 = 15.",yv:"Bước nhảy là 7 − 3 = 4. Tiếp theo: 7 + 4 = 11, rồi 11 + 4 = 15."},{i:`10
 8
@@ -1714,7 +2438,16 @@ const TESTS={1:[{i:`5
 -1000
 `,n:"a giant jump down",o:"-3000 -5000",y:"The jump is -1000 − 1000 = -2000. Next: -1000 + (-2000) = -3000, then -3000 + (-2000) = -5000.",yv:"Bước nhảy là -1000 − 1000 = -2000. Tiếp theo: -1000 + (-2000) = -3000, rồi -3000 + (-2000) = -5000.",nv:"một cú nhảy xuống khổng lồ"},{i:`-7
 0
-`,n:"up to zero",o:"7 14",y:"The jump is 0 − (-7) = 7. Next: 0 + 7 = 7, then 7 + 7 = 14.",yv:"Bước nhảy là 0 − (-7) = 7. Tiếp theo: 0 + 7 = 7, rồi 7 + 7 = 14.",nv:"đi lên đến số 0"}],c2:[{i:`10
+`,n:"up to zero",o:"7 14",y:"The jump is 0 − (-7) = 7. Next: 0 + 7 = 7, then 7 + 7 = 14.",yv:"Bước nhảy là 0 − (-7) = 7. Tiếp theo: 0 + 7 = 7, rồi 7 + 7 = 14.",nv:"đi lên đến số 0"},{i:` +03
+007 
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"11 15",y:"The jump is 7 − 3 = 4. Next: 7 + 4 = 11, then 11 + 4 = 15.",yv:"Bước nhảy là 7 − 3 = 4. Tiếp theo: 7 + 4 = 11, rồi 11 + 4 = 15."},{i:`1,000
+7
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`3
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`3
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`1000000000000000000000000000000
+-1000000000000000000000000000000
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"-3000000000000000000000000000000 -5000000000000000000000000000000",y:"The jump is -1000000000000000000000000000000 − 1000000000000000000000000000000 = -2000000000000000000000000000000. Next: -1000000000000000000000000000000 + (-2000000000000000000000000000000) = -3000000000000000000000000000000, then -3000000000000000000000000000000 + (-2000000000000000000000000000000) = -5000000000000000000000000000000.",yv:"Bước nhảy là -1000000000000000000000000000000 − 1000000000000000000000000000000 = -2000000000000000000000000000000. Tiếp theo: -1000000000000000000000000000000 + (-2000000000000000000000000000000) = -3000000000000000000000000000000, rồi -3000000000000000000000000000000 + (-2000000000000000000000000000000) = -5000000000000000000000000000000."}],c2:[{i:`10
 2
 `,s:1,o:"6",y:"Posts at 0, 2, … , 10 make 5 + 1 = 6. The last of them is right at the end, 10: 6 posts.",yv:"Các cột ở 0, 2, … , 10 là 5 + 1 = 6 cột. Cột cuối cùng trong số đó nằm ngay điểm cuối, 10: 6 cột."},{i:`10
 3
@@ -1730,7 +2463,18 @@ const TESTS={1:[{i:`5
 7
 `,n:"a long beach",o:"142857144",y:"Posts at 0, 7, … , 999999994 make 142857142 + 1 = 142857143. 1000000000 is not a multiple of 7, so the end post at 1000000000 is one more: 142857144.",yv:"Các cột ở 0, 7, … , 999999994 là 142857142 + 1 = 142857143 cột. 1000000000 không phải bội số của 7, nên cột cuối ở 1000000000 là thêm một cột nữa: 142857144.",nv:"một bãi biển dài"},{i:`12
 4
-`,n:"it fits exactly",o:"4",y:"Posts at 0, 4, … , 12 make 3 + 1 = 4. The last of them is right at the end, 12: 4 posts.",yv:"Các cột ở 0, 4, … , 12 là 3 + 1 = 4 cột. Cột cuối cùng trong số đó nằm ngay điểm cuối, 12: 4 cột.",nv:"vừa khít"}],c3:[{i:`1
+`,n:"it fits exactly",o:"4",y:"Posts at 0, 4, … , 12 make 3 + 1 = 4. The last of them is right at the end, 12: 4 posts.",yv:"Các cột ở 0, 4, … , 12 là 3 + 1 = 4 cột. Cột cuối cùng trong số đó nằm ngay điểm cuối, 12: 4 cột.",nv:"vừa khít"},{i:` +010
+002 
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"6",y:"Posts at 0, 2, … , 10 make 5 + 1 = 6. The last of them is right at the end, 10: 6 posts.",yv:"Các cột ở 0, 2, … , 10 là 5 + 1 = 6 cột. Cột cuối cùng trong số đó nằm ngay điểm cuối, 10: 6 cột."},{i:`one
+2
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`10
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`10
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`10
+0
+`,c:"zero",n:"Division by zero",nv:"Chia cho 0",e:1,v:"d"},{i:`1000000000000000000000000000000
+100000000000000000000000000000
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"11",y:"Posts at 0, 100000000000000000000000000000, … , 1000000000000000000000000000000 make 10 + 1 = 11. The last of them is right at the end, 1000000000000000000000000000000: 11 posts.",yv:"Các cột ở 0, 100000000000000000000000000000, … , 1000000000000000000000000000000 là 10 + 1 = 11 cột. Cột cuối cùng trong số đó nằm ngay điểm cuối, 1000000000000000000000000000000: 11 cột."}],c3:[{i:`1
 2
 5
 `,s:1,o:"5",y:"With 5 turtles, the middle one is turtle 3. It wears 1 + 2 × 2 = 5.",yv:"Với 5 chú rùa, chú ở giữa là chú rùa thứ 3. Chú ấy mang số 1 + 2 × 2 = 5."},{i:`10
@@ -1754,7 +2498,21 @@ const TESTS={1:[{i:`5
 `,n:"counting down",o:"97",y:"With 7 turtles, the middle one is turtle 4. It wears 100 + 3 × (-1) = 97.",yv:"Với 7 chú rùa, chú ở giữa là chú rùa thứ 4. Chú ấy mang số 100 + 3 × (-1) = 97.",nv:"đếm ngược"},{i:`-1
 -1
 3
-`,n:"negative everything",o:"-2",y:"With 3 turtles, the middle one is turtle 2. It wears -1 + 1 × (-1) = -2.",yv:"Với 3 chú rùa, chú ở giữa là chú rùa thứ 2. Chú ấy mang số -1 + 1 × (-1) = -2.",nv:"toàn số âm"}],c4:[{i:`2
+`,n:"negative everything",o:"-2",y:"With 3 turtles, the middle one is turtle 2. It wears -1 + 1 × (-1) = -2.",yv:"Với 3 chú rùa, chú ở giữa là chú rùa thứ 2. Chú ấy mang số -1 + 1 × (-1) = -2.",nv:"toàn số âm"},{i:` +01
+002 
+ +05
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"5",y:"With 5 turtles, the middle one is turtle 3. It wears 1 + 2 × 2 = 5.",yv:"Với 5 chú rùa, chú ở giữa là chú rùa thứ 3. Chú ấy mang số 1 + 2 × 2 = 5."},{i:`abc
+2
+5
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`1
+2
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`1
+2
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`1000000000000000000000000000000
+-100000000000000000000000000000
+5
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"800000000000000000000000000000",y:"With 5 turtles, the middle one is turtle 3. It wears 1000000000000000000000000000000 + 2 × (-100000000000000000000000000000) = 800000000000000000000000000000.",yv:"Với 5 chú rùa, chú ở giữa là chú rùa thứ 3. Chú ấy mang số 1000000000000000000000000000000 + 2 × (-100000000000000000000000000000) = 800000000000000000000000000000."}],c4:[{i:`2
 14
 5
 `,s:1,o:"3",y:"From stone 1 to stone 5 there are 4 jumps, climbing 14 − 2 = 12. Each jump: 12 ÷ 4 = 3.",yv:"Từ hòn đá 1 đến hòn đá 5 có 4 bước nhảy, leo được 14 − 2 = 12. Mỗi bước nhảy: 12 ÷ 4 = 3."},{i:`20
@@ -1778,7 +2536,21 @@ const TESTS={1:[{i:`5
 `,n:"just two stones",o:"7",y:"From stone 1 to stone 2 there are 1 jump, climbing 10 − 3 = 7. Each jump: 7 ÷ 1 = 7.",yv:"Từ hòn đá 1 đến hòn đá 2 có 1 bước nhảy, leo được 10 − 3 = 7. Mỗi bước nhảy: 7 ÷ 1 = 7.",nv:"chỉ hai hòn đá"},{i:`-100
 -40
 7
-`,n:"negative numbers",o:"10",y:"From stone 1 to stone 7 there are 6 jumps, climbing -40 − (-100) = 60. Each jump: 60 ÷ 6 = 10.",yv:"Từ hòn đá 1 đến hòn đá 7 có 6 bước nhảy, leo được -40 − (-100) = 60. Mỗi bước nhảy: 60 ÷ 6 = 10.",nv:"số âm"}],c5:[{i:`10
+`,n:"negative numbers",o:"10",y:"From stone 1 to stone 7 there are 6 jumps, climbing -40 − (-100) = 60. Each jump: 60 ÷ 6 = 10.",yv:"Từ hòn đá 1 đến hòn đá 7 có 6 bước nhảy, leo được -40 − (-100) = 60. Mỗi bước nhảy: 60 ÷ 6 = 10.",nv:"số âm"},{i:` +02
+0014 
+ +05
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"3",y:"From stone 1 to stone 5 there are 4 jumps, climbing 14 − 2 = 12. Each jump: 12 ÷ 4 = 3.",yv:"Từ hòn đá 1 đến hòn đá 5 có 4 bước nhảy, leo được 14 − 2 = 12. Mỗi bước nhảy: 12 ÷ 4 = 3."},{i:`ten
+14
+5
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`2
+14
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`2
+14
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`0
+1267650600228229401496703205376
+5
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"316912650057057350374175801344",y:"From stone 1 to stone 5 there are 4 jumps, climbing 1267650600228229401496703205376 − 0 = 1267650600228229401496703205376. Each jump: 1267650600228229401496703205376 ÷ 4 = 316912650057057350374175801344.",yv:"Từ hòn đá 1 đến hòn đá 5 có 4 bước nhảy, leo được 1267650600228229401496703205376 − 0 = 1267650600228229401496703205376. Mỗi bước nhảy: 1267650600228229401496703205376 ÷ 4 = 316912650057057350374175801344."}],c5:[{i:`10
 3
 `,s:1,o:"4 1",y:"The countdown says 10, 7, 4, 1. That is 4 numbers, and the last one is 1.",yv:"Lần đếm ngược đọc 10, 7, 4, 1. Đó là 4 số, và số cuối cùng là 1."},{i:`12
 4
@@ -1794,7 +2566,18 @@ const TESTS={1:[{i:`5
 999999999
 `,n:"two numbers",o:"2 1",y:"The countdown says 1000000000, 1. That is 2 numbers, and the last one is 1.",yv:"Lần đếm ngược đọc 1000000000, 1. Đó là 2 số, và số cuối cùng là 1.",nv:"hai số"},{i:`9
 3
-`,n:"ends exactly at 3",o:"3 3",y:"The countdown says 9, 6, 3. That is 3 numbers, and the last one is 3.",yv:"Lần đếm ngược đọc 9, 6, 3. Đó là 3 số, và số cuối cùng là 3.",nv:"kết thúc đúng ở 3"}],c6:[{i:`10
+`,n:"ends exactly at 3",o:"3 3",y:"The countdown says 9, 6, 3. That is 3 numbers, and the last one is 3.",yv:"Lần đếm ngược đọc 9, 6, 3. Đó là 3 số, và số cuối cùng là 3.",nv:"kết thúc đúng ở 3"},{i:` +010
+003 
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"4 1",y:"The countdown says 10, 7, 4, 1. That is 4 numbers, and the last one is 1.",yv:"Lần đếm ngược đọc 10, 7, 4, 1. Đó là 4 số, và số cuối cùng là 1."},{i:`3+4
+3
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`10
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`10
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`10
+0
+`,c:"zero",n:"Division by zero",nv:"Chia cho 0",e:1,v:"d"},{i:`1000000000000000000000000000001
+100000000000000000000000000000
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"11 1",y:"The countdown says 1000000000000000000000000000001, 900000000000000000000000000001, 800000000000000000000000000001, 700000000000000000000000000001, …, 1. That is 11 numbers, and the last one is 1.",yv:"Lần đếm ngược đọc 1000000000000000000000000000001, 900000000000000000000000000001, 800000000000000000000000000001, 700000000000000000000000000001, …, 1. Đó là 11 số, và số cuối cùng là 1."}],c6:[{i:`10
 2
 3
 `,s:1,o:"14 36",y:"Row 3 has 10 + 2 × 2 = 14 seats. Total: (10 + 14) × 3 ÷ 2 = 36.",yv:"Hàng 3 có 10 + 2 × 2 = 14 ghế. Tổng: (10 + 14) × 3 ÷ 2 = 36."},{i:`5
@@ -1815,14 +2598,32 @@ const TESTS={1:[{i:`5
 `,n:"two rows",o:"8 11",y:"Row 2 has 3 + 1 × 5 = 8 seats. Total: (3 + 8) × 2 ÷ 2 = 11.",yv:"Hàng 2 có 3 + 1 × 5 = 8 ghế. Tổng: (3 + 8) × 2 ÷ 2 = 11.",nv:"hai hàng"},{i:`20
 1
 10
-`,n:"ten rows",o:"29 245",y:"Row 10 has 20 + 9 × 1 = 29 seats. Total: (20 + 29) × 10 ÷ 2 = 245.",yv:"Hàng 10 có 20 + 9 × 1 = 29 ghế. Tổng: (20 + 29) × 10 ÷ 2 = 245.",nv:"mười hàng"}],c7:[{i:`3
+`,n:"ten rows",o:"29 245",y:"Row 10 has 20 + 9 × 1 = 29 seats. Total: (20 + 29) × 10 ÷ 2 = 245.",yv:"Hàng 10 có 20 + 9 × 1 = 29 ghế. Tổng: (20 + 29) × 10 ÷ 2 = 245.",nv:"mười hàng"},{i:` +010
+002 
+ +03
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"14 36",y:"Row 3 has 10 + 2 × 2 = 14 seats. Total: (10 + 14) × 3 ÷ 2 = 36.",yv:"Hàng 3 có 10 + 2 × 2 = 14 ghế. Tổng: (10 + 14) × 3 ÷ 2 = 36."},{i:`-
+2
+3
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`10
+2
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`10
+2
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`1000000000000000000000000000000
+100000000000000000000000000000
+10
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"1900000000000000000000000000000 14500000000000000000000000000000",y:"Row 10 has 1000000000000000000000000000000 + 9 × 100000000000000000000000000000 = 1900000000000000000000000000000 seats. Total: (1000000000000000000000000000000 + 1900000000000000000000000000000) × 10 ÷ 2 = 14500000000000000000000000000000.",yv:"Hàng 10 có 1000000000000000000000000000000 + 9 × 100000000000000000000000000000 = 1900000000000000000000000000000 ghế. Tổng: (1000000000000000000000000000000 + 1900000000000000000000000000000) × 10 ÷ 2 = 14500000000000000000000000000000."}],c7:[{i:`3
 `,s:1,o:"9",y:"1 + 3 + 5 = 3 × 3 = 9. The first 3 odd numbers always add up to 3 squared.",yv:"1 + 3 + 5 = 3 × 3 = 9. 3 số lẻ đầu tiên luôn có tổng bằng 3 bình phương."},{i:`1
 `,s:1,o:"1",y:"Just one row with 1 block: 1 = 1 × 1.",yv:"Chỉ có một hàng với 1 khối: 1 = 1 × 1."},{i:`2
 `,n:"two rows",o:"4",y:"1 + 3 = 2 × 2 = 4. The first 2 odd numbers always add up to 2 squared.",yv:"1 + 3 = 2 × 2 = 4. 2 số lẻ đầu tiên luôn có tổng bằng 2 bình phương.",nv:"hai hàng"},{i:`4
 `,n:"four rows",o:"16",y:"1 + 3 + 5 + 7 = 4 × 4 = 16. The first 4 odd numbers always add up to 4 squared.",yv:"1 + 3 + 5 + 7 = 4 × 4 = 16. 4 số lẻ đầu tiên luôn có tổng bằng 4 bình phương.",nv:"bốn hàng"},{i:`10
 `,n:"ten rows",o:"100",y:"1 + 3 + 5 + … + 19 = 10 × 10 = 100. The first 10 odd numbers always add up to 10 squared.",yv:"1 + 3 + 5 + … + 19 = 10 × 10 = 100. 10 số lẻ đầu tiên luôn có tổng bằng 10 bình phương.",nv:"mười hàng"},{i:`1000
 `,n:"a thousand rows",o:"1000000",y:"1 + 3 + 5 + … + 1999 = 1000 × 1000 = 1000000. The first 1000 odd numbers always add up to 1000 squared.",yv:"1 + 3 + 5 + … + 1999 = 1000 × 1000 = 1000000. 1000 số lẻ đầu tiên luôn có tổng bằng 1000 bình phương.",nv:"một nghìn hàng"},{i:`1000000000
-`,n:"a billion rows",o:"1000000000000000000",y:"1 + 3 + 5 + … + 1999999999 = 1000000000 × 1000000000 = 1000000000000000000. The first 1000000000 odd numbers always add up to 1000000000 squared.",yv:"1 + 3 + 5 + … + 1999999999 = 1000000000 × 1000000000 = 1000000000000000000. 1000000000 số lẻ đầu tiên luôn có tổng bằng 1000000000 bình phương.",nv:"một tỉ hàng"}],c8:[{i:`1
+`,n:"a billion rows",o:"1000000000000000000",y:"1 + 3 + 5 + … + 1999999999 = 1000000000 × 1000000000 = 1000000000000000000. The first 1000000000 odd numbers always add up to 1000000000 squared.",yv:"1 + 3 + 5 + … + 1999999999 = 1000000000 × 1000000000 = 1000000000000000000. 1000000000 số lẻ đầu tiên luôn có tổng bằng 1000000000 bình phương.",nv:"một tỉ hàng"},{i:` +03
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"9",y:"1 + 3 + 5 = 3 × 3 = 9. The first 3 odd numbers always add up to 3 squared.",yv:"1 + 3 + 5 = 3 × 3 = 9. 3 số lẻ đầu tiên luôn có tổng bằng 3 bình phương."},{i:`1,000
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`1000000000000000000000000000000
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"1000000000000000000000000000000000000000000000000000000000000",y:"1 + 3 + 5 + … + 1999999999999999999999999999999 = 1000000000000000000000000000000 × 1000000000000000000000000000000 = 1000000000000000000000000000000000000000000000000000000000000. The first 1000000000000000000000000000000 odd numbers always add up to 1000000000000000000000000000000 squared.",yv:"1 + 3 + 5 + … + 1999999999999999999999999999999 = 1000000000000000000000000000000 × 1000000000000000000000000000000 = 1000000000000000000000000000000000000000000000000000000000000. 1000000000000000000000000000000 số lẻ đầu tiên luôn có tổng bằng 1000000000000000000000000000000 bình phương."}],c8:[{i:`1
 100
 `,s:1,o:"5050",y:"There are 100 − 1 + 1 = 100 numbers, and each pair adds up to 1 + 100 = 101. Sum: 101 × 100 ÷ 2 = 5050.",yv:"Có 100 − 1 + 1 = 100 số, và mỗi cặp có tổng 1 + 100 = 101. Tổng: 101 × 100 ÷ 2 = 5050."},{i:`3
 6
@@ -1838,7 +2639,16 @@ const TESTS={1:[{i:`5
 1000000000
 `,n:"a giant range",o:"0",y:"There are 1000000000 − (-1000000000) + 1 = 2000000001 numbers, and each pair adds up to -1000000000 + 1000000000 = 0. Sum: 0 × 2000000001 ÷ 2 = 0.",yv:"Có 1000000000 − (-1000000000) + 1 = 2000000001 số, và mỗi cặp có tổng -1000000000 + 1000000000 = 0. Tổng: 0 × 2000000001 ÷ 2 = 0.",nv:"một khoảng khổng lồ"},{i:`7
 8
-`,n:"two numbers",o:"15",y:"There are 8 − 7 + 1 = 2 numbers, and each pair adds up to 7 + 8 = 15. Sum: 15 × 2 ÷ 2 = 15.",yv:"Có 8 − 7 + 1 = 2 số, và mỗi cặp có tổng 7 + 8 = 15. Tổng: 15 × 2 ÷ 2 = 15.",nv:"hai số"}],c9:[{i:`100
+`,n:"two numbers",o:"15",y:"There are 8 − 7 + 1 = 2 numbers, and each pair adds up to 7 + 8 = 15. Sum: 15 × 2 ÷ 2 = 15.",yv:"Có 8 − 7 + 1 = 2 số, và mỗi cặp có tổng 7 + 8 = 15. Tổng: 15 × 2 ÷ 2 = 15.",nv:"hai số"},{i:` +01
+00100 
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"5050",y:"There are 100 − 1 + 1 = 100 numbers, and each pair adds up to 1 + 100 = 101. Sum: 101 × 100 ÷ 2 = 5050.",yv:"Có 100 − 1 + 1 = 100 số, và mỗi cặp có tổng 1 + 100 = 101. Tổng: 101 × 100 ÷ 2 = 5050."},{i:`one
+100
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`1
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`1
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`1
+1000000000000000000000000000000
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"500000000000000000000000000000500000000000000000000000000000",y:"There are 1000000000000000000000000000000 − 1 + 1 = 1000000000000000000000000000000 numbers, and each pair adds up to 1 + 1000000000000000000000000000000 = 1000000000000000000000000000001. Sum: 1000000000000000000000000000001 × 1000000000000000000000000000000 ÷ 2 = 500000000000000000000000000000500000000000000000000000000000.",yv:"Có 1000000000000000000000000000000 − 1 + 1 = 1000000000000000000000000000000 số, và mỗi cặp có tổng 1 + 1000000000000000000000000000000 = 1000000000000000000000000000001. Tổng: 1000000000000000000000000000001 × 1000000000000000000000000000000 ÷ 2 = 500000000000000000000000000000500000000000000000000000000000."}],c9:[{i:`100
 10
 150
 `,s:1,o:"6",y:"The first cup takes 100 mm, leaving 150 − 100 = 50 mm. That fits 50 // 10 = 5 more cups: 6 in total (150 mm tall).",yv:"Cốc đầu tiên chiếm 100 mm, còn lại 150 − 100 = 50 mm. Chỗ đó đủ cho thêm 50 // 10 = 5 cốc: tổng cộng 6 cốc (cao 150 mm)."},{i:`80
@@ -1862,7 +2672,21 @@ const TESTS={1:[{i:`5
 `,n:"tall cups, thin rims",o:"999001",y:"The first cup takes 1000 mm, leaving 1000000 − 1000 = 999000 mm. That fits 999000 // 1 = 999000 more cups: 999001 in total (1000000 mm tall).",yv:"Cốc đầu tiên chiếm 1000 mm, còn lại 1000000 − 1000 = 999000 mm. Chỗ đó đủ cho thêm 999000 // 1 = 999000 cốc: tổng cộng 999001 cốc (cao 1000000 mm).",nv:"cốc cao, vành mỏng"},{i:`50
 20
 49
-`,n:"one millimetre short",o:"0",y:"One cup is 50 mm tall, more than the 49 mm under the shelf: 0 cups.",yv:"Một cốc cao 50 mm, hơn 49 mm dưới kệ: 0 cốc.",nv:"thiếu một mi-li-mét"}],c10:[{i:`10
+`,n:"one millimetre short",o:"0",y:"One cup is 50 mm tall, more than the 49 mm under the shelf: 0 cups.",yv:"Một cốc cao 50 mm, hơn 49 mm dưới kệ: 0 cốc.",nv:"thiếu một mi-li-mét"},{i:` +0100
+0010 
+ +0150
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"6",y:"The first cup takes 100 mm, leaving 150 − 100 = 50 mm. That fits 50 // 10 = 5 more cups: 6 in total (150 mm tall).",yv:"Cốc đầu tiên chiếm 100 mm, còn lại 150 − 100 = 50 mm. Chỗ đó đủ cho thêm 50 // 10 = 5 cốc: tổng cộng 6 cốc (cao 150 mm)."},{i:`abc
+10
+150
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`100
+10
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`100
+10
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`1000000000000000000000000000000
+100000000000000000000000000000
+2000000000000000000000000000000
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"11",y:"The first cup takes 1000000000000000000000000000000 mm, leaving 2000000000000000000000000000000 − 1000000000000000000000000000000 = 1000000000000000000000000000000 mm. That fits 1000000000000000000000000000000 // 100000000000000000000000000000 = 10 more cups: 11 in total (2000000000000000000000000000000 mm tall).",yv:"Cốc đầu tiên chiếm 1000000000000000000000000000000 mm, còn lại 2000000000000000000000000000000 − 1000000000000000000000000000000 = 1000000000000000000000000000000 mm. Chỗ đó đủ cho thêm 1000000000000000000000000000000 // 100000000000000000000000000000 = 10 cốc: tổng cộng 11 cốc (cao 2000000000000000000000000000000 mm)."}],c10:[{i:`10
 3
 `,s:1,o:"18",y:"There are 10 // 3 = 3 multiples: 3 + 6 + 9 = 3 × (1 + 2 + 3) = 3 × 6 = 18.",yv:"Có 10 // 3 = 3 bội số: 3 + 6 + 9 = 3 × (1 + 2 + 3) = 3 × 6 = 18."},{i:`20
 5
@@ -1878,7 +2702,18 @@ const TESTS={1:[{i:`5
 7
 `,n:"big sevens",o:"71428571071428571",y:"There are 1000000000 // 7 = 142857142 multiples: 7 + 14 + … + 999999994 = 7 × (1 + 2 + … + 142857142) = 7 × 10204081581632653 = 71428571071428571.",yv:"Có 1000000000 // 7 = 142857142 bội số: 7 + 14 + … + 999999994 = 7 × (1 + 2 + … + 142857142) = 7 × 10204081581632653 = 71428571071428571.",nv:"các bội số của 7, số lớn"},{i:`999999999
 1000000000
-`,n:"k bigger than n",o:"0",y:"1000000000 is bigger than 999999999, so there are no multiples to add: 0.",yv:"1000000000 lớn hơn 999999999, nên không có bội số nào để cộng: 0.",nv:"k lớn hơn n"}],c11:[{i:`10
+`,n:"k bigger than n",o:"0",y:"1000000000 is bigger than 999999999, so there are no multiples to add: 0.",yv:"1000000000 lớn hơn 999999999, nên không có bội số nào để cộng: 0.",nv:"k lớn hơn n"},{i:` +010
+003 
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"18",y:"There are 10 // 3 = 3 multiples: 3 + 6 + 9 = 3 × (1 + 2 + 3) = 3 × 6 = 18.",yv:"Có 10 // 3 = 3 bội số: 3 + 6 + 9 = 3 × (1 + 2 + 3) = 3 × 6 = 18."},{i:`ten
+3
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`10
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`10
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`10
+0
+`,c:"zero",n:"Division by zero",nv:"Chia cho 0",e:1,v:"k"},{i:`1000000000000000000000000000000
+100000000000000000000000000000
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"5500000000000000000000000000000",y:"There are 1000000000000000000000000000000 // 100000000000000000000000000000 = 10 multiples: 100000000000000000000000000000 + 200000000000000000000000000000 + … + 1000000000000000000000000000000 = 100000000000000000000000000000 × (1 + 2 + … + 10) = 100000000000000000000000000000 × 55 = 5500000000000000000000000000000.",yv:"Có 1000000000000000000000000000000 // 100000000000000000000000000000 = 10 bội số: 100000000000000000000000000000 + 200000000000000000000000000000 + … + 1000000000000000000000000000000 = 100000000000000000000000000000 × (1 + 2 + … + 10) = 100000000000000000000000000000 × 55 = 5500000000000000000000000000000."}],c11:[{i:`10
 `,s:1,o:"3 0",y:"3 squares use 3 × 3 + 1 = 10 sticks, and one more square would need 13. Left over: 10 − 10 = 0.",yv:"3 hình vuông dùng 3 × 3 + 1 = 10 que, và thêm một hình vuông nữa sẽ cần 13 que. Còn dư: 10 − 10 = 0."},{i:`12
 `,s:1,o:"3 2",y:"3 squares use 3 × 3 + 1 = 10 sticks, and one more square would need 13. Left over: 12 − 10 = 2.",yv:"3 hình vuông dùng 3 × 3 + 1 = 10 que, và thêm một hình vuông nữa sẽ cần 13 que. Còn dư: 12 − 10 = 2."},{i:`3
 `,n:"not enough sticks",o:"0 3",y:"One square needs 4 sticks, but there are only 3: 0 squares and 3 left over.",yv:"Một hình vuông cần 4 que, nhưng chỉ có 3 que: 0 hình vuông và dư 3 que.",nv:"không đủ que"},{i:`4
@@ -1886,7 +2721,11 @@ const TESTS={1:[{i:`5
 `,n:"no sticks",o:"0 0",y:"One square needs 4 sticks, but there are only 0: 0 squares and 0 left over.",yv:"Một hình vuông cần 4 que, nhưng chỉ có 0 que: 0 hình vuông và dư 0 que.",nv:"không có que nào"},{i:`6
 `,n:"one square, two spare",o:"1 2",y:"1 square use 3 × 1 + 1 = 4 sticks, and one more square would need 7. Left over: 6 − 4 = 2.",yv:"1 hình vuông dùng 3 × 1 + 1 = 4 que, và thêm một hình vuông nữa sẽ cần 7 que. Còn dư: 6 − 4 = 2.",nv:"một hình vuông, dư hai que"},{i:`1000000000
 `,n:"a billion sticks",o:"333333333 0",y:"333333333 squares use 3 × 333333333 + 1 = 1000000000 sticks, and one more square would need 1000000003. Left over: 1000000000 − 1000000000 = 0.",yv:"333333333 hình vuông dùng 3 × 333333333 + 1 = 1000000000 que, và thêm một hình vuông nữa sẽ cần 1000000003 que. Còn dư: 1000000000 − 1000000000 = 0.",nv:"một tỉ que"},{i:`7
-`,n:"two squares",o:"2 0",y:"2 squares use 3 × 2 + 1 = 7 sticks, and one more square would need 10. Left over: 7 − 7 = 0.",yv:"2 hình vuông dùng 3 × 2 + 1 = 7 que, và thêm một hình vuông nữa sẽ cần 10 que. Còn dư: 7 − 7 = 0.",nv:"hai hình vuông"}],c12:[{i:`3
+`,n:"two squares",o:"2 0",y:"2 squares use 3 × 2 + 1 = 7 sticks, and one more square would need 10. Left over: 7 − 7 = 0.",yv:"2 hình vuông dùng 3 × 2 + 1 = 7 que, và thêm một hình vuông nữa sẽ cần 10 que. Còn dư: 7 − 7 = 0.",nv:"hai hình vuông"},{i:` +010
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"3 0",y:"3 squares use 3 × 3 + 1 = 10 sticks, and one more square would need 13. Left over: 10 − 10 = 0.",yv:"3 hình vuông dùng 3 × 3 + 1 = 10 que, và thêm một hình vuông nữa sẽ cần 13 que. Còn dư: 10 − 10 = 0."},{i:`12a
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`1000000000000000000000000000000
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"333333333333333333333333333333 0",y:"333333333333333333333333333333 squares use 3 × 333333333333333333333333333333 + 1 = 1000000000000000000000000000000 sticks, and one more square would need 1000000000000000000000000000003. Left over: 1000000000000000000000000000000 − 1000000000000000000000000000000 = 0.",yv:"333333333333333333333333333333 hình vuông dùng 3 × 333333333333333333333333333333 + 1 = 1000000000000000000000000000000 que, và thêm một hình vuông nữa sẽ cần 1000000000000000000000000000003 que. Còn dư: 1000000000000000000000000000000 − 1000000000000000000000000000000 = 0."}],c12:[{i:`3
 11
 7
 23
@@ -1918,7 +2757,26 @@ const TESTS={1:[{i:`5
 1000
 101
 999
-`,n:"neighbours far away",o:"1099 -1",y:"1 jump take stone 100 to stone 101, climbing 999 − 1000 = -1, so d = -1 ÷ 1 = -1. Walking back 99 jumps: a1 = 1000 − 99 × (-1) = 1099.",yv:"Đi từ hòn đá 100 đến hòn đá 101 mất 1 bước nhảy, leo được 999 − 1000 = -1, nên d = -1 ÷ 1 = -1. Đi lùi 99 bước nhảy: a1 = 1000 − 99 × (-1) = 1099.",nv:"hai hòn kề nhau ở rất xa"}],c13:[{i:`1
+`,n:"neighbours far away",o:"1099 -1",y:"1 jump take stone 100 to stone 101, climbing 999 − 1000 = -1, so d = -1 ÷ 1 = -1. Walking back 99 jumps: a1 = 1000 − 99 × (-1) = 1099.",yv:"Đi từ hòn đá 100 đến hòn đá 101 mất 1 bước nhảy, leo được 999 − 1000 = -1, nên d = -1 ÷ 1 = -1. Đi lùi 99 bước nhảy: a1 = 1000 − 99 × (-1) = 1099.",nv:"hai hòn kề nhau ở rất xa"},{i:` +03
+0011 
+ +07
+0023 
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"5 3",y:"4 jumps take stone 3 to stone 7, climbing 23 − 11 = 12, so d = 12 ÷ 4 = 3. Walking back 2 jumps: a1 = 11 − 2 × 3 = 5.",yv:"Đi từ hòn đá 3 đến hòn đá 7 mất 4 bước nhảy, leo được 23 − 11 = 12, nên d = 12 ÷ 4 = 3. Đi lùi 2 bước nhảy: a1 = 11 − 2 × 3 = 5."},{i:`-
+11
+7
+23
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`3
+11
+7
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`3
+11
+7
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`1
+1000000000000000000000000000000
+3
+5000000000000000000000000000000
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"1000000000000000000000000000000 2000000000000000000000000000000",y:"2 jumps take stone 1 to stone 3, climbing 5000000000000000000000000000000 − 1000000000000000000000000000000 = 4000000000000000000000000000000, so d = 4000000000000000000000000000000 ÷ 2 = 2000000000000000000000000000000. Stone 1 is given: a1 = 1000000000000000000000000000000.",yv:"Đi từ hòn đá 1 đến hòn đá 3 mất 2 bước nhảy, leo được 5000000000000000000000000000000 − 1000000000000000000000000000000 = 4000000000000000000000000000000, nên d = 4000000000000000000000000000000 ÷ 2 = 2000000000000000000000000000000. Hòn đá 1 đã được cho sẵn: a1 = 1000000000000000000000000000000."}],c13:[{i:`1
 5
 7
 9
@@ -1954,7 +2812,26 @@ const TESTS={1:[{i:`5
 0
 3
 9
-`,n:"missing near the end",o:"6",y:"The first and last stones are 4 jumps apart: d = (9 − (-3)) ÷ 4 = 3. Between 3 and 9 the gap is 6, two jumps, so the missing stone is 3 + 3 = 6.",yv:"Hòn đầu và hòn cuối cách nhau 4 bước nhảy: d = (9 − (-3)) ÷ 4 = 3. Giữa 3 và 9 khoảng cách là 6, bằng hai bước nhảy, nên hòn bị mất là 3 + 3 = 6.",nv:"mất hòn gần cuối"}],c14:[{i:`5
+`,n:"missing near the end",o:"6",y:"The first and last stones are 4 jumps apart: d = (9 − (-3)) ÷ 4 = 3. Between 3 and 9 the gap is 6, two jumps, so the missing stone is 3 + 3 = 6.",yv:"Hòn đầu và hòn cuối cách nhau 4 bước nhảy: d = (9 − (-3)) ÷ 4 = 3. Giữa 3 và 9 khoảng cách là 6, bằng hai bước nhảy, nên hòn bị mất là 3 + 3 = 6.",nv:"mất hòn gần cuối"},{i:` +01
+005 
+ +07
+009 
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"3",y:"The first and last stones are 4 jumps apart: d = (9 − 1) ÷ 4 = 2. Between 1 and 5 the gap is 4, two jumps, so the missing stone is 1 + 2 = 3.",yv:"Hòn đầu và hòn cuối cách nhau 4 bước nhảy: d = (9 − 1) ÷ 4 = 2. Giữa 1 và 5 khoảng cách là 4, bằng hai bước nhảy, nên hòn bị mất là 1 + 2 = 3."},{i:`1,000
+5
+7
+9
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`1
+5
+7
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`1
+5
+7
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`100000000000000000000000000000
+300000000000000000000000000000
+700000000000000000000000000000
+900000000000000000000000000000
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"500000000000000000000000000000",y:"The first and last stones are 4 jumps apart: d = (900000000000000000000000000000 − 100000000000000000000000000000) ÷ 4 = 200000000000000000000000000000. Between 300000000000000000000000000000 and 700000000000000000000000000000 the gap is 400000000000000000000000000000, two jumps, so the missing stone is 300000000000000000000000000000 + 200000000000000000000000000000 = 500000000000000000000000000000.",yv:"Hòn đầu và hòn cuối cách nhau 4 bước nhảy: d = (900000000000000000000000000000 − 100000000000000000000000000000) ÷ 4 = 200000000000000000000000000000. Giữa 300000000000000000000000000000 và 700000000000000000000000000000 khoảng cách là 400000000000000000000000000000, bằng hai bước nhảy, nên hòn bị mất là 300000000000000000000000000000 + 200000000000000000000000000000 = 500000000000000000000000000000."}],c14:[{i:`5
 3
 15
 `,s:1,o:"5",y:"Day k has 5 + (k − 1) × 3 laps. Day 4 has 14, still less than 15, and day 5 has 17, at least 15.",yv:"Ngày k chạy 5 + (k − 1) × 3 vòng. Ngày 4 chạy 14 vòng, vẫn ít hơn 15, còn ngày 5 chạy 17 vòng, ít nhất là 15."},{i:`20
@@ -1978,7 +2855,21 @@ const TESTS={1:[{i:`5
 `,n:"day two",o:"2",y:"Day k has 7 + (k − 1) × 2 laps. Day 1 has 7, still less than 8, and day 2 has 9, at least 8.",yv:"Ngày k chạy 7 + (k − 1) × 2 vòng. Ngày 1 chạy 7 vòng, vẫn ít hơn 8, còn ngày 2 chạy 9 vòng, ít nhất là 8.",nv:"ngày thứ hai"},{i:`1000
 1
 999
-`,n:"already more",o:"1",y:"On day 1 the coach already runs 1000 laps, which is at least 999.",yv:"Ngay ngày 1 huấn luyện viên đã chạy 1000 vòng, ít nhất là 999.",nv:"đã vượt sẵn"}],c15:[{i:`10
+`,n:"already more",o:"1",y:"On day 1 the coach already runs 1000 laps, which is at least 999.",yv:"Ngay ngày 1 huấn luyện viên đã chạy 1000 vòng, ít nhất là 999.",nv:"đã vượt sẵn"},{i:` +05
+003 
+ +015
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"5",y:"Day k has 5 + (k − 1) × 3 laps. Day 4 has 14, still less than 15, and day 5 has 17, at least 15.",yv:"Ngày k chạy 5 + (k − 1) × 3 vòng. Ngày 4 chạy 14 vòng, vẫn ít hơn 15, còn ngày 5 chạy 17 vòng, ít nhất là 15."},{i:`7x
+3
+15
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`5
+3
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`5
+3
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`1
+100000000000000000000000000000
+1000000000000000000000000000000
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"11",y:"Day k has 1 + (k − 1) × 100000000000000000000000000000 laps. Day 10 has 900000000000000000000000000001, still less than 1000000000000000000000000000000, and day 11 has 1000000000000000000000000000001, at least 1000000000000000000000000000000.",yv:"Ngày k chạy 1 + (k − 1) × 100000000000000000000000000000 vòng. Ngày 10 chạy 900000000000000000000000000001 vòng, vẫn ít hơn 1000000000000000000000000000000, còn ngày 11 chạy 1000000000000000000000000000001 vòng, ít nhất là 1000000000000000000000000000000."}],c15:[{i:`10
 5
 60
 `,s:1,o:"4",y:"After week 3 Bit has 45 coins, less than 60. In week 4 Bit saves 25 more: 45 + 25 = 70, at least 60.",yv:"Sau tuần 3 Bit có 45 xu, ít hơn 60. Trong tuần 4 Bit để dành thêm 25 xu: 45 + 25 = 70, ít nhất là 60."},{i:`10
@@ -2002,7 +2893,21 @@ const TESTS={1:[{i:`5
 `,n:"rich from the start",o:"1",y:"After week 1 Bit has 100 coins, already at least 99.",yv:"Sau tuần 1 Bit có 100 xu, đã ít nhất là 99.",nv:"giàu ngay từ đầu"},{i:`3
 2
 16
-`,n:"week four",o:"4",y:"After week 3 Bit has 15 coins, less than 16. In week 4 Bit saves 9 more: 15 + 9 = 24, at least 16.",yv:"Sau tuần 3 Bit có 15 xu, ít hơn 16. Trong tuần 4 Bit để dành thêm 9 xu: 15 + 9 = 24, ít nhất là 16.",nv:"tuần thứ tư"}],c16:[{i:`10
+`,n:"week four",o:"4",y:"After week 3 Bit has 15 coins, less than 16. In week 4 Bit saves 9 more: 15 + 9 = 24, at least 16.",yv:"Sau tuần 3 Bit có 15 xu, ít hơn 16. Trong tuần 4 Bit để dành thêm 9 xu: 15 + 9 = 24, ít nhất là 16.",nv:"tuần thứ tư"},{i:` +010
+005 
+ +060
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"4",y:"After week 3 Bit has 45 coins, less than 60. In week 4 Bit saves 25 more: 45 + 25 = 70, at least 60.",yv:"Sau tuần 3 Bit có 45 xu, ít hơn 60. Trong tuần 4 Bit để dành thêm 25 xu: 45 + 25 = 70, ít nhất là 60."},{i:`one
+5
+60
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`10
+5
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`10
+5
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`100000000000000000000000000000
+100000000000000000000000000000
+1000000000000000000000000000000
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"4",y:"After week 3 Bit has 600000000000000000000000000000 coins, less than 1000000000000000000000000000000. In week 4 Bit saves 400000000000000000000000000000 more: 600000000000000000000000000000 + 400000000000000000000000000000 = 1000000000000000000000000000000, at least 1000000000000000000000000000000.",yv:"Sau tuần 3 Bit có 600000000000000000000000000000 xu, ít hơn 1000000000000000000000000000000. Trong tuần 4 Bit để dành thêm 400000000000000000000000000000 xu: 600000000000000000000000000000 + 400000000000000000000000000000 = 1000000000000000000000000000000, ít nhất là 1000000000000000000000000000000."}],c16:[{i:`10
 3
 2
 `,s:1,o:"8",y:"Each full day and night lifts the snail 3 − 2 = 1 m. Day 8 starts at 7 m, and climbing 3 m reaches 10 m, at least 10: out on day 8.",yv:"Mỗi ngày và đêm trọn vẹn đưa ốc sên lên 3 − 2 = 1 m. Ngày 8 bắt đầu ở 7 m, và leo 3 m thì tới 10 m, ít nhất là 10: ra ngoài vào ngày 8."},{i:`5
@@ -2026,14 +2931,31 @@ const TESTS={1:[{i:`5
 `,n:"a hundred metres",o:"9",y:"Each full day and night lifts the snail 20 − 10 = 10 m. Day 9 starts at 80 m, and climbing 20 m reaches 100 m, at least 100: out on day 9.",yv:"Mỗi ngày và đêm trọn vẹn đưa ốc sên lên 20 − 10 = 10 m. Ngày 9 bắt đầu ở 80 m, và leo 20 m thì tới 100 m, ít nhất là 100: ra ngoài vào ngày 9.",nv:"một trăm mét"},{i:`20
 5
 4
-`,n:"slowly but surely",o:"16",y:"Each full day and night lifts the snail 5 − 4 = 1 m. Day 16 starts at 15 m, and climbing 5 m reaches 20 m, at least 20: out on day 16.",yv:"Mỗi ngày và đêm trọn vẹn đưa ốc sên lên 5 − 4 = 1 m. Ngày 16 bắt đầu ở 15 m, và leo 5 m thì tới 20 m, ít nhất là 20: ra ngoài vào ngày 16.",nv:"chậm mà chắc"}],c17:[{i:`3
+`,n:"slowly but surely",o:"16",y:"Each full day and night lifts the snail 5 − 4 = 1 m. Day 16 starts at 15 m, and climbing 5 m reaches 20 m, at least 20: out on day 16.",yv:"Mỗi ngày và đêm trọn vẹn đưa ốc sên lên 5 − 4 = 1 m. Ngày 16 bắt đầu ở 15 m, và leo 5 m thì tới 20 m, ít nhất là 20: ra ngoài vào ngày 16.",nv:"chậm mà chắc"},{i:` +010
+003 
+ +02
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"8",y:"Each full day and night lifts the snail 3 − 2 = 1 m. Day 8 starts at 7 m, and climbing 3 m reaches 10 m, at least 10: out on day 8.",yv:"Mỗi ngày và đêm trọn vẹn đưa ốc sên lên 3 − 2 = 1 m. Ngày 8 bắt đầu ở 7 m, và leo 3 m thì tới 10 m, ít nhất là 10: ra ngoài vào ngày 8."},{i:`abc
+3
+2
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`10
+3
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`10
+3
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`1000000000000000000000000000000
+200000000000000000000000000000
+100000000000000000000000000000
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"9",y:"Each full day and night lifts the snail 200000000000000000000000000000 − 100000000000000000000000000000 = 100000000000000000000000000000 m. Day 9 starts at 800000000000000000000000000000 m, and climbing 200000000000000000000000000000 m reaches 1000000000000000000000000000000 m, at least 1000000000000000000000000000000: out on day 9.",yv:"Mỗi ngày và đêm trọn vẹn đưa ốc sên lên 200000000000000000000000000000 − 100000000000000000000000000000 = 100000000000000000000000000000 m. Ngày 9 bắt đầu ở 800000000000000000000000000000 m, và leo 200000000000000000000000000000 m thì tới 1000000000000000000000000000000 m, ít nhất là 1000000000000000000000000000000: ra ngoài vào ngày 9."}],c17:[{i:`3
 `,s:1,o:"4 6",y:"Rows 1 to 3 hold 1 + 2 + 3 = 6 numbers, so row 3 ends with 6. It has 3 numbers, so it starts at 6 − 3 + 1 = 4.",yv:"Các hàng 1 đến 3 chứa 1 + 2 + 3 = 6 số, nên hàng 3 kết thúc bằng 6. Hàng đó có 3 số, nên nó bắt đầu từ 6 − 3 + 1 = 4."},{i:`4
 `,s:1,o:"7 10",y:"Rows 1 to 4 hold 1 + 2 + 3 + 4 = 10 numbers, so row 4 ends with 10. It has 4 numbers, so it starts at 10 − 4 + 1 = 7.",yv:"Các hàng 1 đến 4 chứa 1 + 2 + 3 + 4 = 10 số, nên hàng 4 kết thúc bằng 10. Hàng đó có 4 số, nên nó bắt đầu từ 10 − 4 + 1 = 7."},{i:`1
 `,n:"the top row",o:"1 1",y:"Row 1 is just the number 1, so it starts and ends with 1.",yv:"Hàng 1 chỉ có số 1, nên nó bắt đầu và kết thúc bằng 1.",nv:"hàng trên cùng"},{i:`2
 `,n:"row two",o:"2 3",y:"Rows 1 to 2 hold 1 + 2 = 3 numbers, so row 2 ends with 3. It has 2 numbers, so it starts at 3 − 2 + 1 = 2.",yv:"Các hàng 1 đến 2 chứa 1 + 2 = 3 số, nên hàng 2 kết thúc bằng 3. Hàng đó có 2 số, nên nó bắt đầu từ 3 − 2 + 1 = 2.",nv:"hàng hai"},{i:`10
 `,n:"row ten",o:"46 55",y:"Rows 1 to 10 hold 1 + 2 + … + 10 = 55 numbers, so row 10 ends with 55. It has 10 numbers, so it starts at 55 − 10 + 1 = 46.",yv:"Các hàng 1 đến 10 chứa 1 + 2 + … + 10 = 55 số, nên hàng 10 kết thúc bằng 55. Hàng đó có 10 số, nên nó bắt đầu từ 55 − 10 + 1 = 46.",nv:"hàng mười"},{i:`1000
 `,n:"row one thousand",o:"499501 500500",y:"Rows 1 to 1000 hold 1 + 2 + … + 1000 = 500500 numbers, so row 1000 ends with 500500. It has 1000 numbers, so it starts at 500500 − 1000 + 1 = 499501.",yv:"Các hàng 1 đến 1000 chứa 1 + 2 + … + 1000 = 500500 số, nên hàng 1000 kết thúc bằng 500500. Hàng đó có 1000 số, nên nó bắt đầu từ 500500 − 1000 + 1 = 499501.",nv:"hàng một nghìn"},{i:`1000000
-`,n:"row one million",o:"499999500001 500000500000",y:"Rows 1 to 1000000 hold 1 + 2 + … + 1000000 = 500000500000 numbers, so row 1000000 ends with 500000500000. It has 1000000 numbers, so it starts at 500000500000 − 1000000 + 1 = 499999500001.",yv:"Các hàng 1 đến 1000000 chứa 1 + 2 + … + 1000000 = 500000500000 số, nên hàng 1000000 kết thúc bằng 500000500000. Hàng đó có 1000000 số, nên nó bắt đầu từ 500000500000 − 1000000 + 1 = 499999500001.",nv:"hàng một triệu"}],c18:[{i:`2
+`,n:"row one million",o:"499999500001 500000500000",y:"Rows 1 to 1000000 hold 1 + 2 + … + 1000000 = 500000500000 numbers, so row 1000000 ends with 500000500000. It has 1000000 numbers, so it starts at 500000500000 − 1000000 + 1 = 499999500001.",yv:"Các hàng 1 đến 1000000 chứa 1 + 2 + … + 1000000 = 500000500000 số, nên hàng 1000000 kết thúc bằng 500000500000. Hàng đó có 1000000 số, nên nó bắt đầu từ 500000500000 − 1000000 + 1 = 499999500001.",nv:"hàng một triệu"},{i:` +03
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"4 6",y:"Rows 1 to 3 hold 1 + 2 + 3 = 6 numbers, so row 3 ends with 6. It has 3 numbers, so it starts at 6 − 3 + 1 = 4.",yv:"Các hàng 1 đến 3 chứa 1 + 2 + 3 = 6 số, nên hàng 3 kết thúc bằng 6. Hàng đó có 3 số, nên nó bắt đầu từ 6 − 3 + 1 = 4."},{i:`ten
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1}],c18:[{i:`2
 3
 5
 `,s:1,o:"3",y:"The jump 3 is odd, so the stones go even, odd, even, … Stones 1, 3, 5, … are even: 3 of the 5.",yv:"Bước nhảy 3 là số lẻ, nên các hòn đá lần lượt chẵn, lẻ, chẵn, … Các hòn 1, 3, 5, … là số chẵn: 3 trong 5 hòn."},{i:`1
@@ -2057,7 +2979,21 @@ const TESTS={1:[{i:`5
 `,n:"odd forever",o:"0",y:"The jump 1000000000 is even, so every stone stays odd, like the first one (7): 0 even stones.",yv:"Bước nhảy 1000000000 là số chẵn, nên hòn nào cũng lẻ, giống hòn đầu tiên (7): 0 hòn chẵn.",nv:"lẻ mãi mãi"},{i:`10
 7
 1
-`,n:"just one stone",o:"1",y:"The jump 7 is odd, so the stones go even, odd, even, … Stones 1, 3, 5, … are even: 1 of the 1.",yv:"Bước nhảy 7 là số lẻ, nên các hòn đá lần lượt chẵn, lẻ, chẵn, … Các hòn 1, 3, 5, … là số chẵn: 1 trong 1 hòn.",nv:"chỉ một hòn đá"}],c19:[{i:`4
+`,n:"just one stone",o:"1",y:"The jump 7 is odd, so the stones go even, odd, even, … Stones 1, 3, 5, … are even: 1 of the 1.",yv:"Bước nhảy 7 là số lẻ, nên các hòn đá lần lượt chẵn, lẻ, chẵn, … Các hòn 1, 3, 5, … là số chẵn: 1 trong 1 hòn.",nv:"chỉ một hòn đá"},{i:` +02
+003 
+ +05
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"3",y:"The jump 3 is odd, so the stones go even, odd, even, … Stones 1, 3, 5, … are even: 3 of the 5.",yv:"Bước nhảy 3 là số lẻ, nên các hòn đá lần lượt chẵn, lẻ, chẵn, … Các hòn 1, 3, 5, … là số chẵn: 3 trong 5 hòn."},{i:`12a
+3
+5
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`2
+3
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`2
+3
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`1000000000000000000000000000001
+3
+1000000000000000000000000000000
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"500000000000000000000000000000",y:"The jump 3 is odd, so the stones go odd, even, odd, … Stones 2, 4, 6, … are even: 500000000000000000000000000000 of the 1000000000000000000000000000000.",yv:"Bước nhảy 3 là số lẻ, nên các hòn đá lần lượt lẻ, chẵn, lẻ, … Các hòn 2, 4, 6, … là số chẵn: 500000000000000000000000000000 trong 1000000000000000000000000000000 hòn."}],c19:[{i:`4
 3
 26
 `,s:1,o:"2",y:"The jumps add 3 × (0 + 1 + 2 + 3) = 18. The rest, 26 − 18 = 8, is 4 copies of the first stone: 8 ÷ 4 = 2.",yv:"Các bước nhảy cộng thêm 3 × (0 + 1 + 2 + 3) = 18. Phần còn lại, 26 − 18 = 8, là 4 lần hòn đá đầu tiên: 8 ÷ 4 = 2."},{i:`3
@@ -2081,7 +3017,24 @@ const TESTS={1:[{i:`5
 `,n:"a giant sum",o:"0",y:"The jumps add 1000 × (0 + 1 + … + 999) = 499500000. The rest, 499500000 − 499500000 = 0, is 1000 copies of the first stone: 0 ÷ 1000 = 0.",yv:"Các bước nhảy cộng thêm 1000 × (0 + 1 + … + 999) = 499500000. Phần còn lại, 499500000 − 499500000 = 0, là 1000 lần hòn đá đầu tiên: 0 ÷ 1000 = 0.",nv:"một tổng khổng lồ"},{i:`2
 7
 -1
-`,n:"a negative start",o:"-4",y:"The jumps add 7 × (0 + 1) = 7. The rest, -1 − 7 = -8, is 2 copies of the first stone: -8 ÷ 2 = -4.",yv:"Các bước nhảy cộng thêm 7 × (0 + 1) = 7. Phần còn lại, -1 − 7 = -8, là 2 lần hòn đá đầu tiên: -8 ÷ 2 = -4.",nv:"bắt đầu bằng số âm"}],c20:[{i:`1
+`,n:"a negative start",o:"-4",y:"The jumps add 7 × (0 + 1) = 7. The rest, -1 − 7 = -8, is 2 copies of the first stone: -8 ÷ 2 = -4.",yv:"Các bước nhảy cộng thêm 7 × (0 + 1) = 7. Phần còn lại, -1 − 7 = -8, là 2 lần hòn đá đầu tiên: -8 ÷ 2 = -4.",nv:"bắt đầu bằng số âm"},{i:` +04
+003 
+ +026
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"2",y:"The jumps add 3 × (0 + 1 + 2 + 3) = 18. The rest, 26 − 18 = 8, is 4 copies of the first stone: 8 ÷ 4 = 2.",yv:"Các bước nhảy cộng thêm 3 × (0 + 1 + 2 + 3) = 18. Phần còn lại, 26 − 18 = 8, là 4 lần hòn đá đầu tiên: 8 ÷ 4 = 2."},{i:`3+4
+3
+26
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`4
+3
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`4
+3
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`0
+3
+26
+`,c:"zero",n:"Division by zero",nv:"Chia cho 0",e:1,v:"n"},{i:`5
+100000000000000000000000000000
+1500000000000000000000000000000
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"100000000000000000000000000000",y:"The jumps add 100000000000000000000000000000 × (0 + 1 + … + 4) = 1000000000000000000000000000000. The rest, 1500000000000000000000000000000 − 1000000000000000000000000000000 = 500000000000000000000000000000, is 5 copies of the first stone: 500000000000000000000000000000 ÷ 5 = 100000000000000000000000000000.",yv:"Các bước nhảy cộng thêm 100000000000000000000000000000 × (0 + 1 + … + 4) = 1000000000000000000000000000000. Phần còn lại, 1500000000000000000000000000000 − 1000000000000000000000000000000 = 500000000000000000000000000000, là 5 lần hòn đá đầu tiên: 500000000000000000000000000000 ÷ 5 = 100000000000000000000000000000."}],c20:[{i:`1
 2
 5
 5
@@ -2113,7 +3066,26 @@ const TESTS={1:[{i:`5
 1
 6
 5
-`,n:"Ben just ahead",o:"BEN",y:"Ann: 3 + … + 7 = 5 × (3 + 7) ÷ 2 = 25. Ben: 5 × 6 = 30. Ben has more: BEN.",yv:"Ann: 3 + … + 7 = 5 × (3 + 7) ÷ 2 = 25. Ben: 5 × 6 = 30. Ben có nhiều hơn: BEN.",nv:"Ben nhỉnh hơn một chút"}],d1:[{i:`3
+`,n:"Ben just ahead",o:"BEN",y:"Ann: 3 + … + 7 = 5 × (3 + 7) ÷ 2 = 25. Ben: 5 × 6 = 30. Ben has more: BEN.",yv:"Ann: 3 + … + 7 = 5 × (3 + 7) ÷ 2 = 25. Ben: 5 × 6 = 30. Ben có nhiều hơn: BEN.",nv:"Ben nhỉnh hơn một chút"},{i:` +01
+002 
+ +05
+005 
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"TIE",y:"Ann: 1 + … + 9 = 5 × (1 + 9) ÷ 2 = 25. Ben: 5 × 5 = 25. The same: TIE.",yv:"Ann: 1 + … + 9 = 5 × (1 + 9) ÷ 2 = 25. Ben: 5 × 5 = 25. Bằng nhau: TIE."},{i:`-
+2
+5
+5
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`1
+2
+5
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`1
+2
+5
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`100000000000000000000000000000
+1
+100000000000000000000000000000
+3
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"ANN",y:"Ann: 100000000000000000000000000000 + … + 100000000000000000000000000002 = 3 × (100000000000000000000000000000 + 100000000000000000000000000002) ÷ 2 = 300000000000000000000000000003. Ben: 3 × 100000000000000000000000000000 = 300000000000000000000000000000. Ann has more: ANN.",yv:"Ann: 100000000000000000000000000000 + … + 100000000000000000000000000002 = 3 × (100000000000000000000000000000 + 100000000000000000000000000002) ÷ 2 = 300000000000000000000000000003. Ben: 3 × 100000000000000000000000000000 = 300000000000000000000000000000. Ann có nhiều hơn: ANN."}],d1:[{i:`3
 4
 `,s:1,o:"48",y:"Doubling every hour: 3 → 6 → 12 → 24 → 48. That is 3 × 2 ** 4 = 48.",yv:"Mỗi giờ nhân đôi: 3 → 6 → 12 → 24 → 48. Tức là 3 × 2 ** 4 = 48."},{i:`5
 0
@@ -2127,7 +3099,16 @@ const TESTS={1:[{i:`5
 3
 `,n:"three hours",o:"56",y:"Doubling every hour: 7 → 14 → 28 → 56. That is 7 × 2 ** 3 = 56.",yv:"Mỗi giờ nhân đôi: 7 → 14 → 28 → 56. Tức là 7 × 2 ** 3 = 56.",nv:"ba giờ"},{i:`1
 60
-`,n:"sixty hours",o:"1152921504606846976",y:"Doubling 60 times multiplies by 2 ** 60 = 1152921504606846976: 1 × 1152921504606846976 = 1152921504606846976.",yv:"Nhân đôi 60 lần là nhân với 2 ** 60 = 1152921504606846976: 1 × 1152921504606846976 = 1152921504606846976.",nv:"sáu mươi giờ"}],d2:[{i:`2
+`,n:"sixty hours",o:"1152921504606846976",y:"Doubling 60 times multiplies by 2 ** 60 = 1152921504606846976: 1 × 1152921504606846976 = 1152921504606846976.",yv:"Nhân đôi 60 lần là nhân với 2 ** 60 = 1152921504606846976: 1 × 1152921504606846976 = 1152921504606846976.",nv:"sáu mươi giờ"},{i:` +03
+004 
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"48",y:"Doubling every hour: 3 → 6 → 12 → 24 → 48. That is 3 × 2 ** 4 = 48.",yv:"Mỗi giờ nhân đôi: 3 → 6 → 12 → 24 → 48. Tức là 3 × 2 ** 4 = 48."},{i:`one
+4
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`3
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`3
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`1000
+100
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"1267650600228229401496703205376000",y:"Doubling 100 times multiplies by 2 ** 100 = 1267650600228229401496703205376: 1000 × 1267650600228229401496703205376 = 1267650600228229401496703205376000.",yv:"Nhân đôi 100 lần là nhân với 2 ** 100 = 1267650600228229401496703205376: 1000 × 1267650600228229401496703205376 = 1267650600228229401496703205376000."}],d2:[{i:`2
 6
 `,s:1,o:"18 54",y:"The ratio is 6 ÷ 2 = 3. Next: 6 × 3 = 18, then 18 × 3 = 54.",yv:"Công bội là 6 ÷ 2 = 3. Tiếp theo: 6 × 3 = 18, rồi 18 × 3 = 54."},{i:`5
 5
@@ -2141,14 +3122,29 @@ const TESTS={1:[{i:`5
 12
 `,n:"times four",o:"48 192",y:"The ratio is 12 ÷ 3 = 4. Next: 12 × 4 = 48, then 48 × 4 = 192.",yv:"Công bội là 12 ÷ 3 = 4. Tiếp theo: 12 × 4 = 48, rồi 48 × 4 = 192.",nv:"nhân bốn"},{i:`9
 9
-`,n:"always the same",o:"9 9",y:"The ratio is 9 ÷ 9 = 1, so every star is the same: 9 and 9.",yv:"Công bội là 9 ÷ 9 = 1, nên ngôi sao nào cũng như nhau: 9 và 9.",nv:"luôn như nhau"}],d3:[{i:`3
+`,n:"always the same",o:"9 9",y:"The ratio is 9 ÷ 9 = 1, so every star is the same: 9 and 9.",yv:"Công bội là 9 ÷ 9 = 1, nên ngôi sao nào cũng như nhau: 9 và 9.",nv:"luôn như nhau"},{i:` +02
+006 
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"18 54",y:"The ratio is 6 ÷ 2 = 3. Next: 6 × 3 = 18, then 18 × 3 = 54.",yv:"Công bội là 6 ÷ 2 = 3. Tiếp theo: 6 × 3 = 18, rồi 18 × 3 = 54."},{i:`abc
+6
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`2
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`2
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`0
+6
+`,c:"zero",n:"Division by zero",nv:"Chia cho 0",e:1,v:"a"},{i:`100000000000000000000000000000
+300000000000000000000000000000
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"900000000000000000000000000000 2700000000000000000000000000000",y:"The ratio is 300000000000000000000000000000 ÷ 100000000000000000000000000000 = 3. Next: 300000000000000000000000000000 × 3 = 900000000000000000000000000000, then 900000000000000000000000000000 × 3 = 2700000000000000000000000000000.",yv:"Công bội là 300000000000000000000000000000 ÷ 100000000000000000000000000000 = 3. Tiếp theo: 300000000000000000000000000000 × 3 = 900000000000000000000000000000, rồi 900000000000000000000000000000 × 3 = 2700000000000000000000000000000."}],d3:[{i:`3
 `,s:1,o:"4 7",y:"Square 3 has 2 ** 2 = 4 grains. Total: 1 + 2 + 4 = 7.",yv:"Ô 3 có 2 ** 2 = 4 hạt gạo. Tổng: 1 + 2 + 4 = 7."},{i:`1
 `,s:1,o:"1 1",y:"Square 1 has 1 grain, and that is the whole total so far.",yv:"Ô 1 có 1 hạt gạo, và đó cũng là toàn bộ tổng cho đến lúc này."},{i:`2
 `,n:"square two",o:"2 3",y:"Square 2 has 2 ** 1 = 2 grains. Total: 1 + 2 = 3.",yv:"Ô 2 có 2 ** 1 = 2 hạt gạo. Tổng: 1 + 2 = 3.",nv:"ô thứ hai"},{i:`10
 `,n:"square ten",o:"512 1023",y:"Square 10 has 2 ** 9 = 512 grains. Total: 1 + 2 + 4 + … + 512 = 1023, one less than 2 × 512.",yv:"Ô 10 có 2 ** 9 = 512 hạt gạo. Tổng: 1 + 2 + 4 + … + 512 = 1023, ít hơn 2 × 512 đúng 1.",nv:"ô thứ mười"},{i:`32
 `,n:"half the board",o:"2147483648 4294967295",y:"Square 32 has 2 ** 31 = 2147483648 grains. Total: 1 + 2 + 4 + … + 2147483648 = 4294967295, one less than 2 × 2147483648.",yv:"Ô 32 có 2 ** 31 = 2147483648 hạt gạo. Tổng: 1 + 2 + 4 + … + 2147483648 = 4294967295, ít hơn 2 × 2147483648 đúng 1.",nv:"nửa bàn cờ"},{i:`64
 `,n:"the last square",o:"9223372036854775808 18446744073709551615",y:"Square 64 has 2 ** 63 = 9223372036854775808 grains. Total: 1 + 2 + 4 + … + 9223372036854775808 = 18446744073709551615, one less than 2 × 9223372036854775808.",yv:"Ô 64 có 2 ** 63 = 9223372036854775808 hạt gạo. Tổng: 1 + 2 + 4 + … + 9223372036854775808 = 18446744073709551615, ít hơn 2 × 9223372036854775808 đúng 1.",nv:"ô cuối cùng"},{i:`5
-`,n:"square five",o:"16 31",y:"Square 5 has 2 ** 4 = 16 grains. Total: 1 + 2 + 4 + … + 16 = 31, one less than 2 × 16.",yv:"Ô 5 có 2 ** 4 = 16 hạt gạo. Tổng: 1 + 2 + 4 + … + 16 = 31, ít hơn 2 × 16 đúng 1.",nv:"ô thứ năm"}],d4:[{i:`2
+`,n:"square five",o:"16 31",y:"Square 5 has 2 ** 4 = 16 grains. Total: 1 + 2 + 4 + … + 16 = 31, one less than 2 × 16.",yv:"Ô 5 có 2 ** 4 = 16 hạt gạo. Tổng: 1 + 2 + 4 + … + 16 = 31, ít hơn 2 × 16 đúng 1.",nv:"ô thứ năm"},{i:` +03
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"4 7",y:"Square 3 has 2 ** 2 = 4 grains. Total: 1 + 2 + 4 = 7.",yv:"Ô 3 có 2 ** 2 = 4 hạt gạo. Tổng: 1 + 2 + 4 = 7."},{i:`12a
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`100
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"633825300114114700748351602688 1267650600228229401496703205375",y:"Square 100 has 2 ** 99 = 633825300114114700748351602688 grains. Total: 1 + 2 + 4 + … + 633825300114114700748351602688 = 1267650600228229401496703205375, one less than 2 × 633825300114114700748351602688.",yv:"Ô 100 có 2 ** 99 = 633825300114114700748351602688 hạt gạo. Tổng: 1 + 2 + 4 + … + 633825300114114700748351602688 = 1267650600228229401496703205375, ít hơn 2 × 633825300114114700748351602688 đúng 1."}],d4:[{i:`2
 6
 18
 `,s:1,o:"UP",y:"6 × 6 = 36 and 2 × 18 = 36: the same, so it is a GP with ratio 3. 6 > 2, so it grows: UP.",yv:"6 × 6 = 36 và 2 × 18 = 36: bằng nhau, nên đây là cấp số nhân với công bội 3. 6 > 2, nên nó tăng: UP."},{i:`8
@@ -2175,14 +3171,32 @@ const TESTS={1:[{i:`5
 `,n:"a giant ratio",o:"UP",y:"1000 × 1000 = 1000000 and 1 × 1000000 = 1000000: the same, so it is a GP with ratio 1000. 1000 > 1, so it grows: UP.",yv:"1000 × 1000 = 1000000 và 1 × 1000000 = 1000000: bằng nhau, nên đây là cấp số nhân với công bội 1000. 1000 > 1, nên nó tăng: UP.",nv:"một công bội khổng lồ"},{i:`2
 4
 6
-`,n:"another AP",o:"NONE",y:"4 × 4 = 16, but 2 × 6 = 12. They are different, so it is not a GP: NONE.",yv:"4 × 4 = 16, nhưng 2 × 6 = 12. Hai số khác nhau, nên đây không phải cấp số nhân: NONE.",nv:"lại một cấp số cộng"}],d5:[{i:`8
+`,n:"another AP",o:"NONE",y:"4 × 4 = 16, but 2 × 6 = 12. They are different, so it is not a GP: NONE.",yv:"4 × 4 = 16, nhưng 2 × 6 = 12. Hai số khác nhau, nên đây không phải cấp số nhân: NONE.",nv:"lại một cấp số cộng"},{i:` +02
+006 
+ +018
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"UP",y:"6 × 6 = 36 and 2 × 18 = 36: the same, so it is a GP with ratio 3. 6 > 2, so it grows: UP.",yv:"6 × 6 = 36 và 2 × 18 = 36: bằng nhau, nên đây là cấp số nhân với công bội 3. 6 > 2, nên nó tăng: UP."},{i:`3+4
+6
+18
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`2
+6
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`2
+6
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`900000000000000000000000000000
+300000000000000000000000000000
+100000000000000000000000000000
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"DOWN",y:"300000000000000000000000000000 × 300000000000000000000000000000 = 90000000000000000000000000000000000000000000000000000000000 and 900000000000000000000000000000 × 100000000000000000000000000000 = 90000000000000000000000000000000000000000000000000000000000: the same, so it is a GP with ratio 1/3. 300000000000000000000000000000 < 900000000000000000000000000000, so it shrinks: DOWN.",yv:"300000000000000000000000000000 × 300000000000000000000000000000 = 90000000000000000000000000000000000000000000000000000000000 và 900000000000000000000000000000 × 100000000000000000000000000000 = 90000000000000000000000000000000000000000000000000000000000: bằng nhau, nên đây là cấp số nhân với công bội 1/3. 300000000000000000000000000000 < 900000000000000000000000000000, nên nó giảm: DOWN."}],d5:[{i:`8
 `,s:1,o:"3 7",y:"The teams halve every round: 8 → 4 → 2 → 1. That is 3 rounds. Every match sends one team home, and 8 − 1 = 7 teams go home: 7 matches.",yv:"Số đội giảm một nửa sau mỗi vòng: 8 → 4 → 2 → 1. Đó là 3 vòng. Mỗi trận đưa một đội về nhà, và có 8 − 1 = 7 đội phải về: 7 trận."},{i:`1
 `,s:1,o:"0 0",y:"With only one team, it wins the cup without playing: 0 rounds and 0 matches.",yv:"Chỉ có một đội, nên đội đó giành cúp mà không cần thi đấu: 0 vòng và 0 trận."},{i:`2
 `,n:"just a final",o:"1 1",y:"The teams halve every round: 2 → 1. That is 1 round. Every match sends one team home, and 2 − 1 = 1 teams go home: 1 matches.",yv:"Số đội giảm một nửa sau mỗi vòng: 2 → 1. Đó là 1 vòng. Mỗi trận đưa một đội về nhà, và có 2 − 1 = 1 đội phải về: 1 trận.",nv:"chỉ có trận chung kết"},{i:`4
 `,n:"semi-finals",o:"2 3",y:"The teams halve every round: 4 → 2 → 1. That is 2 rounds. Every match sends one team home, and 4 − 1 = 3 teams go home: 3 matches.",yv:"Số đội giảm một nửa sau mỗi vòng: 4 → 2 → 1. Đó là 2 vòng. Mỗi trận đưa một đội về nhà, và có 4 − 1 = 3 đội phải về: 3 trận.",nv:"bán kết"},{i:`64
 `,n:"sixty-four teams",o:"6 63",y:"The teams halve every round: 64 → 32 → 16 → … → 1. That is 6 rounds. Every match sends one team home, and 64 − 1 = 63 teams go home: 63 matches.",yv:"Số đội giảm một nửa sau mỗi vòng: 64 → 32 → 16 → … → 1. Đó là 6 vòng. Mỗi trận đưa một đội về nhà, và có 64 − 1 = 63 đội phải về: 63 trận.",nv:"sáu mươi bốn đội"},{i:`1024
 `,n:"a thousand teams",o:"10 1023",y:"The teams halve every round: 1024 → 512 → 256 → … → 1. That is 10 rounds. Every match sends one team home, and 1024 − 1 = 1023 teams go home: 1023 matches.",yv:"Số đội giảm một nửa sau mỗi vòng: 1024 → 512 → 256 → … → 1. Đó là 10 vòng. Mỗi trận đưa một đội về nhà, và có 1024 − 1 = 1023 đội phải về: 1023 trận.",nv:"khoảng một nghìn đội"},{i:`1073741824
-`,n:"a billion teams",o:"30 1073741823",y:"The teams halve every round: 1073741824 → 536870912 → 268435456 → … → 1. That is 30 rounds. Every match sends one team home, and 1073741824 − 1 = 1073741823 teams go home: 1073741823 matches.",yv:"Số đội giảm một nửa sau mỗi vòng: 1073741824 → 536870912 → 268435456 → … → 1. Đó là 30 vòng. Mỗi trận đưa một đội về nhà, và có 1073741824 − 1 = 1073741823 đội phải về: 1073741823 trận.",nv:"khoảng một tỉ đội"}],d6:[{i:`81
+`,n:"a billion teams",o:"30 1073741823",y:"The teams halve every round: 1073741824 → 536870912 → 268435456 → … → 1. That is 30 rounds. Every match sends one team home, and 1073741824 − 1 = 1073741823 teams go home: 1073741823 matches.",yv:"Số đội giảm một nửa sau mỗi vòng: 1073741824 → 536870912 → 268435456 → … → 1. Đó là 30 vòng. Mỗi trận đưa một đội về nhà, và có 1073741824 − 1 = 1073741823 đội phải về: 1073741823 trận.",nv:"khoảng một tỉ đội"},{i:` +08
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"3 7",y:"The teams halve every round: 8 → 4 → 2 → 1. That is 3 rounds. Every match sends one team home, and 8 − 1 = 7 teams go home: 7 matches.",yv:"Số đội giảm một nửa sau mỗi vòng: 8 → 4 → 2 → 1. Đó là 3 vòng. Mỗi trận đưa một đội về nhà, và có 8 − 1 = 7 đội phải về: 7 trận."},{i:`-
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`1267650600228229401496703205376
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"100 1267650600228229401496703205375",y:"The teams halve every round: 1267650600228229401496703205376 → 633825300114114700748351602688 → 316912650057057350374175801344 → … → 1. That is 100 rounds. Every match sends one team home, and 1267650600228229401496703205376 − 1 = 1267650600228229401496703205375 teams go home: 1267650600228229401496703205375 matches.",yv:"Số đội giảm một nửa sau mỗi vòng: 1267650600228229401496703205376 → 633825300114114700748351602688 → 316912650057057350374175801344 → … → 1. Đó là 100 vòng. Mỗi trận đưa một đội về nhà, và có 1267650600228229401496703205376 − 1 = 1267650600228229401496703205375 đội phải về: 1267650600228229401496703205375 trận."}],d6:[{i:`81
 3
 `,s:1,o:"YES 4",y:"Dividing by 3 again and again: 81 → 27 → 9 → 3 → 1. We reach 1 after 4 divisions, so 81 = 3 ** 4.",yv:"Chia cho 3 hết lần này đến lần khác: 81 → 27 → 9 → 3 → 1. Ta đến được 1 sau 4 lần chia, nên 81 = 3 ** 4."},{i:`12
 2
@@ -2200,7 +3214,18 @@ const TESTS={1:[{i:`5
 3
 `,n:"almost",o:"NO",y:"Dividing by 3 again and again: 99 → 33 → 11. Then 11 does not divide by 3, and it is not 1: NO.",yv:"Chia cho 3 hết lần này đến lần khác: 99 → 33 → 11. Đến đây 11 không chia hết cho 3, và nó không phải là 1: NO.",nv:"suýt nữa thì đúng"},{i:`7
 2
-`,n:"an odd number",o:"NO",y:"7 does not divide evenly by 2, and it is not 1: NO.",yv:"7 không chia hết cho 2, và nó không phải là 1: NO.",nv:"một số lẻ"}],d7:[{i:`24
+`,n:"an odd number",o:"NO",y:"7 does not divide evenly by 2, and it is not 1: NO.",yv:"7 không chia hết cho 2, và nó không phải là 1: NO.",nv:"một số lẻ"},{i:` +081
+003 
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"YES 4",y:"Dividing by 3 again and again: 81 → 27 → 9 → 3 → 1. We reach 1 after 4 divisions, so 81 = 3 ** 4.",yv:"Chia cho 3 hết lần này đến lần khác: 81 → 27 → 9 → 3 → 1. Ta đến được 1 sau 4 lần chia, nên 81 = 3 ** 4."},{i:`7x
+3
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`81
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`81
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`1000000000000000000000000000000
+10
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"YES 30",y:"Dividing by 10 again and again: 1000000000000000000000000000000 → 100000000000000000000000000000 → 10000000000000000000000000000 → … → 1. We reach 1 after 30 divisions, so 1000000000000000000000000000000 = 10 ** 30.",yv:"Chia cho 10 hết lần này đến lần khác: 1000000000000000000000000000000 → 100000000000000000000000000000 → 10000000000000000000000000000 → … → 1. Ta đến được 1 sau 30 lần chia, nên 1000000000000000000000000000000 = 10 ** 30."},{i:`1000000000000000000000000000001
+10
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"NO",y:"1000000000000000000000000000001 does not divide evenly by 10, and it is not 1: NO.",yv:"1000000000000000000000000000001 không chia hết cho 10, và nó không phải là 1: NO."}],d7:[{i:`24
 `,s:1,o:"3 3",y:"24 → 12 → 6 → 3: that is 3 cuts, and 3 is odd, so Bit stops.",yv:"24 → 12 → 6 → 3: đó là 3 lần cắt, và 3 là số lẻ, nên Bit dừng lại."},{i:`7
 `,s:1,o:"0 7",y:"7 is already odd, so Bit makes no cuts: 0 cuts and 7 metres.",yv:"7 đã là số lẻ, nên Bit không cắt lần nào: 0 lần cắt và 7 mét."},{i:`1
 `,n:"one metre",o:"0 1",y:"1 is already odd, so Bit makes no cuts: 0 cuts and 1 metres.",yv:"1 đã là số lẻ, nên Bit không cắt lần nào: 0 lần cắt và 1 mét.",nv:"một mét"},{i:`2
@@ -2208,7 +3233,11 @@ const TESTS={1:[{i:`5
 `,n:"a power of two",o:"10 1",y:"1024 → 512 → 256 → … → 1: that is 10 cuts, and 1 is odd, so Bit stops.",yv:"1024 → 512 → 256 → … → 1: đó là 10 lần cắt, và 1 là số lẻ, nên Bit dừng lại.",nv:"một lũy thừa của 2"},{i:`1000000000000000000
 `,n:"a giant rope",o:"18 3814697265625",y:"1000000000000000000 → 500000000000000000 → 250000000000000000 → … → 3814697265625: that is 18 cuts, and 3814697265625 is odd, so Bit stops.",yv:"1000000000000000000 → 500000000000000000 → 250000000000000000 → … → 3814697265625: đó là 18 lần cắt, và 3814697265625 là số lẻ, nên Bit dừng lại.",nv:"một sợi dây khổng lồ"},{i:`96
 `,n:"ninety-six metres",o:"5 3",y:"96 → 48 → 24 → … → 3: that is 5 cuts, and 3 is odd, so Bit stops.",yv:"96 → 48 → 24 → … → 3: đó là 5 lần cắt, và 3 là số lẻ, nên Bit dừng lại.",nv:"chín mươi sáu mét"},{i:`6
-`,n:"six metres",o:"1 3",y:"6 → 3: that is 1 cut, and 3 is odd, so Bit stops.",yv:"6 → 3: đó là 1 lần cắt, và 3 là số lẻ, nên Bit dừng lại.",nv:"sáu mét"}],d8:[{i:`3
+`,n:"six metres",o:"1 3",y:"6 → 3: that is 1 cut, and 3 is odd, so Bit stops.",yv:"6 → 3: đó là 1 lần cắt, và 3 là số lẻ, nên Bit dừng lại.",nv:"sáu mét"},{i:` +024
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"3 3",y:"24 → 12 → 6 → 3: that is 3 cuts, and 3 is odd, so Bit stops.",yv:"24 → 12 → 6 → 3: đó là 3 lần cắt, và 3 là số lẻ, nên Bit dừng lại."},{i:`one
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`950737950171172051122527404032
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"98 3",y:"950737950171172051122527404032 → 475368975085586025561263702016 → 237684487542793012780631851008 → … → 3: that is 98 cuts, and 3 is odd, so Bit stops.",yv:"950737950171172051122527404032 → 475368975085586025561263702016 → 237684487542793012780631851008 → … → 3: đó là 98 lần cắt, và 3 là số lẻ, nên Bit dừng lại."}],d8:[{i:`3
 20
 `,s:1,o:"3",y:"Doubling: 3 → 6 → 12 → 24. After 2 hours there are 12, fewer than 20. After 3 hours there are 24, at least 20.",yv:"Nhân đôi: 3 → 6 → 12 → 24. Sau 2 giờ có 12 con, ít hơn 20. Sau 3 giờ có 24 con, ít nhất là 20."},{i:`5
 5
@@ -2224,7 +3253,16 @@ const TESTS={1:[{i:`5
 8
 `,n:"one hour",o:"1",y:"Doubling: 7 → 14. After 0 hours there are 7, fewer than 8. After 1 hour there are 14, at least 8.",yv:"Nhân đôi: 7 → 14. Sau 0 giờ có 7 con, ít hơn 8. Sau 1 giờ có 14 con, ít nhất là 8.",nv:"một giờ"},{i:`1
 1024
-`,n:"a power of two",o:"10",y:"Doubling: 1 → 2 → 4 → … → 1024. After 9 hours there are 512, fewer than 1024. After 10 hours there are 1024, at least 1024.",yv:"Nhân đôi: 1 → 2 → 4 → … → 1024. Sau 9 giờ có 512 con, ít hơn 1024. Sau 10 giờ có 1024 con, ít nhất là 1024.",nv:"một lũy thừa của 2"}],d9:[{i:`100
+`,n:"a power of two",o:"10",y:"Doubling: 1 → 2 → 4 → … → 1024. After 9 hours there are 512, fewer than 1024. After 10 hours there are 1024, at least 1024.",yv:"Nhân đôi: 1 → 2 → 4 → … → 1024. Sau 9 giờ có 512 con, ít hơn 1024. Sau 10 giờ có 1024 con, ít nhất là 1024.",nv:"một lũy thừa của 2"},{i:` +03
+0020 
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"3",y:"Doubling: 3 → 6 → 12 → 24. After 2 hours there are 12, fewer than 20. After 3 hours there are 24, at least 20.",yv:"Nhân đôi: 3 → 6 → 12 → 24. Sau 2 giờ có 12 con, ít hơn 20. Sau 3 giờ có 24 con, ít nhất là 20."},{i:`ten
+20
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`3
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`3
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`1
+1000000000000000000000000000000
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"100",y:"Doubling: 1 → 2 → 4 → … → 1267650600228229401496703205376. After 99 hours there are 633825300114114700748351602688, fewer than 1000000000000000000000000000000. After 100 hours there are 1267650600228229401496703205376, at least 1000000000000000000000000000000.",yv:"Nhân đôi: 1 → 2 → 4 → … → 1267650600228229401496703205376. Sau 99 giờ có 633825300114114700748351602688 con, ít hơn 1000000000000000000000000000000. Sau 100 giờ có 1267650600228229401496703205376 con, ít nhất là 1000000000000000000000000000000."}],d9:[{i:`100
 2
 `,s:1,o:"121",y:"Each year adds a tenth, rounded down: 100 → 110 → 121. After 2 years the dragon has 121 coins.",yv:"Mỗi năm cộng thêm một phần mười, làm tròn xuống: 100 → 110 → 121. Sau 2 năm con rồng có 121 đồng."},{i:`9
 5
@@ -2240,7 +3278,16 @@ const TESTS={1:[{i:`5
 4
 `,n:"a slow start",o:"26",y:"Each year adds a tenth, rounded down: 19 → 20 → 22 → 24 → 26. After 4 years the dragon has 26 coins.",yv:"Mỗi năm cộng thêm một phần mười, làm tròn xuống: 19 → 20 → 22 → 24 → 26. Sau 4 năm con rồng có 26 đồng.",nv:"khởi đầu chậm chạp"},{i:`12345
 10
-`,n:"ten years",o:"32011",y:"Each year adds a tenth, rounded down: 12345 → 13579 → 14936 → … → 32011. After 10 years the dragon has 32011 coins.",yv:"Mỗi năm cộng thêm một phần mười, làm tròn xuống: 12345 → 13579 → 14936 → … → 32011. Sau 10 năm con rồng có 32011 đồng.",nv:"mười năm"}],d10:[{i:`96
+`,n:"ten years",o:"32011",y:"Each year adds a tenth, rounded down: 12345 → 13579 → 14936 → … → 32011. After 10 years the dragon has 32011 coins.",yv:"Mỗi năm cộng thêm một phần mười, làm tròn xuống: 12345 → 13579 → 14936 → … → 32011. Sau 10 năm con rồng có 32011 đồng.",nv:"mười năm"},{i:` +0100
+002 
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"121",y:"Each year adds a tenth, rounded down: 100 → 110 → 121. After 2 years the dragon has 121 coins.",yv:"Mỗi năm cộng thêm một phần mười, làm tròn xuống: 100 → 110 → 121. Sau 2 năm con rồng có 121 đồng."},{i:`12a
+2
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`100
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`100
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`1000000000000000000000000000000
+10
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"2593742460100000000000000000000",y:"Each year adds a tenth, rounded down: 1000000000000000000000000000000 → 1100000000000000000000000000000 → 1210000000000000000000000000000 → … → 2593742460100000000000000000000. After 10 years the dragon has 2593742460100000000000000000000 coins.",yv:"Mỗi năm cộng thêm một phần mười, làm tròn xuống: 1000000000000000000000000000000 → 1100000000000000000000000000000 → 1210000000000000000000000000000 → … → 2593742460100000000000000000000. Sau 10 năm con rồng có 2593742460100000000000000000000 đồng."}],d10:[{i:`96
 2
 5
 `,s:1,o:"6",y:"From night 1 to night 5 there are 4 nights of multiplying by 2: × 2 ** 4 = × 16 in total. Undo it: 96 ÷ 16 = 6.",yv:"Từ đêm 1 đến đêm 5 có 4 đêm nhân với 2: tổng cộng là × 2 ** 4 = × 16. Gỡ ngược lại: 96 ÷ 16 = 6."},{i:`7
@@ -2261,7 +3308,24 @@ const TESTS={1:[{i:`5
 `,n:"eleven nights",o:"1",y:"From night 1 to night 11 there are 10 nights of multiplying by 2: × 2 ** 10 = × 1024 in total. Undo it: 1024 ÷ 1024 = 1.",yv:"Từ đêm 1 đến đêm 11 có 10 đêm nhân với 2: tổng cộng là × 2 ** 10 = × 1024. Gỡ ngược lại: 1024 ÷ 1024 = 1.",nv:"mười một đêm"},{i:`5000
 10
 4
-`,n:"thousands",o:"5",y:"From night 1 to night 4 there are 3 nights of multiplying by 10: × 10 ** 3 = × 1000 in total. Undo it: 5000 ÷ 1000 = 5.",yv:"Từ đêm 1 đến đêm 4 có 3 đêm nhân với 10: tổng cộng là × 10 ** 3 = × 1000. Gỡ ngược lại: 5000 ÷ 1000 = 5.",nv:"hàng nghìn"}],d11:[{i:`2
+`,n:"thousands",o:"5",y:"From night 1 to night 4 there are 3 nights of multiplying by 10: × 10 ** 3 = × 1000 in total. Undo it: 5000 ÷ 1000 = 5.",yv:"Từ đêm 1 đến đêm 4 có 3 đêm nhân với 10: tổng cộng là × 10 ** 3 = × 1000. Gỡ ngược lại: 5000 ÷ 1000 = 5.",nv:"hàng nghìn"},{i:` +096
+002 
+ +05
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"6",y:"From night 1 to night 5 there are 4 nights of multiplying by 2: × 2 ** 4 = × 16 in total. Undo it: 96 ÷ 16 = 6.",yv:"Từ đêm 1 đến đêm 5 có 4 đêm nhân với 2: tổng cộng là × 2 ** 4 = × 16. Gỡ ngược lại: 96 ÷ 16 = 6."},{i:`3+4
+2
+5
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`96
+2
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`96
+2
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`96
+0
+5
+`,c:"zero",n:"Division by zero",nv:"Chia cho 0",e:1,v:"q"},{i:`1267650600228229401496703205376
+2
+101
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"1",y:"From night 1 to night 101 there are 100 nights of multiplying by 2: × 2 ** 100 = × 1267650600228229401496703205376 in total. Undo it: 1267650600228229401496703205376 ÷ 1267650600228229401496703205376 = 1.",yv:"Từ đêm 1 đến đêm 101 có 100 đêm nhân với 2: tổng cộng là × 2 ** 100 = × 1267650600228229401496703205376. Gỡ ngược lại: 1267650600228229401496703205376 ÷ 1267650600228229401496703205376 = 1."}],d11:[{i:`2
 3
 `,s:1,o:"15",y:"Bit, then the new groups: 1 + 2 + 4 + 8 = 15.",yv:"Bit, rồi đến các nhóm mới: 1 + 2 + 4 + 8 = 15."},{i:`3
 2
@@ -2277,7 +3341,16 @@ const TESTS={1:[{i:`5
 4
 `,n:"five friends each",o:"781",y:"Bit, then the new groups: 1 + 5 + 25 + 125 + 625 = 781.",yv:"Bit, rồi đến các nhóm mới: 1 + 5 + 25 + 125 + 625 = 781.",nv:"mỗi người kể cho năm bạn"},{i:`7
 0
-`,n:"no time yet",o:"1",y:"No minutes have passed, so only Bit knows: 1.",yv:"Chưa có phút nào trôi qua, nên chỉ mình Bit biết: 1.",nv:"chưa có thời gian trôi qua"}],d12:[{i:`20
+`,n:"no time yet",o:"1",y:"No minutes have passed, so only Bit knows: 1.",yv:"Chưa có phút nào trôi qua, nên chỉ mình Bit biết: 1.",nv:"chưa có thời gian trôi qua"},{i:` +02
+003 
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"15",y:"Bit, then the new groups: 1 + 2 + 4 + 8 = 15.",yv:"Bit, rồi đến các nhóm mới: 1 + 2 + 4 + 8 = 15."},{i:`1,000
+3
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`2
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`2
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`1000
+10
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"1001001001001001001001001001001",y:"Bit, then the new groups: 1 + 1000 + 1000000 + … + 1000000000000000000000000000000 = 1001001001001001001001001001001.",yv:"Bit, rồi đến các nhóm mới: 1 + 1000 + 1000000 + … + 1000000000000000000000000000000 = 1001001001001001001001001001001."}],d12:[{i:`20
 `,s:1,o:"16",y:"16 is not more than 20, but the next power, 32, is too big. So the biggest box is 16.",yv:"16 không vượt quá 20, nhưng lũy thừa tiếp theo, 32, thì quá lớn. Vậy hộp lớn nhất là 16."},{i:`64
 `,s:1,o:"64",y:"64 is itself a power of 2, so the biggest box is 64.",yv:"Chính 64 là một lũy thừa của 2, nên hộp lớn nhất là 64."},{i:`1
 `,n:"one candy",o:"1",y:"1 is itself a power of 2, so the biggest box is 1.",yv:"Chính 1 là một lũy thừa của 2, nên hộp lớn nhất là 1.",nv:"một viên kẹo"},{i:`2
@@ -2285,7 +3358,12 @@ const TESTS={1:[{i:`5
 `,n:"three candies",o:"2",y:"2 is not more than 3, but the next power, 4, is too big. So the biggest box is 2.",yv:"2 không vượt quá 3, nhưng lũy thừa tiếp theo, 4, thì quá lớn. Vậy hộp lớn nhất là 2.",nv:"ba viên kẹo"},{i:`1000000000000000000
 `,n:"a quintillion candies",o:"576460752303423488",y:"576460752303423488 is not more than 1000000000000000000, but the next power, 1152921504606846976, is too big. So the biggest box is 576460752303423488.",yv:"576460752303423488 không vượt quá 1000000000000000000, nhưng lũy thừa tiếp theo, 1152921504606846976, thì quá lớn. Vậy hộp lớn nhất là 576460752303423488.",nv:"một tỉ tỉ viên kẹo"},{i:`1023
 `,n:"just below 1024",o:"512",y:"512 is not more than 1023, but the next power, 1024, is too big. So the biggest box is 512.",yv:"512 không vượt quá 1023, nhưng lũy thừa tiếp theo, 1024, thì quá lớn. Vậy hộp lớn nhất là 512.",nv:"ngay dưới 1024"},{i:`1025
-`,n:"just above 1024",o:"1024",y:"1024 is not more than 1025, but the next power, 2048, is too big. So the biggest box is 1024.",yv:"1024 không vượt quá 1025, nhưng lũy thừa tiếp theo, 2048, thì quá lớn. Vậy hộp lớn nhất là 1024.",nv:"ngay trên 1024"}],d14:[{i:`3
+`,n:"just above 1024",o:"1024",y:"1024 is not more than 1025, but the next power, 2048, is too big. So the biggest box is 1024.",yv:"1024 không vượt quá 1025, nhưng lũy thừa tiếp theo, 2048, thì quá lớn. Vậy hộp lớn nhất là 1024.",nv:"ngay trên 1024"},{i:` +020
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"16",y:"16 is not more than 20, but the next power, 32, is too big. So the biggest box is 16.",yv:"16 không vượt quá 20, nhưng lũy thừa tiếp theo, 32, thì quá lớn. Vậy hộp lớn nhất là 16."},{i:`7x
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`1000000000000000000000000000000
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"633825300114114700748351602688",y:"633825300114114700748351602688 is not more than 1000000000000000000000000000000, but the next power, 1267650600228229401496703205376, is too big. So the biggest box is 633825300114114700748351602688.",yv:"633825300114114700748351602688 không vượt quá 1000000000000000000000000000000, nhưng lũy thừa tiếp theo, 1267650600228229401496703205376, thì quá lớn. Vậy hộp lớn nhất là 633825300114114700748351602688."},{i:`1267650600228229401496703205376
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"1267650600228229401496703205376",y:"1267650600228229401496703205376 is itself a power of 2, so the biggest box is 1267650600228229401496703205376.",yv:"Chính 1267650600228229401496703205376 là một lũy thừa của 2, nên hộp lớn nhất là 1267650600228229401496703205376."}],d14:[{i:`3
 -2
 4
 `,s:1,o:"NEGATIVE",y:"3 is positive. The negative ratio -2 flips the sign 3 times, an odd number, so it ends up flipped: NEGATIVE.",yv:"3 là số dương. Công bội âm -2 đổi dấu 3 lần, một số lẻ, nên cuối cùng dấu bị đổi: NEGATIVE."},{i:`-5
@@ -2309,7 +3387,24 @@ const TESTS={1:[{i:`5
 `,n:"the first term",o:"POSITIVE",y:"Term 1 is 2 itself: POSITIVE.",yv:"Số hạng 1 chính là 2: POSITIVE.",nv:"số hạng đầu tiên"},{i:`-100
 100
 1
-`,n:"a negative first term",o:"NEGATIVE",y:"Term 1 is -100 itself: NEGATIVE.",yv:"Số hạng 1 chính là -100: NEGATIVE.",nv:"số hạng đầu tiên âm"}],d13:[{i:`5
+`,n:"a negative first term",o:"NEGATIVE",y:"Term 1 is -100 itself: NEGATIVE.",yv:"Số hạng 1 chính là -100: NEGATIVE.",nv:"số hạng đầu tiên âm"},{i:` +03
+-02
+ +04
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"NEGATIVE",y:"3 is positive. The negative ratio -2 flips the sign 3 times, an odd number, so it ends up flipped: NEGATIVE.",yv:"3 là số dương. Công bội âm -2 đổi dấu 3 lần, một số lẻ, nên cuối cùng dấu bị đổi: NEGATIVE."},{i:`one
+-2
+4
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`3
+-2
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`3
+-2
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`-1000000000000000000000000000000
+-1000000000000000000000000000000
+1000000000000000000000000000000
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"POSITIVE",y:"-1000000000000000000000000000000 is negative. The negative ratio -1000000000000000000000000000000 flips the sign 999999999999999999999999999999 times, an odd number, so it ends up flipped: POSITIVE.",yv:"-1000000000000000000000000000000 là số âm. Công bội âm -1000000000000000000000000000000 đổi dấu 999999999999999999999999999999 lần, một số lẻ, nên cuối cùng dấu bị đổi: POSITIVE."},{i:`-1000000000000000000000000000000
+-1000000000000000000000000000000
+1000000000000000000000000000001
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"NEGATIVE",y:"-1000000000000000000000000000000 is negative. The negative ratio -1000000000000000000000000000000 flips the sign 1000000000000000000000000000000 times, an even number, so the flips cancel out: NEGATIVE.",yv:"-1000000000000000000000000000000 là số âm. Công bội âm -1000000000000000000000000000000 đổi dấu 1000000000000000000000000000000 lần, một số chẵn, nên các lần đổi dấu triệt tiêu nhau: NEGATIVE."}],d13:[{i:`5
 `,s:1,o:"2",y:"2 ** 5 = 32, which ends in 2.",yv:"2 ** 5 = 32, có chữ số cuối là 2."},{i:`4
 `,s:1,o:"6",y:"2 ** 4 = 16, which ends in 6.",yv:"2 ** 4 = 16, có chữ số cuối là 6."},{i:`1
 `,n:"the first power",o:"2",y:"2 ** 1 = 2, which ends in 2.",yv:"2 ** 1 = 2, có chữ số cuối là 2.",nv:"lũy thừa thứ nhất"},{i:`2
@@ -2317,7 +3412,11 @@ const TESTS={1:[{i:`5
 `,n:"the third power",o:"8",y:"2 ** 3 = 8, which ends in 8.",yv:"2 ** 3 = 8, có chữ số cuối là 8.",nv:"lũy thừa thứ ba"},{i:`10
 `,n:"two to the tenth",o:"4",y:"2 ** 10 = 1024, which ends in 4.",yv:"2 ** 10 = 1024, có chữ số cuối là 4.",nv:"2 mũ 10"},{i:`1000000000
 `,n:"a billion",o:"6",y:"The last digits repeat 2, 4, 8, 6. 1000000000 % 4 = 0, so we are at place 4 of the pattern: 6.",yv:"Các chữ số cuối lặp lại 2, 4, 8, 6. 1000000000 % 4 = 0, nên ta đang ở vị trí 4 của quy luật: 6.",nv:"một tỉ"},{i:`999999999
-`,n:"one less than a billion",o:"8",y:"The last digits repeat 2, 4, 8, 6. 999999999 % 4 = 3, so we are at place 3 of the pattern: 8.",yv:"Các chữ số cuối lặp lại 2, 4, 8, 6. 999999999 % 4 = 3, nên ta đang ở vị trí 3 của quy luật: 8.",nv:"một tỉ trừ một"}],d15:[{i:`30
+`,n:"one less than a billion",o:"8",y:"The last digits repeat 2, 4, 8, 6. 999999999 % 4 = 3, so we are at place 3 of the pattern: 8.",yv:"Các chữ số cuối lặp lại 2, 4, 8, 6. 999999999 % 4 = 3, nên ta đang ở vị trí 3 của quy luật: 8.",nv:"một tỉ trừ một"},{i:` +05
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"2",y:"2 ** 5 = 32, which ends in 2.",yv:"2 ** 5 = 32, có chữ số cuối là 2."},{i:`abc
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`1000000000000000000000000000000
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"6",y:"The last digits repeat 2, 4, 8, 6. 1000000000000000000000000000000 % 4 = 0, so we are at place 4 of the pattern: 6.",yv:"Các chữ số cuối lặp lại 2, 4, 8, 6. 1000000000000000000000000000000 % 4 = 0, nên ta đang ở vị trí 4 của quy luật: 6."}],d15:[{i:`30
 4
 `,s:1,o:"28",y:"4 = 2 ** 2, so 1/4 of the lake is 2 halvings back from the full lake: day 30 − 2 = 28.",yv:"4 = 2 ** 2, nên 1/4 mặt hồ cách lúc hồ được phủ kín 2 lần chia đôi: ngày 30 − 2 = 28."},{i:`10
 1
@@ -2331,7 +3430,16 @@ const TESTS={1:[{i:`5
 16
 `,n:"day one",o:"1",y:"16 = 2 ** 4, so 1/16 of the lake is 4 halvings back from the full lake: day 5 − 4 = 1.",yv:"16 = 2 ** 4, nên 1/16 mặt hồ cách lúc hồ được phủ kín 4 lần chia đôi: ngày 5 − 4 = 1.",nv:"ngày thứ nhất"},{i:`12
 64
-`,n:"a sixty-fourth",o:"6",y:"64 = 2 ** 6, so 1/64 of the lake is 6 halvings back from the full lake: day 12 − 6 = 6.",yv:"64 = 2 ** 6, nên 1/64 mặt hồ cách lúc hồ được phủ kín 6 lần chia đôi: ngày 12 − 6 = 6.",nv:"một phần sáu mươi tư"}],d16:[{i:`10
+`,n:"a sixty-fourth",o:"6",y:"64 = 2 ** 6, so 1/64 of the lake is 6 halvings back from the full lake: day 12 − 6 = 6.",yv:"64 = 2 ** 6, nên 1/64 mặt hồ cách lúc hồ được phủ kín 6 lần chia đôi: ngày 12 − 6 = 6.",nv:"một phần sáu mươi tư"},{i:` +030
+004 
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"28",y:"4 = 2 ** 2, so 1/4 of the lake is 2 halvings back from the full lake: day 30 − 2 = 28.",yv:"4 = 2 ** 2, nên 1/4 mặt hồ cách lúc hồ được phủ kín 2 lần chia đôi: ngày 30 − 2 = 28."},{i:`ten
+4
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`30
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`30
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`1000000000000000000000000000000
+1267650600228229401496703205376
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"999999999999999999999999999900",y:"1267650600228229401496703205376 = 2 ** 100, so 1/1267650600228229401496703205376 of the lake is 100 halvings back from the full lake: day 1000000000000000000000000000000 − 100 = 999999999999999999999999999900.",yv:"1267650600228229401496703205376 = 2 ** 100, nên 1/1267650600228229401496703205376 mặt hồ cách lúc hồ được phủ kín 100 lần chia đôi: ngày 1000000000000000000000000000000 − 100 = 999999999999999999999999999900."}],d16:[{i:`10
 4
 `,s:1,o:"3",y:"minute 1: A 20, B 12; minute 2: A 40, B 36; minute 3: A 80, B 108. B is higher for the first time at minute 3.",yv:"Phút 1: A 20, B 12; phút 2: A 40, B 36; phút 3: A 80, B 108. Lần đầu tiên B cao hơn là ở phút 3."},{i:`3
 2
@@ -2345,14 +3453,27 @@ const TESTS={1:[{i:`5
 4
 `,n:"a tie on the way",o:"3",y:"minute 1: A 18, B 12; minute 2: A 36, B 36; minute 3: A 72, B 108. B is higher for the first time at minute 3.",yv:"Phút 1: A 18, B 12; phút 2: A 36, B 36; phút 3: A 72, B 108. Lần đầu tiên B cao hơn là ở phút 3.",nv:"có lúc bằng nhau"},{i:`100
 99
-`,n:"neck and neck",o:"1",y:"minute 1: A 200, B 297. B is higher for the first time at minute 1.",yv:"Phút 1: A 200, B 297. Lần đầu tiên B cao hơn là ở phút 1.",nv:"ngang ngửa"}],d17:[{i:`10
+`,n:"neck and neck",o:"1",y:"minute 1: A 200, B 297. B is higher for the first time at minute 1.",yv:"Phút 1: A 200, B 297. Lần đầu tiên B cao hơn là ở phút 1.",nv:"ngang ngửa"},{i:` +010
+004 
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"3",y:"minute 1: A 20, B 12; minute 2: A 40, B 36; minute 3: A 80, B 108. B is higher for the first time at minute 3.",yv:"Phút 1: A 20, B 12; phút 2: A 40, B 36; phút 3: A 80, B 108. Lần đầu tiên B cao hơn là ở phút 3."},{i:`12a
+4
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`10
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`10
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`1000000000000000000000000000000
+1
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"171",y:"At minute 170 rocket A is at 1496577676626844588240573268701473812127674924007424000000000000000000000000000000 and B at 1290070078170102666248196035845070394933441741644993085810116441344597492642263849, not higher yet. At minute 171: A 2993155353253689176481146537402947624255349848014848000000000000000000000000000000, B 3870210234510307998744588107535211184800325224934979257430349324033792477926791547. Now B is higher!",yv:"Ở phút 170, tên lửa A ở độ cao 1496577676626844588240573268701473812127674924007424000000000000000000000000000000 còn B ở 1290070078170102666248196035845070394933441741644993085810116441344597492642263849, vẫn chưa cao hơn. Ở phút 171: A 2993155353253689176481146537402947624255349848014848000000000000000000000000000000, B 3870210234510307998744588107535211184800325224934979257430349324033792477926791547. Giờ thì B cao hơn!"}],d17:[{i:`10
 `,s:1,o:"3 26",y:"The bounces reach 5, 2, 1: 3 bounces. Distance: 10 down, then every bounce up and down: 10 + 2 × (5 + 2 + 1) = 26.",yv:"Các lần nảy đạt độ cao 5, 2, 1: 3 lần nảy. Quãng đường: rơi 10, rồi mỗi lần nảy đi lên và đi xuống: 10 + 2 × (5 + 2 + 1) = 26."},{i:`1
 `,s:1,o:"0 1",y:"The ball falls 1 m, and half of 1 rounded down is 0, so it never bounces up: 0 bounces and 1 metres.",yv:"Quả bóng rơi 1 m, và một nửa của 1 làm tròn xuống là 0, nên nó không nảy lên lần nào: 0 lần nảy và 1 mét."},{i:`2
 `,n:"two metres",o:"1 4",y:"The bounces reach 1: 1 bounce. Distance: 2 down, then every bounce up and down: 2 + 2 × (1) = 4.",yv:"Các lần nảy đạt độ cao 1: 1 lần nảy. Quãng đường: rơi 2, rồi mỗi lần nảy đi lên và đi xuống: 2 + 2 × (1) = 4.",nv:"hai mét"},{i:`3
 `,n:"three metres",o:"1 5",y:"The bounces reach 1: 1 bounce. Distance: 3 down, then every bounce up and down: 3 + 2 × (1) = 5.",yv:"Các lần nảy đạt độ cao 1: 1 lần nảy. Quãng đường: rơi 3, rồi mỗi lần nảy đi lên và đi xuống: 3 + 2 × (1) = 5.",nv:"ba mét"},{i:`100
 `,n:"a hundred metres",o:"6 294",y:"The bounces reach 50, 25, 12, …, 1: 6 bounces. Distance: 100 down, then every bounce up and down: 100 + 2 × (50 + 25 + … + 1) = 294.",yv:"Các lần nảy đạt độ cao 50, 25, 12, …, 1: 6 lần nảy. Quãng đường: rơi 100, rồi mỗi lần nảy đi lên và đi xuống: 100 + 2 × (50 + 25 + … + 1) = 294.",nv:"một trăm mét"},{i:`1024
 `,n:"a power of two",o:"10 3070",y:"The bounces reach 512, 256, 128, …, 1: 10 bounces. Distance: 1024 down, then every bounce up and down: 1024 + 2 × (512 + 256 + … + 1) = 3070.",yv:"Các lần nảy đạt độ cao 512, 256, 128, …, 1: 10 lần nảy. Quãng đường: rơi 1024, rồi mỗi lần nảy đi lên và đi xuống: 1024 + 2 × (512 + 256 + … + 1) = 3070.",nv:"một lũy thừa của 2"},{i:`1000000000000000000
-`,n:"dropped from space",o:"59 2999999999999999952",y:"The bounces reach 500000000000000000, 250000000000000000, 125000000000000000, …, 1: 59 bounces. Distance: 1000000000000000000 down, then every bounce up and down: 1000000000000000000 + 2 × (500000000000000000 + 250000000000000000 + … + 1) = 2999999999999999952.",yv:"Các lần nảy đạt độ cao 500000000000000000, 250000000000000000, 125000000000000000, …, 1: 59 lần nảy. Quãng đường: rơi 1000000000000000000, rồi mỗi lần nảy đi lên và đi xuống: 1000000000000000000 + 2 × (500000000000000000 + 250000000000000000 + … + 1) = 2999999999999999952.",nv:"thả từ ngoài vũ trụ"}],d18:[{i:`3
+`,n:"dropped from space",o:"59 2999999999999999952",y:"The bounces reach 500000000000000000, 250000000000000000, 125000000000000000, …, 1: 59 bounces. Distance: 1000000000000000000 down, then every bounce up and down: 1000000000000000000 + 2 × (500000000000000000 + 250000000000000000 + … + 1) = 2999999999999999952.",yv:"Các lần nảy đạt độ cao 500000000000000000, 250000000000000000, 125000000000000000, …, 1: 59 lần nảy. Quãng đường: rơi 1000000000000000000, rồi mỗi lần nảy đi lên và đi xuống: 1000000000000000000 + 2 × (500000000000000000 + 250000000000000000 + … + 1) = 2999999999999999952.",nv:"thả từ ngoài vũ trụ"},{i:` +010
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"3 26",y:"The bounces reach 5, 2, 1: 3 bounces. Distance: 10 down, then every bounce up and down: 10 + 2 × (5 + 2 + 1) = 26.",yv:"Các lần nảy đạt độ cao 5, 2, 1: 3 lần nảy. Quãng đường: rơi 10, rồi mỗi lần nảy đi lên và đi xuống: 10 + 2 × (5 + 2 + 1) = 26."},{i:`3+4
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`1267650600228229401496703205376
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"100 3802951800684688204490109616126",y:"The bounces reach 633825300114114700748351602688, 316912650057057350374175801344, 158456325028528675187087900672, …, 1: 100 bounces. Distance: 1267650600228229401496703205376 down, then every bounce up and down: 1267650600228229401496703205376 + 2 × (633825300114114700748351602688 + 316912650057057350374175801344 + … + 1) = 3802951800684688204490109616126.",yv:"Các lần nảy đạt độ cao 633825300114114700748351602688, 316912650057057350374175801344, 158456325028528675187087900672, …, 1: 100 lần nảy. Quãng đường: rơi 1267650600228229401496703205376, rồi mỗi lần nảy đi lên và đi xuống: 1267650600228229401496703205376 + 2 × (633825300114114700748351602688 + 316912650057057350374175801344 + … + 1) = 3802951800684688204490109616126."}],d18:[{i:`3
 2
 24
 `,s:1,o:"4",y:"Walking along: 3 → 6 → 12 → 24. 24 is term number 4.",yv:"Đi dọc theo cấp số: 3 → 6 → 12 → 24. 24 là số hạng thứ 4."},{i:`3
@@ -2376,14 +3497,32 @@ const TESTS={1:[{i:`5
 `,n:"one more",o:"NO",y:"Walking along: 5 → 15 → 45 → 135 → 405. We jump from 135 straight past 136 to 405: NO.",yv:"Đi dọc theo cấp số: 5 → 15 → 45 → 135 → 405. Ta nhảy từ 135 vượt qua 136 đến thẳng 405: NO.",nv:"thừa một"},{i:`7
 7
 49
-`,n:"the second term",o:"2",y:"Walking along: 7 → 49. 49 is term number 2.",yv:"Đi dọc theo cấp số: 7 → 49. 49 là số hạng thứ 2.",nv:"số hạng thứ hai"}],d19:[{i:`13
+`,n:"the second term",o:"2",y:"Walking along: 7 → 49. 49 is term number 2.",yv:"Đi dọc theo cấp số: 7 → 49. 49 là số hạng thứ 2.",nv:"số hạng thứ hai"},{i:` +03
+002 
+ +024
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"4",y:"Walking along: 3 → 6 → 12 → 24. 24 is term number 4.",yv:"Đi dọc theo cấp số: 3 → 6 → 12 → 24. 24 là số hạng thứ 4."},{i:`-
+2
+24
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`3
+2
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`3
+2
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`3
+10
+3000000000000000000000000000000
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"31",y:"Walking along: 3 → 30 → 300 → … → 3000000000000000000000000000000. 3000000000000000000000000000000 is term number 31.",yv:"Đi dọc theo cấp số: 3 → 30 → 300 → … → 3000000000000000000000000000000. 3000000000000000000000000000000 là số hạng thứ 31."}],d19:[{i:`13
 `,s:1,o:"3",y:"Biggest coin first, again and again: 13 = 8 + 4 + 1. That is 3 coins.",yv:"Lần nào cũng chọn đồng xu lớn nhất trước: 13 = 8 + 4 + 1. Đó là 3 đồng xu."},{i:`8
 `,s:1,o:"1",y:"8 is a power of 2, so a single coin pays it.",yv:"8 là một lũy thừa của 2, nên chỉ cần một đồng xu là trả được."},{i:`1
 `,n:"one",o:"1",y:"1 is a power of 2, so a single coin pays it.",yv:"1 là một lũy thừa của 2, nên chỉ cần một đồng xu là trả được.",nv:"một"},{i:`7
 `,n:"seven",o:"3",y:"Biggest coin first, again and again: 7 = 4 + 2 + 1. That is 3 coins.",yv:"Lần nào cũng chọn đồng xu lớn nhất trước: 7 = 4 + 2 + 1. Đó là 3 đồng xu.",nv:"bảy"},{i:`1000000000
 `,n:"a billion",o:"13",y:"Biggest coin first, again and again: 1000000000 = 536870912 + 268435456 + 134217728 + … + 512. That is 13 coins.",yv:"Lần nào cũng chọn đồng xu lớn nhất trước: 1000000000 = 536870912 + 268435456 + 134217728 + … + 512. Đó là 13 đồng xu.",nv:"một tỉ"},{i:`1023
 `,n:"all the small coins",o:"10",y:"Biggest coin first, again and again: 1023 = 512 + 256 + 128 + … + 1. That is 10 coins.",yv:"Lần nào cũng chọn đồng xu lớn nhất trước: 1023 = 512 + 256 + 128 + … + 1. Đó là 10 đồng xu.",nv:"đủ mọi đồng xu nhỏ"},{i:`100
-`,n:"a hundred",o:"3",y:"Biggest coin first, again and again: 100 = 64 + 32 + 4. That is 3 coins.",yv:"Lần nào cũng chọn đồng xu lớn nhất trước: 100 = 64 + 32 + 4. Đó là 3 đồng xu.",nv:"một trăm"}],d20:[{i:`10
+`,n:"a hundred",o:"3",y:"Biggest coin first, again and again: 100 = 64 + 32 + 4. That is 3 coins.",yv:"Lần nào cũng chọn đồng xu lớn nhất trước: 100 = 64 + 32 + 4. Đó là 3 đồng xu.",nv:"một trăm"},{i:` +013
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"3",y:"Biggest coin first, again and again: 13 = 8 + 4 + 1. That is 3 coins.",yv:"Lần nào cũng chọn đồng xu lớn nhất trước: 13 = 8 + 4 + 1. Đó là 3 đồng xu."},{i:`1,000
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`1267650600228229401496703205375
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"100",y:"Biggest coin first, again and again: 1267650600228229401496703205375 = 633825300114114700748351602688 + 316912650057057350374175801344 + 158456325028528675187087900672 + … + 1. That is 100 coins.",yv:"Lần nào cũng chọn đồng xu lớn nhất trước: 1267650600228229401496703205375 = 633825300114114700748351602688 + 316912650057057350374175801344 + 158456325028528675187087900672 + … + 1. Đó là 100 đồng xu."}],d20:[{i:`10
 `,s:1,o:"4",y:"Backwards, halving even numbers and taking 1 away from odd ones: 10 → 5 → 4 → 2 → 1. That is 4 moves.",yv:"Đi ngược lại, chia đôi các số chẵn và bớt 1 ở các số lẻ: 10 → 5 → 4 → 2 → 1. Đó là 4 lượt."},{i:`1
 `,s:1,o:"0",y:"You start at 1 already: 0 moves.",yv:"Bạn đã bắt đầu ở 1 rồi: 0 lượt."},{i:`2
 `,n:"one doubling",o:"1",y:"Backwards, halving even numbers and taking 1 away from odd ones: 2 → 1. That is 1 move.",yv:"Đi ngược lại, chia đôi các số chẵn và bớt 1 ở các số lẻ: 2 → 1. Đó là 1 lượt.",nv:"một lần nhân đôi"},{i:`3
@@ -2391,7 +3530,11 @@ const TESTS={1:[{i:`5
 `,n:"seven",o:"4",y:"Backwards, halving even numbers and taking 1 away from odd ones: 7 → 6 → 3 → 2 → 1. That is 4 moves.",yv:"Đi ngược lại, chia đôi các số chẵn và bớt 1 ở các số lẻ: 7 → 6 → 3 → 2 → 1. Đó là 4 lượt.",nv:"bảy"},{i:`1024
 `,n:"only doubling",o:"10",y:"Backwards, halving even numbers and taking 1 away from odd ones: 1024 → 512 → 256 → 128 → … → 1. That is 10 moves.",yv:"Đi ngược lại, chia đôi các số chẵn và bớt 1 ở các số lẻ: 1024 → 512 → 256 → 128 → … → 1. Đó là 10 lượt.",nv:"chỉ toàn nhân đôi"},{i:`1023
 `,n:"lots of odd numbers",o:"18",y:"Backwards, halving even numbers and taking 1 away from odd ones: 1023 → 1022 → 511 → 510 → … → 1. That is 18 moves.",yv:"Đi ngược lại, chia đôi các số chẵn và bớt 1 ở các số lẻ: 1023 → 1022 → 511 → 510 → … → 1. Đó là 18 lượt.",nv:"rất nhiều số lẻ"},{i:`1000000000000000000
-`,n:"a quintillion",o:"82",y:"Backwards, halving even numbers and taking 1 away from odd ones: 1000000000000000000 → 500000000000000000 → 250000000000000000 → 125000000000000000 → … → 1. That is 82 moves.",yv:"Đi ngược lại, chia đôi các số chẵn và bớt 1 ở các số lẻ: 1000000000000000000 → 500000000000000000 → 250000000000000000 → 125000000000000000 → … → 1. Đó là 82 lượt.",nv:"một tỉ tỉ"}],e1:[{i:`2
+`,n:"a quintillion",o:"82",y:"Backwards, halving even numbers and taking 1 away from odd ones: 1000000000000000000 → 500000000000000000 → 250000000000000000 → 125000000000000000 → … → 1. That is 82 moves.",yv:"Đi ngược lại, chia đôi các số chẵn và bớt 1 ở các số lẻ: 1000000000000000000 → 500000000000000000 → 250000000000000000 → 125000000000000000 → … → 1. Đó là 82 lượt.",nv:"một tỉ tỉ"},{i:` +010
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"4",y:"Backwards, halving even numbers and taking 1 away from odd ones: 10 → 5 → 4 → 2 → 1. That is 4 moves.",yv:"Đi ngược lại, chia đôi các số chẵn và bớt 1 ở các số lẻ: 10 → 5 → 4 → 2 → 1. Đó là 4 lượt."},{i:`7x
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`1267650600228229401496703205375
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"198",y:"Backwards, halving even numbers and taking 1 away from odd ones: 1267650600228229401496703205375 → 1267650600228229401496703205374 → 633825300114114700748351602687 → 633825300114114700748351602686 → … → 1. That is 198 moves.",yv:"Đi ngược lại, chia đôi các số chẵn và bớt 1 ở các số lẻ: 1267650600228229401496703205375 → 1267650600228229401496703205374 → 633825300114114700748351602687 → 633825300114114700748351602686 → … → 1. Đó là 198 lượt."}],e1:[{i:`2
 4
 7
 8
@@ -2423,7 +3566,26 @@ const TESTS={1:[{i:`5
 9
 6
 8
-`,n:"the second guard",o:"2",y:"Only 9 is odd, and the other three are even. It stands at position 2.",yv:"Chỉ có 9 là số lẻ, còn ba số kia đều chẵn. Nó đứng ở vị trí 2.",nv:"lính gác thứ hai"}],e2:[{i:`1
+`,n:"the second guard",o:"2",y:"Only 9 is odd, and the other three are even. It stands at position 2.",yv:"Chỉ có 9 là số lẻ, còn ba số kia đều chẵn. Nó đứng ở vị trí 2.",nv:"lính gác thứ hai"},{i:` +02
+004 
+ +07
+008 
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"3",y:"Only 7 is odd, and the other three are even. It stands at position 3.",yv:"Chỉ có 7 là số lẻ, còn ba số kia đều chẵn. Nó đứng ở vị trí 3."},{i:`abc
+4
+7
+8
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`2
+4
+7
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`2
+4
+7
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`1000000000000000000000000000000
+1000000000000000000000000000002
+1000000000000000000000000000001
+1000000000000000000000000000004
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"3",y:"Only 1000000000000000000000000000001 is odd, and the other three are even. It stands at position 3.",yv:"Chỉ có 1000000000000000000000000000001 là số lẻ, còn ba số kia đều chẵn. Nó đứng ở vị trí 3."}],e2:[{i:`1
 1
 1
 8
@@ -2451,7 +3613,22 @@ const TESTS={1:[{i:`5
 1
 6
 2
-`,n:"one diagonal step away",o:"2",y:"A different column and a different row: first move to (6, 1), then to (6, 2). That is 2 moves.",yv:"Khác cột và khác hàng: trước hết đi đến (6, 1), rồi đến (6, 2). Đó là 2 nước.",nv:"cách một bước chéo"}],e3:[{i:`1
+`,n:"one diagonal step away",o:"2",y:"A different column and a different row: first move to (6, 1), then to (6, 2). That is 2 moves.",yv:"Khác cột và khác hàng: trước hết đi đến (6, 1), rồi đến (6, 2). Đó là 2 nước.",nv:"cách một bước chéo"},{i:` +01
+001 
+ +01
+008 
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"1",y:"Both squares are in column 1, so one straight move does it: 1.",yv:"Cả hai ô đều ở cột 1, nên chỉ cần một nước đi thẳng: 1."},{i:`ten
+1
+1
+8
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`1
+1
+1
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`1
+1
+1
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1}],e3:[{i:`1
 1
 3
 4
@@ -2479,7 +3656,22 @@ const TESTS={1:[{i:`5
 1
 1
 2
-`,n:"a long way across",o:"7",y:"7 columns and 1 row to go: 1 diagonal step, then 6 straight. That is max(7, 1) = 7.",yv:"Còn 7 cột và 1 hàng phải đi: 1 bước chéo, rồi 6 bước thẳng. Tức là max(7, 1) = 7.",nv:"một quãng đường ngang dài"}],e4:[{i:`2
+`,n:"a long way across",o:"7",y:"7 columns and 1 row to go: 1 diagonal step, then 6 straight. That is max(7, 1) = 7.",yv:"Còn 7 cột và 1 hàng phải đi: 1 bước chéo, rồi 6 bước thẳng. Tức là max(7, 1) = 7.",nv:"một quãng đường ngang dài"},{i:` +01
+001 
+ +03
+004 
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"3",y:"2 columns and 3 rows to go: 2 diagonal steps, then 1 straight. That is max(2, 3) = 3.",yv:"Còn 2 cột và 3 hàng phải đi: 2 bước chéo, rồi 1 bước thẳng. Tức là max(2, 3) = 3."},{i:`3+4
+1
+3
+4
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`1
+1
+3
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`1
+1
+3
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1}],e4:[{i:`2
 1
 3
 3
@@ -2515,7 +3707,22 @@ const TESTS={1:[{i:`5
 8
 7
 6
-`,n:"from the corner",o:"YES",y:"The target is 1 column and 2 rows away: an L shape. YES.",yv:"Ô đích cách 1 cột và 2 hàng: một hình chữ L. YES.",nv:"từ góc bàn cờ"}],e6:[{i:`7
+`,n:"from the corner",o:"YES",y:"The target is 1 column and 2 rows away: an L shape. YES.",yv:"Ô đích cách 1 cột và 2 hàng: một hình chữ L. YES.",nv:"từ góc bàn cờ"},{i:` +02
+001 
+ +03
+003 
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"YES",y:"The target is 1 column and 2 rows away: an L shape. YES.",yv:"Ô đích cách 1 cột và 2 hàng: một hình chữ L. YES."},{i:`-
+1
+3
+3
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`2
+1
+3
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`2
+1
+3
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1}],e6:[{i:`7
 1
 4
 `,s:1,o:"6",y:"Meet at the middle house, 4: 4 − 1 = 3 plus 7 − 4 = 3, so 6 in total. The two outer friends can never do better than the gap between them, 7 − 1.",yv:"Gặp nhau ở nhà giữa, 4: 4 − 1 = 3 cộng 7 − 4 = 3, tổng cộng là 6. Hai người bạn ở ngoài không bao giờ đi ít hơn khoảng cách giữa họ, 7 − 1."},{i:`30
@@ -2536,7 +3743,21 @@ const TESTS={1:[{i:`5
 `,n:"next-door neighbours",o:"2",y:"Meet at the middle house, 9: 9 − 8 = 1 plus 10 − 9 = 1, so 2 in total. The two outer friends can never do better than the gap between them, 10 − 8.",yv:"Gặp nhau ở nhà giữa, 9: 9 − 8 = 1 cộng 10 − 9 = 1, tổng cộng là 2. Hai người bạn ở ngoài không bao giờ đi ít hơn khoảng cách giữa họ, 10 − 8.",nv:"hàng xóm sát vách"},{i:`42
 7
 42
-`,n:"two in one house",o:"35",y:"Meet at the middle house, 42: 42 − 7 = 35 plus 42 − 42 = 0, so 35 in total. The two outer friends can never do better than the gap between them, 42 − 7.",yv:"Gặp nhau ở nhà giữa, 42: 42 − 7 = 35 cộng 42 − 42 = 0, tổng cộng là 35. Hai người bạn ở ngoài không bao giờ đi ít hơn khoảng cách giữa họ, 42 − 7.",nv:"hai người ở một nhà"}],e7:[{i:`6
+`,n:"two in one house",o:"35",y:"Meet at the middle house, 42: 42 − 7 = 35 plus 42 − 42 = 0, so 35 in total. The two outer friends can never do better than the gap between them, 42 − 7.",yv:"Gặp nhau ở nhà giữa, 42: 42 − 7 = 35 cộng 42 − 42 = 0, tổng cộng là 35. Hai người bạn ở ngoài không bao giờ đi ít hơn khoảng cách giữa họ, 42 − 7.",nv:"hai người ở một nhà"},{i:` +07
+001 
+ +04
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"6",y:"Meet at the middle house, 4: 4 − 1 = 3 plus 7 − 4 = 3, so 6 in total. The two outer friends can never do better than the gap between them, 7 − 1.",yv:"Gặp nhau ở nhà giữa, 4: 4 − 1 = 3 cộng 7 − 4 = 3, tổng cộng là 6. Hai người bạn ở ngoài không bao giờ đi ít hơn khoảng cách giữa họ, 7 − 1."},{i:`1,000
+1
+4
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`7
+1
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`7
+1
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`1000000000000000000000000000000
+1
+5
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"999999999999999999999999999999",y:"Meet at the middle house, 5: 5 − 1 = 4 plus 1000000000000000000000000000000 − 5 = 999999999999999999999999999995, so 999999999999999999999999999999 in total. The two outer friends can never do better than the gap between them, 1000000000000000000000000000000 − 1.",yv:"Gặp nhau ở nhà giữa, 5: 5 − 1 = 4 cộng 1000000000000000000000000000000 − 5 = 999999999999999999999999999995, tổng cộng là 999999999999999999999999999999. Hai người bạn ở ngoài không bao giờ đi ít hơn khoảng cách giữa họ, 1000000000000000000000000000000 − 1."}],e7:[{i:`6
 6
 4
 `,s:1,o:"4",y:"Along one side: 6 ÷ 4 rounded up is 2. Along the other: 6 ÷ 4 rounded up is 2. Tiles: 2 × 2 = 4.",yv:"Dọc theo một cạnh: 6 ÷ 4 làm tròn lên là 2. Dọc theo cạnh kia: 6 ÷ 4 làm tròn lên là 2. Số gạch: 2 × 2 = 4."},{i:`10
@@ -2557,7 +3778,24 @@ const TESTS={1:[{i:`5
 `,n:"sticking out on both sides",o:"15",y:"Along one side: 7 ÷ 3 rounded up is 3. Along the other: 13 ÷ 3 rounded up is 5. Tiles: 3 × 5 = 15.",yv:"Dọc theo một cạnh: 7 ÷ 3 làm tròn lên là 3. Dọc theo cạnh kia: 13 ÷ 3 làm tròn lên là 5. Số gạch: 3 × 5 = 15.",nv:"chìa ra ở cả hai bên"},{i:`12
 5
 6
-`,n:"a long, thin courtyard",o:"2",y:"Along one side: 12 ÷ 6 = 2. Along the other: 5 ÷ 6 rounded up is 1. Tiles: 2 × 1 = 2.",yv:"Dọc theo một cạnh: 12 ÷ 6 = 2. Dọc theo cạnh kia: 5 ÷ 6 làm tròn lên là 1. Số gạch: 2 × 1 = 2.",nv:"một cái sân dài và hẹp"}],e5:[{i:`1
+`,n:"a long, thin courtyard",o:"2",y:"Along one side: 12 ÷ 6 = 2. Along the other: 5 ÷ 6 rounded up is 1. Tiles: 2 × 1 = 2.",yv:"Dọc theo một cạnh: 12 ÷ 6 = 2. Dọc theo cạnh kia: 5 ÷ 6 làm tròn lên là 1. Số gạch: 2 × 1 = 2.",nv:"một cái sân dài và hẹp"},{i:` +06
+006 
+ +04
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"4",y:"Along one side: 6 ÷ 4 rounded up is 2. Along the other: 6 ÷ 4 rounded up is 2. Tiles: 2 × 2 = 4.",yv:"Dọc theo một cạnh: 6 ÷ 4 làm tròn lên là 2. Dọc theo cạnh kia: 6 ÷ 4 làm tròn lên là 2. Số gạch: 2 × 2 = 4."},{i:`7x
+6
+4
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`6
+6
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`6
+6
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`6
+6
+0
+`,c:"zero",n:"Division by zero",nv:"Chia cho 0",e:1,v:"a"},{i:`1000000000000000000000000000001
+1000000000000000000000000000001
+100000000000000000000000000000
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"121",y:"Along one side: 1000000000000000000000000000001 ÷ 100000000000000000000000000000 rounded up is 11. Along the other: 1000000000000000000000000000001 ÷ 100000000000000000000000000000 rounded up is 11. Tiles: 11 × 11 = 121.",yv:"Dọc theo một cạnh: 1000000000000000000000000000001 ÷ 100000000000000000000000000000 làm tròn lên là 11. Dọc theo cạnh kia: 1000000000000000000000000000001 ÷ 100000000000000000000000000000 làm tròn lên là 11. Số gạch: 11 × 11 = 121."}],e5:[{i:`1
 1
 5
 5
@@ -2593,7 +3831,22 @@ const TESTS={1:[{i:`5
 4
 4
 5
-`,n:"right next door",o:"NEVER",y:"4 + 4 = 8 and 4 + 5 = 9: one is even and one is odd, so the squares have different colors. NEVER.",yv:"4 + 4 = 8 và 4 + 5 = 9: một số chẵn và một số lẻ, nên hai ô khác màu. NEVER.",nv:"ngay ô bên cạnh"}],e8:[{i:`2
+`,n:"right next door",o:"NEVER",y:"4 + 4 = 8 and 4 + 5 = 9: one is even and one is odd, so the squares have different colors. NEVER.",yv:"4 + 4 = 8 và 4 + 5 = 9: một số chẵn và một số lẻ, nên hai ô khác màu. NEVER.",nv:"ngay ô bên cạnh"},{i:` +01
+001 
+ +05
+005 
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"1",y:"The target is 4 columns and 4 rows away: on the same diagonal, so 1 move.",yv:"Ô đích cách 4 cột và 4 hàng: cùng một đường chéo, nên 1 nước."},{i:`abc
+1
+5
+5
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`1
+1
+5
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`1
+1
+5
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1}],e8:[{i:`2
 2024
 `,s:1,o:"29",y:"2024 divides by 4 and not by 100, so it is a leap year: February has 29 days.",yv:"Năm 2024 chia hết cho 4 và không chia hết cho 100, nên đó là năm nhuận: tháng 2 có 29 ngày."},{i:`4
 2023
@@ -2613,7 +3866,18 @@ const TESTS={1:[{i:`5
 2024
 `,n:"July",o:"31",y:"Month 7 is July, which has 31 days.",yv:"Tháng 7 có 31 ngày.",nv:"tháng 7"},{i:`9
 1
-`,n:"September of year 1",o:"30",y:"Month 9 is September, one of the 30-day months.",yv:"Tháng 9 là một trong các tháng có 30 ngày.",nv:"tháng 9 của năm 1"}],e9:[{i:`14
+`,n:"September of year 1",o:"30",y:"Month 9 is September, one of the 30-day months.",yv:"Tháng 9 là một trong các tháng có 30 ngày.",nv:"tháng 9 của năm 1"},{i:` +02
+002024 
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"29",y:"2024 divides by 4 and not by 100, so it is a leap year: February has 29 days.",yv:"Năm 2024 chia hết cho 4 và không chia hết cho 100, nên đó là năm nhuận: tháng 2 có 29 ngày."},{i:`ten
+2024
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`2
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`2
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`2
+1000000000000000000000000000000
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"29",y:"1000000000000000000000000000000 divides by 400, so it is a leap year: February has 29 days.",yv:"Năm 1000000000000000000000000000000 chia hết cho 400, nên đó là năm nhuận: tháng 2 có 29 ngày."},{i:`2
+1000000000000000000000000000100
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"28",y:"1000000000000000000000000000100 divides by 100 but not by 400, so it is not a leap year: February has 28 days.",yv:"Năm 1000000000000000000000000000100 chia hết cho 100 nhưng không chia hết cho 400, nên đó không phải năm nhuận: tháng 2 có 28 ngày."}],e9:[{i:`14
 3
 2024
 `,s:1,o:"15 3 2024",y:"March 2024 has 31 days, and day 14 is not the last one: tomorrow is 15 3 2024.",yv:"Tháng 3 năm 2024 có 31 ngày, và ngày 14 không phải ngày cuối: ngày mai là 15 3 2024."},{i:`31
@@ -2640,7 +3904,21 @@ const TESTS={1:[{i:`5
 `,n:"the end of January",o:"1 2 1900",y:"Day 31 is the last day of January 1900, so tomorrow is the 1st of February: 1 2 1900.",yv:"Ngày 31 là ngày cuối của tháng 1 năm 1900, nên ngày mai là ngày 1 tháng 2: 1 2 1900.",nv:"cuối tháng 1"},{i:`28
 2
 1900
-`,n:"not a leap year",o:"1 3 1900",y:"Day 28 is the last day of February 1900 (not a leap year), so tomorrow is the 1st of March: 1 3 1900.",yv:"Ngày 28 là ngày cuối của tháng 2 năm 1900 (không phải năm nhuận), nên ngày mai là ngày 1 tháng 3: 1 3 1900.",nv:"không phải năm nhuận"}],e10:[{i:`123321
+`,n:"not a leap year",o:"1 3 1900",y:"Day 28 is the last day of February 1900 (not a leap year), so tomorrow is the 1st of March: 1 3 1900.",yv:"Ngày 28 là ngày cuối của tháng 2 năm 1900 (không phải năm nhuận), nên ngày mai là ngày 1 tháng 3: 1 3 1900.",nv:"không phải năm nhuận"},{i:` +014
+003 
+ +02024
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"15 3 2024",y:"March 2024 has 31 days, and day 14 is not the last one: tomorrow is 15 3 2024.",yv:"Tháng 3 năm 2024 có 31 ngày, và ngày 14 không phải ngày cuối: ngày mai là 15 3 2024."},{i:`12a
+3
+2024
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`14
+3
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`14
+3
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`28
+2
+1000000000000000000000000000100
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"1 3 1000000000000000000000000000100",y:"Day 28 is the last day of February 1000000000000000000000000000100 (not a leap year), so tomorrow is the 1st of March: 1 3 1000000000000000000000000000100.",yv:"Ngày 28 là ngày cuối của tháng 2 năm 1000000000000000000000000000100 (không phải năm nhuận), nên ngày mai là ngày 1 tháng 3: 1 3 1000000000000000000000000000100."}],e10:[{i:`123321
 `,s:1,o:"YES",y:"1 + 2 + 3 = 6 and 3 + 2 + 1 = 6. The same: lucky!",yv:"1 + 2 + 3 = 6 và 3 + 2 + 1 = 6. Bằng nhau: vé may mắn!"},{i:`123456
 `,s:1,o:"NO",y:"1 + 2 + 3 = 6 and 4 + 5 + 6 = 15. Different: not lucky.",yv:"1 + 2 + 3 = 6 và 4 + 5 + 6 = 15. Khác nhau: không may mắn."},{i:`100001
 `,n:"zeros in the middle",o:"YES",y:"1 + 0 + 0 = 1 and 0 + 0 + 1 = 1. The same: lucky!",yv:"1 + 0 + 0 = 1 và 0 + 0 + 1 = 1. Bằng nhau: vé may mắn!",nv:"các số 0 ở giữa"},{i:`999999
@@ -2648,7 +3926,10 @@ const TESTS={1:[{i:`5
 `,n:"equal sums, different digits",o:"YES",y:"5 + 5 + 0 = 10 and 1 + 0 + 9 = 10. The same: lucky!",yv:"5 + 5 + 0 = 10 và 1 + 0 + 9 = 10. Bằng nhau: vé may mắn!",nv:"tổng bằng nhau, chữ số khác nhau"},{i:`100000
 `,n:"almost lucky",o:"NO",y:"1 + 0 + 0 = 1 and 0 + 0 + 0 = 0. Different: not lucky.",yv:"1 + 0 + 0 = 1 và 0 + 0 + 0 = 0. Khác nhau: không may mắn.",nv:"suýt may mắn"},{i:`604263
 `,n:"off by one",o:"NO",y:"6 + 0 + 4 = 10 and 2 + 6 + 3 = 11. Different: not lucky.",yv:"6 + 0 + 4 = 10 và 2 + 6 + 3 = 11. Khác nhau: không may mắn.",nv:"lệch một"},{i:`385916
-`,n:"mixed digits",o:"YES",y:"3 + 8 + 5 = 16 and 9 + 1 + 6 = 16. The same: lucky!",yv:"3 + 8 + 5 = 16 và 9 + 1 + 6 = 16. Bằng nhau: vé may mắn!",nv:"các chữ số lẫn lộn"}],e11:[{i:`3
+`,n:"mixed digits",o:"YES",y:"3 + 8 + 5 = 16 and 9 + 1 + 6 = 16. The same: lucky!",yv:"3 + 8 + 5 = 16 và 9 + 1 + 6 = 16. Bằng nhau: vé may mắn!",nv:"các chữ số lẫn lộn"},{i:` +0123321
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"YES",y:"1 + 2 + 3 = 6 and 3 + 2 + 1 = 6. The same: lucky!",yv:"1 + 2 + 3 = 6 và 3 + 2 + 1 = 6. Bằng nhau: vé may mắn!"},{i:`3+4
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1}],e11:[{i:`3
 `,s:1,o:"2",y:"Red + blue: 1+2, 2+1. That is 2 ways.",yv:"Đỏ + xanh: 1+2, 2+1. Đó là 2 cách."},{i:`7
 `,s:1,o:"6",y:"Red + blue: 1+6, 2+5, 3+4, 4+3, 5+2, 6+1. That is 6 ways.",yv:"Đỏ + xanh: 1+6, 2+5, 3+4, 4+3, 5+2, 6+1. Đó là 6 cách."},{i:`2
 `,n:"double ones",o:"1",y:"Red + blue: 1+1. That is 1 way.",yv:"Đỏ + xanh: 1+1. Đó là 1 cách.",nv:"hai con một"},{i:`12
@@ -2657,7 +3938,10 @@ const TESTS={1:[{i:`5
 `,n:"too big",o:"0",y:"Two dice always show a total from 2 to 12, so 13 is impossible: 0 ways.",yv:"Hai viên xúc xắc luôn ra tổng từ 2 đến 12, nên tổng 13 là không thể: 0 cách.",nv:"quá lớn"},{i:`6
 `,n:"six",o:"5",y:"Red + blue: 1+5, 2+4, 3+3, 4+2, 5+1. That is 5 ways.",yv:"Đỏ + xanh: 1+5, 2+4, 3+3, 4+2, 5+1. Đó là 5 cách.",nv:"sáu"},{i:`9
 `,n:"nine",o:"4",y:"Red + blue: 3+6, 4+5, 5+4, 6+3. That is 4 ways.",yv:"Đỏ + xanh: 3+6, 4+5, 5+4, 6+3. Đó là 4 cách.",nv:"chín"},{i:`0
-`,n:"zero",o:"0",y:"Two dice always show a total from 2 to 12, so 0 is impossible: 0 ways.",yv:"Hai viên xúc xắc luôn ra tổng từ 2 đến 12, nên tổng 0 là không thể: 0 cách.",nv:"số không"}],e12:[{i:`3
+`,n:"zero",o:"0",y:"Two dice always show a total from 2 to 12, so 0 is impossible: 0 ways.",yv:"Hai viên xúc xắc luôn ra tổng từ 2 đến 12, nên tổng 0 là không thể: 0 cách.",nv:"số không"},{i:` +03
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"2",y:"Red + blue: 1+2, 2+1. That is 2 ways.",yv:"Đỏ + xanh: 1+2, 2+1. Đó là 2 cách."},{i:`1,000
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1}],e12:[{i:`3
 2
 `,s:1,o:"4",y:"At worst Bit gets 1 of each of the 3 colors: 3 × 1 = 3 socks and still no set. Sock number 4 must complete one.",yv:"Xui nhất thì Bit lấy được 1 chiếc của mỗi màu trong 3 màu: 3 × 1 = 3 chiếc mà vẫn chưa đủ bộ. Chiếc thứ 4 chắc chắn hoàn thành một bộ."},{i:`2
 3
@@ -2671,7 +3955,16 @@ const TESTS={1:[{i:`5
 2
 `,n:"ten colors, a pair",o:"11",y:"At worst Bit gets 1 of each of the 10 colors: 10 × 1 = 10 socks and still no set. Sock number 11 must complete one.",yv:"Xui nhất thì Bit lấy được 1 chiếc của mỗi màu trong 10 màu: 10 × 1 = 10 chiếc mà vẫn chưa đủ bộ. Chiếc thứ 11 chắc chắn hoàn thành một bộ.",nv:"mười màu, cần một đôi"},{i:`4
 3
-`,n:"four colors, three of a kind",o:"9",y:"At worst Bit gets 2 of each of the 4 colors: 4 × 2 = 8 socks and still no set. Sock number 9 must complete one.",yv:"Xui nhất thì Bit lấy được 2 chiếc của mỗi màu trong 4 màu: 4 × 2 = 8 chiếc mà vẫn chưa đủ bộ. Chiếc thứ 9 chắc chắn hoàn thành một bộ.",nv:"bốn màu, cần ba chiếc cùng màu"}],e14:[{i:`5
+`,n:"four colors, three of a kind",o:"9",y:"At worst Bit gets 2 of each of the 4 colors: 4 × 2 = 8 socks and still no set. Sock number 9 must complete one.",yv:"Xui nhất thì Bit lấy được 2 chiếc của mỗi màu trong 4 màu: 4 × 2 = 8 chiếc mà vẫn chưa đủ bộ. Chiếc thứ 9 chắc chắn hoàn thành một bộ.",nv:"bốn màu, cần ba chiếc cùng màu"},{i:` +03
+002 
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"4",y:"At worst Bit gets 1 of each of the 3 colors: 3 × 1 = 3 socks and still no set. Sock number 4 must complete one.",yv:"Xui nhất thì Bit lấy được 1 chiếc của mỗi màu trong 3 màu: 3 × 1 = 3 chiếc mà vẫn chưa đủ bộ. Chiếc thứ 4 chắc chắn hoàn thành một bộ."},{i:`7x
+2
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`3
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`3
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`7
+1000000000000000000000000000000
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"6999999999999999999999999999994",y:"At worst Bit gets 999999999999999999999999999999 of each of the 7 colors: 7 × 999999999999999999999999999999 = 6999999999999999999999999999993 socks and still no set. Sock number 6999999999999999999999999999994 must complete one.",yv:"Xui nhất thì Bit lấy được 999999999999999999999999999999 chiếc của mỗi màu trong 7 màu: 7 × 999999999999999999999999999999 = 6999999999999999999999999999993 chiếc mà vẫn chưa đủ bộ. Chiếc thứ 6999999999999999999999999999994 chắc chắn hoàn thành một bộ."}],e14:[{i:`5
 2
 3
 3
@@ -2699,7 +3992,26 @@ const TESTS={1:[{i:`5
 1
 0
 0
-`,n:"one step south",o:"1",y:"North minus south: 0 − 1 = -1. East minus west: 0 − 0 = 0. The robot is 1 step south from home: 1 step back.",yv:"Bắc trừ nam: 0 − 1 = -1. Đông trừ tây: 0 − 0 = 0. Robot đang cách nhà 1 bước về phía nam: cần 1 bước để quay về.",nv:"một bước về phía nam"}],e13:[{i:`5
+`,n:"one step south",o:"1",y:"North minus south: 0 − 1 = -1. East minus west: 0 − 0 = 0. The robot is 1 step south from home: 1 step back.",yv:"Bắc trừ nam: 0 − 1 = -1. Đông trừ tây: 0 − 0 = 0. Robot đang cách nhà 1 bước về phía nam: cần 1 bước để quay về.",nv:"một bước về phía nam"},{i:` +05
+002 
+ +03
+003 
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"3",y:"North minus south: 5 − 2 = 3. East minus west: 3 − 3 = 0. The robot is 3 steps north from home: 3 steps back.",yv:"Bắc trừ nam: 5 − 2 = 3. Đông trừ tây: 3 − 3 = 0. Robot đang cách nhà 3 bước về phía bắc: cần 3 bước để quay về."},{i:`one
+2
+3
+3
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`5
+2
+3
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`5
+2
+3
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`1000000000000000000000000000000
+1
+1
+1000000000000000000000000000000
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"1999999999999999999999999999998",y:"North minus south: 1000000000000000000000000000000 − 1 = 999999999999999999999999999999. East minus west: 1 − 1000000000000000000000000000000 = -999999999999999999999999999999. The robot is 999999999999999999999999999999 steps north and 999999999999999999999999999999 steps west from home: 1999999999999999999999999999998 steps back.",yv:"Bắc trừ nam: 1000000000000000000000000000000 − 1 = 999999999999999999999999999999. Đông trừ tây: 1 − 1000000000000000000000000000000 = -999999999999999999999999999999. Robot đang cách nhà 999999999999999999999999999999 bước về phía bắc và 999999999999999999999999999999 bước về phía tây: cần 1999999999999999999999999999998 bước để quay về."}],e13:[{i:`5
 1
 4
 4
@@ -2747,14 +4059,47 @@ const TESTS={1:[{i:`5
 3
 2
 1
-`,n:"the doors make the difference",o:"STAIRS",y:"Walking: 2 × 3 = 6 s. Elevator: (0 + 2) × 2 + 3 × 1 = 7 s. Walking is faster: STAIRS.",yv:"Đi bộ: 2 × 3 = 6 giây. Thang máy: (0 + 2) × 2 + 3 × 1 = 7 giây. Đi bộ nhanh hơn: STAIRS.",nv:"cánh cửa tạo nên khác biệt"}],e15:[{i:`4
+`,n:"the doors make the difference",o:"STAIRS",y:"Walking: 2 × 3 = 6 s. Elevator: (0 + 2) × 2 + 3 × 1 = 7 s. Walking is faster: STAIRS.",yv:"Đi bộ: 2 × 3 = 6 giây. Thang máy: (0 + 2) × 2 + 3 × 1 = 7 giây. Đi bộ nhanh hơn: STAIRS.",nv:"cánh cửa tạo nên khác biệt"},{i:` +05
+001 
+ +04
+004 
+ +02
+001 
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"ELEVATOR",y:"Walking: 4 × 4 = 16 s. Elevator: (1 + 4) × 2 + 3 × 1 = 13 s. The elevator is faster: ELEVATOR.",yv:"Đi bộ: 4 × 4 = 16 giây. Thang máy: (1 + 4) × 2 + 3 × 1 = 13 giây. Thang máy nhanh hơn: ELEVATOR."},{i:`abc
+1
+4
+4
+2
+1
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`5
+1
+4
+4
+2
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`5
+1
+4
+4
+2
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`5
+1
+4
+2000000000000000000000000000000
+1000000000000000000000000000000
+1000000000000000000000000000001
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"STAIRS",y:"Walking: 4 × 2000000000000000000000000000000 = 8000000000000000000000000000000 s. Elevator: (1 + 4) × 1000000000000000000000000000000 + 3 × 1000000000000000000000000000001 = 8000000000000000000000000000003 s. Walking is faster: STAIRS.",yv:"Đi bộ: 4 × 2000000000000000000000000000000 = 8000000000000000000000000000000 giây. Thang máy: (1 + 4) × 1000000000000000000000000000000 + 3 × 1000000000000000000000000000001 = 8000000000000000000000000000003 giây. Đi bộ nhanh hơn: STAIRS."}],e15:[{i:`4
 `,s:1,o:"2",y:"There are 2 even and 2 odd cards. Even pairs: 2 × 1 ÷ 2 = 1. Odd pairs: 2 × 1 ÷ 2 = 1. Total: 2.",yv:"Có 2 thẻ chẵn và 2 thẻ lẻ. Cặp chẵn: 2 × 1 ÷ 2 = 1. Cặp lẻ: 2 × 1 ÷ 2 = 1. Tổng cộng: 2."},{i:`5
 `,s:1,o:"4",y:"There are 2 even and 3 odd cards. Even pairs: 2 × 1 ÷ 2 = 1. Odd pairs: 3 × 2 ÷ 2 = 3. Total: 4.",yv:"Có 2 thẻ chẵn và 3 thẻ lẻ. Cặp chẵn: 2 × 1 ÷ 2 = 1. Cặp lẻ: 3 × 2 ÷ 2 = 3. Tổng cộng: 4."},{i:`1
 `,n:"one card",o:"0",y:"With only one card there is no pair at all: 0.",yv:"Chỉ có một tấm thẻ thì không có cặp nào cả: 0.",nv:"một tấm thẻ"},{i:`2
 `,n:"two cards",o:"0",y:"There are 1 even and 1 odd cards. Even pairs: 1 × 0 ÷ 2 = 0. Odd pairs: 1 × 0 ÷ 2 = 0. Total: 0.",yv:"Có 1 thẻ chẵn và 1 thẻ lẻ. Cặp chẵn: 1 × 0 ÷ 2 = 0. Cặp lẻ: 1 × 0 ÷ 2 = 0. Tổng cộng: 0.",nv:"hai tấm thẻ"},{i:`3
 `,n:"three cards",o:"1",y:"There are 1 even and 2 odd cards. Even pairs: 1 × 0 ÷ 2 = 0. Odd pairs: 2 × 1 ÷ 2 = 1. Total: 1.",yv:"Có 1 thẻ chẵn và 2 thẻ lẻ. Cặp chẵn: 1 × 0 ÷ 2 = 0. Cặp lẻ: 2 × 1 ÷ 2 = 1. Tổng cộng: 1.",nv:"ba tấm thẻ"},{i:`10
 `,n:"ten cards",o:"20",y:"There are 5 even and 5 odd cards. Even pairs: 5 × 4 ÷ 2 = 10. Odd pairs: 5 × 4 ÷ 2 = 10. Total: 20.",yv:"Có 5 thẻ chẵn và 5 thẻ lẻ. Cặp chẵn: 5 × 4 ÷ 2 = 10. Cặp lẻ: 5 × 4 ÷ 2 = 10. Tổng cộng: 20.",nv:"mười tấm thẻ"},{i:`1000000000
-`,n:"a billion cards",o:"249999999500000000",y:"There are 500000000 even and 500000000 odd cards. Even pairs: 500000000 × 499999999 ÷ 2 = 124999999750000000. Odd pairs: 500000000 × 499999999 ÷ 2 = 124999999750000000. Total: 249999999500000000.",yv:"Có 500000000 thẻ chẵn và 500000000 thẻ lẻ. Cặp chẵn: 500000000 × 499999999 ÷ 2 = 124999999750000000. Cặp lẻ: 500000000 × 499999999 ÷ 2 = 124999999750000000. Tổng cộng: 249999999500000000.",nv:"một tỉ tấm thẻ"}],e16:[{i:`10
+`,n:"a billion cards",o:"249999999500000000",y:"There are 500000000 even and 500000000 odd cards. Even pairs: 500000000 × 499999999 ÷ 2 = 124999999750000000. Odd pairs: 500000000 × 499999999 ÷ 2 = 124999999750000000. Total: 249999999500000000.",yv:"Có 500000000 thẻ chẵn và 500000000 thẻ lẻ. Cặp chẵn: 500000000 × 499999999 ÷ 2 = 124999999750000000. Cặp lẻ: 500000000 × 499999999 ÷ 2 = 124999999750000000. Tổng cộng: 249999999500000000.",nv:"một tỉ tấm thẻ"},{i:` +04
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"2",y:"There are 2 even and 2 odd cards. Even pairs: 2 × 1 ÷ 2 = 1. Odd pairs: 2 × 1 ÷ 2 = 1. Total: 2.",yv:"Có 2 thẻ chẵn và 2 thẻ lẻ. Cặp chẵn: 2 × 1 ÷ 2 = 1. Cặp lẻ: 2 × 1 ÷ 2 = 1. Tổng cộng: 2."},{i:`ten
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`1000000000000000000000000000000
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"249999999999999999999999999999500000000000000000000000000000",y:"There are 500000000000000000000000000000 even and 500000000000000000000000000000 odd cards. Even pairs: 500000000000000000000000000000 × 499999999999999999999999999999 ÷ 2 = 124999999999999999999999999999750000000000000000000000000000. Odd pairs: 500000000000000000000000000000 × 499999999999999999999999999999 ÷ 2 = 124999999999999999999999999999750000000000000000000000000000. Total: 249999999999999999999999999999500000000000000000000000000000.",yv:"Có 500000000000000000000000000000 thẻ chẵn và 500000000000000000000000000000 thẻ lẻ. Cặp chẵn: 500000000000000000000000000000 × 499999999999999999999999999999 ÷ 2 = 124999999999999999999999999999750000000000000000000000000000. Cặp lẻ: 500000000000000000000000000000 × 499999999999999999999999999999 ÷ 2 = 124999999999999999999999999999750000000000000000000000000000. Tổng cộng: 249999999999999999999999999999500000000000000000000000000000."}],e16:[{i:`10
 `,s:1,o:"3",y:"Only the square-numbered lockers end up open: 1, 4, 9. There are 3 square numbers up to 10, because 3 × 3 = 9 is not more than 10, but 4 × 4 = 16 is.",yv:"Chỉ những tủ mang số chính phương là mở lúc cuối: 1, 4, 9. Có 3 số chính phương không vượt quá 10, vì 3 × 3 = 9 không lớn hơn 10, còn 4 × 4 = 16 thì lớn hơn."},{i:`16
 `,s:1,o:"4",y:"Only the square-numbered lockers end up open: 1, 4, 9, 16. There are 4 square numbers up to 16, because 4 × 4 = 16 is not more than 16, but 5 × 5 = 25 is.",yv:"Chỉ những tủ mang số chính phương là mở lúc cuối: 1, 4, 9, 16. Có 4 số chính phương không vượt quá 16, vì 4 × 4 = 16 không lớn hơn 16, còn 5 × 5 = 25 thì lớn hơn."},{i:`1
 `,n:"one locker",o:"1",y:"Only the square-numbered lockers end up open: 1. There is 1 square number up to 1, because 1 × 1 = 1 is not more than 1, but 2 × 2 = 4 is.",yv:"Chỉ những tủ mang số chính phương là mở lúc cuối: 1. Có 1 số chính phương không vượt quá 1, vì 1 × 1 = 1 không lớn hơn 1, còn 2 × 2 = 4 thì lớn hơn.",nv:"một tủ"},{i:`3
@@ -2762,7 +4107,10 @@ const TESTS={1:[{i:`5
 `,n:"four lockers",o:"2",y:"Only the square-numbered lockers end up open: 1, 4. There are 2 square numbers up to 4, because 2 × 2 = 4 is not more than 4, but 3 × 3 = 9 is.",yv:"Chỉ những tủ mang số chính phương là mở lúc cuối: 1, 4. Có 2 số chính phương không vượt quá 4, vì 2 × 2 = 4 không lớn hơn 4, còn 3 × 3 = 9 thì lớn hơn.",nv:"bốn tủ"},{i:`100
 `,n:"a hundred lockers",o:"10",y:"Only the square-numbered lockers end up open: 1, 4, 9, …, 100. There are 10 square numbers up to 100, because 10 × 10 = 100 is not more than 100, but 11 × 11 = 121 is.",yv:"Chỉ những tủ mang số chính phương là mở lúc cuối: 1, 4, 9, …, 100. Có 10 số chính phương không vượt quá 100, vì 10 × 10 = 100 không lớn hơn 100, còn 11 × 11 = 121 thì lớn hơn.",nv:"một trăm tủ"},{i:`1000000000
 `,n:"a billion lockers",o:"31622",y:"Only the square-numbered lockers end up open: 1, 4, 9, …, 999950884. There are 31622 square numbers up to 1000000000, because 31622 × 31622 = 999950884 is not more than 1000000000, but 31623 × 31623 = 1000014129 is.",yv:"Chỉ những tủ mang số chính phương là mở lúc cuối: 1, 4, 9, …, 999950884. Có 31622 số chính phương không vượt quá 1000000000, vì 31622 × 31622 = 999950884 không lớn hơn 1000000000, còn 31623 × 31623 = 1000014129 thì lớn hơn.",nv:"một tỉ tủ"},{i:`99
-`,n:"just under a hundred",o:"9",y:"Only the square-numbered lockers end up open: 1, 4, 9, …, 81. There are 9 square numbers up to 99, because 9 × 9 = 81 is not more than 99, but 10 × 10 = 100 is.",yv:"Chỉ những tủ mang số chính phương là mở lúc cuối: 1, 4, 9, …, 81. Có 9 số chính phương không vượt quá 99, vì 9 × 9 = 81 không lớn hơn 99, còn 10 × 10 = 100 thì lớn hơn.",nv:"gần một trăm"}],e17:[{i:`2024
+`,n:"just under a hundred",o:"9",y:"Only the square-numbered lockers end up open: 1, 4, 9, …, 81. There are 9 square numbers up to 99, because 9 × 9 = 81 is not more than 99, but 10 × 10 = 100 is.",yv:"Chỉ những tủ mang số chính phương là mở lúc cuối: 1, 4, 9, …, 81. Có 9 số chính phương không vượt quá 99, vì 9 × 9 = 81 không lớn hơn 99, còn 10 × 10 = 100 thì lớn hơn.",nv:"gần một trăm"},{i:` +010
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"3",y:"Only the square-numbered lockers end up open: 1, 4, 9. There are 3 square numbers up to 10, because 3 × 3 = 9 is not more than 10, but 4 × 4 = 16 is.",yv:"Chỉ những tủ mang số chính phương là mở lúc cuối: 1, 4, 9. Có 3 số chính phương không vượt quá 10, vì 3 × 3 = 9 không lớn hơn 10, còn 4 × 4 = 16 thì lớn hơn."},{i:`3+4
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1}],e17:[{i:`2024
 `,s:1,o:"2112",y:"Counting up from 2025, the first year that reads the same backwards is 2112, 88 years later.",yv:"Đếm tăng dần từ 2025, năm đầu tiên đọc ngược vẫn như cũ là 2112, 88 năm sau."},{i:`2002
 `,s:1,o:"2112",y:"2002 is a palindrome itself, but the party must come after it. Counting up from 2003, the first year that reads the same backwards is 2112, 110 years later.",yv:"Bản thân 2002 là năm đối xứng, nhưng bữa tiệc phải đến sau nó. Đếm tăng dần từ 2003, năm đầu tiên đọc ngược vẫn như cũ là 2112, 110 năm sau."},{i:`1000
 `,n:"the first four-digit year",o:"1001",y:"Counting up from 1001, the first year that reads the same backwards is 1001, 1 year later.",yv:"Đếm tăng dần từ 1001, năm đầu tiên đọc ngược vẫn như cũ là 1001, 1 năm sau.",nv:"năm có bốn chữ số đầu tiên"},{i:`1990
@@ -2770,7 +4118,10 @@ const TESTS={1:[{i:`5
 `,n:"right after a party",o:"2222",y:"2112 is a palindrome itself, but the party must come after it. Counting up from 2113, the first year that reads the same backwards is 2222, 110 years later.",yv:"Bản thân 2112 là năm đối xứng, nhưng bữa tiệc phải đến sau nó. Đếm tăng dần từ 2113, năm đầu tiên đọc ngược vẫn như cũ là 2222, 110 năm sau.",nv:"ngay sau một bữa tiệc"},{i:`9988
 `,n:"the last party",o:"9999",y:"Counting up from 9989, the first year that reads the same backwards is 9999, 11 years later.",yv:"Đếm tăng dần từ 9989, năm đầu tiên đọc ngược vẫn như cũ là 9999, 11 năm sau.",nv:"bữa tiệc cuối cùng"},{i:`1221
 `,n:"another party year",o:"1331",y:"1221 is a palindrome itself, but the party must come after it. Counting up from 1222, the first year that reads the same backwards is 1331, 110 years later.",yv:"Bản thân 1221 là năm đối xứng, nhưng bữa tiệc phải đến sau nó. Đếm tăng dần từ 1222, năm đầu tiên đọc ngược vẫn như cũ là 1331, 110 năm sau.",nv:"lại một năm có tiệc"},{i:`5554
-`,n:"very close",o:"5555",y:"Counting up from 5555, the first year that reads the same backwards is 5555, 1 year later.",yv:"Đếm tăng dần từ 5555, năm đầu tiên đọc ngược vẫn như cũ là 5555, 1 năm sau.",nv:"rất gần"}],e18:[{i:`2
+`,n:"very close",o:"5555",y:"Counting up from 5555, the first year that reads the same backwards is 5555, 1 year later.",yv:"Đếm tăng dần từ 5555, năm đầu tiên đọc ngược vẫn như cũ là 5555, 1 năm sau.",nv:"rất gần"},{i:` +02024
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"2112",y:"Counting up from 2025, the first year that reads the same backwards is 2112, 88 years later.",yv:"Đếm tăng dần từ 2025, năm đầu tiên đọc ngược vẫn như cũ là 2112, 88 năm sau."},{i:`-
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1}],e18:[{i:`2
 7
 6
 9
@@ -2860,7 +4211,60 @@ const TESTS={1:[{i:`5
 1
 2
 3
-`,n:"rows and diagonals match, columns do not",o:"NO",y:"Row 1 adds up to 6, but column 1 adds up to 3: NO.",yv:"Hàng 1 có tổng 6, nhưng cột 1 có tổng 3: NO.",nv:"hàng và đường chéo khớp, cột thì không"}],e19:[{i:`2
+`,n:"rows and diagonals match, columns do not",o:"NO",y:"Row 1 adds up to 6, but column 1 adds up to 3: NO.",yv:"Hàng 1 có tổng 6, nhưng cột 1 có tổng 3: NO.",nv:"hàng và đường chéo khớp, cột thì không"},{i:` +02
+007 
+ +06
+009 
+ +05
+001 
+ +04
+003 
+ +08
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"YES",y:"All 3 rows, 3 columns and 2 diagonals add up to 15: a magic square. YES!",yv:"Cả 3 hàng, 3 cột và 2 đường chéo đều có tổng 15: một ma phương. YES!"},{i:`1,000
+7
+6
+9
+5
+1
+4
+3
+8
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`2
+7
+6
+9
+5
+1
+4
+3
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`2
+7
+6
+9
+5
+1
+4
+3
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`200000000000000000000000000000
+700000000000000000000000000000
+600000000000000000000000000000
+900000000000000000000000000000
+500000000000000000000000000000
+100000000000000000000000000000
+400000000000000000000000000000
+300000000000000000000000000000
+800000000000000000000000000000
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"YES",y:"All 3 rows, 3 columns and 2 diagonals add up to 1500000000000000000000000000000: a magic square. YES!",yv:"Cả 3 hàng, 3 cột và 2 đường chéo đều có tổng 1500000000000000000000000000000: một ma phương. YES!"},{i:`200000000000000000000000000000
+700000000000000000000000000000
+600000000000000000000000000000
+900000000000000000000000000000
+500000000000000000000000000000
+100000000000000000000000000000
+400000000000000000000000000000
+300000000000000000000000000000
+800000000000000000000000000001
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"NO",y:"Row 1 adds up to 1500000000000000000000000000000, but row 3 adds up to 1500000000000000000000000000001: NO.",yv:"Hàng 1 có tổng 1500000000000000000000000000000, nhưng hàng 3 có tổng 1500000000000000000000000000001: NO."}],e19:[{i:`2
 3
 2
 `,s:1,o:"23",y:"23 % 3 = 2, 23 % 5 = 3 and 23 % 7 = 2, and no smaller positive number works for all three.",yv:"23 % 3 = 2, 23 % 5 = 3 và 23 % 7 = 2, và không có số dương nào nhỏ hơn thỏa mãn cả ba."},{i:`1
@@ -2884,7 +4288,18 @@ const TESTS={1:[{i:`5
 `,n:"a small army",o:"5",y:"5 % 3 = 2, 5 % 5 = 0 and 5 % 7 = 5, and no smaller positive number works for all three.",yv:"5 % 3 = 2, 5 % 5 = 0 và 5 % 7 = 5, và không có số dương nào nhỏ hơn thỏa mãn cả ba.",nv:"một đội quân nhỏ"},{i:`1
 2
 3
-`,n:"one, two, three",o:"52",y:"52 % 3 = 1, 52 % 5 = 2 and 52 % 7 = 3, and no smaller positive number works for all three.",yv:"52 % 3 = 1, 52 % 5 = 2 và 52 % 7 = 3, và không có số dương nào nhỏ hơn thỏa mãn cả ba.",nv:"một, hai, ba"}],e20:[{i:`2
+`,n:"one, two, three",o:"52",y:"52 % 3 = 1, 52 % 5 = 2 and 52 % 7 = 3, and no smaller positive number works for all three.",yv:"52 % 3 = 1, 52 % 5 = 2 và 52 % 7 = 3, và không có số dương nào nhỏ hơn thỏa mãn cả ba.",nv:"một, hai, ba"},{i:` +02
+003 
+ +02
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"23",y:"23 % 3 = 2, 23 % 5 = 3 and 23 % 7 = 2, and no smaller positive number works for all three.",yv:"23 % 3 = 2, 23 % 5 = 3 và 23 % 7 = 2, và không có số dương nào nhỏ hơn thỏa mãn cả ba."},{i:`one
+3
+2
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`2
+3
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`2
+3
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1}],e20:[{i:`2
 5
 8
 `,s:1,o:"11",y:"5 − 2 = 3 and 8 − 5 = 3: an AP with jump 3. Next: 8 + 3 = 11.",yv:"5 − 2 = 3 và 8 − 5 = 3: một cấp số cộng với bước nhảy 3. Tiếp theo: 8 + 3 = 11."},{i:`3
@@ -2911,7 +4326,24 @@ const TESTS={1:[{i:`5
 `,n:"neither",o:"NONE",y:"Not an AP (3 − 1 = 2, but 4 − 3 = 1), and not a GP (3 × 3 = 9, but 1 × 4 = 4): NONE.",yv:"Không phải cấp số cộng (3 − 1 = 2, nhưng 4 − 3 = 1), và cũng không phải cấp số nhân (3 × 3 = 9, nhưng 1 × 4 = 4): NONE.",nv:"không phải cả hai"},{i:`2
 3
 5
-`,n:"neither again",o:"NONE",y:"Not an AP (3 − 2 = 1, but 5 − 3 = 2), and not a GP (3 × 3 = 9, but 2 × 5 = 10): NONE.",yv:"Không phải cấp số cộng (3 − 2 = 1, nhưng 5 − 3 = 2), và cũng không phải cấp số nhân (3 × 3 = 9, nhưng 2 × 5 = 10): NONE.",nv:"lại không phải cả hai"}]},NEWL={a1:{t:"Ticket Price",tag:"elif chains",story:"The meadow cinema has a price board by the door. Little kids get in free!",task:"Read a visitor’s age. A ticket costs <b>0</b> coins for ages under 5, <b>5</b> coins for ages 5 to 12, <b>10</b> coins for ages 13 to 59, and <b>6</b> coins for ages 60 and up. Print the price.",inp:"One integer: the age.",out:"One integer: the price in coins.",lim:"0 ≤ age ≤ 120",ex:["Age 4 is under 5, so the ticket is free: 0 coins.","Age 30 is from 13 to 59, so the ticket costs 10 coins."],hints:["Check the age groups from youngest to oldest. As soon as one condition is true, Python skips every <code>elif</code> below it.",["Because the groups are checked in order, the second test only needs <code>age &lt;= 12</code>: anyone under 5 was already caught.",`if age < 5:
+`,n:"neither again",o:"NONE",y:"Not an AP (3 − 2 = 1, but 5 − 3 = 2), and not a GP (3 × 3 = 9, but 2 × 5 = 10): NONE.",yv:"Không phải cấp số cộng (3 − 2 = 1, nhưng 5 − 3 = 2), và cũng không phải cấp số nhân (3 × 3 = 9, nhưng 2 × 5 = 10): NONE.",nv:"lại không phải cả hai"},{i:` +02
+005 
+ +08
+`,c:"odd",n:"Numbers written in another way",nv:"Số được viết theo cách khác",o:"11",y:"5 − 2 = 3 and 8 − 5 = 3: an AP with jump 3. Next: 8 + 3 = 11.",yv:"5 − 2 = 3 và 8 − 5 = 3: một cấp số cộng với bước nhảy 3. Tiếp theo: 8 + 3 = 11."},{i:`abc
+5
+8
+`,c:"bad",n:"Text instead of a number",nv:"Chữ thay cho số",e:1},{i:`2
+5
+2.5
+`,c:"bad",n:"A decimal number instead of a whole one",nv:"Số thập phân thay cho số nguyên",e:1},{i:"",c:"miss",n:"No input at all",nv:"Không có đầu vào nào",e:1},{i:`2
+5
+`,c:"miss",n:"The last number is missing",nv:"Thiếu số cuối cùng",e:1},{i:`100000000000000000000000000000
+300000000000000000000000000000
+500000000000000000000000000000
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"700000000000000000000000000000",y:"300000000000000000000000000000 − 100000000000000000000000000000 = 200000000000000000000000000000 and 500000000000000000000000000000 − 300000000000000000000000000000 = 200000000000000000000000000000: an AP with jump 200000000000000000000000000000. Next: 500000000000000000000000000000 + 200000000000000000000000000000 = 700000000000000000000000000000.",yv:"300000000000000000000000000000 − 100000000000000000000000000000 = 200000000000000000000000000000 và 500000000000000000000000000000 − 300000000000000000000000000000 = 200000000000000000000000000000: một cấp số cộng với bước nhảy 200000000000000000000000000000. Tiếp theo: 500000000000000000000000000000 + 200000000000000000000000000000 = 700000000000000000000000000000."},{i:`100000000000000000000000000000
+300000000000000000000000000000
+900000000000000000000000000000
+`,c:"big",n:"Giant numbers",nv:"Số khổng lồ",o:"2700000000000000000000000000000",y:"Not an AP (300000000000000000000000000000 − 100000000000000000000000000000 = 200000000000000000000000000000, but 900000000000000000000000000000 − 300000000000000000000000000000 = 600000000000000000000000000000). But 300000000000000000000000000000 × 300000000000000000000000000000 = 100000000000000000000000000000 × 900000000000000000000000000000 = 90000000000000000000000000000000000000000000000000000000000: a GP with ratio 3. Next: 900000000000000000000000000000 × 900000000000000000000000000000 ÷ 300000000000000000000000000000 = 2700000000000000000000000000000.",yv:"Không phải cấp số cộng (300000000000000000000000000000 − 100000000000000000000000000000 = 200000000000000000000000000000, nhưng 900000000000000000000000000000 − 300000000000000000000000000000 = 600000000000000000000000000000). Nhưng 300000000000000000000000000000 × 300000000000000000000000000000 = 100000000000000000000000000000 × 900000000000000000000000000000 = 90000000000000000000000000000000000000000000000000000000000: một cấp số nhân với công bội 3. Tiếp theo: 900000000000000000000000000000 × 900000000000000000000000000000 ÷ 300000000000000000000000000000 = 2700000000000000000000000000000."}]},NEWL={a1:{t:"Ticket Price",tag:"elif chains",story:"The meadow cinema has a price board by the door. Little kids get in free!",task:"Read a visitor’s age. A ticket costs <b>0</b> coins for ages under 5, <b>5</b> coins for ages 5 to 12, <b>10</b> coins for ages 13 to 59, and <b>6</b> coins for ages 60 and up. Print the price.",inp:"One integer: the age.",out:"One integer: the price in coins.",lim:"0 ≤ age ≤ 120",ex:["Age 4 is under 5, so the ticket is free: 0 coins.","Age 30 is from 13 to 59, so the ticket costs 10 coins."],hints:["Check the age groups from youngest to oldest. As soon as one condition is true, Python skips every <code>elif</code> below it.",["Because the groups are checked in order, the second test only needs <code>age &lt;= 12</code>: anyone under 5 was already caught.",`if age < 5:
     print(0)
 elif age <= 12:
     print(5)

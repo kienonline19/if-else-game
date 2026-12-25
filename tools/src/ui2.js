@@ -105,14 +105,15 @@ const hintLabel = (L, n) => Array.isArray(lt(L, 'hints')[n]) ? t('hintCode') : n
 function renderProblem(L) {
   if (L.x) { exRender(L); return; }
   const shown = S.hint[L.k] || 0, stars = S.solved[L.k], more = L.tests.length - samples.length, hints = lt(L, 'hints');
-  const ex = lt(L, 'ex') || [];
+  const ex = lt(L, 'ex') || [], zero = L.tests.find(tc => tc.c === 'zero'), big = L.tests.some(tc => tc.c === 'big');
   $('#prob').innerHTML =
     `<div class="chips"><span class="chip">${t('levelChip', L.w + 1, L.id, NL)}</span>${L.boss ? `<span class="chip boss">${t('bossChip')}</span>` : ''}` +
     `<span class="chip">${lt(L, 'tag')}</span>${stars ? `<span class="chip ok">${t('solvedChip', stars)}</span>` : ''}` +
     (stars || S.tries[L.k] ? `<button class="chip" data-act="retry"><svg class="i"><use href="#i-reset"/></svg>${t('retry')}</button>` : '') + `</div>` +
     `<h1>${esc(lt(L, 't'))}</h1><div class="story">${botSVG()}<p>${lt(L, 'story')}</p></div>` +
     `<h3>${t('yourTask')}</h3><p>${lt(L, 'task')}</p>` +
-    `<dl class="io"><dt>${t('input')}</dt><dd>${lt(L, 'inp')}</dd><dt>${t('output')}</dt><dd>${lt(L, 'out')}</dd><dt>${t('limits')}</dt><dd>${lt(L, 'lim')}</dd></dl>` +
+    `<dl class="io"><dt>${t('input')}</dt><dd>${lt(L, 'inp')}</dd><dt>${t('output')}</dt><dd>${lt(L, 'out')}</dd><dt>${t('limits')}</dt><dd>${lt(L, 'lim')}${big ? `<br>${t('limBig')}` : ''}</dd>` +
+    `<dt>${t('wrongIn')}</dt><dd>${t('wrongRule', zero && zero.v)}</dd></dl>` +
     `<h3>${t('examples')}</h3><div class="exs">` +
     samples.map((tc, k) => `<div class="exc"><div class="exio"><div><span>${t('exInput', k + 1)}</span><pre>${esc(tc.i.replace(/\n$/, ''))}</pre></div>` +
       `<div><span>${t('output')}</span><pre>${esc(tc.o)}</pre></div></div><p class="whyt"><b>${t('whyQ')}</b> ${esc(testWhy(tc) || ex[k] || '')}</p></div>`).join('') +

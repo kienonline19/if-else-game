@@ -1,8 +1,9 @@
-# Made by gen.py, ex_gen.py and build.js; rebuild them instead of editing.
+# Made by gen.py, ex_gen.py, refs.py and build.js; rebuild them instead of editing.
 gen.js
 sols.json
 solx.json
 ex.json
+refs.json
 sols.js
 old_texts.json
 pymini.js

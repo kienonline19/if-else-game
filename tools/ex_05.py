@@ -540,11 +540,11 @@ MATCH = [('max', 'Every place matches', '3\n4 4 4\n8\n4 4 4 4 4 4 4 4'), ('max',
 BIGM = {'tpl': '{h}\n⟦i,{h},1,1,1⟧\n{n}\n⟦i,{n},1,1,1⟧', 'max': 1000}
 
 
-def match(xid, slices, out, diff):
+def match(xid, slices, out, diff, big=BIGM):
     S(xid, diff, 'array,string', [
         ('Compare at every place', slices, 'O(n · m)', 'O(n)', 'n and m are the lengths of A and B. There are m − n + 1 places, and comparing one takes up to n steps. Each slice copies n entries.'),
         ('Knuth–Morris–Pratt', KMP.format(out), 'O(n + m)', 'O(n)', 'After a mismatch it falls back to a shorter start of A that still matches, so it never goes back in B. k grows by at most 1 for each entry read, so it can only fall n + m times in all. The table holds n numbers.')],
-      edges=MATCH, big=BIGM)
+      edges=MATCH, big=big)
 
 
 match('236', '''
@@ -875,7 +875,7 @@ print(count)
 ''', 'O(n)', 'O(1)', 'One comparison and two additions for each entry, although there can be over a million subarrays for n = 1500. ' + FEW))
 match('301', '''
 print(1 if any(b[i:i + n] == a for i in range(m - n + 1)) else 0)
-''', '1 if count > 0 else 0', 'M')
+''', '1 if count > 0 else 0', 'M', big={'tpl': '{h}\n⟦i,{h-},1,1,1⟧ 2\n{n}\n⟦i,{n},1,1,1⟧', 'max': 1000})   # only the last entry of A differs
 like('302', '236')
 S('303', 'M', 'array', ('Keep the longest run so far', '''
 best = 0                     # length of the longest run, and where it starts

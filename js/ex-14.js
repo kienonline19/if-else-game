@@ -2,6 +2,8 @@ EX_BODY[14]={F01:{x:"Read a text file and display it unchanged.",in:"The entire 
 
 text = sys.stdin.read()
 text = text.rstrip("\\n")      # without the line break at the very end
+if not (len(text) <= 10000 and text.isascii() and text.replace("\\n", "").isprintable()):
+    raise ValueError("this is not ASCII text, or it is too long")
 `,txt:1,t:[["The file contains no characters","","EMPTY"],["The text has one line","Red Fox","Red Fox"],["Two lines",`Ab 3
 xY!`,`Ab 3
 xY!`],["One uppercase","Z","Z"],["One lowercase","z","z"],["The only character is a digit","9","9"],["Punctuation","!","!"],["Space","A B","A B"],["Uppercase and lowercase letters","abc ABC","abc ABC"],["Hyphen and digits","Mixed-Case 42","Mixed-Case 42"],["The text reads the same in both directions","aba","aba"],["Two spaces occur in a row","a  b","a  b"],["Letters and digits","aZ09","aZ09"],["There is an empty line between two lines of text",`a
@@ -24,13 +26,17 @@ A!
 
   c`,"other"],["A single line break between two letters",`a
 B`,`a
-B`,"one"]],big:{tpl:`Start
+B`,"one"],["A letter that is not ASCII",`One café
+Two`,0,"out"],["A tab, which is no printable character","One	two",0,"out"],["One character more than the limits allow",`⟦r,625,A line of text.
+⟧x`,0,"out"]],big:{tpl:`Start
 ⟦r,{n},Red fox-42, jumps over 7 lazy dogs!
 ⟧
-The End`,n:260},s:"fV0wNjIsMDMxLDU2WzoibiIsMDoiZmVyIixdfV05ODcwLjAsMjI0MC4wLDczMjAuMFs6InlwIixdODk3LDgwNCwzMTJbOiJzcGV0cyIsIi55YXd5bmEgeXJvbWVtIG5pIHNpIHR1cG5pIGVodCBlcmVIIC5zZWxpZiBlZ3JhbCByb2Ygc3JldHRhbSBoY2lodyAsZW1pdCBhIHRhIHlyb21lbSBuaSBlbmlsIGVubyB5bG5vIHNwZWVrIGVuaWwgeWIgZW5pbCBlbGlmIGEgaGd1b3JodCBnbmlvRyAuMDAwLDAxIHRzb20gdGEgLHNyZXRjYXJhaGMgZm8gcmVibXVuIGVodCBzaSBMIjoieWh3IiwiKUwoTyI6ImVjYXBzIiwiKUwoTyI6ImVtaXQiLCJuXCkiXCJcIGVzbGUgeXRwbWUgZmkgIlxZVFBNRSJcKHRuaXJwblxlc2xhRiA9IHl0cG1lICAgICAgICBuXCkiXCJcPWRuZSAsZW5pbCh0bmlycCAgICAgICAgblxrYWVyYiBlbmlsIHN0aSBzYWggbGxpdHMgZW5pbCBoY2FlICMgICAgICAgICAgICAgICAgICAgICA6ZiBuaSBlbmlsIHJvZiAgICBuXGtjb2xiIGVodCBmbyBkbmUgZWh0IHRhIGZsZXN0aSB5YiBzZXNvbGMgZWxpZiBlaHQgIyAgICAgICAgICAgIDpmIHNhICkiXHR4dC5hdGFkIlwobmVwbyBodGl3blxldXJUID0geXRwbWVuXG5cKXR4ZXQoZXRpcncuZiAgICBuXGVsaWYgYSBuaSB0dXBuaSBlaHQgZXJvdHMgdHNyaWYgIyAgICAgICA6ZiBzYSApIlx3IlwgLCJcdHh0LmF0YWQiXChuZXBvIGh0aXduXG5cZG5lIHlyZXYgZWh0IHRhIGthZXJiIGVuaWwgZWh0IHR1b2h0aXcgIyAgICAgICkiXG5cXCJcKHBpcnRzci50eGV0ID0gdHhldG5cKShkYWVyLm5pZHRzLnN5cyA9IHR4ZXRuXG5cc3lzIHRyb3BtaSI6ImMiLCJlbmlsIHliIGVuaWwgdGkgZGFlUiI6InQieyx9XTM0MDAuMCwzMjAwLjAsNTEwMC4wWzoieXAiLF00LDQsNFs6InNwZXRzIiwiLmxsYSBtZWh0IHNkbG9oIHR4ZXQgZWhUIC5yZXRjYXJhaGMgaGNhZSByb2YgcGV0cyBlbm8gZWthdCBnbml0bmlycCBkbmEgZ25pZGFlUiAuMDAwLDAxIHRzb20gdGEgLHNyZXRjYXJhaGMgZm8gcmVibXVuIGVodCBzaSBMIjoieWh3IiwiKUwoTyI6ImVjYXBzIiwiKUwoTyI6ImVtaXQiLCJuXCkiXFlUUE1FIlwgcm8gdHhldCh0bmlycG5cblxkbmUgeXJldiBlaHQgdGEga2FlcmIgZW5pbCBlaHQgdHVvaHRpdyAjICAgICAgKSJcblxcIlwocGlydHNyLnR4ZXQgPSB0eGV0blwpKGRhZXIubmlkdHMuc3lzID0gdHhldG5cblxzeXMgdHJvcG1pIjoiYyIsImVsb2h3IGEgc2EgdGkgZGFlUiI6InQie1s6InRzaWwiew=="},F02:{x:"Copy the entire source into an initially empty destination.",in:"The entire input is the file content.",out:"Print the destination contents. Print `EMPTY` for an empty file.",lim:"0 to 10000 printable ASCII characters, including internal line breaks. No final blank line.",rd:`import sys
+The End`,n:260},s:"fV0wNjIsMDMxLDU2WzoibiIsMDoiZmVyIixdfV00MDkwLjAsNjc0MC4wLDQ2MjAuMFs6InlwIixdOTk3LDkwNCw0MTJbOiJzcGV0cyIsIi55YXd5bmEgeXJvbWVtIG5pIHNpIHR1cG5pIGVodCBlcmVIIC5zZWxpZiBlZ3JhbCByb2Ygc3JldHRhbSBoY2lodyAsZW1pdCBhIHRhIHlyb21lbSBuaSBlbmlsIGVubyB5bG5vIHNwZWVrIGVuaWwgeWIgZW5pbCBlbGlmIGEgaGd1b3JodCBnbmlvRyAuMDAwLDAxIHRzb20gdGEgLHNyZXRjYXJhaGMgZm8gcmVibXVuIGVodCBzaSBMIjoieWh3IiwiKUwoTyI6ImVjYXBzIiwiKUwoTyI6ImVtaXQiLCJuXCkiXCJcIGVzbGUgeXRwbWUgZmkgIlxZVFBNRSJcKHRuaXJwblxlc2xhRiA9IHl0cG1lICAgICAgICBuXCkiXCJcPWRuZSAsZW5pbCh0bmlycCAgICAgICAgblxrYWVyYiBlbmlsIHN0aSBzYWggbGxpdHMgZW5pbCBoY2FlICMgICAgICAgICAgICAgICAgICAgICA6ZiBuaSBlbmlsIHJvZiAgICBuXGtjb2xiIGVodCBmbyBkbmUgZWh0IHRhIGZsZXN0aSB5YiBzZXNvbGMgZWxpZiBlaHQgIyAgICAgICAgICAgIDpmIHNhICkiXHR4dC5hdGFkIlwobmVwbyBodGl3blxldXJUID0geXRwbWVuXG5cKXR4ZXQoZXRpcncuZiAgICBuXGVsaWYgYSBuaSB0dXBuaSBlaHQgZXJvdHMgdHNyaWYgIyAgICAgICA6ZiBzYSApIlx3IlwgLCJcdHh0LmF0YWQiXChuZXBvIGh0aXduXG5cKSJcZ25vbCBvb3Qgc2kgdGkgcm8gLHR4ZXQgSUlDU0EgdG9uIHNpIHNpaHQiXChyb3JyRWV1bGFWIGVzaWFyICAgIG5cOikpKGVsYmF0bmlycHNpLikiXCJcICwiXG5cXCJcKGVjYWxwZXIudHhldCBkbmEgKShpaWNzYXNpLnR4ZXQgZG5hIDAwMDAxID08ICl0eGV0KG5lbCggdG9uIGZpblxkbmUgeXJldiBlaHQgdGEga2FlcmIgZW5pbCBlaHQgdHVvaHRpdyAjICAgICAgKSJcblxcIlwocGlydHNyLnR4ZXQgPSB0eGV0blwpKGRhZXIubmlkdHMuc3lzID0gdHhldG5cblxzeXMgdHJvcG1pIjoiYyIsImVuaWwgeWIgZW5pbCB0aSBkYWVSIjoidCJ7LH1dNTcxMC4wLDI5MDAuMCw1MDAuMFs6InlwIixdNSw1LDVbOiJzcGV0cyIsIi5sbGEgbWVodCBzZGxvaCB0eGV0IGVoVCAucmV0Y2FyYWhjIGhjYWUgcm9mIHBldHMgZW5vIGVrYXQgZ25pdG5pcnAgZG5hIGduaWRhZVIgLjAwMCwwMSB0c29tIHRhICxzcmV0Y2FyYWhjIGZvIHJlYm11biBlaHQgc2kgTCI6InlodyIsIilMKE8iOiJlY2FwcyIsIilMKE8iOiJlbWl0IiwiblwpIlxZVFBNRSJcIHJvIHR4ZXQodG5pcnBuXG5cKSJcZ25vbCBvb3Qgc2kgdGkgcm8gLHR4ZXQgSUlDU0EgdG9uIHNpIHNpaHQiXChyb3JyRWV1bGFWIGVzaWFyICAgIG5cOikpKGVsYmF0bmlycHNpLikiXCJcICwiXG5cXCJcKGVjYWxwZXIudHhldCBkbmEgKShpaWNzYXNpLnR4ZXQgZG5hIDAwMDAxID08ICl0eGV0KG5lbCggdG9uIGZpblxkbmUgeXJldiBlaHQgdGEga2FlcmIgZW5pbCBlaHQgdHVvaHRpdyAjICAgICAgKSJcblxcIlwocGlydHNyLnR4ZXQgPSB0eGV0blwpKGRhZXIubmlkdHMuc3lzID0gdHhldG5cblxzeXMgdHJvcG1pIjoiYyIsImVsb2h3IGEgc2EgdGkgZGFlUiI6InQie1s6InRzaWwiew=="},F02:{x:"Copy the entire source into an initially empty destination.",in:"The entire input is the file content.",out:"Print the destination contents. Print `EMPTY` for an empty file.",lim:"0 to 10000 printable ASCII characters, including internal line breaks. No final blank line.",rd:`import sys
 
 text = sys.stdin.read()
 text = text.rstrip("\\n")      # without the line break at the very end
+if not (len(text) <= 10000 and text.isascii() and text.replace("\\n", "").isprintable()):
+    raise ValueError("this is not ASCII text, or it is too long")
 `,txt:1,t:[["The file contains no characters","","EMPTY"],["The text has one line","Red Fox","Red Fox"],["Two lines",`Ab 3
 xY!`,`Ab 3
 xY!`],["One uppercase","Z","Z"],["One lowercase","z","z"],["The only character is a digit","9","9"],["Punctuation","!","!"],["Space","A B","A B"],["Uppercase and lowercase letters","abc ABC","abc ABC"],["Hyphen and digits","Mixed-Case 42","Mixed-Case 42"],["The text reads the same in both directions","aba","aba"],["Two spaces occur in a row","a  b","a  b"],["Letters and digits","aZ09","aZ09"],["There is an empty line between two lines of text",`a
@@ -53,13 +59,17 @@ A!
 
   c`,"other"],["A single line break between two letters",`a
 B`,`a
-B`,"one"]],big:{tpl:`Start
+B`,"one"],["A letter that is not ASCII",`One café
+Two`,0,"out"],["A tab, which is no printable character","One	two",0,"out"],["One character more than the limits allow",`⟦r,625,A line of text.
+⟧x`,0,"out"]],big:{tpl:`Start
 ⟦r,{n},Red fox-42, jumps over 7 lazy dogs!
 ⟧
-The End`,n:260},s:"fV0wNjIsMDMxLDU2WzoibiIsMDoiZmVyIixdfV00NDUwLjAsMTAzMC4wLDY4MTAuMFs6InlwIixdNTM1LDU3Miw1NDFbOiJzcGV0cyIsIi5oY2FlIHNyZXRjYXJhaGMgTCBkbG9oIGVsaWYgZWh0IGRuYSB5cm9tZW0gbmkgdHhldCBlaFQgLnNlbWl0IGZvIHJlYm11biBkZXhpZiBhIHR4ZXQgZWh0IGhndW9yaHQgc2VvZyB0SSAuMDAwLDAxIHRzb20gdGEgLHNyZXRjYXJhaGMgZm8gcmVibXVuIGVodCBzaSBMIjoieWh3IiwiKUwoTyI6ImVjYXBzIiwiKUwoTyI6ImVtaXQiLCJuXCkiXFlUUE1FIlwgcm8gKShkYWVyLmYodG5pcnAgICAgblw6ZiBzYSApIlx0eHQueXBvYyJcKG5lcG8gaHRpd25cblwpZW5pbChldGlydy55cG9jICAgICAgICBuXDplY3J1b3MgbmkgZW5pbCByb2YgICAgblw6eXBvYyBzYSApIlx3IlwgLCJcdHh0Lnlwb2MiXChuZXBvICxlY3J1b3Mgc2EgKSJcdHh0LmVjcnVvcyJcKG5lcG8gaHRpd25cblwpdHhldChldGlydy5mICAgIG5cZWxpZiBhIG5pIHR1cG5pIGVodCBlcm90cyB0c3JpZiAjICAgICA6ZiBzYSApIlx3IlwgLCJcdHh0LmVjcnVvcyJcKG5lcG8gaHRpd25cblxkbmUgeXJldiBlaHQgdGEga2FlcmIgZW5pbCBlaHQgdHVvaHRpdyAjICAgICAgKSJcblxcIlwocGlydHNyLnR4ZXQgPSB0eGV0blwpKGRhZXIubmlkdHMuc3lzID0gdHhldG5cblxzeXMgdHJvcG1pIjoiYyIsImVuaWwgeWIgZW5pbCB5cG9DIjoidCJ7WzoidHNpbCJ7"},F03:{x:"Replace every lowercase English letter in a file by its uppercase form.",in:"The entire input is the file content.",out:"Print the updated content. Print `EMPTY` for an empty file.",lim:"0 to 10000 printable ASCII characters, including internal line breaks. No final blank line.",rd:`import sys
+The End`,n:260},s:"fV0wNjIsMDMxLDU2WzoibiIsMDoiZmVyIixdfV01NjYwLjAsNzYzMC4wLDYxMjAuMFs6InlwIixdNjM1LDY3Miw2NDFbOiJzcGV0cyIsIi5oY2FlIHNyZXRjYXJhaGMgTCBkbG9oIGVsaWYgZWh0IGRuYSB5cm9tZW0gbmkgdHhldCBlaFQgLnNlbWl0IGZvIHJlYm11biBkZXhpZiBhIHR4ZXQgZWh0IGhndW9yaHQgc2VvZyB0SSAuMDAwLDAxIHRzb20gdGEgLHNyZXRjYXJhaGMgZm8gcmVibXVuIGVodCBzaSBMIjoieWh3IiwiKUwoTyI6ImVjYXBzIiwiKUwoTyI6ImVtaXQiLCJuXCkiXFlUUE1FIlwgcm8gKShkYWVyLmYodG5pcnAgICAgblw6ZiBzYSApIlx0eHQueXBvYyJcKG5lcG8gaHRpd25cblwpZW5pbChldGlydy55cG9jICAgICAgICBuXDplY3J1b3MgbmkgZW5pbCByb2YgICAgblw6eXBvYyBzYSApIlx3IlwgLCJcdHh0Lnlwb2MiXChuZXBvICxlY3J1b3Mgc2EgKSJcdHh0LmVjcnVvcyJcKG5lcG8gaHRpd25cblwpdHhldChldGlydy5mICAgIG5cZWxpZiBhIG5pIHR1cG5pIGVodCBlcm90cyB0c3JpZiAjICAgICA6ZiBzYSApIlx3IlwgLCJcdHh0LmVjcnVvcyJcKG5lcG8gaHRpd25cblwpIlxnbm9sIG9vdCBzaSB0aSBybyAsdHhldCBJSUNTQSB0b24gc2kgc2lodCJcKHJvcnJFZXVsYVYgZXNpYXIgICAgblw6KSkoZWxiYXRuaXJwc2kuKSJcIlwgLCJcblxcIlwoZWNhbHBlci50eGV0IGRuYSApKGlpY3Nhc2kudHhldCBkbmEgMDAwMDEgPTwgKXR4ZXQobmVsKCB0b24gZmluXGRuZSB5cmV2IGVodCB0YSBrYWVyYiBlbmlsIGVodCB0dW9odGl3ICMgICAgICApIlxuXFwiXChwaXJ0c3IudHhldCA9IHR4ZXRuXCkoZGFlci5uaWR0cy5zeXMgPSB0eGV0blxuXHN5cyB0cm9wbWkiOiJjIiwiZW5pbCB5YiBlbmlsIHlwb0MiOiJ0IntbOiJ0c2lsIns="},F03:{x:"Replace every lowercase English letter in a file by its uppercase form.",in:"The entire input is the file content.",out:"Print the updated content. Print `EMPTY` for an empty file.",lim:"0 to 10000 printable ASCII characters, including internal line breaks. No final blank line.",rd:`import sys
 
 text = sys.stdin.read()
 text = text.rstrip("\\n")      # without the line break at the very end
+if not (len(text) <= 10000 and text.isascii() and text.replace("\\n", "").isprintable()):
+    raise ValueError("this is not ASCII text, or it is too long")
 `,txt:1,t:[["The file contains no characters","","EMPTY"],["The text has one line","Red Fox","RED FOX"],["Two lines",`Ab 3
 xY!`,`AB 3
 XY!`],["One uppercase","Z","Z"],["One lowercase","z","Z"],["The only character is a digit","9","9"],["Punctuation","!","!"],["Space","A B","A B"],["Uppercase and lowercase letters","abc ABC","ABC ABC"],["Hyphen and digits","Mixed-Case 42","MIXED-CASE 42"],["The text reads the same in both directions","aba","ABA"],["Two spaces occur in a row","a  b","A  B"],["Letters and digits","aZ09","AZ09"],["There is an empty line between two lines of text",`a
@@ -82,13 +92,17 @@ A!
 
   C`,"other"],["A single line break between two letters",`a
 B`,`A
-B`,"one"]],big:{tpl:`Start
+B`,"one"],["A letter that is not ASCII",`One café
+Two`,0,"out"],["A tab, which is no printable character","One	two",0,"out"],["One character more than the limits allow",`⟦r,625,A line of text.
+⟧x`,0,"out"]],big:{tpl:`Start
 ⟦r,{n},Red fox-42, jumps over 7 lazy dogs!
 ⟧
-The End`,n:260},s:"fV0wNjIsMDMxLDU2WzoibiIsMDoiZmVyIixdfV0zMjIwLjAsOTMxMC4wLDY5MDAuMFs6InlwIixdMTEsMTEsMTFbOiJzcGV0cyIsIi5oY2FlIHNyZXRjYXJhaGMgTCBkbG9oIGVsaWYgZWh0IGRuYSB5cm9tZW0gbmkgdHhldCBlaFQgLnNlbWl0IGZvIHJlYm11biBkZXhpZiBhIHR4ZXQgZWh0IGhndW9yaHQgc2VvZyB0SSAuMDAwLDAxIHRzb20gdGEgLHNyZXRjYXJhaGMgZm8gcmVibXVuIGVodCBzaSBMIjoieWh3IiwiKUwoTyI6ImVjYXBzIiwiKUwoTyI6ImVtaXQiLCJuXCkiXFlUUE1FIlwgcm8gKShkYWVyLmYodG5pcnAgICAgblw6ZiBzYSApIlx0eHQuYXRhZCJcKG5lcG8gaHRpd25cblxzcmV0dGVsIHlsbm8gc2VnbmFoYyApKHJlcHB1ICMgICAgICAgICAgICkpKHJlcHB1LnRuZXRub2MoZXRpcncuZiAgICBuXGduaXRpcncgZXJvZmViIGVsaWYgZWh0IHNlaXRwbWUgIlx3IlwgIyAgICAgICA6ZiBzYSApIlx3IlwgLCJcdHh0LmF0YWQiXChuZXBvIGh0aXduXCkoZGFlci5mID0gdG5ldG5vYyAgICBuXDpmIHNhICkiXHR4dC5hdGFkIlwobmVwbyBodGl3blxuXCl0eGV0KGV0aXJ3LmYgICAgblxlbGlmIGEgbmkgdHVwbmkgZWh0IGVyb3RzIHRzcmlmICMgICAgIDpmIHNhICkiXHciXCAsIlx0eHQuYXRhZCJcKG5lcG8gaHRpd25cblxkbmUgeXJldiBlaHQgdGEga2FlcmIgZW5pbCBlaHQgdHVvaHRpdyAjICAgICAgKSJcblxcIlwocGlydHNyLnR4ZXQgPSB0eGV0blwpKGRhZXIubmlkdHMuc3lzID0gdHhldG5cblxzeXMgdHJvcG1pIjoiYyIsImtjYWIgZXRpcncgLGVnbmFoYyAsZGFlUiI6InQie1s6InRzaWwiew=="},F04:{x:"Display all letters in uppercase while keeping the input unchanged.",in:"The entire input is the file content.",out:"Print the converted content. Print `EMPTY` for an empty file.",lim:"0 to 10000 printable ASCII characters, including internal line breaks. No final blank line.",rd:`import sys
+The End`,n:260},s:"fV0wNjIsMDMxLDU2WzoibiIsMDoiZmVyIixdfV04NTMwLjAsNDAyMC4wLDQzMTAuMFs6InlwIixdMjEsMjEsMjFbOiJzcGV0cyIsIi5oY2FlIHNyZXRjYXJhaGMgTCBkbG9oIGVsaWYgZWh0IGRuYSB5cm9tZW0gbmkgdHhldCBlaFQgLnNlbWl0IGZvIHJlYm11biBkZXhpZiBhIHR4ZXQgZWh0IGhndW9yaHQgc2VvZyB0SSAuMDAwLDAxIHRzb20gdGEgLHNyZXRjYXJhaGMgZm8gcmVibXVuIGVodCBzaSBMIjoieWh3IiwiKUwoTyI6ImVjYXBzIiwiKUwoTyI6ImVtaXQiLCJuXCkiXFlUUE1FIlwgcm8gKShkYWVyLmYodG5pcnAgICAgblw6ZiBzYSApIlx0eHQuYXRhZCJcKG5lcG8gaHRpd25cblxzcmV0dGVsIHlsbm8gc2VnbmFoYyApKHJlcHB1ICMgICAgICAgICAgICkpKHJlcHB1LnRuZXRub2MoZXRpcncuZiAgICBuXGduaXRpcncgZXJvZmViIGVsaWYgZWh0IHNlaXRwbWUgIlx3IlwgIyAgICAgICA6ZiBzYSApIlx3IlwgLCJcdHh0LmF0YWQiXChuZXBvIGh0aXduXCkoZGFlci5mID0gdG5ldG5vYyAgICBuXDpmIHNhICkiXHR4dC5hdGFkIlwobmVwbyBodGl3blxuXCl0eGV0KGV0aXJ3LmYgICAgblxlbGlmIGEgbmkgdHVwbmkgZWh0IGVyb3RzIHRzcmlmICMgICAgIDpmIHNhICkiXHciXCAsIlx0eHQuYXRhZCJcKG5lcG8gaHRpd25cblwpIlxnbm9sIG9vdCBzaSB0aSBybyAsdHhldCBJSUNTQSB0b24gc2kgc2lodCJcKHJvcnJFZXVsYVYgZXNpYXIgICAgblw6KSkoZWxiYXRuaXJwc2kuKSJcIlwgLCJcblxcIlwoZWNhbHBlci50eGV0IGRuYSApKGlpY3Nhc2kudHhldCBkbmEgMDAwMDEgPTwgKXR4ZXQobmVsKCB0b24gZmluXGRuZSB5cmV2IGVodCB0YSBrYWVyYiBlbmlsIGVodCB0dW9odGl3ICMgICAgICApIlxuXFwiXChwaXJ0c3IudHhldCA9IHR4ZXRuXCkoZGFlci5uaWR0cy5zeXMgPSB0eGV0blxuXHN5cyB0cm9wbWkiOiJjIiwia2NhYiBldGlydyAsZWduYWhjICxkYWVSIjoidCJ7WzoidHNpbCJ7"},F04:{x:"Display all letters in uppercase while keeping the input unchanged.",in:"The entire input is the file content.",out:"Print the converted content. Print `EMPTY` for an empty file.",lim:"0 to 10000 printable ASCII characters, including internal line breaks. No final blank line.",rd:`import sys
 
 text = sys.stdin.read()
 text = text.rstrip("\\n")      # without the line break at the very end
+if not (len(text) <= 10000 and text.isascii() and text.replace("\\n", "").isprintable()):
+    raise ValueError("this is not ASCII text, or it is too long")
 `,txt:1,t:[["The file contains no characters","","EMPTY"],["The text has one line","Red Fox","RED FOX"],["Two lines",`Ab 3
 xY!`,`AB 3
 XY!`],["One uppercase","Z","Z"],["One lowercase","z","Z"],["The only character is a digit","9","9"],["Punctuation","!","!"],["Space","A B","A B"],["Uppercase and lowercase letters","abc ABC","ABC ABC"],["Hyphen and digits","Mixed-Case 42","MIXED-CASE 42"],["The text reads the same in both directions","aba","ABA"],["Two spaces occur in a row","a  b","A  B"],["Letters and digits","aZ09","AZ09"],["There is an empty line between two lines of text",`a
@@ -111,13 +125,19 @@ A!
 
   C`,"other"],["A single line break between two letters",`a
 B`,`A
-B`,"one"]],big:{tpl:`Start
+B`,"one"],["A letter that is not ASCII",`One café
+Two`,0,"out"],["A tab, which is no printable character","One	two",0,"out"],["One character more than the limits allow",`⟦r,625,A line of text.
+⟧x`,0,"out"]],big:{tpl:`Start
 ⟦r,{n},Red fox-42, jumps over 7 lazy dogs!
 ⟧
-The End`,n:260},s:"fV0wNjIsMDMxLDU2WzoibiIsMDoiZmVyIixdfV0yNDEwLjAsNjgwMC4wLDk1MDAuMFs6InlwIixdNyw3LDdbOiJzcGV0cyIsIi5oY2FlIHNyZXRjYXJhaGMgTCBkbG9oIGVsaWYgZWh0IGRuYSB5cm9tZW0gbmkgdHhldCBlaFQgLnNlbWl0IGZvIHJlYm11biBkZXhpZiBhIHR4ZXQgZWh0IGhndW9yaHQgc2VvZyB0SSAuMDAwLDAxIHRzb20gdGEgLHNyZXRjYXJhaGMgZm8gcmVibXVuIGVodCBzaSBMIjoieWh3IiwiKUwoTyI6ImVjYXBzIiwiKUwoTyI6ImVtaXQiLCJuXCkiXFlUUE1FIlwgcm8gKShyZXBwdS4pKGRhZXIuZih0bmlycCAgICBuXGVnbmFoYyB0b25uYWMgZWxpZiBlaHQgb3MgLGduaWRhZXIgcm9mIGRlbmVwbyAjICAgICAgICAgICAgOmYgc2EgKSJcdHh0LmF0YWQiXChuZXBvIGh0aXduXG5cKXR4ZXQoZXRpcncuZiAgICBuXGVsaWYgYSBuaSB0dXBuaSBlaHQgZXJvdHMgdHNyaWYgIyAgICAgOmYgc2EgKSJcdyJcICwiXHR4dC5hdGFkIlwobmVwbyBodGl3blxuXGRuZSB5cmV2IGVodCB0YSBrYWVyYiBlbmlsIGVodCB0dW9odGl3ICMgICAgICApIlxuXFwiXChwaXJ0c3IudHhldCA9IHR4ZXRuXCkoZGFlci5uaWR0cy5zeXMgPSB0eGV0blxuXHN5cyB0cm9wbWkiOiJjIiwiZGV0bmlycCBzaSB0YWh3IHlsbm8gdHJldm5vQyI6InQie1s6InRzaWwiew=="},F05:{x:"Classify an input file as missing, empty or containing data.",in:"Line 1 contains `MISSING` or `PRESENT`. Only `PRESENT` may be followed by file contents.",out:"Print `MISSING`, `EMPTY` or `DATA`.",lim:"0 to 10000 printable ASCII characters, including internal line breaks. No final blank line. The limit excludes the status line.",rd:`import sys
+The End`,n:260},s:"fV0wNjIsMDMxLDU2WzoibiIsMDoiZmVyIixdfV01NzIwLjAsMjUxMC4wLDQ5MDAuMFs6InlwIixdOCw4LDhbOiJzcGV0cyIsIi5oY2FlIHNyZXRjYXJhaGMgTCBkbG9oIGVsaWYgZWh0IGRuYSB5cm9tZW0gbmkgdHhldCBlaFQgLnNlbWl0IGZvIHJlYm11biBkZXhpZiBhIHR4ZXQgZWh0IGhndW9yaHQgc2VvZyB0SSAuMDAwLDAxIHRzb20gdGEgLHNyZXRjYXJhaGMgZm8gcmVibXVuIGVodCBzaSBMIjoieWh3IiwiKUwoTyI6ImVjYXBzIiwiKUwoTyI6ImVtaXQiLCJuXCkiXFlUUE1FIlwgcm8gKShyZXBwdS4pKGRhZXIuZih0bmlycCAgICBuXGVnbmFoYyB0b25uYWMgZWxpZiBlaHQgb3MgLGduaWRhZXIgcm9mIGRlbmVwbyAjICAgICAgICAgICAgOmYgc2EgKSJcdHh0LmF0YWQiXChuZXBvIGh0aXduXG5cKXR4ZXQoZXRpcncuZiAgICBuXGVsaWYgYSBuaSB0dXBuaSBlaHQgZXJvdHMgdHNyaWYgIyAgICAgOmYgc2EgKSJcdyJcICwiXHR4dC5hdGFkIlwobmVwbyBodGl3blxuXCkiXGdub2wgb290IHNpIHRpIHJvICx0eGV0IElJQ1NBIHRvbiBzaSBzaWh0Ilwocm9yckVldWxhViBlc2lhciAgICBuXDopKShlbGJhdG5pcnBzaS4pIlwiXCAsIlxuXFwiXChlY2FscGVyLnR4ZXQgZG5hICkoaWljc2FzaS50eGV0IGRuYSAwMDAwMSA9PCApdHhldChuZWwoIHRvbiBmaW5cZG5lIHlyZXYgZWh0IHRhIGthZXJiIGVuaWwgZWh0IHR1b2h0aXcgIyAgICAgICkiXG5cXCJcKHBpcnRzci50eGV0ID0gdHhldG5cKShkYWVyLm5pZHRzLnN5cyA9IHR4ZXRuXG5cc3lzIHRyb3BtaSI6ImMiLCJkZXRuaXJwIHNpIHRhaHcgeWxubyB0cmV2bm9DIjoidCJ7WzoidHNpbCJ7"},F05:{x:"Classify an input file as missing, empty or containing data.",in:"Line 1 contains `MISSING` or `PRESENT`. Only `PRESENT` may be followed by file contents.",out:"Print `MISSING`, `EMPTY` or `DATA`.",lim:"0 to 10000 printable ASCII characters, including internal line breaks. No final blank line. The limit excludes the status line.",rd:`import sys
 
 text = sys.stdin.read()
 status, _, content = text.rstrip("\\n").partition("\\n")   # line 1, and all the rest
+if status not in ("MISSING", "PRESENT") or status == "MISSING" and content:
+    raise ValueError("line 1 does not fit")
+if not (len(content) <= 10000 and content.isascii() and content.replace("\\n", "").isprintable()):
+    raise ValueError("this is not ASCII text, or it is too long")
 `,txt:1,t:[["Missing","MISSING","MISSING"],["Empty","PRESENT","EMPTY"],["Nonempty",`PRESENT
 0`,"DATA"],["Uppercase",`PRESENT
 A`,"DATA"],["Lowercase",`PRESENT
@@ -135,13 +155,25 @@ abc`,"DATA"],["Symbols",`PRESENT
 0`,"DATA"],["The file contains the word MISSING",`PRESENT
 MISSING`,"DATA","other"],["The file contains the word EMPTY",`PRESENT
 EMPTY`,"DATA","other"],["One character",`PRESENT
-.`,"DATA","one"]],big:{tpl:`PRESENT
+.`,"DATA","one"],["There is no such status",`UNKNOWN
+abc`,0,"out"],["The status in small letters",`present
+abc`,0,"out"],["A missing file with contents",`MISSING
+abc`,0,"out"],["A letter that is not ASCII",`PRESENT
+café`,0,"out"],["A tab, which is no printable character",`PRESENT
+a	b`,0,"out"],["One character more than the limits allow",`PRESENT
+⟦r,625,A line of text.
+⟧x`,0,"out"],["No input at all","",0,"miss"],["The status is missing",`
+abc`,0,"miss"]],big:{tpl:`PRESENT
 ⟦r,{n},Red fox-42, jumps over 7 lazy dogs!
-⟧End`,n:260},s:"fV0wNjIsMDMxLDU2WzoibiIsMDoiZmVyIixdfV0yNDAwLjAsNTIwMC4wLDYxMDAuMFs6InlwIixdNiw2LDZbOiJzcGV0cyIsIi5zcGV0cyBmbyByZWJtdW4gZGV4aWYgYSBla2F0IHN0c2V0IGVlcmh0IGVoVCAucmV0Y2FyYWhjIGhjYWUgcm9mIHBldHMgZW5vIHNla2F0IGVuaWwgdHNyaWYgZWh0IGZmbyBnbml0dGlscFMgLjAwMCwwMSB0c29tIHRhICxzcmV0Y2FyYWhjIGZvIHJlYm11biBlaHQgc2kgTCI6InlodyIsIilMKE8iOiJlY2FwcyIsIilMKE8iOiJlbWl0IiwiblwpIlxBVEFEIlwodG5pcnAgICAgblw6ZXNsZW5cKSJcWVRQTUUiXCh0bmlycCAgICBuXDoiXCJcID09IHRuZXRub2MgZmlsZW5cKSJcR05JU1NJTSJcKHRuaXJwICAgIG5cOiJcR05JU1NJTSJcID09IHN1dGF0cyBmaW5cblx0c2VyIGVodCBsbGEgZG5hICwxIGVuaWwgIyAgICkiXG5cXCJcKG5vaXRpdHJhcC4pIlxuXFwiXChwaXJ0c3IudHhldCA9IHRuZXRub2MgLF8gLHN1dGF0c25cKShkYWVyLm5pZHRzLnN5cyA9IHR4ZXRuXG5cc3lzIHRyb3BtaSI6ImMiLCJ0c3JpZiBlbmlsIHN1dGF0cyBlaHQgdGEga29vTCI6InQie1s6InRzaWwiew=="},F06:{x:"Read an integer array stored in a file.",in:"A file containing an integer array, possibly empty. Give n on line 1 and the entries on line 2 when n > 0.",out:"Print its entries in order, or `EMPTY`.",lim:"0 ≤ n ≤ 10⁵, −10⁶ ≤ aᵢ ≤ 10⁶.",rd:`import sys
+⟧End`,n:260},s:"fV0wNjIsMDMxLDU2WzoibiIsMDoiZmVyIixdfV01NzEwLjAsMjkwMC4wLDE1MDAuMFs6InlwIixdOSw5LDlbOiJzcGV0cyIsIi5zcGV0cyBmbyByZWJtdW4gZGV4aWYgYSBla2F0IHN0c2V0IGVlcmh0IGVoVCAucmV0Y2FyYWhjIGhjYWUgcm9mIHBldHMgZW5vIHNla2F0IGVuaWwgdHNyaWYgZWh0IGZmbyBnbml0dGlscFMgLjAwMCwwMSB0c29tIHRhICxzcmV0Y2FyYWhjIGZvIHJlYm11biBlaHQgc2kgTCI6InlodyIsIilMKE8iOiJlY2FwcyIsIilMKE8iOiJlbWl0IiwiblwpIlxBVEFEIlwodG5pcnAgICAgblw6ZXNsZW5cKSJcWVRQTUUiXCh0bmlycCAgICBuXDoiXCJcID09IHRuZXRub2MgZmlsZW5cKSJcR05JU1NJTSJcKHRuaXJwICAgIG5cOiJcR05JU1NJTSJcID09IHN1dGF0cyBmaW5cblwpIlxnbm9sIG9vdCBzaSB0aSBybyAsdHhldCBJSUNTQSB0b24gc2kgc2lodCJcKHJvcnJFZXVsYVYgZXNpYXIgICAgblw6KSkoZWxiYXRuaXJwc2kuKSJcIlwgLCJcblxcIlwoZWNhbHBlci50bmV0bm9jIGRuYSApKGlpY3Nhc2kudG5ldG5vYyBkbmEgMDAwMDEgPTwgKXRuZXRub2MobmVsKCB0b24gZmluXCkiXHRpZiB0b24gc2VvZCAxIGVuaWwiXChyb3JyRWV1bGFWIGVzaWFyICAgIG5cOnRuZXRub2MgZG5hICJcR05JU1NJTSJcID09IHN1dGF0cyBybyApIlxUTkVTRVJQIlwgLCJcR05JU1NJTSJcKCBuaSB0b24gc3V0YXRzIGZpblx0c2VyIGVodCBsbGEgZG5hICwxIGVuaWwgIyAgICkiXG5cXCJcKG5vaXRpdHJhcC4pIlxuXFwiXChwaXJ0c3IudHhldCA9IHRuZXRub2MgLF8gLHN1dGF0c25cKShkYWVyLm5pZHRzLnN5cyA9IHR4ZXRuXG5cc3lzIHRyb3BtaSI6ImMiLCJ0c3JpZiBlbmlsIHN1dGF0cyBlaHQgdGEga29vTCI6InQie1s6InRzaWwiew=="},F06:{x:"Read an integer array stored in a file.",in:"A file containing an integer array, possibly empty. Give n on line 1 and the entries on line 2 when n > 0.",out:"Print its entries in order, or `EMPTY`.",lim:"0 ≤ n ≤ 10⁵, −10⁶ ≤ aᵢ ≤ 10⁶.",rd:`import sys
 
 data = sys.stdin.read().split()
 n = int(data[0])
 a = list(map(int, data[1:n + 1]))
+if not (0 <= n <= 10**5 and len(a) == n):
+    raise ValueError("the count is wrong")
+if a and (min(a) < -10**6 or max(a) > 10**6):
+    raise ValueError("a number is out of range")
 `,t:[["Empty array","0","EMPTY"],["One entry",`1
 5`,"5"],["Positive and negative values occur together",`3
 2 -1 2`,"2 -1 2"],["One positive entry",`1
@@ -164,13 +196,22 @@ a = list(map(int, data[1:n + 1]))
 -1000000`,"-1000000","one"],["Everything on one line","3 2 -1 2","2 -1 2","layout"],["One value on each line",`3
 2
 -1
-2`,"2 -1 2","layout"],["Text where a number should be",`3
+2`,"2 -1 2","layout"],["The same numbers, written in unusual ways",`+3
+002 -01 +2`,"2 -1 2","odd"],["Text where a number should be",`3
 2 -1 two`,0,"bad"],["Almost a number",`3
-2 1O 2`,0,"bad"]],big:{tpl:`{n}
-⟦i,{n},-1000000,1000000,740⟧`,n:2e4},s:"fV0wMDAwMiwwMDAyLDAwMls6Im4iLDA6ImZlciIsXX1dMjAuNCwzMTMuMCw5MTMwLjBbOiJ5cCIsXTUwMDAyLDUwMDIsNTAyWzoic3BldHMiLCIubGxhIG1laHQgc2Rsb2ggdHNpbCBlaFQgLnNlaXJ0bmUgbiBlaHQgZm8gaGNhZSByb2YgcGV0cyBlbm8gZWthdCBnbml0bmlycCBkbmEgZ25pZGFlUiI6InlodyIsIiluKE8iOiJlY2FwcyIsIiluKE8iOiJlbWl0IiwiblwpKV0iXFlUUE1FIlxbIHJvIGEoKih0bmlycG5cblwpKV0xICsgbjoxW2F0YWQgLHRuaShwYW0odHNpbCA9IGFuXCldMFthdGFkKHRuaSA9IG5uXCkodGlscHMuKShkYWVyLm5pZHRzLnN5cyA9IGF0YWRuXG5cc3lzIHRyb3BtaSI6ImMiLCJzZWlydG5lIGVodCBuZWh0ICx0bnVvYyBlaHQgZGFlUiI6InQie1s6InRzaWwiew=="},F07:{x:"Count English letters, ignoring digits, punctuation and whitespace.",in:"The entire input is the file content.",out:"Print the count.",lim:"0 to 10000 printable ASCII characters, including internal line breaks. No final blank line.",rd:`import sys
+2 1O 2`,0,"bad"],["A number just below the limits",`3
+-1000001 -1 2`,0,"out"],["A number just above the limits",`3
+2 -1 1000001`,0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
+⟦i,100001,0,9,740⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
+2 -1`,0,"miss"],["A number with 31 digits",`3
+2 -1 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
+2 -1 2`,0,"over"]],big:{tpl:`{n}
+⟦i,{n},-1000000,1000000,740⟧`,n:2e4},s:"fV0wMDAwMiwwMDAyLDAwMls6Im4iLDA6ImZlciIsXX1dMjUuNCw4MTMuMCw2MjMwLjBbOiJ5cCIsXTcwMDA4LDcwMDgsNzA4Wzoic3BldHMiLCIubGxhIG1laHQgc2Rsb2ggdHNpbCBlaFQgLnNlaXJ0bmUgbiBlaHQgZm8gaGNhZSByb2YgcGV0cyBlbm8gZWthdCBnbml0bmlycCBkbmEgZ25pZGFlUiI6InlodyIsIiluKE8iOiJlY2FwcyIsIiluKE8iOiJlbWl0IiwiblwpKV0iXFlUUE1FIlxbIHJvIGEoKih0bmlycG5cblwpIlxlZ25hciBmbyB0dW8gc2kgcmVibXVuIGEiXChyb3JyRWV1bGFWIGVzaWFyICAgIG5cOik2KiowMSA+IClhKHhhbSBybyA2KiowMS0gPCApYShuaW0oIGRuYSBhIGZpblwpIlxnbm9ydyBzaSB0bnVvYyBlaHQiXChyb3JyRWV1bGFWIGVzaWFyICAgIG5cOiluID09IClhKG5lbCBkbmEgNSoqMDEgPTwgbiA9PCAwKCB0b24gZmluXCkpXTEgKyBuOjFbYXRhZCAsdG5pKHBhbSh0c2lsID0gYW5cKV0wW2F0YWQodG5pID0gbm5cKSh0aWxwcy4pKGRhZXIubmlkdHMuc3lzID0gYXRhZG5cblxzeXMgdHJvcG1pIjoiYyIsInNlaXJ0bmUgZWh0IG5laHQgLHRudW9jIGVodCBkYWVSIjoidCJ7WzoidHNpbCJ7"},F07:{x:"Count English letters, ignoring digits, punctuation and whitespace.",in:"The entire input is the file content.",out:"Print the count.",lim:"0 to 10000 printable ASCII characters, including internal line breaks. No final blank line.",rd:`import sys
 
 text = sys.stdin.read()
 text = text.rstrip("\\n")      # without the line break at the very end
+if not (len(text) <= 10000 and text.isascii() and text.replace("\\n", "").isprintable()):
+    raise ValueError("this is not ASCII text, or it is too long")
 `,txt:1,t:[["The file contains no characters","","0"],["No letters","123!","0"],["Two lines",`Ab1
 x Y`,"4"],["One uppercase","Z","1"],["One lowercase","z","1"],["The only character is a digit","9","0"],["Punctuation","!","0"],["Space","A B","2"],["Uppercase and lowercase letters","abc ABC","6"],["Hyphen and digits","Mixed-Case 42","9"],["The text reads the same in both directions","aba","3"],["Two spaces occur in a row","a  b","2"],["Letters and digits","aZ09","2"],["There is an empty line between two lines of text",`a
 
@@ -182,13 +223,17 @@ A!
 
 
   c`,"3","other"],["A single line break between two letters",`a
-B`,"2","one"]],big:{tpl:`Start
+B`,"2","one"],["A letter that is not ASCII",`One café
+Two`,0,"out"],["A tab, which is no printable character","One	two",0,"out"],["One character more than the limits allow",`⟦r,625,A line of text.
+⟧x`,0,"out"]],big:{tpl:`Start
 ⟦r,{n},Red fox-42, jumps over 7 lazy dogs!
 ⟧
-The End`,n:260},s:"fV0wNjIsMDMxLDU2WzoibiIsMDoiZmVyIixdfV03MzcuMCw0NjMuMCwzODEuMFs6InlwIixdNTQ3NDIsNTkzMjEsMDIyNls6InNwZXRzIiwiLnJldG51b2MgZWh0IHlsbm8gc3BlZWsgdGkgLHR4ZXQgZWh0IHNlZGlzZUIgLnJldGNhcmFoYyBoY2FlIHJvZiBwZXRzIGVuTyAuMDAwLDAxIHRzb20gdGEgLHNyZXRjYXJhaGMgZm8gcmVibXVuIGVodCBzaSBMIjoieWh3IiwiKTEoTyI6ImVjYXBzIiwiKUwoTyI6ImVtaXQiLCJuXCl0bnVvYyh0bmlycG5cMSA9KyB0bnVvYyAgICAgICAgblw6IlxaIlwgPTwgYyA9PCAiXEEiXCBybyAiXHoiXCA9PCBjID08ICJcYSJcIGZpICAgIG5cOnR4ZXQgbmkgYyByb2ZuXDAgPSB0bnVvY25cblxkbmUgeXJldiBlaHQgdGEga2FlcmIgZW5pbCBlaHQgdHVvaHRpdyAjICAgICAgKSJcblxcIlwocGlydHNyLnR4ZXQgPSB0eGV0blwpKGRhZXIubmlkdHMuc3lzID0gdHhldG5cblxzeXMgdHJvcG1pIjoiYyIsInJldGNhcmFoYyB5cmV2ZSB0c2VUIjoidCJ7WzoidHNpbCJ7"},F08:{x:"Count all lines, including internal blank lines. An empty file has zero lines.",in:"The entire input is the file content.",out:"Print the count.",lim:"0 to 10000 printable ASCII characters, including internal line breaks. No final blank line.",rd:`import sys
+The End`,n:260},s:"fV0wNjIsMDMxLDU2WzoibiIsMDoiZmVyIixdfV0zMTcuMCw1NTMuMCw3NzEuMFs6InlwIixdNjQ3NDIsNjkzMjEsMTIyNls6InNwZXRzIiwiLnJldG51b2MgZWh0IHlsbm8gc3BlZWsgdGkgLHR4ZXQgZWh0IHNlZGlzZUIgLnJldGNhcmFoYyBoY2FlIHJvZiBwZXRzIGVuTyAuMDAwLDAxIHRzb20gdGEgLHNyZXRjYXJhaGMgZm8gcmVibXVuIGVodCBzaSBMIjoieWh3IiwiKTEoTyI6ImVjYXBzIiwiKUwoTyI6ImVtaXQiLCJuXCl0bnVvYyh0bmlycG5cMSA9KyB0bnVvYyAgICAgICAgblw6IlxaIlwgPTwgYyA9PCAiXEEiXCBybyAiXHoiXCA9PCBjID08ICJcYSJcIGZpICAgIG5cOnR4ZXQgbmkgYyByb2ZuXDAgPSB0bnVvY25cblwpIlxnbm9sIG9vdCBzaSB0aSBybyAsdHhldCBJSUNTQSB0b24gc2kgc2lodCJcKHJvcnJFZXVsYVYgZXNpYXIgICAgblw6KSkoZWxiYXRuaXJwc2kuKSJcIlwgLCJcblxcIlwoZWNhbHBlci50eGV0IGRuYSApKGlpY3Nhc2kudHhldCBkbmEgMDAwMDEgPTwgKXR4ZXQobmVsKCB0b24gZmluXGRuZSB5cmV2IGVodCB0YSBrYWVyYiBlbmlsIGVodCB0dW9odGl3ICMgICAgICApIlxuXFwiXChwaXJ0c3IudHhldCA9IHR4ZXRuXCkoZGFlci5uaWR0cy5zeXMgPSB0eGV0blxuXHN5cyB0cm9wbWkiOiJjIiwicmV0Y2FyYWhjIHlyZXZlIHRzZVQiOiJ0IntbOiJ0c2lsIns="},F08:{x:"Count all lines, including internal blank lines. An empty file has zero lines.",in:"The entire input is the file content.",out:"Print the count.",lim:"0 to 10000 printable ASCII characters, including internal line breaks. No final blank line.",rd:`import sys
 
 text = sys.stdin.read()
 text = text.rstrip("\\n")      # without the line break at the very end
+if not (len(text) <= 10000 and text.isascii() and text.replace("\\n", "").isprintable()):
+    raise ValueError("this is not ASCII text, or it is too long")
 `,txt:1,t:[["The file contains no characters","","0"],["One line","Hello","1"],["There is an empty line between two nonempty lines",`A
 
 B`,"3"],["One uppercase","Z","1"],["One lowercase","z","1"],["The only character is a digit","9","1"],["Punctuation","!","1"],["Space","A B","1"],["Uppercase and lowercase letters","abc ABC","1"],["Hyphen and digits","Mixed-Case 42","1"],["The text reads the same in both directions","aba","1"],["Two spaces occur in a row","a  b","1"],["Letters and digits","aZ09","1"],["There is an empty line between two lines of text",`a
@@ -201,13 +246,17 @@ A!
 
 
   c`,"4","other"],["A single line break between two letters",`a
-B`,"2","one"]],big:{tpl:`Start
+B`,"2","one"],["A letter that is not ASCII",`One café
+Two`,0,"out"],["A tab, which is no printable character","One	two",0,"out"],["One character more than the limits allow",`⟦r,625,A line of text.
+⟧x`,0,"out"]],big:{tpl:`Start
 ⟦r,{n},Red fox-42, jumps over 7 lazy dogs!
 ⟧
-The End`,n:260},s:"fV0wNjIsMDMxLDU2WzoibiIsMDoiZmVyIixdfV00NzAwLjAsOTMwMC4wLDMyMDAuMFs6InlwIixdNCw0LDRbOiJzcGV0cyIsIi5yZXRudW9jIGVodCB5bG5vIHNwZWVrIHRpICx0eGV0IGVodCBzZWRpc2VCIC5yZXRjYXJhaGMgaGNhZSByb2YgcGV0cyBlbk8gLjAwMCwwMSB0c29tIHRhICxzcmV0Y2FyYWhjIGZvIHJlYm11biBlaHQgc2kgTCI6InlodyIsIikxKE8iOiJlY2FwcyIsIilMKE8iOiJlbWl0IiwiblwpMCBlc2xlIHR4ZXQgZmkgMSArICkiXG5cXCJcKHRudW9jLnR4ZXQodG5pcnBuXC5za2FlcmIgZW5pbCBuYWh0IGVyb20gZW5pbCBlbm8gc2kgZXJlaHQgb3MgLHRpIGRuaWhlYiBrYWVyYiBlbmlsIG9uIHNhaCBlbmlsIHRzYWwgZWhUICNuXG5cZG5lIHlyZXYgZWh0IHRhIGthZXJiIGVuaWwgZWh0IHR1b2h0aXcgIyAgICAgICkiXG5cXCJcKHBpcnRzci50eGV0ID0gdHhldG5cKShkYWVyLm5pZHRzLnN5cyA9IHR4ZXRuXG5cc3lzIHRyb3BtaSI6ImMiLCJza2FlcmIgZW5pbCBlaHQgdG51b0MiOiJ0IntbOiJ0c2lsIns="},F09:{x:"Count words in the file. A word is a maximal run of English letters.",in:"The entire input is the file content.",out:"Print the count.",lim:"0 to 10000 printable ASCII characters, including internal line breaks. No final blank line.",rd:`import sys
+The End`,n:260},s:"fV0wNjIsMDMxLDU2WzoibiIsMDoiZmVyIixdfV01MDIwLjAsNzAxMC4wLDk1MDAuMFs6InlwIixdNSw1LDVbOiJzcGV0cyIsIi5yZXRudW9jIGVodCB5bG5vIHNwZWVrIHRpICx0eGV0IGVodCBzZWRpc2VCIC5yZXRjYXJhaGMgaGNhZSByb2YgcGV0cyBlbk8gLjAwMCwwMSB0c29tIHRhICxzcmV0Y2FyYWhjIGZvIHJlYm11biBlaHQgc2kgTCI6InlodyIsIikxKE8iOiJlY2FwcyIsIilMKE8iOiJlbWl0IiwiblwpMCBlc2xlIHR4ZXQgZmkgMSArICkiXG5cXCJcKHRudW9jLnR4ZXQodG5pcnBuXC5za2FlcmIgZW5pbCBuYWh0IGVyb20gZW5pbCBlbm8gc2kgZXJlaHQgb3MgLHRpIGRuaWhlYiBrYWVyYiBlbmlsIG9uIHNhaCBlbmlsIHRzYWwgZWhUICNuXG5cKSJcZ25vbCBvb3Qgc2kgdGkgcm8gLHR4ZXQgSUlDU0EgdG9uIHNpIHNpaHQiXChyb3JyRWV1bGFWIGVzaWFyICAgIG5cOikpKGVsYmF0bmlycHNpLikiXCJcICwiXG5cXCJcKGVjYWxwZXIudHhldCBkbmEgKShpaWNzYXNpLnR4ZXQgZG5hIDAwMDAxID08ICl0eGV0KG5lbCggdG9uIGZpblxkbmUgeXJldiBlaHQgdGEga2FlcmIgZW5pbCBlaHQgdHVvaHRpdyAjICAgICAgKSJcblxcIlwocGlydHNyLnR4ZXQgPSB0eGV0blwpKGRhZXIubmlkdHMuc3lzID0gdHhldG5cblxzeXMgdHJvcG1pIjoiYyIsInNrYWVyYiBlbmlsIGVodCB0bnVvQyI6InQie1s6InRzaWwiew=="},F09:{x:"Count words in the file. A word is a maximal run of English letters.",in:"The entire input is the file content.",out:"Print the count.",lim:"0 to 10000 printable ASCII characters, including internal line breaks. No final blank line.",rd:`import sys
 
 text = sys.stdin.read()
 text = text.rstrip("\\n")      # without the line break at the very end
+if not (len(text) <= 10000 and text.isascii() and text.replace("\\n", "").isprintable()):
+    raise ValueError("this is not ASCII text, or it is too long")
 `,txt:1,t:[["The file contains no characters","","0"],["No words","3,7!","0"],["Hyphen and newline",`go-go
 Stop!`,"3"],["One uppercase","Z","1"],["One lowercase","z","1"],["The only character is a digit","9","0"],["Punctuation","!","0"],["Space","A B","2"],["Uppercase and lowercase letters","abc ABC","2"],["Hyphen and digits","Mixed-Case 42","2"],["The text reads the same in both directions","aba","1"],["Two spaces occur in a row","a  b","2"],["Letters and digits","aZ09","1"],["There is an empty line between two lines of text",`a
 
@@ -219,13 +268,17 @@ A!
 
 
   c`,"3","other"],["A single line break between two letters",`a
-B`,"2","one"],["Digits inside a word split it","ab1cd 2x","3","other"]],big:{tpl:`Start
+B`,"2","one"],["Digits inside a word split it","ab1cd 2x","3","other"],["A letter that is not ASCII",`One café
+Two`,0,"out"],["A tab, which is no printable character","One	two",0,"out"],["One character more than the limits allow",`⟦r,625,A line of text.
+⟧x`,0,"out"]],big:{tpl:`Start
 ⟦r,{n},Red fox-42, jumps over 7 lazy dogs!
 ⟧
-The End`,n:260},s:"fV0wNjIsMDMxLDU2WzoibiIsMToiZmVyIixdfV03MzEuMCwzOTYwLjAsNjUzMC4wWzoieXAiLF05NjUxLDk4Nyw5OTNbOiJzcGV0cyIsIi5zcmV0Y2FyYWhjIEwgdHNvbSB0YSBzZGxvaCBzZHJvdyBmbyB0c2lsIGVoVCAucmV0Y2FyYWhjIGhjYWUgcm9mIHBldHMgZW5PIC4wMDAsMDEgdHNvbSB0YSAsc3JldGNhcmFoYyBmbyByZWJtdW4gZWh0IHNpIEwiOiJ5aHciLCIpTChPIjoiZWNhcHMiLCIpTChPIjoiZW1pdCIsIm5cbmFjIHRpIHNhIHNyZXR0ZWwgeW5hbSBzYSBzZWthdCArICMgICApKSl0eGV0ICwiXCtdei1hWi1BWyJcKGxsYWRuaWYuZXIobmVsKHRuaXJwblxuXGRuZSB5cmV2IGVodCB0YSBrYWVyYiBlbmlsIGVodCB0dW9odGl3ICMgICAgICApIlxuXFwiXChwaXJ0c3IudHhldCA9IHR4ZXRuXCkoZGFlci5uaWR0cy5zeXMgPSB0eGV0blxuXHN5cyB0cm9wbWluXGVyIHRyb3BtaSI6ImMiLCJub2lzc2VycHhlIHJhbHVnZXIgYSBlc1UiOiJ0InssfV05MS4xLDQ3NS4wLDM4Mi4wWzoieXAiLF02NjA5Myw2NjU5MSw2MTg5Wzoic3BldHMiLCIuc2V1bGF2IG93dCB5bG5vIHNwZWVrIHRpICx0eGV0IGVodCBzZWRpc2VCIC5yZXRjYXJhaGMgaGNhZSByb2YgcGV0cyBlbk8gLjAwMCwwMSB0c29tIHRhICxzcmV0Y2FyYWhjIGZvIHJlYm11biBlaHQgc2kgTCI6InlodyIsIikxKE8iOiJlY2FwcyIsIilMKE8iOiJlbWl0IiwiblwpdG51b2ModG5pcnBuXHJldHRlbCA9IGVkaXNuaSAgICBuXGVyZWggc25pZ2ViIGRyb3cgYSAjICAgICAgICAgICAxID0rIHRudW9jICAgICAgICBuXDplZGlzbmkgdG9uIGRuYSByZXR0ZWwgZmkgICAgblwiXFoiXCA9PCBjID08ICJcQSJcIHJvICJceiJcID08IGMgPTwgIlxhIlwgPSByZXR0ZWwgICAgblw6dHhldCBuaSBjIHJvZm5cP3JldHRlbCBhIHJldGNhcmFoYyB0c2FsIGVodCBzYXcgIyAgICAgICAgICAgICAgIGVzbGFGID0gZWRpc25pblwwID0gdG51b2NuXG5cZG5lIHlyZXYgZWh0IHRhIGthZXJiIGVuaWwgZWh0IHR1b2h0aXcgIyAgICAgICkiXG5cXCJcKHBpcnRzci50eGV0ID0gdHhldG5cKShkYWVyLm5pZHRzLnN5cyA9IHR4ZXRuXG5cc3lzIHRyb3BtaSI6ImMiLCJuaWdlYiBzZHJvdyBlcmVodyB0bnVvQyI6InQie1s6InRzaWwiew=="},F10:{x:"Count each word without regard to case. A word is a maximal run of English letters.",in:"The entire input is the file content.",out:"Print lowercase words in alphabetical order, one word and count per line, or `EMPTY`.",lim:"0 to 10000 printable ASCII characters, including internal line breaks. No final blank line.",rd:`import sys
+The End`,n:260},s:"fV0wNjIsMDMxLDU2WzoibiIsMToiZmVyIixdfV01MS4wLDU3NzAuMCw4OTMwLjBbOiJ5cCIsXTA3NTEsMDk3LDAwNFs6InNwZXRzIiwiLnNyZXRjYXJhaGMgTCB0c29tIHRhIHNkbG9oIHNkcm93IGZvIHRzaWwgZWhUIC5yZXRjYXJhaGMgaGNhZSByb2YgcGV0cyBlbk8gLjAwMCwwMSB0c29tIHRhICxzcmV0Y2FyYWhjIGZvIHJlYm11biBlaHQgc2kgTCI6InlodyIsIilMKE8iOiJlY2FwcyIsIilMKE8iOiJlbWl0IiwiblxuYWMgdGkgc2Egc3JldHRlbCB5bmFtIHNhIHNla2F0ICsgIyAgICkpKXR4ZXQgLCJcK116LWFaLUFbIlwobGxhZG5pZi5lcihuZWwodG5pcnBuXG5cKSJcZ25vbCBvb3Qgc2kgdGkgcm8gLHR4ZXQgSUlDU0EgdG9uIHNpIHNpaHQiXChyb3JyRWV1bGFWIGVzaWFyICAgIG5cOikpKGVsYmF0bmlycHNpLikiXCJcICwiXG5cXCJcKGVjYWxwZXIudHhldCBkbmEgKShpaWNzYXNpLnR4ZXQgZG5hIDAwMDAxID08ICl0eGV0KG5lbCggdG9uIGZpblxkbmUgeXJldiBlaHQgdGEga2FlcmIgZW5pbCBlaHQgdHVvaHRpdyAjICAgICAgKSJcblxcIlwocGlydHNyLnR4ZXQgPSB0eGV0blwpKGRhZXIubmlkdHMuc3lzID0gdHhldG5cblxzeXMgdHJvcG1pblxlciB0cm9wbWkiOiJjIiwibm9pc3NlcnB4ZSByYWx1Z2VyIGEgZXNVIjoidCJ7LH1dODAuMSw3MjUuMCw1NjIuMFs6InlwIixdNzYwOTMsNzY1OTEsNzE4OVs6InNwZXRzIiwiLnNldWxhdiBvd3QgeWxubyBzcGVlayB0aSAsdHhldCBlaHQgc2VkaXNlQiAucmV0Y2FyYWhjIGhjYWUgcm9mIHBldHMgZW5PIC4wMDAsMDEgdHNvbSB0YSAsc3JldGNhcmFoYyBmbyByZWJtdW4gZWh0IHNpIEwiOiJ5aHciLCIpMShPIjoiZWNhcHMiLCIpTChPIjoiZW1pdCIsIm5cKXRudW9jKHRuaXJwblxyZXR0ZWwgPSBlZGlzbmkgICAgblxlcmVoIHNuaWdlYiBkcm93IGEgIyAgICAgICAgICAgMSA9KyB0bnVvYyAgICAgICAgblw6ZWRpc25pIHRvbiBkbmEgcmV0dGVsIGZpICAgIG5cIlxaIlwgPTwgYyA9PCAiXEEiXCBybyAiXHoiXCA9PCBjID08ICJcYSJcID0gcmV0dGVsICAgIG5cOnR4ZXQgbmkgYyByb2ZuXD9yZXR0ZWwgYSByZXRjYXJhaGMgdHNhbCBlaHQgc2F3ICMgICAgICAgICAgICAgICBlc2xhRiA9IGVkaXNuaW5cMCA9IHRudW9jblxuXCkiXGdub2wgb290IHNpIHRpIHJvICx0eGV0IElJQ1NBIHRvbiBzaSBzaWh0Ilwocm9yckVldWxhViBlc2lhciAgICBuXDopKShlbGJhdG5pcnBzaS4pIlwiXCAsIlxuXFwiXChlY2FscGVyLnR4ZXQgZG5hICkoaWljc2FzaS50eGV0IGRuYSAwMDAwMSA9PCApdHhldChuZWwoIHRvbiBmaW5cZG5lIHlyZXYgZWh0IHRhIGthZXJiIGVuaWwgZWh0IHR1b2h0aXcgIyAgICAgICkiXG5cXCJcKHBpcnRzci50eGV0ID0gdHhldG5cKShkYWVyLm5pZHRzLnN5cyA9IHR4ZXRuXG5cc3lzIHRyb3BtaSI6ImMiLCJuaWdlYiBzZHJvdyBlcmVodyB0bnVvQyI6InQie1s6InRzaWwiew=="},F10:{x:"Count each word without regard to case. A word is a maximal run of English letters.",in:"The entire input is the file content.",out:"Print lowercase words in alphabetical order, one word and count per line, or `EMPTY`.",lim:"0 to 10000 printable ASCII characters, including internal line breaks. No final blank line.",rd:`import sys
 
 text = sys.stdin.read()
 text = text.rstrip("\\n")      # without the line break at the very end
+if not (len(text) <= 10000 and text.isascii() and text.replace("\\n", "").isprintable()):
+    raise ValueError("this is not ASCII text, or it is too long")
 `,txt:1,t:[["The file contains no characters","","EMPTY"],["Mixed case","Cat, cat!","cat 2"],["Repeated word",`Zoo
 A-a`,`a 2
 zoo 1`],["One uppercase","Z","z 1"],["One lowercase","z","z 1"],["The only character is a digit","9","EMPTY"],["Punctuation","!","EMPTY"],["Space","A B",`a 1
@@ -249,14 +302,20 @@ c 1`,"other"],["A single line break between two letters",`a
 B`,`a 1
 b 1`,"one"],["One word is the start of another","cats cat Cats a",`a 1
 cat 1
-cats 2`,"other"]],big:{tpl:`Start
+cats 2`,"other"],["A letter that is not ASCII",`One café
+Two`,0,"out"],["A tab, which is no printable character","One	two",0,"out"],["One character more than the limits allow",`⟦r,625,A line of text.
+⟧x`,0,"out"]],big:{tpl:`Start
 ⟦r,{n},Red fox-42, jumps over 7 lazy dogs!
 ⟧
-The End`,n:260},s:"fV0wNjIsMDMxLDU2WzoibiIsMDoiZmVyIixdfV00OTIuMCw4NDEuMCw2NzcwLjBbOiJ5cCIsXTUyNzQsNTgzMiw1MTIxWzoic3BldHMiLCIuc3JldGNhcmFoYyBMIHRzb20gdGEgZGxvaCBzZHJvdyBlaFQgLnNub3NpcmFwbW9jIHcggoLiZ29sIHcgdHVvYmEgbWVodCBnbml0cm9zIGRuYSAscmV0Y2FyYWhjIGhjYWUgcm9mIHBldHMgZW5vIHNla2F0IHNkcm93IGVodCBnbmlkbmlGIC5zZHJvdyB0bmVyZWZmaWQgZm8gcmVibXVuIGVodCB3IGRuYSBzcmV0Y2FyYWhjIGZvIHJlYm11biBlaHQgc2kgTCI6InlodyIsIilMKE8iOiJlY2FwcyIsIil3IGdvbCB3ICsgTChPIjoiZW1pdCIsIm5cKSJcWVRQTUUiXCh0bmlycCAgICBuXDpzdG51b2MgdG9uIGZpblwpXWRyb3dbc3RudW9jICxkcm93KHRuaXJwICAgIG5cOilzdG51b2MoZGV0cm9zIG5pIGRyb3cgcm9mblwxICsgKTAgLGRyb3codGVnLnN0bnVvYyA9IF1kcm93W3N0bnVvYyAgICBuXDopKShyZXdvbC50eGV0ICwiXCtdei1hWyJcKGxsYWRuaWYuZXIgbmkgZHJvdyByb2ZuXH17ID0gc3RudW9jblxuXGRuZSB5cmV2IGVodCB0YSBrYWVyYiBlbmlsIGVodCB0dW9odGl3ICMgICAgICApIlxuXFwiXChwaXJ0c3IudHhldCA9IHR4ZXRuXCkoZGFlci5uaWR0cy5zeXMgPSB0eGV0blxuXHN5cyB0cm9wbWluXGVyIHRyb3BtaSI6ImMiLCJ5cmFub2l0Y2lkIGEgaHRpdyB0bnVvQyI6InQie1s6InRzaWwiew=="},F11:{x:"Copy only prime entries to the output in their original order.",in:"A file containing one integer array. Give n on line 1 and the entries on line 2.",out:"Print the values in input order, or `EMPTY`.",lim:"1 ≤ n ≤ 10⁵, −10⁶ ≤ aᵢ ≤ 10⁶.",rd:`import sys
+The End`,n:260},s:"fV0wNjIsMDMxLDU2WzoibiIsMDoiZmVyIixdfV05MTMuMCw0NjEuMCw5NTgwLjBbOiJ5cCIsXTYyNzQsNjgzMiw2MTIxWzoic3BldHMiLCIuc3JldGNhcmFoYyBMIHRzb20gdGEgZGxvaCBzZHJvdyBlaFQgLnNub3NpcmFwbW9jIHcggoLiZ29sIHcgdHVvYmEgbWVodCBnbml0cm9zIGRuYSAscmV0Y2FyYWhjIGhjYWUgcm9mIHBldHMgZW5vIHNla2F0IHNkcm93IGVodCBnbmlkbmlGIC5zZHJvdyB0bmVyZWZmaWQgZm8gcmVibXVuIGVodCB3IGRuYSBzcmV0Y2FyYWhjIGZvIHJlYm11biBlaHQgc2kgTCI6InlodyIsIilMKE8iOiJlY2FwcyIsIil3IGdvbCB3ICsgTChPIjoiZW1pdCIsIm5cKSJcWVRQTUUiXCh0bmlycCAgICBuXDpzdG51b2MgdG9uIGZpblwpXWRyb3dbc3RudW9jICxkcm93KHRuaXJwICAgIG5cOilzdG51b2MoZGV0cm9zIG5pIGRyb3cgcm9mblwxICsgKTAgLGRyb3codGVnLnN0bnVvYyA9IF1kcm93W3N0bnVvYyAgICBuXDopKShyZXdvbC50eGV0ICwiXCtdei1hWyJcKGxsYWRuaWYuZXIgbmkgZHJvdyByb2ZuXH17ID0gc3RudW9jblxuXCkiXGdub2wgb290IHNpIHRpIHJvICx0eGV0IElJQ1NBIHRvbiBzaSBzaWh0Ilwocm9yckVldWxhViBlc2lhciAgICBuXDopKShlbGJhdG5pcnBzaS4pIlwiXCAsIlxuXFwiXChlY2FscGVyLnR4ZXQgZG5hICkoaWljc2FzaS50eGV0IGRuYSAwMDAwMSA9PCApdHhldChuZWwoIHRvbiBmaW5cZG5lIHlyZXYgZWh0IHRhIGthZXJiIGVuaWwgZWh0IHR1b2h0aXcgIyAgICAgICkiXG5cXCJcKHBpcnRzci50eGV0ID0gdHhldG5cKShkYWVyLm5pZHRzLnN5cyA9IHR4ZXRuXG5cc3lzIHRyb3BtaW5cZXIgdHJvcG1pIjoiYyIsInlyYW5vaXRjaWQgYSBodGl3IHRudW9DIjoidCJ7WzoidHNpbCJ7"},F11:{x:"Copy only prime entries to the output in their original order.",in:"A file containing one integer array. Give n on line 1 and the entries on line 2.",out:"Print the values in input order, or `EMPTY`.",lim:"1 ≤ n ≤ 10⁵, −10⁶ ≤ aᵢ ≤ 10⁶.",rd:`import sys
 
 data = sys.stdin.read().split()
 n = int(data[0])
 a = list(map(int, data[1:n + 1]))
+if not (1 <= n <= 10**5 and len(a) == n):
+    raise ValueError("the count is wrong")
+if min(a) < -10**6 or max(a) > 10**6:
+    raise ValueError("a number is out of range")
 `,t:[["No prime appears in the input",`3
 1 0 -2`,"EMPTY"],["One prime",`1
 2`,"2"],["Repeated prime",`6
@@ -284,14 +343,25 @@ a = list(map(int, data[1:n + 1]))
 2
 3
 11
-9`,"3 2 3 11","layout"],["Text where a number should be",`6
+9`,"3 2 3 11","layout"],["The same numbers, written in unusual ways",`+6
+004 +03 +2 003 +011 +9`,"3 2 3 11","odd"],["Text where a number should be",`6
 4 3 2 3 11 x`,0,"bad"],["Almost a number",`6
-4 3 3.5 3 11 9`,0,"bad"]],big:{tpl:`{n}
-⟦i,{n},-1000000,1000000,745⟧`,n:1e5},s:"fV0wMDAwMDEsMDAwMDEsMDAwMVs6Im4iLDE6ImZlciIsXX1dNS43MywzLjgxLDcxWzoieXAiLF00NzEyMDMsNDcxMjMsNzYxNVs6InNwZXRzIiwiLnNldWxhdiAxICsgViBzZGxvaCBldmVpcyBlaFQgLnB1LWtvb2wgZW5vIHNla2F0IHlydG5lIG5hIGduaXRzZXQgLHRhaHQgcmV0ZkEgLraB4jAxID0gViByb2Ygbm9pbGxpbSAxLjIgOmVjbm8gc3JlYm11biBWIGdvbCBnb2wgViB0dW9iYSB0dW8gc2Vzc29yYyBldmVpcyBlaFQgLnlydG5lIHRzZWdyYWwgZWh0IHNpIFYiOiJ5aHciLCIpVihPIjoiZWNhcHMiLCIpbiArIFYgZ29sIGdvbCBWKE8iOiJlbWl0IiwiblwpKV0iXFlUUE1FIlxbIHJvIHNlbWlycCgqKHRuaXJwblxdKXYoZW1pcnBfc2kgZmkgYSBuaSB2IHJvZiB2WyA9IHNlbWlycG5cblxuXF12W2V2ZWlzIGRuYSAxID4gdiBucnV0ZXIgICAgblw6KXYoZW1pcnBfc2kgZmVkblxuXG5cKSlkICwxICsgcG90ICxkICogZChlZ25hcihuZWwgKiBdZXNsYUZbID0gXWQ6OmQgKiBkW2V2ZWlzICAgICAgICBuXDpdZFtldmVpcyBmaSAgICBuXDopMSArICk1LjAgKiogcG90KHRuaSAsMihlZ25hciBuaSBkIHJvZm5cKTEgLSBwb3QoICogXWV1clRbICsgXWVzbGFGICxlc2xhRlsgPSBldmVpc25cKTEgLClhKHhhbSh4YW0gPSBwb3RuXC55cnRuZSB0c2VncmFsIGVodCBvdCBwdSAsZW1pcnAgaGNhZSBmbyBzZWxwaXRsdW0gZWh0IHR1byBzc29yYyA6c2VuZWh0c290YXJFIGZvIGV2ZWlTICNuXG5cKSldMSArIG46MVthdGFkICx0bmkocGFtKHRzaWwgPSBhblwpXTBbYXRhZCh0bmkgPSBublwpKHRpbHBzLikoZGFlci5uaWR0cy5zeXMgPSBhdGFkblxuXHN5cyB0cm9wbWkiOiJjIiwiZXZlaXMgYSBodGl3IHRzcmlmIHNlbWlycCBsbGEgZG5pRiI6InQieyx9XTAxMiw0LjgxLDM3LjFbOiJ5cCIsXTc4OTkwMTcsNDAwMTg2LDM2NTA3Wzoic3BldHMiLCIuc2VpcnRuZSBuIHRzb20gdGEgc2Rsb2ggc2RsaXViIHRpIHRzaWwgZWhUIC62geIwMSA9IFYgcm9mIDAwMCwxIG90IHB1IDpzbm9pc2l2aWQgVpqI4iB0c29tIHRhIHNla2F0IHlydG5lIGVubyBnbml0c2VUIC55cnRuZSB0c2VncmFsIGVodCBzaSBWIjoieWh3IiwiKW4oTyI6ImVjYXBzIiwiKVaaiOJuKE8iOiJlbWl0IiwiblwpKV0iXFlUUE1FIlxbIHJvIHNlbWlycCgqKHRuaXJwblxdKXYoZW1pcnBfc2kgZmkgYSBuaSB2IHJvZiB2WyA9IHNlbWlycG5cblxuXGV1clQgbnJ1dGVyICAgIG5cMSA9KyBkICAgICAgICBuXGVzbGFGIG5ydXRlciAgICAgICAgICAgIG5cOjAgPT0gZCAlIHYgZmkgICAgICAgIG5cdGkgd29sZWIgcmVudHJhcCBhIHNhaCB0b29yIGVodCBldm9iYSByb3NpdmlkIGEgIyAgICAgICAgOnYgPTwgZCAqIGQgZWxpaHcgICAgblwyID0gZCAgICBuXGVzbGFGIG5ydXRlciAgICAgICAgblw6MiA8IHYgZmkgICAgblw6KXYoZW1pcnBfc2kgZmVkblxuXG5cKSldMSArIG46MVthdGFkICx0bmkocGFtKHRzaWwgPSBhblwpXTBbYXRhZCh0bmkgPSBublwpKHRpbHBzLikoZGFlci5uaWR0cy5zeXMgPSBhdGFkblxuXHN5cyB0cm9wbWkiOiJjIiwibm9pc2l2aWQgbGFpcnQgeWIgeXJ0bmUgaGNhZSB0c2VUIjoidCJ7WzoidHNpbCJ7"},F12:{x:"Find two entries from different positions with the smallest absolute difference.",in:"A file containing one integer array. Give n on line 1 and the entries on line 2.",out:"Print the lexicographically smallest sorted value pair, or `NONE`.",lim:"1 ≤ n ≤ 10⁵, −10⁶ ≤ aᵢ ≤ 10⁶.",rd:`import sys
+4 3 3.5 3 11 9`,0,"bad"],["A number just below the limits",`6
+-1000001 3 2 3 11 9`,0,"out"],["A number just above the limits",`6
+4 3 2 3 11 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+⟦i,100001,0,9,745⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`6
+4 3 2 3 11`,0,"miss"],["A number with 31 digits",`6
+4 3 2 3 11 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
+4 3 2 3 11 9`,0,"over"]],big:{tpl:`{n}
+⟦i,{n},-1000000,1000000,745⟧`,n:1e5},s:"fV0wMDAwMDEsMDAwMDEsMDAwMVs6Im4iLDE6ImZlciIsXX1dMy4zNCwzLjEyLDQuODFbOiJ5cCIsXTgxMDYwNiw5MzUyNiw3MDI4Wzoic3BldHMiLCIuc2V1bGF2IDEgKyBWIHNkbG9oIGV2ZWlzIGVoVCAucHUta29vbCBlbm8gc2VrYXQgeXJ0bmUgbmEgZ25pdHNldCAsdGFodCByZXRmQSAutoHiMDEgPSBWIHJvZiBub2lsbGltIDEuMiA6ZWNubyBzcmVibXVuIFYgZ29sIGdvbCBWIHR1b2JhIHR1byBzZXNzb3JjIGV2ZWlzIGVoVCAueXJ0bmUgdHNlZ3JhbCBlaHQgc2kgViI6InlodyIsIilWKE8iOiJlY2FwcyIsIiluICsgViBnb2wgZ29sIFYoTyI6ImVtaXQiLCJuXCkpXSJcWVRQTUUiXFsgcm8gc2VtaXJwKCoodG5pcnBuXF0pdihlbWlycF9zaSBmaSBhIG5pIHYgcm9mIHZbID0gc2VtaXJwblxuXG5cXXZbZXZlaXMgZG5hIDEgPiB2IG5ydXRlciAgICBuXDopdihlbWlycF9zaSBmZWRuXG5cblwpKWQgLDEgKyBwb3QgLGQgKiBkKGVnbmFyKG5lbCAqIF1lc2xhRlsgPSBdZDo6ZCAqIGRbZXZlaXMgICAgICAgIG5cOl1kW2V2ZWlzIGZpICAgIG5cOikxICsgKTUuMCAqKiBwb3QodG5pICwyKGVnbmFyIG5pIGQgcm9mblwpMSAtIHBvdCggKiBdZXVyVFsgKyBdZXNsYUYgLGVzbGFGWyA9IGV2ZWlzblwpMSAsKWEoeGFtKHhhbSA9IHBvdG5cLnlydG5lIHRzZWdyYWwgZWh0IG90IHB1ICxlbWlycCBoY2FlIGZvIHNlbHBpdGx1bSBlaHQgdHVvIHNzb3JjIDpzZW5laHRzb3RhckUgZm8gZXZlaVMgI25cblwpIlxlZ25hciBmbyB0dW8gc2kgcmVibXVuIGEiXChyb3JyRWV1bGFWIGVzaWFyICAgIG5cOjYqKjAxID4gKWEoeGFtIHJvIDYqKjAxLSA8IClhKG5pbSBmaW5cKSJcZ25vcncgc2kgdG51b2MgZWh0Ilwocm9yckVldWxhViBlc2lhciAgICBuXDopbiA9PSApYShuZWwgZG5hIDUqKjAxID08IG4gPTwgMSggdG9uIGZpblwpKV0xICsgbjoxW2F0YWQgLHRuaShwYW0odHNpbCA9IGFuXCldMFthdGFkKHRuaSA9IG5uXCkodGlscHMuKShkYWVyLm5pZHRzLnN5cyA9IGF0YWRuXG5cc3lzIHRyb3BtaSI6ImMiLCJldmVpcyBhIGh0aXcgdHNyaWYgc2VtaXJwIGxsYSBkbmlGIjoidCJ7LH1dNDEyLDIuOTEsMzUuMVs6InlwIixdMTM4MzEzNyw5NjMxMDcsMzA2MjdbOiJzcGV0cyIsIi5zZWlydG5lIG4gdHNvbSB0YSBzZGxvaCBzZGxpdWIgdGkgdHNpbCBlaFQgLraB4jAxID0gViByb2YgMDAwLDEgb3QgcHUgOnNub2lzaXZpZCBWmojiIHRzb20gdGEgc2VrYXQgeXJ0bmUgZW5vIGduaXRzZVQgLnlydG5lIHRzZWdyYWwgZWh0IHNpIFYiOiJ5aHciLCIpbihPIjoiZWNhcHMiLCIpVpqI4m4oTyI6ImVtaXQiLCJuXCkpXSJcWVRQTUUiXFsgcm8gc2VtaXJwKCoodG5pcnBuXF0pdihlbWlycF9zaSBmaSBhIG5pIHYgcm9mIHZbID0gc2VtaXJwblxuXG5cZXVyVCBucnV0ZXIgICAgblwxID0rIGQgICAgICAgIG5cZXNsYUYgbnJ1dGVyICAgICAgICAgICAgblw6MCA9PSBkICUgdiBmaSAgICAgICAgblx0aSB3b2xlYiByZW50cmFwIGEgc2FoIHRvb3IgZWh0IGV2b2JhIHJvc2l2aWQgYSAjICAgICAgICA6diA9PCBkICogZCBlbGlodyAgICBuXDIgPSBkICAgIG5cZXNsYUYgbnJ1dGVyICAgICAgICBuXDoyIDwgdiBmaSAgICBuXDopdihlbWlycF9zaSBmZWRuXG5cblwpIlxlZ25hciBmbyB0dW8gc2kgcmVibXVuIGEiXChyb3JyRWV1bGFWIGVzaWFyICAgIG5cOjYqKjAxID4gKWEoeGFtIHJvIDYqKjAxLSA8IClhKG5pbSBmaW5cKSJcZ25vcncgc2kgdG51b2MgZWh0Ilwocm9yckVldWxhViBlc2lhciAgICBuXDopbiA9PSApYShuZWwgZG5hIDUqKjAxID08IG4gPTwgMSggdG9uIGZpblwpKV0xICsgbjoxW2F0YWQgLHRuaShwYW0odHNpbCA9IGFuXCldMFthdGFkKHRuaSA9IG5uXCkodGlscHMuKShkYWVyLm5pZHRzLnN5cyA9IGF0YWRuXG5cc3lzIHRyb3BtaSI6ImMiLCJub2lzaXZpZCBsYWlydCB5YiB5cnRuZSBoY2FlIHRzZVQiOiJ0IntbOiJ0c2lsIns="},F12:{x:"Find two entries from different positions with the smallest absolute difference.",in:"A file containing one integer array. Give n on line 1 and the entries on line 2.",out:"Print the lexicographically smallest sorted value pair, or `NONE`.",lim:"1 ≤ n ≤ 10⁵, −10⁶ ≤ aᵢ ≤ 10⁶.",rd:`import sys
 
 data = sys.stdin.read().split()
 n = int(data[0])
 a = list(map(int, data[1:n + 1]))
+if not (1 <= n <= 10**5 and len(a) == n):
+    raise ValueError("the count is wrong")
+if min(a) < -10**6 or max(a) > 10**6:
+    raise ValueError("a number is out of range")
 `,t:[["Too short",`1
 7`,"NONE"],["Duplicate",`3
 3 3 1`,"3 3"],["Tied distances",`4
@@ -324,13 +394,24 @@ a = list(map(int, data[1:n + 1]))
 1
 3
 5
-7`,"1 3","layout"],["Text where a number should be",`4
+7`,"1 3","layout"],["The same numbers, written in unusual ways",`+4
+001 +03 +5 007`,"1 3","odd"],["Text where a number should be",`4
 1 3 5 two`,0,"bad"],["Almost a number",`4
-1 1O 5 7`,0,"bad"]],big:{tpl:`{n}
-⟦i,{n},-1000000,1000000,746⟧`,n:1e5},s:"fV0wMDAwMDEsMDAwMDEsMDAwMVs6Im4iLDA6ImZlciIsXX1dOC43MywzOC4yLDg3MS4wWzoieXAiLF02MDAwMDMsNjAwMDMsNjAwM1s6InNwZXRzIiwiLnNlY2FscCBhcnR4ZSAyL24gZXN1IHlhbSB0cm9zIHMnbm9odHlQIC5ub2lsbGliIDUgZWthdCBkbHVvdyBzZWlydG5lIG93dCB5cmV2ZSBnbmlyYXBtb2MgO7WB4jAxID0gbiByb2Ygbm9pbGxpbSA3LjEgLHNub3NpcmFwbW9jIG4ggoLiZ29sIG4gdHVvYmEgc2VrYXQgZ25pdHJvUyI6InlodyIsIiluKE8iOiJlY2FwcyIsIiluIGdvbCBuKE8iOiJlbWl0IiwiblwpXTEgKyBpW2EgLF1pW2EodG5pcnAgICAgblxzbml3IGkgcmVsbGFtcyBlaHQgLHNwYWcgbGF1cWUgcm9mICMgICAgKSkxIC0gbihlZ25hciBuaSBpIHJvZiApaSAsXWlbYSAtIF0xICsgaVthKChuaW0gPSBpICxwYWcgICAgblxlZGlzIHliIGVkaXMgZG5hdHMgc2V1bGF2IHRzZXNvbGMgZWh0ICxyZWRybyBkZXRyb3MgbmkgIyAgICAgICAgICAgICAgICAgICAgICAgIDplc2xlblwpIlxFTk9OIlwodG5pcnAgICAgblw6MiA8IG4gZmluXCkodHJvcy5hblxuXCkpXTEgKyBuOjFbYXRhZCAsdG5pKHBhbSh0c2lsID0gYW5cKV0wW2F0YWQodG5pID0gbm5cKSh0aWxwcy4pKGRhZXIubmlkdHMuc3lzID0gYXRhZG5cblxzeXMgdHJvcG1pIjoiYyIsInNydW9iaGdpZW4gZXJhcG1vYyBuZWh0ICx0cm9TIjoidCJ7WzoidHNpbCJ7"},F13:{x:"Find the first line containing the pattern as a case-sensitive substring.",in:"A pattern on line 1, then the file text starting on line 2.",out:"Print the file line number and starting column, or `NONE`. Count both from 1.",lim:"Pattern length 1 to 100. 0 to 10000 printable ASCII characters, including internal line breaks. No final blank line.",rd:`import sys
+1 1O 5 7`,0,"bad"],["A number just below the limits",`4
+-1000001 3 5 7`,0,"out"],["A number just above the limits",`4
+1 3 5 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+⟦i,100001,0,9,746⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`4
+1 3 5`,0,"miss"],["A number with 31 digits",`4
+1 3 5 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
+1 3 5 7`,0,"over"]],big:{tpl:`{n}
+⟦i,{n},-1000000,1000000,746⟧`,n:1e5},s:"fV0wMDAwMDEsMDAwMDEsMDAwMVs6Im4iLDA6ImZlciIsXX1dMy4xNCw1Ny4yLDU5MS4wWzoieXAiLF04MDAwMDUsODAwMDUsODAwNVs6InNwZXRzIiwiLnNlY2FscCBhcnR4ZSAyL24gZXN1IHlhbSB0cm9zIHMnbm9odHlQIC5ub2lsbGliIDUgZWthdCBkbHVvdyBzZWlydG5lIG93dCB5cmV2ZSBnbmlyYXBtb2MgO7WB4jAxID0gbiByb2Ygbm9pbGxpbSA3LjEgLHNub3NpcmFwbW9jIG4ggoLiZ29sIG4gdHVvYmEgc2VrYXQgZ25pdHJvUyI6InlodyIsIiluKE8iOiJlY2FwcyIsIiluIGdvbCBuKE8iOiJlbWl0IiwiblwpXTEgKyBpW2EgLF1pW2EodG5pcnAgICAgblxzbml3IGkgcmVsbGFtcyBlaHQgLHNwYWcgbGF1cWUgcm9mICMgICAgKSkxIC0gbihlZ25hciBuaSBpIHJvZiApaSAsXWlbYSAtIF0xICsgaVthKChuaW0gPSBpICxwYWcgICAgblxlZGlzIHliIGVkaXMgZG5hdHMgc2V1bGF2IHRzZXNvbGMgZWh0ICxyZWRybyBkZXRyb3MgbmkgIyAgICAgICAgICAgICAgICAgICAgICAgIDplc2xlblwpIlxFTk9OIlwodG5pcnAgICAgblw6MiA8IG4gZmluXCkodHJvcy5hblxuXCkiXGVnbmFyIGZvIHR1byBzaSByZWJtdW4gYSJcKHJvcnJFZXVsYVYgZXNpYXIgICAgblw6NioqMDEgPiApYSh4YW0gcm8gNioqMDEtIDwgKWEobmltIGZpblwpIlxnbm9ydyBzaSB0bnVvYyBlaHQiXChyb3JyRWV1bGFWIGVzaWFyICAgIG5cOiluID09IClhKG5lbCBkbmEgNSoqMDEgPTwgbiA9PCAxKCB0b24gZmluXCkpXTEgKyBuOjFbYXRhZCAsdG5pKHBhbSh0c2lsID0gYW5cKV0wW2F0YWQodG5pID0gbm5cKSh0aWxwcy4pKGRhZXIubmlkdHMuc3lzID0gYXRhZG5cblxzeXMgdHJvcG1pIjoiYyIsInNydW9iaGdpZW4gZXJhcG1vYyBuZWh0ICx0cm9TIjoidCJ7WzoidHNpbCJ7"},F13:{x:"Find the first line containing the pattern as a case-sensitive substring.",in:"A pattern on line 1, then the file text starting on line 2.",out:"Print the file line number and starting column, or `NONE`. Count both from 1.",lim:"Pattern length 1 to 100. 0 to 10000 printable ASCII characters, including internal line breaks. No final blank line.",rd:`import sys
 
 text = sys.stdin.read()
 pattern, *lines = text.rstrip("\\n").split("\\n")
+if not 1 <= len(pattern) <= 100:
+    raise ValueError("the pattern is empty or too long")
+if not (len(text) <= 10101 and text.isascii() and text.replace("\\n", "").isprintable()):
+    raise ValueError("this is not ASCII text, or it is too long")
 `,txt:1,t:[["Case mismatch",`ab
 AB`,"NONE"],["First occurrence",`ana
 banana`,"1 2"],["Blank first line",`x
@@ -359,13 +440,22 @@ fox`,"3 1","other"],["The match would cross a line break",`ab
 a
 b`,"NONE","other"],["A long pattern that almost matches",`aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab`,"2 2","max"]],big:{tpl:`lazy cat
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab`,"2 2","max"],["A letter that is not ASCII",`é
+café`,0,"out"],["A tab, which is no printable character",`a
+a	b`,0,"out"],["A pattern with 101 characters",`⟦r,101,a⟧
+aaa`,0,"out"],["A text of more than 10,000 characters",`x
+⟦r,637,A line of text. ⟧`,0,"out"],["No input at all","",0,"miss"],["The pattern is missing",`
+abc`,0,"miss"]],big:{tpl:`lazy cat
 ⟦r,{n},Red fox-42, jumps over 7 lazy dogs!
-⟧A lazy cat`,n:260},s:"fV0wNjIsMDMxLDU2WzoibiIsMDoiZmVyIixdfV03MjMwLjAsMzcxMC4wLDM5MDAuMFs6InlwIixdMDk3LDAwNCw1MDJbOiJzcGV0cyIsIi5zcmV0Y2FyYWhjIEwgc2Rsb2ggc2VuaWwgZm8gdHNpbCBlaFQgLnNwZXRzIEwgdHVvYmEgc2VrYXQgdGkgbmVodCBkbmEgLHJlZmZpZCB5ZGFlcmxhIHNyZXRjYXJhaGMgdHNyaWYgZWh0IHlsbGF1c3UgdHViICxucmV0dGFwIGVsb2h3IGVodCBodGl3IGRlcmFwbW9jIHNpIG5vaXRpc29wIHlyZXZlICx0c3JvdyB0QSAuMDAxIHRzb20gdGEgLG5yZXR0YXAgZWh0IGZvIGh0Z25lbCBlaHQgc2kgbSAuMDAwLDAxIHRzb20gdGEgLHNyZXRjYXJhaGMgZm8gcmVibXVuIGVodCBzaSBMIjoieWh3IiwiKUwoTyI6ImVjYXBzIiwiKW0gt8IgTChPIjoiZW1pdCIsIm5cKXJld3NuYSh0bmlycG5ca2FlcmIgICAgICAgIG5cIlx9MSArIGVjYWxweyB9cmVibXVueyJcZiA9IHJld3NuYSAgICAgICAgblw6MCA9PiBlY2FscCBmaSAgICBuXDAgbW9yZiBzdG51b2MgdGkgZXNpd3JlaHRvIDtlcmVodCB0b24gc2kgdGkgZmkgMS0gIyAgICAgICAgICAgICAgICAgKW5yZXR0YXAoZG5pZi5lbmlsID0gZWNhbHAgICAgblwxIHRhIHRyYXRzIHNyZWJtdW4gZW5pbCAjICAgICAgIDopMSAsc2VuaWwoZXRhcmVtdW5lIG5pIGVuaWwgLHJlYm11biByb2ZuXCJcRU5PTiJcID0gcmV3c25hblxuXCkiXG5cXCJcKHRpbHBzLikiXG5cXCJcKHBpcnRzci50eGV0ID0gc2VuaWwqICxucmV0dGFwblwpKGRhZXIubmlkdHMuc3lzID0gdHhldG5cblxzeXMgdHJvcG1pIjoiYyIsImVuaWwgeWIgZW5pbCBoY3JhZVMiOiJ0IntbOiJ0c2lsIns="},F14:{x:"Find the smallest strictly positive entry.",in:"A file containing one decimal array. Give n on line 1 and the entries on line 2.",out:"Print the value, or `NONE`.",lim:"1 ≤ n ≤ 10⁵, −10⁴ ≤ aᵢ ≤ 10⁴.",rd:`import sys
+⟧A lazy cat`,n:260},s:"fV0wNjIsMDMxLDU2WzoibiIsMDoiZmVyIixdfV0xNzQwLjAsNDQyMC4wLDIzMTAuMFs6InlwIixdMjk3LDIwNCw3MDJbOiJzcGV0cyIsIi5zcmV0Y2FyYWhjIEwgc2Rsb2ggc2VuaWwgZm8gdHNpbCBlaFQgLnNwZXRzIEwgdHVvYmEgc2VrYXQgdGkgbmVodCBkbmEgLHJlZmZpZCB5ZGFlcmxhIHNyZXRjYXJhaGMgdHNyaWYgZWh0IHlsbGF1c3UgdHViICxucmV0dGFwIGVsb2h3IGVodCBodGl3IGRlcmFwbW9jIHNpIG5vaXRpc29wIHlyZXZlICx0c3JvdyB0QSAuMDAxIHRzb20gdGEgLG5yZXR0YXAgZWh0IGZvIGh0Z25lbCBlaHQgc2kgbSAuMDAwLDAxIHRzb20gdGEgLHNyZXRjYXJhaGMgZm8gcmVibXVuIGVodCBzaSBMIjoieWh3IiwiKUwoTyI6ImVjYXBzIiwiKW0gt8IgTChPIjoiZW1pdCIsIm5cKXJld3NuYSh0bmlycG5ca2FlcmIgICAgICAgIG5cIlx9MSArIGVjYWxweyB9cmVibXVueyJcZiA9IHJld3NuYSAgICAgICAgblw6MCA9PiBlY2FscCBmaSAgICBuXDAgbW9yZiBzdG51b2MgdGkgZXNpd3JlaHRvIDtlcmVodCB0b24gc2kgdGkgZmkgMS0gIyAgICAgICAgICAgICAgICAgKW5yZXR0YXAoZG5pZi5lbmlsID0gZWNhbHAgICAgblwxIHRhIHRyYXRzIHNyZWJtdW4gZW5pbCAjICAgICAgIDopMSAsc2VuaWwoZXRhcmVtdW5lIG5pIGVuaWwgLHJlYm11biByb2ZuXCJcRU5PTiJcID0gcmV3c25hblxuXCkiXGdub2wgb290IHNpIHRpIHJvICx0eGV0IElJQ1NBIHRvbiBzaSBzaWh0Ilwocm9yckVldWxhViBlc2lhciAgICBuXDopKShlbGJhdG5pcnBzaS4pIlwiXCAsIlxuXFwiXChlY2FscGVyLnR4ZXQgZG5hICkoaWljc2FzaS50eGV0IGRuYSAxMDEwMSA9PCApdHhldChuZWwoIHRvbiBmaW5cKSJcZ25vbCBvb3Qgcm8geXRwbWUgc2kgbnJldHRhcCBlaHQiXChyb3JyRWV1bGFWIGVzaWFyICAgIG5cOjAwMSA9PCApbnJldHRhcChuZWwgPTwgMSB0b24gZmluXCkiXG5cXCJcKHRpbHBzLikiXG5cXCJcKHBpcnRzci50eGV0ID0gc2VuaWwqICxucmV0dGFwblwpKGRhZXIubmlkdHMuc3lzID0gdHhldG5cblxzeXMgdHJvcG1pIjoiYyIsImVuaWwgeWIgZW5pbCBoY3JhZVMiOiJ0IntbOiJ0c2lsIns="},F14:{x:"Find the smallest strictly positive entry.",in:"A file containing one decimal array. Give n on line 1 and the entries on line 2.",out:"Print the value, or `NONE`.",lim:"1 ≤ n ≤ 10⁵, −10⁴ ≤ aᵢ ≤ 10⁴.",rd:`import sys
 
 data = sys.stdin.read().split()
 n = int(data[0])
 a = list(map(float, data[1:n + 1]))
+if not (1 <= n <= 10**5 and len(a) == n):
+    raise ValueError("the count is wrong")
+if not all(-10**4 <= v <= 10**4 for v in a):
+    raise ValueError("a number is out of range")
 `,real:1e-6,t:[["No entry is zero or positive",`1
 -3`,"NONE"],["The maximum occurs more than once",`4
 -1 0 1.5 1.5`,"1.5"],["Decimal entries",`3
@@ -399,14 +489,26 @@ a = list(map(float, data[1:n + 1]))
 -1
 0
 1.5
-1.5`,"1.5","layout"],["Text where a number should be",`4
+1.5`,"1.5","layout"],["The same numbers, written in unusual ways",`+4
+-1. 0. +1.5 1.50`,"1.5","odd"],["Text where a number should be",`4
 -1 0 1.5 ?`,0,"bad"],["Almost a number",`4
--1 3.5a 1.5 1.5`,0,"bad"]],big:{tpl:`{n}
-⟦d,{n},-10000,10000,748⟧`,n:1e5},s:"fV0wMDAwMDEsMDAwMDEsMDAwMVs6Im4iLDA6ImZlciIsXX1dMTIsNjkuMSwyNTEuMFs6InlwIixdMTIwMDAzLDUxMDAzLDMxMDNbOiJzcGV0cyIsIi5zcmVibXVuIHdlZiBhIHlsbm8gc3BlZWsgdGkgLHlhcnJhIGVodCBzZWRpc2VCIC5oY2FlIHJvZiBzbm9pdGFyZXBvIGZvIHJlYm11biBkZXhpZiBhIGh0aXcgLHNlaXJ0bmUgbiBlaHQgcmV2byBzc2FwIGVuTyI6InlodyIsIikxKE8iOiJlY2FwcyIsIiluKE8iOiJlbWl0IiwiblwpdHNlYiBlc2xlIGVub04gc2kgdHNlYiBmaSAiXEVOT04iXCh0bmlycG5cdiA9IHRzZWIgICAgICAgIG5cOil0c2ViIDwgdiBybyBlbm9OIHNpIHRzZWIoIGRuYSAwID4gdiBmaSAgICBuXDphIG5pIHYgcm9mblxlbm9OID0gdHNlYm5cblwpKV0xICsgbjoxW2F0YWQgLHRhb2xmKHBhbSh0c2lsID0gYW5cKV0wW2F0YWQodG5pID0gbm5cKSh0aWxwcy4pKGRhZXIubmlkdHMuc3lzID0gYXRhZG5cblxzeXMgdHJvcG1pIjoiYyIsInJhZiBvcyB5cnRuZSBldml0aXNvcCB0c2VsbGFtcyBlaHQgcGVlSyI6InQie1s6InRzaWwiew=="},F15:{x:"Find the greatest entry.",in:"A file containing one decimal array. Give n on line 1 and the entries on line 2.",out:"Print the value.",lim:"1 ≤ n ≤ 10⁵, −10⁴ ≤ aᵢ ≤ 10⁴.",rd:`import sys
+-1 3.5a 1.5 1.5`,0,"bad"],["A number just below the limits",`4
+-10000.01 0 1.5 1.5`,0,"out"],["A number just above the limits",`4
+-1 0 1.5 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+⟦i,100001,0,9,748⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`4
+-1 0 1.5`,0,"miss"],["A number too large for a float",`4
+-1 0 1.5 1e400`,0,"over"],["nan, which stands for “not a number”",`4
+-1 0 1.5 nan`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
+-1 0 1.5 1.5`,0,"over"]],big:{tpl:`{n}
+⟦d,{n},-10000,10000,748⟧`,n:1e5},s:"fV0wMDAwMDEsMDAwMDEsMDAwMVs6Im4iLDA6ImZlciIsXX1dOS4xMyw1OS4yLDMyMi4wWzoieXAiLF0zMjAwMDUsNzEwMDUsNTEwNVs6InNwZXRzIiwiLnNyZWJtdW4gd2VmIGEgeWxubyBzcGVlayB0aSAseWFycmEgZWh0IHNlZGlzZUIgLmhjYWUgcm9mIHNub2l0YXJlcG8gZm8gcmVibXVuIGRleGlmIGEgaHRpdyAsc2VpcnRuZSBuIGVodCByZXZvIHNzYXAgZW5PIjoieWh3IiwiKTEoTyI6ImVjYXBzIiwiKW4oTyI6ImVtaXQiLCJuXCl0c2ViIGVzbGUgZW5vTiBzaSB0c2ViIGZpICJcRU5PTiJcKHRuaXJwblx2ID0gdHNlYiAgICAgICAgblw6KXRzZWIgPCB2IHJvIGVub04gc2kgdHNlYiggZG5hIDAgPiB2IGZpICAgIG5cOmEgbmkgdiByb2ZuXGVub04gPSB0c2ViblxuXCkiXGVnbmFyIGZvIHR1byBzaSByZWJtdW4gYSJcKHJvcnJFZXVsYVYgZXNpYXIgICAgblw6KWEgbmkgdiByb2YgNCoqMDEgPTwgdiA9PCA0KiowMS0obGxhIHRvbiBmaW5cKSJcZ25vcncgc2kgdG51b2MgZWh0Ilwocm9yckVldWxhViBlc2lhciAgICBuXDopbiA9PSApYShuZWwgZG5hIDUqKjAxID08IG4gPTwgMSggdG9uIGZpblwpKV0xICsgbjoxW2F0YWQgLHRhb2xmKHBhbSh0c2lsID0gYW5cKV0wW2F0YWQodG5pID0gbm5cKSh0aWxwcy4pKGRhZXIubmlkdHMuc3lzID0gYXRhZG5cblxzeXMgdHJvcG1pIjoiYyIsInJhZiBvcyB5cnRuZSBldml0aXNvcCB0c2VsbGFtcyBlaHQgcGVlSyI6InQie1s6InRzaWwiew=="},F15:{x:"Find the greatest entry.",in:"A file containing one decimal array. Give n on line 1 and the entries on line 2.",out:"Print the value.",lim:"1 ≤ n ≤ 10⁵, −10⁴ ≤ aᵢ ≤ 10⁴.",rd:`import sys
 
 data = sys.stdin.read().split()
 n = int(data[0])
 a = list(map(float, data[1:n + 1]))
+if not (1 <= n <= 10**5 and len(a) == n):
+    raise ValueError("the count is wrong")
+if not all(-10**4 <= v <= 10**4 for v in a):
+    raise ValueError("a number is out of range")
 `,real:1e-6,t:[["No entry is zero or positive",`1
 -3`,"-3"],["The maximum occurs more than once",`4
 -1 0 1.5 1.5`,"1.5"],["Decimal entries",`3
@@ -440,14 +542,26 @@ a = list(map(float, data[1:n + 1]))
 -1
 0
 1.5
-1.5`,"1.5","layout"],["Text where a number should be",`4
+1.5`,"1.5","layout"],["The same numbers, written in unusual ways",`+4
+-1. 0. +1.5 1.50`,"1.5","odd"],["Text where a number should be",`4
 -1 0 1.5 ten`,0,"bad"],["Almost a number",`4
--1 0.5. 1.5 1.5`,0,"bad"]],big:{tpl:`{n}
-⟦d,{n},-10000,10000,749⟧`,n:1e5},s:"fV0wMDAwMDEsMDAwMDEsMDAwMVs6Im4iLDA6ImZlciIsXX1dNS43MSw5Mi4xLDIyMS4wWzoieXAiLF05MjAwMDMsNTIwMDMsMDIwM1s6InNwZXRzIiwiLnNyZWJtdW4gd2VmIGEgeWxubyBzcGVlayB0aSAseWFycmEgZWh0IHNlZGlzZUIgLmhjYWUgcm9mIHNub2l0YXJlcG8gZm8gcmVibXVuIGRleGlmIGEgaHRpdyAsc2VpcnRuZSBuIGVodCByZXZvIHNzYXAgZW5PIjoieWh3IiwiKTEoTyI6ImVjYXBzIiwiKW4oTyI6ImVtaXQiLCJuXCl0c2ViKHRuaXJwblx2ID0gdHNlYiAgICAgICAgblw6dHNlYiA+IHYgcm8gZW5vTiBzaSB0c2ViIGZpICAgIG5cOmEgbmkgdiByb2ZuXGVub04gPSB0c2ViblxuXCkpXTEgKyBuOjFbYXRhZCAsdGFvbGYocGFtKHRzaWwgPSBhblwpXTBbYXRhZCh0bmkgPSBublwpKHRpbHBzLikoZGFlci5uaWR0cy5zeXMgPSBhdGFkblxuXHN5cyB0cm9wbWkiOiJjIiwicmFmIG9zIHRzZWdyYWwgZWh0IHBlZUsiOiJ0IntbOiJ0c2lsIns="},F16:{x:"Sum all values in the file.",in:"A file containing one decimal array. Give n on line 1 and the entries on line 2.",out:"Print the value.",lim:"1 ≤ n ≤ 10⁵, −10⁴ ≤ aᵢ ≤ 10⁴.",rd:`import sys
+-1 0.5. 1.5 1.5`,0,"bad"],["A number just below the limits",`4
+-10000.01 0 1.5 1.5`,0,"out"],["A number just above the limits",`4
+-1 0 1.5 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+⟦i,100001,0,9,749⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`4
+-1 0 1.5`,0,"miss"],["A number too large for a float",`4
+-1 0 1.5 1e400`,0,"over"],["nan, which stands for “not a number”",`4
+-1 0 1.5 nan`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
+-1 0 1.5 1.5`,0,"over"]],big:{tpl:`{n}
+⟦d,{n},-10000,10000,749⟧`,n:1e5},s:"fV0wMDAwMDEsMDAwMDEsMDAwMVs6Im4iLDA6ImZlciIsXX1dMS44MiwxNC4yLDQwMi4wWzoieXAiLF0xMzAwMDUsNzIwMDUsMjIwNVs6InNwZXRzIiwiLnNyZWJtdW4gd2VmIGEgeWxubyBzcGVlayB0aSAseWFycmEgZWh0IHNlZGlzZUIgLmhjYWUgcm9mIHNub2l0YXJlcG8gZm8gcmVibXVuIGRleGlmIGEgaHRpdyAsc2VpcnRuZSBuIGVodCByZXZvIHNzYXAgZW5PIjoieWh3IiwiKTEoTyI6ImVjYXBzIiwiKW4oTyI6ImVtaXQiLCJuXCl0c2ViKHRuaXJwblx2ID0gdHNlYiAgICAgICAgblw6dHNlYiA+IHYgcm8gZW5vTiBzaSB0c2ViIGZpICAgIG5cOmEgbmkgdiByb2ZuXGVub04gPSB0c2ViblxuXCkiXGVnbmFyIGZvIHR1byBzaSByZWJtdW4gYSJcKHJvcnJFZXVsYVYgZXNpYXIgICAgblw6KWEgbmkgdiByb2YgNCoqMDEgPTwgdiA9PCA0KiowMS0obGxhIHRvbiBmaW5cKSJcZ25vcncgc2kgdG51b2MgZWh0Ilwocm9yckVldWxhViBlc2lhciAgICBuXDopbiA9PSApYShuZWwgZG5hIDUqKjAxID08IG4gPTwgMSggdG9uIGZpblwpKV0xICsgbjoxW2F0YWQgLHRhb2xmKHBhbSh0c2lsID0gYW5cKV0wW2F0YWQodG5pID0gbm5cKSh0aWxwcy4pKGRhZXIubmlkdHMuc3lzID0gYXRhZG5cblxzeXMgdHJvcG1pIjoiYyIsInJhZiBvcyB0c2VncmFsIGVodCBwZWVLIjoidCJ7WzoidHNpbCJ7"},F16:{x:"Sum all values in the file.",in:"A file containing one decimal array. Give n on line 1 and the entries on line 2.",out:"Print the value.",lim:"1 ≤ n ≤ 10⁵, −10⁴ ≤ aᵢ ≤ 10⁴.",rd:`import sys
 
 data = sys.stdin.read().split()
 n = int(data[0])
 a = list(map(float, data[1:n + 1]))
+if not (1 <= n <= 10**5 and len(a) == n):
+    raise ValueError("the count is wrong")
+if not all(-10**4 <= v <= 10**4 for v in a):
+    raise ValueError("a number is out of range")
 `,real:1e-6,t:[["No entry is zero or positive",`1
 -3`,"-3"],["The maximum occurs more than once",`4
 -1 0 1.5 1.5`,"2"],["Decimal entries",`3
@@ -481,19 +595,41 @@ a = list(map(float, data[1:n + 1]))
 -1
 0
 1.5
-1.5`,"2","layout"],["Text where a number should be",`4
+1.5`,"2","layout"],["The same numbers, written in unusual ways",`+4
+-1. 0. +1.5 1.50`,"2","odd"],["Text where a number should be",`4
 -1 0 1.5 abc`,0,"bad"],["Almost a number",`4
--1 1.2.3 1.5 1.5`,0,"bad"]],big:{tpl:`{n}
-⟦d,{n},-10000,10000,750⟧`,n:1e5},s:"fV0wMDAwMDEsMDAwMDEsMDAwMVs6Im4iLDA6ImZlciIsXX1dOTEsNzMuMSw5MjEuMFs6InlwIixdNzAwMDAzLDcwMDAzLDcwMDNbOiJzcGV0cyIsIi5tdXMgZWh0IHlsbm8gc3BlZWsgdGkgLHlhcnJhIGVodCBzZWRpc2VCIC5oY2FlIHJvZiBzbm9pdGFyZXBvIGZvIHJlYm11biBkZXhpZiBhIGh0aXcgLHNlaXJ0bmUgbiBlaHQgcmV2byBzc2FwIGVuTyI6InlodyIsIikxKE8iOiJlY2FwcyIsIiluKE8iOiJlbWl0IiwiblwpbGF0b3QodG5pcnBuXHYgPSsgbGF0b3QgICAgblw6YSBuaSB2IHJvZm5cMCA9IGxhdG90blxuXCkpXTEgKyBuOjFbYXRhZCAsdGFvbGYocGFtKHRzaWwgPSBhblwpXTBbYXRhZCh0bmkgPSBublwpKHRpbHBzLikoZGFlci5uaWR0cy5zeXMgPSBhdGFkblxuXHN5cyB0cm9wbWkiOiJjIiwicmVodG8gZWh0IHJldGZhIHlydG5lIGVubyBkZEEiOiJ0IntbOiJ0c2lsIns="},F17:{x:"Write the first n primes to a file.",in:"One integer n.",out:"Print the resulting file in ascending order, or `EMPTY`.",lim:"0 ≤ n ≤ 10000.",rd:`import sys
+-1 1.2.3 1.5 1.5`,0,"bad"],["A number just below the limits",`4
+-10000.01 0 1.5 1.5`,0,"out"],["A number just above the limits",`4
+-1 0 1.5 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+⟦i,100001,0,9,750⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`4
+-1 0 1.5`,0,"miss"],["A number too large for a float",`4
+-1 0 1.5 1e400`,0,"over"],["nan, which stands for “not a number”",`4
+-1 0 1.5 nan`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
+-1 0 1.5 1.5`,0,"over"]],big:{tpl:`{n}
+⟦d,{n},-10000,10000,750⟧`,n:1e5},s:"fV0wMDAwMDEsMDAwMDEsMDAwMVs6Im4iLDA6ImZlciIsXX1dNi45Miw4Mi4yLDk5MS4wWzoieXAiLF05MDAwMDUsOTAwMDUsOTAwNVs6InNwZXRzIiwiLm11cyBlaHQgeWxubyBzcGVlayB0aSAseWFycmEgZWh0IHNlZGlzZUIgLmhjYWUgcm9mIHNub2l0YXJlcG8gZm8gcmVibXVuIGRleGlmIGEgaHRpdyAsc2VpcnRuZSBuIGVodCByZXZvIHNzYXAgZW5PIjoieWh3IiwiKTEoTyI6ImVjYXBzIiwiKW4oTyI6ImVtaXQiLCJuXClsYXRvdCh0bmlycG5cdiA9KyBsYXRvdCAgICBuXDphIG5pIHYgcm9mblwwID0gbGF0b3RuXG5cKSJcZWduYXIgZm8gdHVvIHNpIHJlYm11biBhIlwocm9yckVldWxhViBlc2lhciAgICBuXDopYSBuaSB2IHJvZiA0KiowMSA9PCB2ID08IDQqKjAxLShsbGEgdG9uIGZpblwpIlxnbm9ydyBzaSB0bnVvYyBlaHQiXChyb3JyRWV1bGFWIGVzaWFyICAgIG5cOiluID09IClhKG5lbCBkbmEgNSoqMDEgPTwgbiA9PCAxKCB0b24gZmluXCkpXTEgKyBuOjFbYXRhZCAsdGFvbGYocGFtKHRzaWwgPSBhblwpXTBbYXRhZCh0bmkgPSBublwpKHRpbHBzLikoZGFlci5uaWR0cy5zeXMgPSBhdGFkblxuXHN5cyB0cm9wbWkiOiJjIiwicmVodG8gZWh0IHJldGZhIHlydG5lIGVubyBkZEEiOiJ0IntbOiJ0c2lsIns="},F17:{x:"Write the first n primes to a file.",in:"One integer n.",out:"Print the resulting file in ascending order, or `EMPTY`.",lim:"0 ≤ n ≤ 10000.",rd:`import sys
 
 data = sys.stdin.read().split()
 n = int(data[0])
+if not 0 <= n <= 10000:
+    raise ValueError("n is out of range")
 `,t:[["None requested","0","EMPTY","min"],["First prime","1","2"],["Several primes","7","2 3 5 7 11 13 17"],["First 2 values","2","2 3"],["First 3 values","3","2 3 5"],["First 4 values","4","2 3 5 7"],["First 5 values","5","2 3 5 7 11"],["First 6 values","6","2 3 5 7 11 13"],["First 8 values","8","2 3 5 7 11 13 17 19"],["First 9 values","9","2 3 5 7 11 13 17 19 23"],["First 10 values","10","2 3 5 7 11 13 17 19 23 29"],["First 20 values","20","2 3 5 7 11 13 17 19 23 29 31 37 41 43 47 53 59 61 67 71"],["Largest allowed value","10000",null,"max"],["Spaces around the number and blank lines after it",`   0   
 
-`,"EMPTY","layout"],["Text where a number should be","x",0,"bad"],["Almost a number","3.5",0,"bad"]],big:{plain:1,i:"10000"},s:"fV0iMDAwMDEiLCIwMDAxIiwiMDAxIls6InBuaSIsXTAwMDAxLDAwMDEsMDAxWzoibiIsMToiZmVyIixdfV04NC41LDY3NS4wLDM1NzAuMFs6InlwIixdNDc2MzMxLDc1NjYxLDgzMTJbOiJzcGV0cyIsIi5zZXVsYXYgMSArIFAgc2Rsb2ggdEkgLnNyZWJtdW4gUCBnb2wgZ29sIFAgdHVvYmEgdHVvIHNlc3NvcmMgZXZlaXMgZWhUIC5lcmVoIDA4OCwyMjEgdHNvbSB0YSAsZW1pcnAgaHQtbiBlaHQgZXZvYmEgdGltaWwgYSBzaSBQIjoieWh3IiwiKVAoTyI6ImVjYXBzIiwiKVAgZ29sIGdvbCBQKE8iOiJlbWl0IiwiblwpIlxZVFBNRSJcIHJvICkoZGFlci5mKHRuaXJwICAgIG5cOmYgc2EgKSJcdHh0LnNlbWlycCJcKG5lcG8gaHRpd25cKSkpc2VtaXJwICxydHMocGFtKG5pb2ouIlwgIlwoZXRpcncuZiAgICBuXDpmIHNhICkiXHciXCAsIlx0eHQuc2VtaXJwIlwobmVwbyBodGl3blxuXF1uOltdXXZbZXZlaXMgZmkgKTEgKyBwb3QoZWduYXIgbmkgdiByb2YgdlsgPSBzZW1pcnBuXCkpZCAsMSArIHBvdCAsZCAqIGQoZWduYXIobmVsICogXWVzbGFGWyA9IF1kOjpkICogZFtldmVpcyAgICAgICAgblxzZWxwaXRsdW0gc3RpIHR1byBzc29yYyA6ZW1pcnAgc2kgZCAjICAgICAgICAgICAgIDpdZFtldmVpcyBmaSAgICBuXDopMSArICk1LjAgKiogcG90KHRuaSAsMihlZ25hciBuaSBkIHJvZm5cKTEgLSBwb3QoICogXWV1clRbICsgXWVzbGFGICxlc2xhRlsgPSBldmVpc25cMiA9KiBwb3QgICAgblxlbWlycCBodC1uIGVodCByb2YgdGltaWwgZWZhcyBhICMgICAgOikzICsgMTMuMiAqICkpbihydHMobmVsKCAqIG4gPCBwb3QgZG5hIDAzNzQwMSA8IHBvdCBlbGlod25cc2VtaXJwIDYgdHNyaWYgZWh0IHJvZiBoZ3VvbmUgZWdyYWwgIyAgICAgICAgICAgICAgICAgICAgIDUxID0gcG90blxuXCldMFthdGFkKHRuaSA9IG5uXCkodGlscHMuKShkYWVyLm5pZHRzLnN5cyA9IGF0YWRuXG5cc3lzIHRyb3BtaSI6ImMiLCJzZW5laHRzb3RhckUgZm8gZXZlaVMiOiJ0InssfV0wMDEsOS4zLDM2MS4wWzoieXAiLF0xNzc1MTYyLDE5OTgxMSwwODU1Wzoic3BldHMiLCIuc2VtaXJwIG4gc2Rsb2ggdHNpbCBlaFQgLnlscmFlIGxpYWYgc3JlYm11biB0c29tIGRuYSAsdG9vciBzdGkgb3QgcHUgc2VtaXJwIHliIHlsbm8gZGVkaXZpZCBzaSBQIG90IHB1IHJlYm11biBoY2FFIC4wMDAsMDEgPSBuIHJvZiA5MjcsNDAxIDplbWlycCB0c2FsIGVodCBzaSBQIjoieWh3IiwiKW4oTyI6ImVjYXBzIiwiKVCaiOJQKE8iOiJlbWl0IiwiblwpIlxZVFBNRSJcIHJvICkoZGFlci5mKHRuaXJwICAgIG5cOmYgc2EgKSJcdHh0LnNlbWlycCJcKG5lcG8gaHRpd25cKSkpc2VtaXJwICxydHMocGFtKG5pb2ouIlwgIlwoZXRpcncuZiAgICBuXDpmIHNhICkiXHciXCAsIlx0eHQuc2VtaXJwIlwobmVwbyBodGl3blxuXDEgPSsgdiAgICBuXCl2KGRuZXBwYS5zZW1pcnAgICAgICAgIG5cbGxhIHRhIGVtaXJwIHJlbGxhbXMgb24gOmthZXJiIHR1b2h0aXcgZGVkbmUgcG9vbCBlaHQgIyAgICAgICAgICAgICAgICAgICAgOmVzbGUgICAgblxrYWVyYiAgICAgICAgICAgIG5cOjAgPT0gcCAlIHYgZmkgICAgICAgIG5ca2FlcmIgICAgICAgICAgICBuXCl2KGRuZXBwYS5zZW1pcnAgICAgICAgICAgICBuXHRpIHdvbGViIHJlbnRyYXAgYSBzYWggdG9vciBlaHQgZXZvYmEgcm9zaXZpZCBhICMgICAgICAgIDp2ID4gcCAqIHAgZmkgICAgICAgIG5cOnNlbWlycCBuaSBwIHJvZiAgICBuXDpuIDwgKXNlbWlycChuZWwgZWxpaHduXDIgPSB2blxdWyA9IHNlbWlycG5cblwpXTBbYXRhZCh0bmkgPSBublwpKHRpbHBzLikoZGFlci5uaWR0cy5zeXMgPSBhdGFkblxuXHN5cyB0cm9wbWkiOiJjIiwicmFmIG9zIGRudW9mIHNlbWlycCBlaHQgeWIgZWRpdmlEIjoidCJ7WzoidHNpbCJ7"},F18:{x:"Read the student list and append each student’s average mark.",in:"Line 1 gives n. Each of the next n records contains a name, integer math mark and integer literature mark.",out:"Print each input record followed by the average as a fourth field. Preserve order. Use `EMPTY` if there are no students.",lim:"0 ≤ n ≤ 10⁴, names up to 30 characters, marks from 0 to 10.",rd:`import sys
+`,"EMPTY","layout"],["The same numbers, written in unusual ways","-0","EMPTY","odd"],["Text where a number should be","x",0,"bad"],["Almost a number","3.5",0,"bad"],["Just below the smallest allowed value","-1",0,"out"],["Just above the largest allowed value","10001",0,"out"],["No input at all","",0,"miss"],["A number with 31 digits","1000000000000000000000000000000",0,"over"]],big:{plain:1,i:"10000"},s:"fV0iMDAwMDEiLCIwMDAxIiwiMDAxIls6InBuaSIsXTAwMDAxLDAwMDEsMDAxWzoibiIsMToiZmVyIixdfV03MC43LDQ2NS4wLDY3NzAuMFs6InlwIixdNTc2MzMxLDg1NjYxLDkzMTJbOiJzcGV0cyIsIi5zZXVsYXYgMSArIFAgc2Rsb2ggdEkgLnNyZWJtdW4gUCBnb2wgZ29sIFAgdHVvYmEgdHVvIHNlc3NvcmMgZXZlaXMgZWhUIC5lcmVoIDA4OCwyMjEgdHNvbSB0YSAsZW1pcnAgaHQtbiBlaHQgZXZvYmEgdGltaWwgYSBzaSBQIjoieWh3IiwiKVAoTyI6ImVjYXBzIiwiKVAgZ29sIGdvbCBQKE8iOiJlbWl0IiwiblwpIlxZVFBNRSJcIHJvICkoZGFlci5mKHRuaXJwICAgIG5cOmYgc2EgKSJcdHh0LnNlbWlycCJcKG5lcG8gaHRpd25cKSkpc2VtaXJwICxydHMocGFtKG5pb2ouIlwgIlwoZXRpcncuZiAgICBuXDpmIHNhICkiXHciXCAsIlx0eHQuc2VtaXJwIlwobmVwbyBodGl3blxuXF1uOltdXXZbZXZlaXMgZmkgKTEgKyBwb3QoZWduYXIgbmkgdiByb2YgdlsgPSBzZW1pcnBuXCkpZCAsMSArIHBvdCAsZCAqIGQoZWduYXIobmVsICogXWVzbGFGWyA9IF1kOjpkICogZFtldmVpcyAgICAgICAgblxzZWxwaXRsdW0gc3RpIHR1byBzc29yYyA6ZW1pcnAgc2kgZCAjICAgICAgICAgICAgIDpdZFtldmVpcyBmaSAgICBuXDopMSArICk1LjAgKiogcG90KHRuaSAsMihlZ25hciBuaSBkIHJvZm5cKTEgLSBwb3QoICogXWV1clRbICsgXWVzbGFGICxlc2xhRlsgPSBldmVpc25cMiA9KiBwb3QgICAgblxlbWlycCBodC1uIGVodCByb2YgdGltaWwgZWZhcyBhICMgICAgOikzICsgMTMuMiAqICkpbihydHMobmVsKCAqIG4gPCBwb3QgZG5hIDAzNzQwMSA8IHBvdCBlbGlod25cc2VtaXJwIDYgdHNyaWYgZWh0IHJvZiBoZ3VvbmUgZWdyYWwgIyAgICAgICAgICAgICAgICAgICAgIDUxID0gcG90blxuXCkiXGVnbmFyIGZvIHR1byBzaSBuIlwocm9yckVldWxhViBlc2lhciAgICBuXDowMDAwMSA9PCBuID08IDAgdG9uIGZpblwpXTBbYXRhZCh0bmkgPSBublwpKHRpbHBzLikoZGFlci5uaWR0cy5zeXMgPSBhdGFkblxuXHN5cyB0cm9wbWkiOiJjIiwic2VuZWh0c290YXJFIGZvIGV2ZWlTIjoidCJ7LH1dNy43OSw4OC4zLDM2MS4wWzoieXAiLF0yNzc1MTYyLDI5OTgxMSwxODU1Wzoic3BldHMiLCIuc2VtaXJwIG4gc2Rsb2ggdHNpbCBlaFQgLnlscmFlIGxpYWYgc3JlYm11biB0c29tIGRuYSAsdG9vciBzdGkgb3QgcHUgc2VtaXJwIHliIHlsbm8gZGVkaXZpZCBzaSBQIG90IHB1IHJlYm11biBoY2FFIC4wMDAsMDEgPSBuIHJvZiA5MjcsNDAxIDplbWlycCB0c2FsIGVodCBzaSBQIjoieWh3IiwiKW4oTyI6ImVjYXBzIiwiKVCaiOJQKE8iOiJlbWl0IiwiblwpIlxZVFBNRSJcIHJvICkoZGFlci5mKHRuaXJwICAgIG5cOmYgc2EgKSJcdHh0LnNlbWlycCJcKG5lcG8gaHRpd25cKSkpc2VtaXJwICxydHMocGFtKG5pb2ouIlwgIlwoZXRpcncuZiAgICBuXDpmIHNhICkiXHciXCAsIlx0eHQuc2VtaXJwIlwobmVwbyBodGl3blxuXDEgPSsgdiAgICBuXCl2KGRuZXBwYS5zZW1pcnAgICAgICAgIG5cbGxhIHRhIGVtaXJwIHJlbGxhbXMgb24gOmthZXJiIHR1b2h0aXcgZGVkbmUgcG9vbCBlaHQgIyAgICAgICAgICAgICAgICAgICAgOmVzbGUgICAgblxrYWVyYiAgICAgICAgICAgIG5cOjAgPT0gcCAlIHYgZmkgICAgICAgIG5ca2FlcmIgICAgICAgICAgICBuXCl2KGRuZXBwYS5zZW1pcnAgICAgICAgICAgICBuXHRpIHdvbGViIHJlbnRyYXAgYSBzYWggdG9vciBlaHQgZXZvYmEgcm9zaXZpZCBhICMgICAgICAgIDp2ID4gcCAqIHAgZmkgICAgICAgIG5cOnNlbWlycCBuaSBwIHJvZiAgICBuXDpuIDwgKXNlbWlycChuZWwgZWxpaHduXDIgPSB2blxdWyA9IHNlbWlycG5cblwpIlxlZ25hciBmbyB0dW8gc2kgbiJcKHJvcnJFZXVsYVYgZXNpYXIgICAgblw6MDAwMDEgPTwgbiA9PCAwIHRvbiBmaW5cKV0wW2F0YWQodG5pID0gbm5cKSh0aWxwcy4pKGRhZXIubmlkdHMuc3lzID0gYXRhZG5cblxzeXMgdHJvcG1pIjoiYyIsInJhZiBvcyBkbnVvZiBzZW1pcnAgZWh0IHliIGVkaXZpRCI6InQie1s6InRzaWwiew=="},F18:{x:"Read the student list and append each student’s average mark.",in:"Line 1 gives n. Each of the next n records contains a name, integer math mark and integer literature mark.",out:"Print each input record followed by the average as a fourth field. Preserve order. Use `EMPTY` if there are no students.",lim:"0 ≤ n ≤ 10⁴, names up to 30 characters, marks from 0 to 10.",rd:`import sys
 
 text = sys.stdin.read()
 fields = [f.strip() for f in text.replace("\\n", ";").split(";") if f.strip()]   # a new line separates fields, too
+n = int(fields[0])
+if not (0 <= n <= 10**4 and len(fields) == 1 + 3 * n):
+    raise ValueError("the count is wrong")
+rows = []
+for i in range(n):           # the next 3 fields belong to one student
+    name, math, literature = fields[1 + 3 * i:4 + 3 * i]
+    math, literature = int(math), int(literature)
+    if len(name) > 30:
+        raise ValueError("a text is too long")
+    if not (0 <= math <= 10 and 0 <= literature <= 10):
+        raise ValueError("a number is out of range")
+    rows.append((name, math, literature))
 `,real:1e-6,txt:1,t:[["No students","0","EMPTY"],["The class has one student",`1
 An;0;0`,"An;0;0;0"],["Several students",`2
 Bao;8;9
@@ -588,10 +724,31 @@ Bao ; 8 ; 9
 
 Minh Anh ; 10 ; 10
 `,`Bao;8;9;8.5
-Minh Anh;10;10;10`,"layout"],["Text where a number should be",`2
+Minh Anh;10;10;10`,"layout"],["The same numbers, written in unusual ways",`2
+Bao;8;9
+Minh Anh;+010;0010`,`Bao;8;9;8.5
+Minh Anh;10;10;10`,"odd"],["Text where a number should be",`2
 Bao;eight;9
 Minh Anh;10;10`,0,"bad"],["Almost a number",`2
 Bao;8;9
 Minh Anh;10;1O`,0,"bad"],["Text where the count should be",`two
 Bao;8;9
-Minh Anh;10;10`,0,"bad"]],s:"fTExOiJ0c2V0IiwwOiJmZXIiLF19XTk3MzAuMFs6InlwIixdOTQyWzoic3BldHMiLCIucmV0Y2FyYWhjIGhjYWUgcm9mIHBldHMgZW5vIGVrYXQgbWVodCBnbml0bmlycCBkbmEgc2RsZWlmIGVodCBnbmlyb3RzICx0aSBnbml0dGlscFMgLnR1cG5pIGVodCBmbyBodGduZWwgZWh0IHNpIEwiOiJ5aHciLCIpTChPIjoiZWNhcHMiLCIpTChPIjoiZW1pdCIsIm5cKSJcWVRQTUUiXCh0bmlycCAgICBuXDowID09IG4gZmluXCkiXDsiXD1wZXMgLCkyIC8gKWVydXRhcmV0aWwgKyBodGFtKCh3b2hzICxlcnV0YXJldGlsICxodGFtICxlbWFuKHRuaXJwICAgIG5cKWVydXRhcmV0aWwodG5pICwpaHRhbSh0bmkgPSBlcnV0YXJldGlsICxodGFtICAgIG5cXWkgKiAzICsgNDppICogMyArIDFbc2RsZWlmID0gZXJ1dGFyZXRpbCAsaHRhbSAsZW1hbiAgICBuXHRuZWR1dHMgZW5vIG90IGdub2xlYiBzZGxlaWYgMyB0eGVuIGVodCAjICAgICAgICAgICA6KW4oZWduYXIgbmkgaSByb2ZuXCldMFtzZGxlaWYodG5pID0gbm5cblxuXCl2KHJ0cyBlc2xlICl2KHRuaSA9PSB2IGZpICkpdih0bmkocnRzIG5ydXRlciAgICBuXDUuMSA+LSA1LjEgdHViICwyID4tIDAuMiAjICAgICAgICAgICAgICAgICA6KXYod29ocyBmZWRuXG5cblxvb3QgLHNkbGVpZiBzZXRhcmFwZXMgZW5pbCB3ZW4gYSAjICAgXSkocGlydHMuZiBmaSApIlw7IlwodGlscHMuKSJcOyJcICwiXG5cXCJcKGVjYWxwZXIudHhldCBuaSBmIHJvZiApKHBpcnRzLmZbID0gc2RsZWlmblwpKGRhZXIubmlkdHMuc3lzID0gdHhldG5cblxzeXMgdHJvcG1pIjoiYyIsInRuZWR1dHMgaGNhZSByb2Ygc2RsZWlmIGVlcmhUIjoidCJ7WzoidHNpbCJ7"}};
+Minh Anh;10;10`,0,"bad"],["name has 31 characters",`2
+Bao;8;9
+Abcdefghi Abcdefghi Abcdefghi z;10;10`,0,"out"],["math is just below its limits",`2
+Bao;8;9
+Minh Anh;-1;10`,0,"out"],["literature is just above its limits",`2
+Bao;8;9
+Minh Anh;10;11`,0,"out"],["A negative count","-1",0,"out"],["The count is one too large",`3
+Bao;8;9
+Minh Anh;10;10`,0,"out"],["The count is one too small",`1
+Bao;8;9
+Minh Anh;10;10`,0,"out"],["One record more than the limits allow",`10001
+⟦r,10001,Bao;8;9
+⟧`,0,"out"],["No input at all","",0,"miss"],["The last field is missing",`2
+Bao;8;9
+Minh Anh;10`,0,"miss"],["A number with 31 digits",`2
+Bao;8;9
+Minh Anh;10;1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
+Bao;8;9
+Minh Anh;10;10`,0,"over"]],s:"fTExOiJ0c2V0IiwwOiJmZXIiLF19XTU0NDAuMFs6InlwIixdMjczWzoic3BldHMiLCIucmV0Y2FyYWhjIGhjYWUgcm9mIHBldHMgZW5vIGVrYXQgbWVodCBnbml0bmlycCBkbmEgc2RsZWlmIGVodCBnbmlyb3RzICx0aSBnbml0dGlscFMgLnR1cG5pIGVodCBmbyBodGduZWwgZWh0IHNpIEwiOiJ5aHciLCIpTChPIjoiZWNhcHMiLCIpTChPIjoiZW1pdCIsIm5cKSJcWVRQTUUiXCh0bmlycCAgICBuXDowID09IG4gZmluXCkiXDsiXD1wZXMgLCkyIC8gKWVydXRhcmV0aWwgKyBodGFtKCh3b2hzICxlcnV0YXJldGlsICxodGFtICxlbWFuKHRuaXJwICAgIG5cOnN3b3IgbmkgZXJ1dGFyZXRpbCAsaHRhbSAsZW1hbiByb2ZuXG5cblwpdihydHMgZXNsZSApdih0bmkgPT0gdiBmaSApKXYodG5pKHJ0cyBucnV0ZXIgICAgblw1LjEgPi0gNS4xIHR1YiAsMiA+LSAwLjIgIyAgICAgICAgICAgICAgICAgOil2KHdvaHMgZmVkblxuXG5cKSllcnV0YXJldGlsICxodGFtICxlbWFuKChkbmVwcGEuc3dvciAgICBuXCkiXGVnbmFyIGZvIHR1byBzaSByZWJtdW4gYSJcKHJvcnJFZXVsYVYgZXNpYXIgICAgICAgIG5cOikwMSA9PCBlcnV0YXJldGlsID08IDAgZG5hIDAxID08IGh0YW0gPTwgMCggdG9uIGZpICAgIG5cKSJcZ25vbCBvb3Qgc2kgdHhldCBhIlwocm9yckVldWxhViBlc2lhciAgICAgICAgblw6MDMgPiApZW1hbihuZWwgZmkgICAgblwpZXJ1dGFyZXRpbCh0bmkgLClodGFtKHRuaSA9IGVydXRhcmV0aWwgLGh0YW0gICAgblxdaSAqIDMgKyA0OmkgKiAzICsgMVtzZGxlaWYgPSBlcnV0YXJldGlsICxodGFtICxlbWFuICAgIG5cdG5lZHV0cyBlbm8gb3QgZ25vbGViIHNkbGVpZiAzIHR4ZW4gZWh0ICMgICAgICAgICAgIDopbihlZ25hciBuaSBpIHJvZm5cXVsgPSBzd29yblwpIlxnbm9ydyBzaSB0bnVvYyBlaHQiXChyb3JyRWV1bGFWIGVzaWFyICAgIG5cOiluICogMyArIDEgPT0gKXNkbGVpZihuZWwgZG5hIDQqKjAxID08IG4gPTwgMCggdG9uIGZpblwpXTBbc2RsZWlmKHRuaSA9IG5uXG9vdCAsc2RsZWlmIHNldGFyYXBlcyBlbmlsIHdlbiBhICMgICBdKShwaXJ0cy5mIGZpICkiXDsiXCh0aWxwcy4pIlw7IlwgLCJcblxcIlwoZWNhbHBlci50eGV0IG5pIGYgcm9mICkocGlydHMuZlsgPSBzZGxlaWZuXCkoZGFlci5uaWR0cy5zeXMgPSB0eGV0blxuXHN5cyB0cm9wbWkiOiJjIiwidG5lZHV0cyBoY2FlIHJvZiBzZGxlaWYgZWVyaFQiOiJ0IntbOiJ0c2lsIns="}};

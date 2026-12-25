@@ -2,8 +2,10 @@
 # Every expected output comes from running the reference solution in real CPython.
 # Run: python tools/gen.py   (or with --partial to check without writing anything)
 import io, os, sys, json, re, time, contextlib, importlib, subprocess
+from collections import Counter
 from core import P, V
 import p_old, p_old_why
+import p_extra
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 here = lambda name: os.path.join(HERE, name)
@@ -66,6 +68,7 @@ def flat(ans):
     return ' '.join(map(str, ans)) if isinstance(ans, (list, tuple)) else str(ans)
 
 
+WRONG = ('ValueError', 'EOFError', 'ZeroDivisionError')  # how a program stops on wrong input
 TAG = re.compile(r'<(?!/?(?:b|var|code|sup|sub|i|em|br)\b)')
 ENT = re.compile(r'&(?!(?:lt|gt|amp|quot|#\d+);)')
 
@@ -106,9 +109,11 @@ def put_comments(key, code, new):
 def vi_level(k, d, arr):
     """Check level k's Vietnamese texts against the English ones, and add the Vietnamese why/notes to its tests."""
     v = V[k]
-    hidden = [t for t in arr if not t.get('s')]
+    hidden = [t for t in arr if not t.get('s') and not t.get('c')]
     assert len(v['notes']) == len(hidden), f'level {k}: {len(v["notes"])} Vietnamese notes for {len(hidden)} hidden tests'
     for t in arr:
+        if t.get('e'):
+            continue
         nums = [int(x) for x in t['i'].split()]
         ans, why = v['why'](*nums)
         assert norm(flat(ans)) == norm(t['o']), f'level {k} {nums}: the Vietnamese why says {flat(ans)!r}, the solution says {t["o"]!r}'
@@ -157,6 +162,7 @@ for k in keys:
         arr.append({'i': '\n'.join(s.split()) + '\n', 's': 1})
     for s, note in d['hidden']:
         arr.append({'i': '\n'.join(s.split()) + '\n', 'n': note})
+    arr += p_extra.extra(k, arr[0]['i'], keys.index(k))
     for t in arr:
         assert t['i'] not in seen, f'duplicate input in level {k}: {t["i"]!r}'
         seen.add(t['i'])
@@ -165,6 +171,9 @@ for k in keys:
         dt = time.perf_counter() - t0
         if dt > 0.2:
             slow.append((k, t['i'], round(dt, 2)))
+        if t.get('e'):
+            assert e in WRONG, f'level {k} should stop with an error on {t["i"]!r}, not {e} {out!r}'
+            continue
         assert e is None, f'reference crashed on level {k} with {t["i"]!r}: {e}'
         t['o'] = out.strip()
         nums = [int(x) for x in t['i'].split()]
@@ -175,12 +184,13 @@ for k in keys:
     tests[k] = arr
     if k in V:
         viet[k] = vi_level(k, d, arr)
+    own = [t for t in arr if not t.get('c')]  # a level's own tests must find the bugs, and no starter code may pass one
     for bug in d['bugs']:
-        if all(run(bug, t['i'])[1] is None and norm(run(bug, t['i'])[0]) == norm(t['o']) for t in arr):
+        if all(run(bug, t['i'])[1] is None and norm(run(bug, t['i'])[0]) == norm(t['o']) for t in own):
             problems += 1
             print(f'Level {k}: a buggy solution passes every test!\n{bug}\n')
     if d['new']:
-        start_ok = sum(1 for t in arr if run(d['code'], t['i'])[1] is None and norm(run(d['code'], t['i'])[0]) == norm(t['o']))
+        start_ok = sum(1 for t in own if run(d['code'], t['i'])[1] is None and norm(run(d['code'], t['i'])[0]) == norm(t['o']))
         assert start_ok == 0, f'level {k}: the starter code already passes {start_ok} tests'
         for f in ('t', 'tag', 'story', 'task', 'inp', 'out', 'lim'):
             check_html(k, f, d[f])
@@ -213,8 +223,8 @@ for k in keys:
             continue
         for t in tests[k]:
             out, e = run(w['c'], t['i'])
-            assert e is None and norm(out) == norm(t['o']), \
-                f'way {j + 1} ({w["t"]}) of level {k} fails on {t["i"]!r}: {e or out.strip()!r}, not {t["o"]!r}'
+            assert e in WRONG if t.get('e') else e is None and norm(out) == norm(t['o']), \
+                f'way {j + 1} ({w["t"]}) of level {k} fails on {t["i"]!r}: {e or out.strip()!r}, not {t.get("o", "an error")!r}'
     if k in sx.W:
         solx[k] = sx.W[k]
 assert set(V) <= set(keys), f'Vietnamese texts for unknown levels: {set(V) - set(keys)}'
@@ -232,5 +242,7 @@ with open(here('sols.json'), 'w', encoding='utf8') as f:
 with open(here('solx.json'), 'w', encoding='utf8', newline='\n') as f:
     json.dump(solx, f, ensure_ascii=False)
 n_tests = sum(len(v) for v in tests.values())
+kinds = Counter(t['c'] for v in tests.values() for t in v if 'c' in t)
 print(f'{len(keys)} levels ({len(newl)} new, {len(viet)} in Vietnamese), {n_tests} tests, {problems} weak spots, slow: {slow}')
+print('of the tests, ' + ', '.join(f'{n} {c}' for c, n in kinds.items()) + ' (see p_extra.py)')
 print(f'ways to solve: {sum(len(v) for v in solx.values())} for {len(solx)} levels')

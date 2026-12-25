@@ -9,13 +9,13 @@ let S = null;
 const isX = k => /^x(\d{3}|[A-Z]\d{2})$/.test(k);
 const X_ALL = EX_LEVELS.reduce((a, b) => a + b, 0), xSolved = () => Object.keys(S.solved).filter(isX).length;
 
-// The font sizes Settings offers (px of body text), as on coding sites. 14 is the game's own size.
+// The font sizes Settings offers (px of body text), as on coding sites. 15 is the game's own size.
 const FONT_SIZES = [12, 13, 14, 15, 16, 17, 18, 19, 20];
 // Progress is keyed by level key ('1'..'30' for the original levels, 'a1'..'e20' for the newer ones),
 // so adding levels to the map never mixes up anybody's stars, code or passwords.
 function freshState() {
   return { v: 2, unlocked: ['1'], solved: {}, tries: {}, code: {}, hint: {}, subs: {}, peek: {}, sound: true, seenHelp: false, view: 'map', cur: '1',
-    lang: pickLang(), ws: { x: 44, y: 36 }, theme: 'dark', fs: 14, bp: {} };
+    lang: pickLang(), ws: { x: 44, y: 36 }, theme: 'dark', size: 15, bp: {} };
 }
 // Version 1 had only the 30 original levels and used their numbers 1..30, which are exactly their keys now.
 function fromV1(s) {
@@ -51,7 +51,9 @@ function loadState(hot) {
   if (!KEY[f.cur] && !isX(f.cur)) f.cur = '1';
   if (!['map', 'list', 'level'].includes(f.view)) f.view = 'map';
   if (!LANGS[f.lang]) f.lang = 'en';
-  if (!FONT_SIZES.includes(f.fs)) f.fs = 14;
+  if (s.fs && !s.size) f.size = s.fs === 14 ? 15 : s.fs; // the old name of the font size, when 14 was the default
+  delete f.fs;
+  if (!FONT_SIZES.includes(f.size)) f.size = 15;
   return f;
 }
 let saveTimer = 0;
@@ -144,10 +146,10 @@ function applyTheme() {
   document.documentElement.dataset.theme = S.theme;
 }
 // The stylesheet is sized in rem (build.js turns its px into rem), so the page's root font size scales all of it:
-// text, buttons, gaps and the code editor. 14 (the default) leaves the browser's own text size, 16px.
+// text, buttons, gaps and the code editor. 15 (the default) leaves the browser's own text size, 16px.
 function applyFontSize() {
-  if (!FONT_SIZES.includes(S.fs)) S.fs = 14;
-  document.documentElement.style.fontSize = S.fs === 14 ? '' : `${+((S.fs / 14) * 100).toFixed(4)}%`;
+  if (!FONT_SIZES.includes(S.size)) S.size = 15;
+  document.documentElement.style.fontSize = S.size === 15 ? '' : `${+((S.size / 15) * 100).toFixed(4)}%`;
   if (ED.view) ED.view.requestMeasure();
 }
 function mood(el, m) { if (!el) return; el.classList.remove('sad', 'wow'); if (m) el.classList.add(m); }

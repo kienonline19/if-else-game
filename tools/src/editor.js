@@ -245,14 +245,12 @@ function edApply(view, o) {
 // Typing ) ] : or a closing quote right before the same character steps over it (see canOvertype in ac.js).
 function edOvertype(view, from, to, text) {
   if (from !== to || text.length !== 1 || !')]"\':'.includes(text) || view.state.selection.ranges.length > 1) return false;
-  const line = view.state.doc.lineAt(from), p = from - line.from;
-  if (line.text[p] !== text || !canOvertype(line.text, p, text)) return false;
+  if (view.state.sliceDoc(from, from + 1) !== text || !canOvertype(view.state.doc.toString(), from, text)) return false;
   view.dispatch({ selection: { anchor: from + 1 }, scrollIntoView: true, userEvent: 'input.type' });
   return true;
 }
 const edWordBefore = st => { const h = st.selection.main.head, line = st.doc.lineAt(h); return (line.text.slice(0, h - line.from).match(/[A-Za-z_]\w*$/) || [''])[0]; };
-// Enter keeps the indentation, adds 4 spaces after a line ending in :, and steps back after return, break, continue or pass.
-// With only closing marks after the caret, as in  if x > 0|:  or  print(x|), the line is finished first.
+// Enter works as in VS Code: see enterPlan in ac.js.
 function edEnter(view) {
   const st = view.state;
   if (C.completionStatus(st) === 'active') {
@@ -260,15 +258,11 @@ function edEnter(view) {
     if (!s || s.label !== edWordBefore(st)) return false; // Enter picks the suggestion
     C.closeCompletion(view); // the word is already complete: Enter starts a new line
   }
-  if (st.selection.ranges.length > 1) return false;
-  const sel = st.selection.main, line = st.doc.lineAt(sel.from);
-  let p = sel.from;
-  if (sel.empty && p < line.to && /^[)\]}"':]+[ \t]*$/.test(line.text.slice(p - line.from))) p = line.to;
-  const before = line.text.slice(0, p - line.from);
-  let ind = before.match(/^[ \t]*/)[0];
-  if (before.replace(/#[^'"]*$/, '').trimEnd().endsWith(':')) ind += '    ';
-  else if (/^\s*(return|break|continue|pass|raise)\b/.test(before) && ind.length >= 4) ind = ind.slice(4);
-  view.dispatch({ changes: { from: p, to: sel.empty ? p : sel.to, insert: '\n' + ind }, selection: { anchor: p + 1 + ind.length }, scrollIntoView: true, userEvent: 'input' });
+  const v = st.doc.toString();
+  view.dispatch(st.changeByRange(r => {
+    const p = enterPlan(v, r.from, r.to);
+    return { changes: { from: p.from, to: p.to, insert: p.text }, range: C.EditorSelection.cursor(p.caret) };
+  }), { scrollIntoView: true, userEvent: 'input' });
   return true;
 }
 // Tab: accept a suggestion, indent selected lines, or add spaces up to the next multiple of 4. Esc then Tab leaves the editor.
@@ -286,7 +280,7 @@ function edTab(view) {
 const edKeys = () => [
   { key: 'Mod-Enter', run: () => { runCode(); return true; } },
   { key: 'Shift-Mod-Enter', run: () => { submit(); return true; } },
-  { key: 'Enter', run: edEnter },
+  { key: 'Enter', run: edEnter, shift: edEnter },
   { key: 'Tab', run: edTab, shift: v => { if (ED.esc) { ED.esc = false; return false; } return C.indentLess(v); } },
   { key: 'Escape', run: v => { if (!C.completionStatus(v.state)) ED.esc = true; return false; } },
   { key: 'Mod-h', run: C.openSearchPanel },

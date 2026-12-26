@@ -95,6 +95,19 @@ Recursion: Python's default limit of 1,000 nested calls works. A program that ra
 
 `src/pydebug.js` records the steps. `debug(code, input)` runs the program once in the same interpreter, with its own versions of `evalExpr`, `execStmt` and `callFunc` swapped in for that run, and keeps up to 20,000 steps. Each step holds everything the screen shows at that moment, sharing whatever did not change with the step before, so going forwards or back is only a matter of showing another step. The parser gives every expression its place in the code for the box. Library code, lambdas, generators and the inside of comprehensions run without steps of their own, and values are shown without running any of the program's own code (an object of one of its classes shows as `<Name object>`). `src/dbg.js` is the page side: the buttons, the keys, the box, the windows and the Debug tab. The editor's part (breakpoints, the marks and the read-only lock) is in `src/editor.js`.
 
+## The Enter key and the dividers
+
+Enter works as it does in VS Code with its Python add-ons. `enterPlan` in `src/ac.js` decides what happens:
+
+- Between two brackets, as in `print(|)`, the caret gets a line of its own, 4 spaces further in, and the closing bracket goes to the line after it. The parameters of a function stand 8 spaces in.
+- Further on in brackets, the next line starts under the first thing after the bracket, or like the line above when the brackets already cover several lines.
+- In a text in triple quotes, the next line starts with the same spaces as this one. The closing quotes go down with the caret, which stays in front of them.
+- After a colon the next line starts 4 spaces further in, and after `return`, `break`, `continue`, `pass` or `raise` it goes back to the block around it.
+
+The table at the top of `test_enter.js` has an example of every case.
+
+The panes are resized with two dividers (`initSplit` in `src/ui4.js`). Each one sets one CSS variable, once for each picture of the screen, and `style.css` keeps the panes within their limits. The size is always a whole number of the screen's pixels, and what scrolls is as wide as its pane with or without a scrollbar, so nothing in the panes trembles or jumps on the way. The dock can be dragged down to its tabs. Run, Submit, Debug or a click on a tab opens it again.
+
 ## Tests of the levels
 
 A level's own tests (`p_*.py`) are its examples and hidden tests with a note each: zero, negative numbers, the limits, and what is special about the level. `p_extra.py` adds more to every level:
@@ -170,6 +183,7 @@ From `tools/`, `npm run check` runs them all after a rebuild:
 node tools/verify.js          # the browser's Python interpreter gives CPython's answer on all 1990 tests of the levels
 node tools/test_ac.js         # autocomplete suggestions and what accepting one inserts
 node tools/fuzz_ac.js         # autocomplete at every caret position of every program
+node tools/test_enter.js      # the Enter key: a table of cases, then at every 8th place of every solution (test_enter.js 1: at every place)
 node tools/test_sols.js       # every way to solve every level, in the browser's interpreter, as the judge runs it
 node tools/test_debug.js      # the debugger on those ways and on programs that try its parts, against a normal run
 node tools/difftest.js        # the interpreter against CPython on tricky programs (needs python on the PATH)
@@ -177,7 +191,7 @@ node tools/test_ex.js         # every solution of every practice problem on ever
 node tools/test_refs.js       # the lessons of the References tab: examples, links, both languages, three to six for every exercise
 ```
 
-`npm run check-site` (`node tools/test_site.js`) checks the built site in Chrome or Edge, without opening a window. It goes through all the pages as a player does: filters, Back and Forward, Run and Submit, wrong input, references, both languages, phone and desktop sizes, small and large fonts, whether every text stands out enough from what is behind it, and whether texts run into each other or are cut off. `node tools/test_site.js judge` runs only the checks with that word in their name.
+`npm run check-site` (`node tools/test_site.js`) checks the built site in Chrome or Edge, without opening a window. It goes through all the pages as a player does: filters, Back and Forward, Run and Submit, typing in the editor, dragging the dividers, wrong input, references, both languages, phone and desktop sizes, small and large fonts, whether every text stands out enough from what is behind it, and whether texts run into each other or are cut off. `node tools/test_site.js judge` runs only the checks with that word in their name.
 
 ## What is where
 
@@ -201,7 +215,7 @@ node tools/test_refs.js       # the lessons of the References tab: examples, lin
 | `dump_old.js` | Copies the original levels' English texts out of `src/levels.js`; `gen.py` runs it. |
 | `extract.py` | Prints one level file's English texts compactly, for translating: `python tools/extract.py p_a`. |
 | `src/cm.js` | What `build.js` takes from CodeMirror. |
-| `src/` | The page: `head.html` and `body.html`, `style.css`, the loader (`boot.js`), the map skeleton (`worlds.js`), the screens (`ui1.js`–`ui4.js`, `main.js`), the practice problems (`ex.js`, and `exjudge.js`, which `test_ex.js` uses too), the References tab (`refs.js`), interface texts in both languages (`i18n.js`, `i18n_ex.js`), the thread that runs programs (`run.js`), the editor (`editor.js`, with the autocomplete engine `ac.js` and its Vietnamese texts `ac_vi.js`), sound and effects (`fx.js`), the Python interpreter (`py1.js`–`py10.js`, `pyend.js`), and the debugger (`pydebug.js` records the steps, `dbg.js` shows them). |
+| `src/` | The page: `head.html` and `body.html`, `style.css`, the loader (`boot.js`), the map skeleton (`worlds.js`), the screens (`ui1.js`–`ui4.js`, `main.js`), the practice problems (`ex.js`, and `exjudge.js`, which `test_ex.js` uses too), the References tab (`refs.js`), interface texts in both languages (`i18n.js`, `i18n_ex.js`), the thread that runs programs (`run.js`), the editor (`editor.js`, with `ac.js`, which works out the suggestions and what Enter does, and its Vietnamese texts `ac_vi.js`), sound and effects (`fx.js`), the Python interpreter (`py1.js`–`py10.js`, `pyend.js`), and the debugger (`pydebug.js` records the steps, `dbg.js` shows them). |
 
 ## Changing levels and translations
 

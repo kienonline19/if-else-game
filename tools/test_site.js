@@ -28,7 +28,7 @@ async function launch() {
   if (!exe) throw new Error('no Chrome or Edge found: put its path in the environment variable CHROME');
   const p = spawn(exe, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${path.join(os.tmpdir(), 'ifelse-quest-check')}`, '--no-first-run',
     '--no-default-browser-check', '--disable-extensions', '--disable-sync', '--disable-background-networking', '--disable-component-update', '--mute-audio',
-    '--hide-scrollbars', '--disable-gpu', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+    '--disable-gpu', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
   const port = await new Promise((ok, no) => {
     let s = '';
     p.stderr.on('data', d => { s += d; const m = /ws:\/\/127\.0\.0\.1:(\d+)\//.exec(s); if (m) ok(m[1]); });
@@ -561,6 +561,115 @@ test('editor: typing, saving, reload, reset, shortcuts', {}, async (P, U) => {
   await sleep(200);
   if (await P.eval("!$('#modal').hidden")) { await P.click('#mcard [data-yes]'); await sleep(200); }
   eq(await P.eval('[isStarter(cur, edText()), S.code.x077 === undefined]'), [true, true], 'Reset');
+});
+test('editor: Enter between brackets and quotes, as in VS Code', {}, async (P, U) => {
+  await open(P, U, '#/problems/101');
+  const put = (v, at = v.length) => P.eval(`ED.view.dispatch({ changes: { from: 0, to: ED.view.state.doc.length, insert: ${J(v)} }, selection: { anchor: ${at} } }); ED.view.focus(); 1`);
+  const now = () => P.eval("(() => { const s = ED.view.state, v = s.doc.toString(), h = s.selection.main.head; return v.slice(0, h) + '|' + v.slice(h); })()");
+  // typed key by key, with ⏎ for Enter; the editor adds the closing brackets and quotes by itself
+  for (const [keys, want] of [
+    ['print(⏎1,⏎2', 'print(\n    1,\n    2|\n)'],
+    ['x = [⏎[⏎1', 'x = [\n    [\n        1|\n    ]\n]'],
+    ['d = {⏎"a": 1,⏎"b": 2', 'd = {\n    "a": 1,\n    "b": 2|\n}'],
+    ['print(10,⏎20)', 'print(10,\n      20)|'],
+    ['"""⏎Hi⏎"""⏎x = 1', '"""\nHi\n"""\nx = 1|'],
+    ["'''⏎Hi⏎'''", "'''\nHi\n'''|"],
+    ['def f(n):⏎"""⏎Print the numb⏎"""⏎return [⏎n', 'def f(n):\n    """\n    Print the numb\n    """\n    return [\n        n|\n    ]'],
+  ]) {
+    await put('numbers = 1\n');
+    for (const k of keys) { if (k === '⏎') { await sleep(130); await P.key('Enter', 13); } else await P.type(k); await sleep(12); } // (a suggestion would show after 100 ms)
+    eq(await now(), 'numbers = 1\n' + want, 'typed ' + J(keys));
+  }
+  for (const [src, want] of [['print(|)', 'print(\n    |\n)'], ['"""|"""', '"""\n|"""'], ['print(1, |2)', 'print(1, \n      |2)']]) {
+    const at = src.indexOf('|');
+    await put(src.replace('|', ''), at);
+    await sleep(600); // a pause, so that Enter is a step of its own for Undo
+    await P.key('Enter', 13);
+    eq(await now(), want, 'Enter in ' + src);
+    await P.key('z', 90, 2);
+    eq(await now(), src, 'Ctrl+Z takes it back in one step');
+    await P.key('Enter', 13, 8);
+    eq(await now(), want, 'Shift+Enter in ' + src);
+  }
+  await put('x = [[], []]');
+  await P.eval('ED.view.dispatch({ selection: CM.EditorSelection.create([CM.EditorSelection.cursor(6), CM.EditorSelection.cursor(10)]) })');
+  await P.key('Enter', 13);
+  eq(await P.eval('edText()'), 'x = [[\n    \n], [\n    \n]]', 'two carets');
+});
+// Every text and every box must keep its place while a divider moves: the pane stays under the pointer, and a scrollbar pushes nothing.
+test('dividers: follow the pointer, keys, double-click, limits, a dock that was shut', {}, async (P, U) => {
+  const load = st => open(P, U, '#/problems/101', st), frame = 'await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))';
+  const mid = sel => P.eval(`(() => { const r = $('${sel}').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`);
+  const mouse = (type, x, y, down, n = 1) => P.send('Input.dispatchMouseEvent', { type, x, y, button: down ? 'left' : 'none', buttons: down && type !== 'mouseReleased' ? 1 : 0, clickCount: type === 'mouseMoved' ? 0 : n });
+  const sizes = () => P.eval("({ left: $('#lpane').offsetWidth, dock: $('#dock').offsetHeight, code: $('#edHost').offsetHeight, x: S.ws.x, y: S.ws.y })");
+  const edges = "['#prob h1', '.io', '#cases', '#stdin', '#console'].map(e => { const r = $(e).getBoundingClientRect(), o = $(e).closest('.pane').getBoundingClientRect(); return [e, Math.round((r.left - o.left) * 10), e === '#console' || e === '#prob h1' ? Math.round((o.right - r.right) * 10) : 0]; })";
+  // drag along a path of [dx, dy], counted from the middle of the divider; it is taken 2 px next to its middle
+  const drag = async (sel, path, free) => {
+    const [x, y] = await mid(sel), before = J(await P.eval(edges));
+    await mouse('mouseMoved', x + 2, y + 2);
+    await mouse('mousePressed', x + 2, y + 2, true);
+    for (const [dx, dy] of path) {
+      await mouse('mouseMoved', x + 2 + dx, y + 2 + dy, true);
+      await P.eval(frame);
+      const [a, b] = await mid(sel);
+      if (free) continue;
+      ok(Math.abs(sel === '#splitX' ? a - x - dx : b - y - dy) <= 1, `${sel} moved by ${a - x}, ${b - y} when the pointer moved by ${dx}, ${dy}`);
+      if (sel === '#splitY') eq(J(await P.eval(edges)), before, `the edges of the texts, ${sel} moved by ${dy}`);
+    }
+    await mouse('mouseReleased', x + 2 + path.at(-1)[0], y + 2 + path.at(-1)[1], true);
+    await P.eval(frame);
+    eq(await P.eval("$$('.split.drag').length"), 0, 'let go');
+  };
+  await load({ ws: { x: 44, y: 18 } });
+  eq((await sizes()).y, 36, 'the place where the dock ended up in older versions is forgotten');
+  await run(P);
+  let was = await sizes();
+  await drag('#splitY', [[0, -1], [0, -30], [0, -200], [0, -90], [0, 40], [0, 90], [0, 130]]);
+  let is = await sizes();
+  ok(Math.abs(was.dock - 130 - is.dock) <= 1, `the dock went from ${was.dock} to ${is.dock}`);
+  ok(await P.eval("$('.dbody').offsetWidth > $('.dbody').clientWidth"), 'the dock is short now, so it has a scrollbar');
+  eq(await P.eval("[$('#rcol').style.cssText.includes('36%'), getComputedStyle($('#dock')).getPropertyValue('--bh')]"), [false, '36%'], 'nothing inside the dock inherits its size');
+  was = is;
+  await drag('#splitX', [[1, 0], [-50, 0], [-150, 0], [20, 0], [200, 0], [120, 0]]);
+  is = await sizes();
+  ok(Math.abs(was.left + 120 - is.left) <= 1 && is.dock === was.dock, `the left pane went from ${was.left} to ${is.left}`);
+  eq(await P.eval("[$('#prob').offsetWidth === $('#lpane').offsetWidth, $('#dockRun').offsetWidth === $('#dock').offsetWidth]"), [true, true], 'the text is as wide as its pane, scrollbar or not');
+  await sleep(450);
+  await load();
+  eq(await sizes(), is, 'after a reload');
+  // the limits; a dock that is shut opens for a result
+  await drag('#splitY', [[0, 200], [0, 700]], true);
+  eq(await P.eval("$('#dock').offsetHeight === $('#dock .tabs').offsetHeight"), true, 'only the tabs of the dock are left');
+  await sleep(450);
+  await load();
+  eq(await P.eval("$('#dock').offsetHeight === $('#dock .tabs').offsetHeight"), true, 'still shut after a reload');
+  await run(P);
+  ok((await sizes()).dock > 200, 'Run opens it');
+  await drag('#splitY', [[0, -300], [0, -700]], true);
+  ok((await sizes()).code >= 72, 'a few lines of code are left above it');
+  await P.click('#dbgBtn');
+  await P.until('!!DBG');
+  await P.eval(frame);
+  ok((await sizes()).code >= 72, 'and also under the buttons of the debugger');
+  await P.click('[data-dbg=stop]');
+  // double-click and keys
+  for (const sel of ['#splitX', '#splitY']) {
+    const [x, y] = await mid(sel);
+    for (const n of [1, 2]) { await mouse('mousePressed', x, y, true, n); await mouse('mouseReleased', x, y, true, n); }
+  }
+  is = await sizes();
+  eq([is.x, is.y], [44, 36], 'double-click');
+  await P.eval("$('#splitY').focus()");
+  await P.key('ArrowUp', 38);
+  await P.key('ArrowUp', 38);
+  await P.key('ArrowDown', 40);
+  eq([(await sizes()).y, await P.eval("$('#splitY').getAttribute('aria-valuenow')")], [38, '38'], 'arrow keys');
+  await P.key('End', 35);
+  ok((await sizes()).code >= 72, 'End');
+  await P.key('Enter', 13);
+  eq((await sizes()).y, 36, 'Enter');
+  await P.size(390, 760, true);
+  eq(await P.eval("$$('.split').map(e => e.offsetHeight)"), [0, 0], 'no dividers on a phone');
 });
 test('debugger on a problem', {}, async (P, U) => {
   await open(P, U, '#/problems/001');

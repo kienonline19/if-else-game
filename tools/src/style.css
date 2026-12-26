@@ -170,7 +170,11 @@ body.busy,body.busy *{cursor:progress!important}
 @media(max-width:520px){#worlds{padding:10px 8px 40px;gap:10px}.wlabel{padding:14px 14px 12px}.stone{padding:8px 14px;gap:10px}.here span{display:none}.st-boss{font-size:0;gap:0}.mini svg{width:12px;height:12px}}
 
 /* ---------- level: panels on a gutter. Puzzle tabs on the left, the editor on the right, the dock under it ---------- */
-.ws{display:grid;grid-template-columns:minmax(0,var(--lw,44%)) 8px minmax(0,1fr);height:calc(100vh - var(--top-h,50px));height:calc(100dvh - var(--top-h,50px));padding:8px}
+/* the size of each pane, set by its divider (initSplit in ui4.js). Nothing inherits them: else the browser would go through the
+   styles of everything in the pane each time the divider moves */
+@property --lw{syntax:"<length-percentage>";inherits:false;initial-value:44%}
+@property --bh{syntax:"<length-percentage>";inherits:false;initial-value:36%}
+.ws{display:grid;grid-template-columns:clamp(25%,var(--lw,44%),70%) 8px minmax(0,1fr);height:calc(100vh - var(--top-h,50px));height:calc(100dvh - var(--top-h,50px));padding:8px}
 .pane{display:flex;flex-direction:column;min-height:0;min-width:0;background:var(--l1);border-radius:8px;overflow:hidden}
 .tabs{flex:none;display:flex;align-items:center;gap:2px;height:40px;padding:0 6px;background:var(--l2);overflow-x:auto;scrollbar-width:none}
 .tabs::-webkit-scrollbar,.tlist::-webkit-scrollbar{display:none}
@@ -194,18 +198,25 @@ body.busy,body.busy *{cursor:progress!important}
 .tb:hover{background:var(--fill);color:var(--t1)}.tb:disabled{opacity:.35;pointer-events:none}
 .tb .i{width:18px;height:18px}
 @media(max-width:520px){.tabs{padding:0 4px}.ptab{padding:0 8px;gap:5px;font-size:14px}.ptab>.i{display:none}.ptab+.ptab{margin-left:5px}.ptab+.ptab::before{left:-3px}}
-.pbody{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
+.pbody{flex:1;min-height:0;overflow:hidden auto;overscroll-behavior:contain}
+/* what scrolls is as wide as its pane, with or without a scrollbar: the bar covers a part of the empty space at the right, so
+   nothing jumps when it comes or goes while a divider is dragged */
+.pbody>*,.dbody>*{width:100%;width:100cqw}
 .pbody,.dbody,.mcard,.console,.ed-host .cm-scroller,.ed-pre{scrollbar-width:thin;scrollbar-color:var(--l3) transparent}
-.split{position:relative;touch-action:none;cursor:col-resize}
-.split::before{content:"";position:absolute;left:50%;top:50%;width:2px;height:24px;margin:-12px 0 0 -1px;border-radius:2px;background:var(--l3);transition:background .15s}
+.split{position:relative;touch-action:none;-webkit-user-select:none;user-select:none;cursor:col-resize}
+@media(pointer:coarse){.split::after{content:"";position:absolute;inset:-8px;z-index:1}} /* easier to hold with a finger */
+/* while dragging, over the whole page: the pointer looks the same wherever it goes */
+.split.drag::after{content:"";position:fixed;inset:0;z-index:90}
+.split::before{content:"";position:absolute;left:50%;top:50%;width:2px;height:24px;margin:-12px 0 0 -1px;border-radius:2px;background:var(--line2);transition:background .15s}
 .split:hover::before,.split:focus-visible::before,.split.drag::before{top:0;height:100%;margin-top:0;background:var(--blue)}
 .split:focus-visible{outline:none}
 #splitY{cursor:row-resize}
 #splitY::before{width:24px;height:2px;margin:-1px 0 0 -12px}
 #splitY:hover::before,#splitY:focus-visible::before,#splitY.drag::before{left:0;width:100%;margin:-1px 0 0;top:50%;height:2px}
-.rcol{display:grid;grid-template-rows:minmax(0,1fr) 8px minmax(0,var(--bh,36%));min-height:0;min-width:0}
-body.lv-drag,body.lv-drag *{cursor:col-resize!important;user-select:none!important}
-body.lv-drag.y,body.lv-drag.y *{cursor:row-resize!important}
+/* the dock can be dragged down to its tabs, and up until the buttons and a few lines of code are left above it */
+.rcol{--ed-min:120px;display:grid;grid-template-rows:minmax(0,1fr) 8px clamp(40px,var(--bh,36%),100% - 8px - var(--ed-min));min-height:0;min-width:0}
+body.dbg .rcol{--ed-min:210px}
+@media(pointer:coarse){.rcol{--ed-min:174px}body.dbg .rcol{--ed-min:264px}}
 @media(min-width:900px) and (min-height:560px){body.lv{overflow:hidden}}
 
 /* the puzzle text */
@@ -266,7 +277,8 @@ button.chip:hover{background:var(--hover);color:var(--t1)}
 @media(pointer:coarse){.keys{display:flex}.adoc small{display:none}.ed-host .cm-editor,.ed-pre,.panel textarea{font-size:16px}}
 
 /* the dock: Try it (the test cases, each with its input, the expected output and yours) and Result (the judge) */
-.dbody{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;container:dbody/inline-size}
+.dock{container:dock/inline-size}
+.dbody{flex:1;min-height:0;overflow:hidden auto;overscroll-behavior:contain}
 .drun{display:flex;flex-direction:column;gap:10px;height:100%;padding:10px 16px 14px}
 .cbar{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
 .cases{flex:1 1 auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
@@ -291,13 +303,13 @@ button.chip:hover{background:var(--hover);color:var(--t1)}
 .io3{flex:1 0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px} /* never smaller than its boxes: a short dock scrolls */
 .rnote{flex:none}
 /* the name of a box, and a hint that shows only where all of it fits: else it wraps onto a second line, which is hidden */
-.io3 .panel h3,.ddbg .panel h3{height:1.4em;overflow:hidden;white-space:nowrap}
+.io3 .panel h3,.ddbg .panel h3{height:20px;overflow:hidden;white-space:nowrap}
 .io3 .panel h3>*,.ddbg .panel h3>*{flex:none}
 .rnote:empty{display:none}
 .rnote>:first-child,.rnote .note{margin-top:0}
 .rnote .note{margin-bottom:0}
 .panel{display:flex;flex-direction:column;min-height:0;min-width:0}
-.panel h3{flex:none;display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin:0 0 8px;font:500 14px/1.4 var(--font)}
+.panel h3{flex:none;display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin:0 0 8px;font:500 14px/20px var(--font)}
 .panel h3 small{font:400 13px var(--font);color:var(--t3)}
 .panel textarea{flex:1;width:100%;min-height:64px;padding:8px 12px;border:1px solid transparent;border-radius:8px;background:var(--fill2);color:var(--t1);font:14px/1.6 var(--mono);resize:none;transition:border-color .15s}
 .panel textarea:focus{outline:none;border-color:var(--blue)}
@@ -353,7 +365,7 @@ button.dot:not(:disabled):hover{filter:brightness(1.3)}
 .dbtn.stop .i{color:var(--red-t)}
 .dsep{flex:none;width:1px;height:18px;margin:0 4px;background:var(--line2)}
 .dcount{flex:none;margin-left:auto;padding:0 6px 0 10px;color:var(--t3);font:500 13px/1 var(--font);font-variant-numeric:tabular-nums;white-space:nowrap}
-@container edcard (max-width:46em){.dbtn span{display:none}.dbtn{padding:0 8px}}
+@container edcard (max-width:50em){.dbtn span{display:none}.dbtn{padding:0 8px}}
 /* a narrow editor (phones): Reset and Debug keep only their icons, and the file only its own, so that all the buttons fit */
 @container edcard (max-width:33em){
   #keysBtn{display:none}
@@ -439,7 +451,7 @@ button.vx:hover{color:var(--t1)}
 #dbgOut mark.new{padding:0;border-radius:3px;background:var(--yellow-bg);color:inherit}
 @media(max-width:899px),(max-height:559px){.ddbg{height:auto}.dpane{flex:none;min-height:104px;max-height:260px}}
 /* a narrow dock: the variables on the left at full height, the input and the output stacked on the right */
-@container dbody (max-width:620px){
+@container dock (max-width:620px){
   .ddbg{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-rows:auto 1fr}
   .ddbg>.panel:first-child{grid-row:span 2}
   .ddbg>.panel:not(:first-child) .dpane,.ddbg>.panel:not(:first-child) .console{min-height:52px}

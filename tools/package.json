@@ -5,7 +5,7 @@
   "scripts": {
     "gen": "python gen.py && python ex_gen.py && python refs.py",
     "build": "node build.js",
-    "check": "node verify.js && node test_ac.js && node fuzz_ac.js && node test_sols.js && node test_debug.js && node difftest.js && node test_ex.js && node test_refs.js",
+    "check": "node verify.js && node test_ac.js && node fuzz_ac.js && node test_enter.js && node test_sols.js && node test_debug.js && node difftest.js && node test_ex.js && node test_refs.js",
     "check-site": "node test_site.js",
     "check-links": "python refs.py --links"
   },

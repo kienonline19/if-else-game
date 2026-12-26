@@ -54,7 +54,7 @@ function dbgShowUI(on) {
   b.classList.toggle('on', on);
   b.setAttribute('aria-pressed', on);
   document.body.classList.toggle('dbg', on);
-  if (on) showDock('dbg'); else if (dock === 'dbg') showDock('run');
+  if (on) showDock('dbg', true); else if (dock === 'dbg') showDock('run');
 }
 
 // ---------- moving through the steps ----------

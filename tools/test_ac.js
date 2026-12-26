@@ -100,6 +100,19 @@ ok(ov('print(")|")', ')') === false, ') inside a string is typed');
 ok(ov('if x > 0|:', ':') === true, 'step over the colon that ends the line');
 ok(ov('x = a[1|:2]', ':') === false, 'a slice colon is typed');
 ok(ov('d = {"a"|: 1}', ':') === false, 'a dict colon is typed');
+ok(ov('print("a\\|")', '"') === false, 'an escaped quote is typed');
+ok(ov('foo(\n    1,\n|)', ')') === true, 'step over ) on a line of its own when no bracket is missing');
+ok(ov('foo(bar(\n    1,\n|)', ')') === false, 'type ) on a line of its own when one is missing');
+ok(ov('x = [\n    1, 2|]', ']') === true, 'step over ] that closes a bracket of an earlier line');
+// the closing quotes of a text on several lines: each of the three is stepped over
+for (const c of ['"""|"""', '"""\nHi\n|"""', '"""\nHi\n"|""', '"""\nHi\n""|"', '"""Hi|"""']) ok(ov(c, '"') === true, 'step over a closing quote: ' + JSON.stringify(c));
+ok(ov('"""\nHe said |"yes"\n"""', '"') === false, 'a quote inside a text in triple quotes is typed');
+ok(ov("'''\nIt|'s\n'''", "'") === false, 'an apostrophe inside a text in triple quotes is typed');
+ok(ov('"""\nHi\n"""\n|"a"', '"') === false, 'after a text in triple quotes, a new text starts');
+// no suggestions for the words of a text on several lines, and again after it
+none('"""\nThis pr|');
+none("def f():\n    '''\n    Return the li|\n    '''");
+top('"""\nThis\n"""\npr|', ['print']);
 // Accepting a suggestion: code with | for the caret, the label to accept -> the code after, with | for the new caret.
 function accept(src, label) {
   const caret = src.indexOf('|'), v = src.replace('|', ''), ctx = api.acContext(v, caret);

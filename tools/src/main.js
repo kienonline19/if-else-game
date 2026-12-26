@@ -46,8 +46,8 @@ function bindUI() {
     else if (act === 'xmeasure') { Sound.click(); exMeasure(a); }
   });
   $('#ltabs').addEventListener('keydown', e => tabKeys(e, 'data-tab', name => { showPane(name); setURL('replace'); }));
-  $('#dtabs').addEventListener('keydown', e => tabKeys(e, 'data-dock', showDock));
-  $('#dtabs').addEventListener('click', e => { const b = e.target.closest('[data-dock]'); if (b && b.dataset.dock !== dock) { Sound.click(); showDock(b.dataset.dock); } });
+  $('#dtabs').addEventListener('keydown', e => tabKeys(e, 'data-dock', name => showDock(name, true)));
+  $('#dtabs').addEventListener('click', e => { const b = e.target.closest('[data-dock]'); if (!b) return; if (b.dataset.dock !== dock) Sound.click(); showDock(b.dataset.dock, true); });
   initSplit('x');
   initSplit('y');
   // The level page fills the window below the header: keep --top-h equal to the header's height.

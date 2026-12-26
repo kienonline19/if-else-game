@@ -15,7 +15,7 @@ const FONT_SIZES = [12, 13, 14, 15, 16, 17, 18, 19, 20];
 // so adding levels to the map never mixes up anybody's stars, code or passwords.
 function freshState() {
   return { v: 2, unlocked: ['1'], solved: {}, tries: {}, code: {}, hint: {}, subs: {}, peek: {}, sound: true, seenHelp: false, view: 'map', cur: '1',
-    lang: pickLang(), ws: { x: 44, y: 36 }, theme: 'dark', size: 15, bp: {} };
+    lang: pickLang(), ws: { x: 44, y: 36, n: 1 }, theme: 'dark', size: 15, bp: {} };
 }
 // Version 1 had only the 30 original levels and used their numbers 1..30, which are exactly their keys now.
 function fromV1(s) {
@@ -45,7 +45,7 @@ function loadState(hot) {
     const list = Array.isArray(f.subs[k]) ? f.subs[k].filter(x => x && typeof x.c === 'string' && typeof x.t === 'number') : [];
     if (list.length) f.subs[k] = list; else delete f.subs[k];
   }
-  f.ws = { x: +f.ws.x || 44, y: +f.ws.y || 36 };
+  f.ws = { x: +f.ws.x || 44, y: f.ws.n && +f.ws.y || 36, n: 1 }; // n: set since the dock's divider follows the pointer; before, its place was not the player's choice
   // Old saves: open each new level that comes right after a level the player already solved.
   if (s.migrated) LEVELS.forEach((L, i) => { if (i && f.solved[LEVELS[i - 1].k] && !f.unlocked.includes(L.k)) f.unlocked.push(L.k); });
   if (!KEY[f.cur] && !isX(f.cur)) f.cur = '1';

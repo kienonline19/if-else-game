@@ -320,7 +320,7 @@ function varType(name, src, before, depth) {
 // Where is the caret, and what fits there? null means: suggest nothing (inside a string or a comment, naming something new…).
 function acContext(v, caret) {
   const ls = v.lastIndexOf('\n', caret - 1) + 1, ml = maskLine(v.slice(ls, caret));
-  if (ml.str || ml.com) return null;
+  if (ml.str || ml.com || pyAround(v, caret).q) return null; // in a comment or a text, also one in triple quotes on several lines
   const word = (ml.m.match(/[A-Za-z_]\w*$/) || [''])[0], head = ml.m.slice(0, ml.m.length - word.length);
   if (/\d$/.test(head)) return null; // part of a number, like 1e5
   const ctx = { word, start: caret - word.length, ls, atStart: !head.trim(), mode: 'general', pos: 'expr', call: '' };
@@ -452,12 +452,84 @@ function acPlan(v, head, ctx, it) {
   const at = tpl.indexOf('§'), text = tpl.replace('§', '');
   return { from, to: end, text, caret: at >= 0 ? from + at : from + text.length + skip };
 }
+// What is around a place in the program:
+//   q     the quotes of the text it is in, or '' (esc: right after a backslash in that text), com: it is in a comment
+//   open  the brackets that are still open there, top: the last of them
+//   first where its statement starts, ind: the spaces before that statement, out: the spaces before the block around it
+//   end   the last character of the statement so far; blanks, comments and what is inside brackets don't count
+// A bracket has its character c, its place at and its column col, the spaces ws before its line, the spaces inner before the
+// last line that starts inside it (null: there is none yet), more: something follows it, def: it holds a function's parameters.
+function pyAround(v, at) {
+  const open = [], blocks = [''], lead = p => { let e = p; while (v[e] === ' ' || v[e] === '\t') e++; return v.slice(p, e); };
+  let i = 0, q = '', com = false, ls = 0, ws = lead(0), first = 0, ind = '', end = '', fresh = true, bol = true;
+  const line = p => { ls = p; ws = lead(p); };
+  for (; i < at; i++) {
+    const c = v[i];
+    if (c === '\n') {
+      line(i + 1);
+      if (q.length === 3) continue;
+      q = ''; com = false; bol = true; // a text in single quotes ends with its line, even when its closing quote is missing
+      if (!open.length) fresh = true;
+    } else if (com) continue;
+    else if (c === '\\') { // in a text: the next character is part of it; elsewhere: the statement goes on in the next line
+      if (v[++i] === '\n') { line(i + 1); bol = !q; }
+    } else if (q) {
+      if (c === q[0] && i + q.length <= at && v.startsWith(q, i)) { i += q.length - 1; q = ''; }
+    } else if (c !== ' ' && c !== '\t') {
+      if (bol && open.length && !')]}'.includes(c)) open[open.length - 1].inner = ws;
+      if (bol && fresh && c !== '#') { // a new statement
+        fresh = false; first = i; ind = ws;
+        while (blocks.length > 1 && blocks[blocks.length - 1].length > ws.length) blocks.pop();
+        if (ws.length > blocks[blocks.length - 1].length) blocks.push(ws);
+      }
+      bol = false;
+      if (c === '#') { com = true; continue; }
+      if (')]}'.includes(c)) open.pop();
+      if (open.length) open[open.length - 1].more = true; else end = c;
+      if ('([{'.includes(c)) open.push({ c, at: i, col: i - ls, ws, inner: null, more: false, def: !open.length && /^(async\s+)?def\b/.test(v.slice(first, i)) });
+      else if (c === '"' || c === "'") { q = v.startsWith(c.repeat(3), i) ? c.repeat(3) : c; i += q.length - 1; }
+    }
+  }
+  return { q, esc: i > at, com, open, top: open[open.length - 1], first, ind, end, out: blocks.length > 1 ? blocks[blocks.length - 2] : '' };
+}
 // Typing ) ] : or a closing quote right before the same character steps over it instead of adding another one.
 function canOvertype(v, s, ch) {
-  const ls = v.lastIndexOf('\n', s - 1) + 1, le = (v.indexOf('\n', s) + 1 || v.length + 1) - 1, b = maskLine(v.slice(ls, s));
-  if (ch === '"' || ch === "'") return b.str && b.q === ch && !b.bs;
-  if (b.str || b.com) return false;
+  const a = pyAround(v, s);
+  if (ch === '"' || ch === "'") {
+    if (a.esc || a.q[0] !== ch) return false;
+    if (a.q.length === 1) return true;
+    for (let k = 0; k < 3; k++) if (v.startsWith(a.q, s - k) && v.slice(s - k, s) === ch.repeat(k)) return true; // one of the three closing quotes
+    return false;
+  }
+  if (a.q || a.com) return false;
+  const ls = v.lastIndexOf('\n', s - 1) + 1, le = (v.indexOf('\n', s) + 1 || v.length + 1) - 1;
   if (ch === ':') return !v.slice(s + 1, le).trim(); // the colon that ends the line, as in  if x > 0|:
   const line = maskLine(v.slice(ls, le)).m, open = ch === ')' ? '(' : '[';
-  return line.split(open).length === line.split(ch).length;
+  // no bracket is missing in this line, or, for brackets on several lines, in the whole program
+  return line.split(open).length === line.split(ch).length || !!a.top && a.top.c === open && !pyAround(v, v.length).top;
+}
+// What the Enter key does at from..to, as in VS Code with its Python add-ons: replace p.from..p.to with p.text, then put the
+// caret at p.caret.
+//   print(|)       the brackets open: the caret gets a line of its own between them, 4 spaces further in
+//   print(a, |b)   the rest goes on under the first thing after the bracket
+//   """|"""        the closing quotes go to the next line, with the spaces of this one
+//   if x > 0:|     4 spaces further in; after return, break, continue, pass and raise: back to the block around it
+function enterPlan(v, from, to) {
+  const ls = v.lastIndexOf('\n', from - 1) + 1, le = (v.indexOf('\n', to) + 1 || v.length + 1) - 1, before = v.slice(ls, from), after = v.slice(to, le);
+  const plan = (ind, p = from, e = to, rest = '') => ({ from: p, to: e, text: '\n' + ind + rest, caret: p + 1 + ind.length });
+  if (!before.trim()) return plan(before, ls); // an empty line, or in front of everything on it: the line moves down as it is
+  const a = pyAround(v, from), b = a.top, own = before.match(/^[ \t]*/)[0], step = '    ';
+  if (a.q.length === 3) return plan(own);
+  // A comment goes on as a comment. Blanks after the caret are dropped, but not in a text, where they mean something.
+  const mark = a.com && after.trim() ? '# ' : '', e = a.q ? to : to + after.length - after.trimStart().length;
+  if (b) {
+    if (b.inner !== null) return plan(b.inner + mark, from, e);
+    if (b.more) return plan(b.ws + ' '.repeat(b.col + 1 - b.ws.length) + mark, from, e);
+    const pair = !a.com && after.trimStart()[0] === { '(': ')', '[': ']', '{': '}' }[b.c];
+    return plan(b.ws + step + (b.def ? step : '') + mark, a.com ? from : b.at + 1, e, pair ? '\n' + b.ws : '');
+  }
+  if (a.com && before.trimStart()[0] === '#') return plan(own + mark, from, e);
+  if (from === to && !a.q && !a.com && /^\s*:\s*(#.*)?$/.test(after)) return plan(a.ind + step, le, le); // before the colon that ends the line:  if x > 0|:
+  if (a.end === ':') return plan(a.ind + step + mark, from, e);
+  return plan((/^(return|break|continue|pass|raise)\b/.test(v.slice(a.first, from)) && !a.q ? a.out : a.ind) + mark, from, e);
 }

@@ -62,12 +62,13 @@ function renderPane() {
   else if (pane === 'sols') renderSols();
   else if (pane === 'subs') renderSubs();
 }
-function showDock(name) {
+function showDock(name, open) {
   dock = name;
   selectTab($('#dtabs'), 'data-dock', name);
   $('#dockRun').hidden = name !== 'run';
   $('#dockJudge').hidden = name !== 'judge';
   $('#dockDbg').hidden = name !== 'dbg';
+  if (open) openDock();
 }
 // Arrow keys move along a row of tabs, as in every tab list.
 function tabKeys(e, attr, show) {
@@ -91,49 +92,58 @@ function judgeChip(kind, text) {
 }
 
 // ---------- the two dividers: drag them, use the arrow keys, or double-click to put them back ----------
-const SPLIT = { x: { min: 25, max: 70, def: 44, prop: '--lw' }, y: { min: 18, max: 75, def: 36, prop: '--bh' } };
+// x is the width of the left pane and y the height of the dock, in percent of their room, so they follow the window.
+// style.css keeps both within limits (see .ws and .rcol), whatever is asked for here.
+const SPLIT = { x: { bar: '#splitX', box: '#ws', pane: '#lpane', prop: '--lw', def: 44 }, y: { bar: '#splitY', box: '#rcol', pane: '#dock', prop: '--bh', def: 36 } };
+function splitSize(axis) { // [the pane, its room] in px
+  const r = $(SPLIT[axis].pane).getBoundingClientRect(), c = $('#rcol').getBoundingClientRect();
+  return axis === 'x' ? [r.width, c.right - r.left] : [r.height, c.height];
+}
 function setSplit(axis, v, keep) {
-  const s = SPLIT[axis], el = $(axis === 'x' ? '#splitX' : '#splitY');
-  v = Math.round(Math.min(s.max, Math.max(s.min, v)) * 10) / 10;
-  (axis === 'x' ? $('#ws') : $('#rcol')).style.setProperty(s.prop, v + '%');
-  el.setAttribute('aria-valuenow', Math.round(v));
-  if (keep) { S.ws[axis] = v; save(); }
-  return v;
+  const s = SPLIT[axis], set = () => $(s.box).style.setProperty(s.prop, v + '%');
+  set();
+  if (keep) {
+    const [size, room] = splitSize(axis), real = size / room * 100;
+    if (Math.abs(real - v) > 0.05) { v = real; set(); } // the limits did not allow it: remember the size the pane really has
+    S.ws[axis] = v = Math.round(v * 1e3) / 1e3;
+    save();
+  }
+  $(s.bar).setAttribute('aria-valuenow', Math.round(v));
 }
 function initSplit(axis) {
-  const el = $(axis === 'x' ? '#splitX' : '#splitY'), s = SPLIT[axis];
+  const s = SPLIT[axis], bar = $(s.bar), x = axis === 'x', at = e => x ? e.clientX : -e.clientY;
   setSplit(axis, S.ws[axis]);
-  el.addEventListener('pointerdown', e => {
+  bar.addEventListener('pointerdown', e => {
     if (e.button) return;
     e.preventDefault();
-    el.setPointerCapture(e.pointerId);
-    el.classList.add('drag');
-    document.body.classList.add('lv-drag');
-    document.body.classList.toggle('y', axis === 'y');
-    const ws = $('#ws'), cs = getComputedStyle(ws), r = (axis === 'x' ? $('#lpane') : $('#rcol')).getBoundingClientRect();
-    const width = ws.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), half = el.offsetWidth / 2 || 7;
-    let last = null;
-    const move = ev => { last = setSplit(axis, axis === 'x' ? ((ev.clientX - r.left - half) / width) * 100 : ((r.bottom - ev.clientY - half) / r.height) * 100); };
-    const up = () => {
-      el.classList.remove('drag');
-      document.body.classList.remove('lv-drag', 'y');
-      el.removeEventListener('pointermove', move);
-      el.removeEventListener('pointerup', up);
-      el.removeEventListener('pointercancel', up);
-      if (last != null) { S.ws[axis] = last; save(); }
-    };
-    el.addEventListener('pointermove', move);
-    el.addEventListener('pointerup', up);
-    el.addEventListener('pointercancel', up);
+    bar.setPointerCapture(e.pointerId);
+    bar.classList.add('drag');
+    // The pane keeps its distance to the pointer and is a whole number of the screen's pixels in size: then everything
+    // in it moves by the same amount, and no line of text trembles. It is drawn once for each picture of the screen.
+    const from = at(e), size = splitSize(axis)[0], dpr = devicePixelRatio || 1;
+    let to = from, frame = 0;
+    const draw = () => { frame = 0; $(s.box).style.setProperty(s.prop, Math.round((size + to - from) * dpr) / dpr + 'px'); };
+    const move = ev => { to = at(ev); frame = frame || requestAnimationFrame(draw); };
+    bar.addEventListener('pointermove', move);
+    bar.addEventListener('lostpointercapture', () => { // the button was let go, or something else took the pointer
+      bar.removeEventListener('pointermove', move);
+      bar.classList.remove('drag');
+      if (frame) { cancelAnimationFrame(frame); draw(); }
+      if (to !== from) { const [a, b] = splitSize(axis); setSplit(axis, a / b * 100, true); }
+    }, { once: true });
   });
-  el.addEventListener('keydown', e => {
-    const v = S.ws[axis], grow = axis === 'x' ? 'ArrowRight' : 'ArrowUp', shrink = axis === 'x' ? 'ArrowLeft' : 'ArrowDown';
-    const n = e.key === grow ? v + 2 : e.key === shrink ? v - 2 : e.key === 'Home' ? s.min : e.key === 'End' ? s.max : e.key === 'Enter' ? s.def : null;
-    if (n == null) return;
+  bar.addEventListener('keydown', e => {
+    const step = { [x ? 'ArrowRight' : 'ArrowUp']: 2, [x ? 'ArrowLeft' : 'ArrowDown']: -2, Home: -100, End: 100, Enter: s.def - S.ws[axis] }[e.key];
+    if (step === undefined) return;
     e.preventDefault();
-    setSplit(axis, n, true);
+    setSplit(axis, S.ws[axis] + step, true);
   });
-  el.addEventListener('dblclick', () => setSplit(axis, s.def, true));
+  bar.addEventListener('dblclick', () => setSplit(axis, s.def, true));
+}
+// A dock that was dragged shut, or nearly, opens again when there is something to see in it.
+function openDock() {
+  const d = $('#dock');
+  if ($('#splitY').offsetHeight && d.offsetHeight < 3.2 * d.firstElementChild.offsetHeight) setSplit('y', SPLIT.y.def, true);
 }
 
 // ---------- submissions ----------

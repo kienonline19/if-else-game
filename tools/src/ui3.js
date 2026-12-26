@@ -150,7 +150,7 @@ async function runCode() {
   if (typeof PyMini === 'undefined') { try { await havePy(); } catch (e) { toast(t('loadFail')); return; } }
   if (gone() || busy()) return;
   Sound.run();
-  showDock('run');
+  showDock('run', true);
   markLine(0);
   const src = edText(), list = cases.slice(), res = [];
   let ce = null, ms = 0, slow = false;
@@ -237,7 +237,7 @@ async function submit() {
   setBusy('judge');
   const L = cur, tests = L.tests, src = edText(), turn = pyTurn, gone = () => turn !== pyTurn; // the player left, or began again
   if (L.x) xRun = null;
-  showDock('judge');
+  showDock('judge', true);
   judgeChip('run', '…');
   if (typeof PyMini === 'undefined') {
     try { await havePy(); } catch (e) { if (!gone()) { setBusy(''); judgeChip(null); toast(t('loadFail')); } return; }

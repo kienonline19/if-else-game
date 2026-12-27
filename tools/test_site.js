@@ -1,14 +1,14 @@
 // Check the built site in a real browser: node test_site.js [part of a test's name]
 // It serves the repo's root on a port of its own and opens it in Chrome or Edge, without a window. There it does what a
 // player does: it clicks, types, goes Back, changes the language, leaves a page while a program runs, and so on. Every page
-// starts with empty storage, and an error on a page fails its test. Build the site first; this takes about a minute.
+// starts with empty storage, and an error on a page, or a file that is not there, fails its test. Build the site first; this takes about three minutes.
 const { spawn } = require('child_process'), fs = require('fs'), http = require('http'), os = require('os'), path = require('path');
 const ROOT = path.join(__dirname, '..'), only = process.argv[2] || '';
 const sleep = ms => new Promise(r => setTimeout(r, ms)), J = JSON.stringify;
 
 // ---------- the site and the browser ----------
 function serve() {
-  const TYPE = { html: 'text/html', js: 'text/javascript', css: 'text/css' };
+  const TYPE = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml' };
   return new Promise(ok => {
     const s = http.createServer((q, r) => {
       const f = path.join(ROOT, decodeURIComponent(new URL(q.url, 'http://x').pathname).replace(/\/$/, '/index.html'));
@@ -35,17 +35,17 @@ async function launch() {
     p.on('exit', () => no(new Error('the browser closed (is another check running?): ' + s)));
     setTimeout(() => no(new Error('the browser does not answer: ' + s)), 20000);
   });
-  const top = await connect((await (await fetch(`http://127.0.0.1:${port}/json/version`)).json()).webSocketDebuggerUrl, true), pages = [top];
+  const top = await connect((await (await fetch(`http://127.0.0.1:${port}/json/version`)).json()).webSocketDebuggerUrl, true);
   return {
     async page(w, h, mobile) { // in a context of its own: nothing is shared with the other pages
       const { browserContextId } = await top.send('Target.createBrowserContext');
       const { targetId } = await top.send('Target.createTarget', { url: 'about:blank', browserContextId });
       const P = await connect(`ws://127.0.0.1:${port}/devtools/page/${targetId}`);
-      pages.push(P);
+      P.close = async () => { P.ws.close(); await top.send('Target.disposeBrowserContext', { browserContextId }).catch(() => {}); }; // or it goes on running
       await P.size(w, h, mobile);
       return P;
     },
-    async close() { await Promise.race([top.send('Browser.close').catch(() => {}), sleep(1500)]); for (const P of pages) P.ws.close(); },
+    async close() { await Promise.race([top.send('Browser.close').catch(() => {}), sleep(1500)]); top.ws.close(); },
   };
 }
 async function connect(url, bare) {
@@ -57,12 +57,14 @@ async function connect(url, bare) {
     if (m.id) { const w = wait.get(m.id); wait.delete(m.id); if (m.error) w.no(new Error(m.error.message)); else w.ok(m.result); }
     else if (m.method === 'Runtime.exceptionThrown') errors.push('exception: ' + (m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text));
     else if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') errors.push('console: ' + m.params.args.map(a => a.value ?? a.description).join(' '));
+    else if (m.method === 'Log.entryAdded' && m.params.entry.source === 'network' && m.params.entry.level === 'error' && !/BLOCKED_BY_CLIENT/.test(m.params.entry.text)) errors.push(`not loaded: ${m.params.entry.url} ${m.params.entry.text}`); // (blocked: by a test)
   };
   const send = (method, params = {}) => new Promise((ok, no) => { wait.set(++id, { ok, no }); ws.send(J({ id, method, params })); });
-  if (!bare) { await send('Runtime.enable'); await send('Page.enable'); }
+  if (!bare) { await send('Runtime.enable'); await send('Page.enable'); await send('Log.enable'); }
   const P = {
     ws, send, errors,
     async size(width, height, mobile = false) {
+      P.w = width; P.h = height;
       await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile });
       await send('Emulation.setTouchEmulationEnabled', { enabled: mobile });
     },
@@ -81,10 +83,15 @@ async function connect(url, bare) {
     },
     async nav(u) { await send('Page.navigate', { url: u }); await sleep(60); await P.until("document.readyState === 'complete' && typeof S !== 'undefined' && !!S"); },
     async click(sel) { // a real click in the middle of an element, once it stands still (the page may be scrolling)
-      const b = await P.eval(`await (async () => { const e = document.querySelector(${J(sel)}); if (!e) return null; e.scrollIntoView({ block: 'nearest' });
-        for (let i = 0, old = [], r; ; i++) { r = e.getBoundingClientRect(); if (i > 90 || r.x === old[0] && r.y === old[1]) return [r.x + r.width / 2, r.y + r.height / 2];
+      // The bar at the left opens under the pointer and covers what is next to it: go away from it first, as a player would.
+      if (await P.eval(`{ const e = document.querySelector(${J(sel)}), top = document.querySelector('#top'); !!e && !top.contains(e) && top.matches(':hover') }`)) {
+        await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: P.w - 2, y: P.h - 2 });
+        await P.until("!document.querySelector('#top').matches(':hover') && document.querySelector('#top').getAnimations().length === 0", 3000);
+      }
+      const b = await P.eval(`await (async () => { const e = document.querySelector(${J(sel)}); if (!e) return null; e.scrollIntoView({ block: 'nearest' }); const bar = e.closest('.top');
+        for (let i = 0, old = [], r; ; i++) { r = e.getBoundingClientRect(); if (i > 90 || r.x === old[0] && r.y === old[1]) return [Math.min(r.x + r.width / 2, bar ? bar.getBoundingClientRect().right - 16 : 1e9), r.y + r.height / 2, r.width];
           old = [r.x, r.y]; await new Promise(f => setTimeout(f, 30)); } })()`);
-      if (!b) throw new Error('no element ' + sel);
+      if (!b || !b[2]) throw new Error((b ? 'nothing to see of ' : 'no element ') + sel);
       for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x: b[0], y: b[1], button: type === 'mouseMoved' ? 'none' : 'left', clickCount: 1 });
     },
     type: text => send('Input.insertText', { text }),
@@ -227,9 +234,9 @@ test('list: open a row, Back and Forward, keyboard', {}, async (P, U) => {
   await P.until("S.view === 'map'");
   eq(await P.eval("[$('#mapView').hidden, $('#listView').hidden, $('#levelView').hidden, $('#mapLink').getAttribute('aria-current'), $('#listLink').getAttribute('aria-current')]"), [false, true, true, 'true', null], 'the levels');
   has(await P.eval("$('#starCount').innerText"), /^\d+ \/ 390$/, 'the header counts stars again');
-  await P.click('#exCard');
+  await P.click('[data-isle=hall]');
   await P.until(LIST);
-  eq(await P.eval('location.hash'), '#/problems', 'the card on the levels page');
+  eq(await P.eval('location.hash'), '#/problems?topic=matrix', 'the island of the practice problems leads there, too');
 });
 
 // ---------- all pages ----------
@@ -699,7 +706,7 @@ test('languages, titles and tabs', {}, async (P, U) => {
   ok(await P.eval("$$('.xrow').length > 100"), 'a search without accents');
   await P.click('#langBtn');
   await sleep(200);
-  has(await P.eval("$('#listView').innerText"), /Problems[\s\S]*Your progress/, 'English again');
+  has(await P.eval("$('#listView').innerText"), /Problems[\s\S]*Your progress/i, 'English again');
   eq(await P.eval("$('#xq').value"), 'ma tran', 'the search stays');
   await P.click('#mapLink');
   await P.until("S.view === 'map'");
@@ -822,10 +829,174 @@ test('header links and Escape', {}, async (P, U) => {
   has(await P.eval("$('#mcard').innerText"), /752 more Python exercises/, 'Help tells about the problems');
 });
 
+// ---------- the map, its islands and the look ----------
+const ISLES = ['sprout-meadow', 'divisor-desert', 'arithmetic-archipelago', 'geometric-galaxy', 'logic-castle'];
+test('map: the card, the islands, their pages, Back', {}, async (P, U) => {
+  await open(P, U, '#/', { solved: { 1: 3, x001: 1 }, unlocked: ['1', 'a1'] });
+  const card = () => P.eval("$('#mapView').classList.contains('hello')"), view = () => P.eval('[S.view, location.hash, document.title]');
+  const next = await P.eval('[nextLevel(), LV(nextLevel()).t]');
+  eq(await card(), true, 'the card is in front of the map');
+  has(await P.eval("$('#hero').innerText"), /1 of 130 solved[\s\S]*Continue: Level 2[\s\S]*Practice problems[\s\S]*752/, 'what it says');
+  eq(await P.eval("$$('#hero img').map(i => [i.complete, i.naturalWidth > 0])"), [[true, true], [true, true]], 'its pictures');
+  await P.click('#tourBtn');
+  eq([await card(), await P.eval("document.activeElement.dataset.isle")], [false, 'meadow'], 'put away; the keyboard goes on at the island');
+  eq(await P.eval("[$('.hq').offsetWidth > 0, $('.hx').offsetWidth]"), [true, 0], 'the part about the levels stays');
+  for (const how of ['a click on the water', 'Escape']) {
+    await open(P, U, '#/');
+    eq(await card(), true, 'the site opens with the card again');
+    if (how === 'Escape') await P.key('Escape', 27); else for (const type of ['mousePressed', 'mouseReleased']) await P.send('Input.dispatchMouseEvent', { type, x: P.w - 60, y: 20, button: 'left', clickCount: 1 });
+    eq(await card(), false, how + ' puts it away');
+  }
+  // the islands: links with their names, how many levels are solved, and a lock where nobody has been
+  eq(await P.eval("$$('.isle').map(a => [a.dataset.isle, a.getAttribute('href'), a.classList.contains('shut'), a.classList.contains('cur')])"),
+    [['meadow', 0], ['desert', 1], ['sea', 2], ['space', 3], ['castle', 4]].map(([k, w]) => [k, '#/worlds/' + ISLES[w], w > 0, w === 0]).concat([['hall', '#/problems', false, false]]), 'the islands');
+  eq(await P.eval("[$$('.isle .pc').map(x => x.textContent), $$('.isle .yah').filter(x => x.textContent).length, $$('.isle .me svg').length]"), [['1/26', '1/752'], 1, 1], 'their numbers, and one place where you are');
+  has(await P.eval("$('[data-isle=meadow]').getAttribute('aria-label')"), /Sprout Meadow.*You are here/, 'for screen readers');
+  eq(await P.eval("{ const s = $('#sea').getBoundingClientRect(); [$$('#way path').length, $$('#way path.on').length, $$('.isle').every(a => { const r = a.getBoundingClientRect(); return r.left >= s.left - 9 && r.right <= s.right + 9 && r.top >= s.top - 9 && r.bottom <= s.bottom + 9; })] }"), [5, 1, true], 'the routes, and all islands on the map');
+  // an island
+  await P.click('[data-isle=meadow]');
+  await P.until("S.view === 'world'");
+  eq(await view(), ['world', '#/worlds/sprout-meadow', 'Sprout Meadow · If-Else Quest'], 'its page');
+  eq(await P.eval("[$$('.stone').map(b => +b.dataset.id), ['done', 'open', 'locked'].map(c => $$('.stone.' + c).length), $('.stone.cur').dataset.id, $('.wpic').classList.contains('shut'), !!$('.wshut')]"), [Array.from({ length: 26 }, (_, i) => i + 1), [1, 1, 24], '2', false, false], 'its levels');
+  await P.click('.stone[data-id="2"]');
+  await P.until(READY);
+  eq(await P.eval('cur.id'), 2, 'a level opens');
+  await P.click('#prob a.chip');
+  await P.until("S.view === 'world'");
+  eq((await view())[1], '#/worlds/sprout-meadow', 'the tag of a level leads to its island');
+  await P.eval('history.back()');
+  await P.until(READY);
+  await P.eval('history.back()');
+  await P.until("S.view === 'world'");
+  await P.eval('history.back()');
+  await P.until("S.view === 'map'");
+  eq([await card(), (await view())[1]], [false, '#/'], 'Back to the map, without the card');
+  // from island to island, and back to the map
+  await P.click('[data-isle=desert]');
+  await P.until("S.view === 'world' && S.w === 1");
+  has(await P.eval("$('.wshut').innerText"), /No one has reached this island yet\. Solve Level 26/, 'an island nobody has reached');
+  for (let w = 2; w < 5; w++) { await P.click('.wprog a:last-child'); await P.until(`S.view === 'world' && S.w === ${w}`); eq((await view())[1], '#/worlds/' + ISLES[w], 'the next island'); }
+  eq(await P.eval("$$('.wprog p:first-of-type > *').map(e => e.tagName)"), ['A', 'SPAN'], 'there is none after the last one');
+  await P.send('Page.reload');
+  await sleep(100);
+  await P.until("S.view === 'world' && !!$('.stone')");
+  eq((await view())[1], '#/worlds/logic-castle', 'the same island after a reload');
+  await P.click('.tomap');
+  await P.until("S.view === 'map'");
+  await P.click('#continueBtn');
+  await P.until(READY);
+  eq(await P.eval('[cur.id, cur.t]'), next, 'Continue');
+  // addresses
+  for (const [hash, want] of [['#/worlds/3', '#/worlds/arithmetic-archipelago'], ['#/worlds/Divisor-Desert', '#/worlds/divisor-desert']]) { await open(P, U, hash); await P.until("S.view === 'world'"); eq((await view())[1], want, hash); }
+  await sleep(400);
+  await open(P, U, '#/worlds/9');
+  eq((await view()).slice(0, 2), ['world', '#/worlds/divisor-desert'], 'no such island: the site opens where it was left');
+});
+test('map: gates and passwords', {}, async (P, U) => {
+  await open(P, U, '#/worlds/1', { solved: { 1: 3 } });
+  await P.click('.stone.key');
+  await P.until("!$('#modal').hidden");
+  has(await P.eval("$('#mcard').innerText"), /Gate 2 is locked/, 'the gate');
+  ok(await P.eval("{ const c = $('.lockart .case').getBoundingClientRect(); c.height > c.width * .6 }"), 'the padlock is drawn as it should be');
+  await P.type('nonsense');
+  await P.key('Enter', 13);
+  await P.until("$('.gMsg').classList.contains('bad')");
+  await P.eval("{ const i = $('.gForm input'); i.value = PW[LV(2).k].toLowerCase(); i.form.requestSubmit(); }");
+  await P.until("!!$('.gGo .btn')");
+  eq(await P.eval("[isOpen(2), $('.stone[data-id=\"2\"]').classList.contains('open')]"), [true, true], 'the right password opens it');
+  await P.key('Escape', 27);
+  await P.until("$('#modal').hidden");
+  eq(await P.eval("$('.stone[data-id=\"2\"]').classList.contains('fresh')"), true, 'and the level lights up');
+  // the address of a locked level: its gate, in front of its island
+  await P.send('Page.navigate', { url: 'about:blank' });
+  await sleep(30);
+  await P.nav(U + '?p#/levels/30');
+  await P.until("!$('#modal').hidden");
+  eq(await P.eval("[S.view, S.w, location.hash]"), ['world', 1, '#/worlds/divisor-desert'], 'a locked level');
+  has(await P.eval("$('#mcard').innerText"), /Gate 30 is locked/, 'its gate');
+  // the last level of an island: the way leads over the map
+  await open(P, U, '#/levels/1', { solved: { 1: 3 }, unlocked: await P.eval('LEVELS.slice(0, 26).map(L => L.k)') });
+  await go(P, '#/levels/26', '26');
+  await code(P, await P.eval('unpack(SOLS[cur.k])'));
+  eq((await submit(P)).view, 'pass', 'accepted');
+  await P.until("!$('#modal').hidden", 8000);
+  has(await P.eval("$('#mcard').innerText"), /Divisor Desert/, 'the password of the next island');
+  await P.click('#mcard .wMap');
+  await P.until("S.view === 'map'");
+  await P.click('[data-isle=desert]');
+  await P.until("S.view === 'world'");
+  has(await P.eval("$('.wshut').innerText"), /won the password of this island/, 'the next island waits for it');
+});
+test('look: day for everybody once, then as chosen; clouds; font size', {}, async (P, U) => {
+  await open(P, U, '#/');
+  eq(await P.eval('[S.theme, document.documentElement.dataset.theme]'), ['light', 'light'], 'a new player');
+  const put = st => P.eval(`clearTimeout(saveTimer); save = () => {}; localStorage.setItem(STORE, ${J(J(st))}); 1`), old = { v: 2, unlocked: ['1', '3'], solved: { 1: 2 }, seenHelp: true, theme: 'dark', size: 18, cur: '1', view: 'map' };
+  await put(old);
+  await open(P, U, '#/');
+  eq(await P.eval('[S.theme, S.look, S.size, S.solved[1], document.documentElement.dataset.theme]'), ['light', 2, 18, 2, 'light'], 'saved before the site had its islands: the new look once, everything else as it was');
+  await P.click('#thmBtn');
+  eq(await P.eval("[document.documentElement.dataset.theme, $('#thmBtn span').textContent]"), ['dark', 'Light theme'], 'the button in the bar');
+  await sleep(400);
+  // before the scripts run, the page has the theme and the font size already
+  await P.send('Network.enable');
+  await P.send('Network.setBlockedURLs', { urls: ['*/js/*'] });
+  await P.send('Page.navigate', { url: U + '?early' });
+  await sleep(400);
+  eq(await P.eval("[document.documentElement.dataset.theme, document.documentElement.style.fontSize, typeof S]"), ['dark', '120%', 'undefined'], 'the first paint');
+  await P.send('Network.setBlockedURLs', { urls: [] });
+  P.errors.length = 0;
+  await P.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 900, y: 700 });
+  await open(P, U, '#/');
+  eq(await P.eval("[S.theme, document.documentElement.dataset.theme, document.documentElement.style.fontSize]"), ['dark', 'dark', '120%'], 'dark stays');
+  eq(await P.eval("$('#top').offsetWidth === parseFloat(getComputedStyle(document.body).paddingLeft)"), true, 'the bar is as wide as the room it has');
+  const clouds = () => P.eval("[$$('.sky i').filter(i => i.checkVisibility()).length, $('#skyBtn').title]");
+  await P.key('Escape', 27);
+  eq(await clouds(), [3, 'Hide the clouds'], 'clouds');
+  await P.click('#skyBtn');
+  eq(await clouds(), [0, 'Show the clouds'], 'no clouds');
+  await sleep(400);
+  await open(P, U, '#/');
+  eq((await clouds())[0], 0, 'still none after a reload');
+  await P.click('#setBtn');
+  await P.until("!$('#modal').hidden");
+  await P.eval("$$('#mcard .segb').find(b => /Light/.test(b.textContent)).click()");
+  eq(await P.eval("[S.theme, $('#thmBtn span').textContent]"), ['light', 'Dark theme'], 'the theme in Settings');
+  // every picture the stylesheet or a page asks for is there
+  eq(await P.eval("await Promise.all([...new Set([...Object.values(IMG).map(x => x[0]), ...[...document.styleSheets].flatMap(s => [...s.cssRules]).map(r => r.cssText).join().match(/img\\/[^\"')]+/g).map(x => 'css/' + x)])].map(async u => [u, (await fetch(u)).status])).then(l => [l.length >= 9, l.filter(x => x[1] !== 200)])"), [true, []], 'the pictures');
+});
+test('phone: the menu, and the islands under each other', { w: 390, h: 800, mob: true }, async (P, U) => {
+  await open(P, U, '#/');
+  const menu = () => P.eval("[$('#top').classList.contains('open'), $('#menuBtn').getAttribute('aria-expanded'), $('#menu').offsetHeight > 0]");
+  eq(await menu(), [false, 'false', false], 'shut');
+  await P.click('#menuBtn');
+  eq(await menu(), [true, 'true', true], 'open');
+  eq(await P.eval("$$('#menu a, #menu button').map(e => e.innerText.trim().replace(/\\s+/g, ' '))"), ['Map', 'Problems', 'Passwords', 'Help', 'ENVI', 'Dark theme', 'Sound is on', 'Settings'], 'what is in it');
+  await P.click('#thmBtn');
+  eq([await P.eval('S.theme'), (await menu())[0]], ['dark', true], 'the theme changes, the menu stays');
+  await P.key('Escape', 27);
+  eq(await menu(), [false, 'false', false], 'Escape');
+  await P.click('#menuBtn');
+  await P.click('#listLink');
+  await P.until(LIST);
+  eq(await menu(), [false, 'false', false], 'shut after a link');
+  await P.click('#menuBtn');
+  await P.click('#setBtn');
+  await P.until("!$('#modal').hidden");
+  eq((await menu())[0], false, 'and behind a dialog');
+  await P.eval('closeModal(true)');
+  await P.click('#menuBtn');
+  await P.click('#mapLink');
+  await P.until("S.view === 'map'");
+  ok(await P.eval("{ const r = $$('.isle').map(a => a.getBoundingClientRect()); r.every((b, i) => !i || b.top >= r[i - 1].bottom - 1) }"), 'the islands stand under each other');
+  await P.click('[data-isle=space]');
+  await P.until("S.view === 'world'");
+  eq(await P.eval('S.w'), 3, 'an island');
+});
+
 // ---------- sizes: nothing sticks out, nothing covers anything ----------
 const FITS = `{ const W = document.documentElement.clientWidth, out = [];
   if (document.documentElement.scrollWidth > W) out.push('page ' + document.documentElement.scrollWidth);
-  for (const [s, kids] of [['.top', ':scope > *, .hnav a'], ['.ed-bar', ':scope > *'], ['.xbar', ':scope > *'], ['.xfound', ':scope > *'], ['.xlv', ':scope > *'], ['.sechead', ':scope > *'], ['.xcat summary', ':scope > *'], ['#dots', ':scope > *'], ['.ref h3', ':scope > *'], ['.ref', ':scope > *']]) for (const box of $$(s)) {
+  for (const [s, kids] of [['.top', '.brand .bot, .pill svg, .pill b, .mbtn, .menu svg.o'], ['.top.open .menu', '.hnav a, .ib'], ['#isles', '.plate, .yah'], ['.ed-bar', ':scope > *'], ...['.hero .acts', '.prog', '.stone', '.wside', '.nbox', '.wprog p', '.hbar', '.ttl', '.xgroup h2', '.tabs', '#ltabs', '#dtabs'].map(s => [s, ':scope > *']), ['.xbar', ':scope > *'], ['.xfound', ':scope > *'], ['.xlv', ':scope > *'], ['.sechead', ':scope > *'], ['.xcat summary', ':scope > *'], ['#dots', ':scope > *'], ['.ref h3', ':scope > *'], ['.ref', ':scope > *']]) for (const box of $$(s)) {
     const b = box.getBoundingClientRect(), name = e => e.id || e.className || e.tagName;
     if (!b.width) continue;
     const list = [...box.querySelectorAll(kids)].map(e => [e, e.getBoundingClientRect()]).filter(([e, r]) => r.width > 1);
@@ -933,7 +1104,13 @@ for (const [w, lang, size] of [[320, 'en', 15], [320, 'en', 20], [360, 'vi', 15]
   await P.eval('dbgEnd()');
   for (const id of ['#bookBtn', '#helpBtn', '#setBtn']) { await P.eval(`$('${id}').click()`); await P.until("!$('#modal').hidden"); await fits(id, 0); await P.eval('closeModal(true)'); }
   await P.eval('showMap()');
-  await fits('the levels');
+  await fits('the map');
+  await P.eval('S.unlocked.push(...LEVELS.slice(0, 60).map(L => L.k)); for (const L of LEVELS.slice(0, 29)) S.solved[L.k] = 3; greet = true; showMap()'); // three islands are open
+  await fits('the map with the card', 3);
+  await P.eval('endGreet()');
+  await fits('the map with three islands');
+  for (const i of [0, 1, 4]) { await P.eval(`showWorld(${i})`); await fits('island ' + (i + 1)); }
+  if (w < 700) { await P.click('#menuBtn'); await fits('the menu', 0); }
 });
 const S_HAS_SOLS = ['021', '139', '455'];
 
@@ -978,7 +1155,10 @@ for (const theme of ['dark', 'light']) test(`text: easy to read, ${theme}`, { mo
   await code(P, 'try:\n    n = int(input())\nexcept ValueError:\n    n = 1\nprint("POSITIVE" if n > 0 else "NEGATIVE" if n < 0 else "ZERO")'); await submit(P); await weak('a level, wrong input');
   await P.eval("showPane('sols')"); await P.until("$$('#sols .appr').length > 0", 9000); await weak('solutions of a level');
   await P.click('#dbgBtn'); await P.until("document.body.classList.contains('dbg')", 9000); await P.key('F8', 119); await sleep(150); await weak('debugger'); await P.eval('dbgEnd()');
-  await P.eval('showMap()'); await weak('levels');
+  await P.eval('showMap()'); await weak('map');
+  await P.eval('greet = true; renderMap()'); await weak('the card on the map');
+  await P.eval('showWorld(0)'); await weak('island');
+  await P.eval('showWorld(3)'); await weak('an island nobody has reached');
   for (const id of ['#bookBtn', '#helpBtn', '#setBtn']) { await P.click(id); await P.until("!$('#modal').hidden"); await weak(id); await P.eval('closeModal(true)'); }
   ok(!bad.length, bad.length + ' texts are hard to read: ' + bad.join(' | '));
 });
@@ -1002,7 +1182,7 @@ for (const theme of ['dark', 'light']) test(`text: easy to read, ${theme}`, { mo
         failed++;
         console.log(`FAIL  ${x.name} ${took()}\n      ${String(e.message).slice(0, +process.env.LONG || 900)}` + (P ? P.errors.slice(0, 3).map(s => '\n      ' + s.slice(0, 300)).join('') : ''));
       }
-      if (P) P.ws.close();
+      if (P) await P.close();
     }
   };
   await Promise.all(Array.from({ length: Math.max(1, Math.min(5, os.cpus().length >> 1)) }, worker));

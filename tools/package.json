@@ -4,6 +4,7 @@
   "description": "Builds If-Else Quest. esbuild bundles the CodeMirror code editor and minifies the site's scripts.",
   "scripts": {
     "gen": "python gen.py && python ex_gen.py && python refs.py",
+    "art": "node art.js",
     "build": "node build.js",
     "check": "node verify.js && node test_ac.js && node fuzz_ac.js && node test_enter.js && node test_sols.js && node test_debug.js && node difftest.js && node test_ex.js && node test_refs.js",
     "check-site": "node test_site.js",

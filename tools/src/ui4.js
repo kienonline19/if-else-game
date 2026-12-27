@@ -340,29 +340,34 @@ function renderSide() {
 // ===================== Addresses: every level and tab has its own link =====================
 // #/levels/sign-spotter opens a level (its gate, if it is still locked), #/levels/sign-spotter/references, /solutions
 // and /submissions open those tabs, and #/levels/12 works too. The address follows what is on screen, so a level can be
-// shared as a link and the browser's Back button goes back to the list of levels. GitHub Pages serves only files,
-// so the level goes after the #. The list of levels is the plain address.
+// shared as a link and the browser's Back button goes back to where it was opened. GitHub Pages serves only files,
+// so the level goes after the #. The map is the plain address, and #/worlds/sprout-meadow (or #/worlds/1) an island.
 // #/problems is the list of practice problems, with its filters behind it (#/problems?topic=matrix&level=hard), and
 // #/problems/first-integers a problem, with the same tabs. #/problems/001 works too.
 const slugOf = L => L.t.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 const SLUG = {};
 LEVELS.forEach(L => { SLUG[slugOf(L)] = L; });
+const WSLUG = WORLDS.map(W => slugOf({ t: W.name })), worldURL = w => `#/worlds/${WSLUG[w]}`;
 const TAB_PATH = { desc: '', refs: '/references', sols: '/solutions', subs: '/submissions' };
-const pageTitle = () => S.view === 'level' && cur ? `${cur.x ? `${cur.id}. ` : ''}${lt(cur, 't')} · If-Else Quest` : S.view === 'list' ? `${t('problems')} · If-Else Quest` : 'If-Else Quest';
+const pageTitle = () => S.view === 'level' && cur ? `${cur.x ? `${cur.id}. ` : ''}${lt(cur, 't')} · If-Else Quest` : S.view === 'list' ? `${t('problems')} · If-Else Quest`
+  : S.view === 'world' ? `${wname(WORLDS[S.w])} · If-Else Quest` : 'If-Else Quest';
 // Make the address match the screen: 'push' adds a page to the browser's history, 'replace' rewrites this one.
 function setURL(nav) {
   document.title = pageTitle();
   if (nav === 'none') return;
-  const h = S.view === 'level' && cur ? (cur.x ? `#/problems/${cur.slug}` : `#/levels/${slugOf(cur)}`) + (TAB_PATH[pane] || '') : S.view === 'list' ? '#/problems' + xQuery(XF) : '';
+  const h = S.view === 'level' && cur ? (cur.x ? `#/problems/${cur.slug}` : `#/levels/${slugOf(cur)}`) + (TAB_PATH[pane] || '') : S.view === 'list' ? '#/problems' + xQuery(XF)
+    : S.view === 'world' ? worldURL(S.w) : '';
   if (h === (location.hash === '#/' ? '' : location.hash)) return;
   try { history[nav === 'replace' ? 'replaceState' : 'pushState'](null, '', h || location.pathname + location.search); }
   catch (e) { /* a sandboxed frame may not allow it */ }
 }
-// What an address asks for: { L, tab }, a level; { x: true, key, tab }, a problem; { x: true, key: '', query }, the list of
+// What an address asks for: { L, tab }, a level; { w }, an island; { x: true, key, tab }, a problem; { x: true, key: '', query }, the list of
 // problems; or null.
 function routeOf(hash) {
   const p = /^#\/problems\/?(?:\?(.*))?$/i.exec(hash || '');
   if (p) return { x: true, key: '', query: p[1] || '' };
+  const isle = /^#\/worlds\/([^/?#]+)\/?$/i.exec(hash || ''), w = !isle ? -1 : /^\d$/.test(isle[1]) ? isle[1] - 1 : WSLUG.indexOf(isle[1].toLowerCase());
+  if (isle) return WORLDS[w] ? { w } : null;
   const m = /^#\/(levels|problems)\/([^/?#]+)(?:\/(references|solutions|submissions))?\/?$/i.exec(hash || '');
   if (!m) return null;
   let key;
@@ -373,7 +378,7 @@ function routeOf(hash) {
   return L ? { L, tab } : null;
 }
 // Show what the address asks for: at start-up, and when Back or Forward (or a typed address) changes it.
-// Returns false if the address names no level.
+// Returns false if the address names nothing.
 function followURL(start) {
   const r = routeOf(location.hash);
   if (r && r.x) { followProblem(r, start); return true; }
@@ -384,8 +389,12 @@ function followURL(start) {
     else if (other) setURL('replace');
     return false;
   }
-  if (!isOpen(r.L.id)) { // the gate asks for the password, over the list of levels
-    if (start || S.view !== 'map') showMap(false, 'replace'); else setURL('replace');
+  if (r.w != null) {
+    if (S.view !== 'world' || S.w !== r.w || $('#worldView').hidden) showWorld(r.w, 'replace'); else setURL('replace');
+    return true;
+  }
+  if (!isOpen(r.L.id)) { // the gate asks for the password, in front of its island
+    if (start || S.view !== 'world' || S.w !== r.L.w) showWorld(r.L.w, 'replace'); else setURL('replace');
     gate(r.L.id);
     return true;
   }

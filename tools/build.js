@@ -1,7 +1,7 @@
 // Build the game as a static site: node tools/build.js [site folder]   (default: the repo root, one folder up)
 // First run python tools/gen.py, python tools/ex_gen.py and python tools/refs.py, and once npm ci in tools/ (esbuild and
 // CodeMirror).
-// The site is index.html + css/style.css + js/*.js, ready for GitHub Pages. The map needs only the scripts
+// The site is index.html + css/style.css + css/img/*.svg + js/*.js, ready for GitHub Pages. The map needs only the scripts
 // index.html lists, all deferred and minified. The other parts load when the game needs them, and in the background
 // once the map is up (see src/boot.js): the level data, the Python interpreter, the code editor (CodeMirror),
 // the lessons of the References tab, the ways to solve each level and the list of practice problems. Each unit of problems
@@ -15,7 +15,8 @@ const missing = (files, how) => { files = files.filter(p => !fs.existsSync(path.
 missing(['gen.js', 'sols.json'], 'python tools/gen.py');
 missing(['ex.json'], 'python tools/ex_gen.py');
 missing(['refs.json'], 'python tools/refs.py');
-const J = x => JSON.stringify(x);
+const J = x => JSON.stringify(x), hash = s => crypto.createHash('sha256').update(s).digest('hex').slice(0, 10);
+const out = new Map(), url = {}, put = (file, text) => { out.set(file, text); return `${file}?v=${hash(text)}`; };
 
 // The level data, and from it the map's small index: each level's two titles and whether it is a boss.
 const G = new Function(read('gen.js') + '\nreturn { TESTS, NEWL, ORDER, VI };')();
@@ -58,6 +59,13 @@ const cmJs = '/*\n * The code editor: CodeMirror 6 (https://codemirror.net), bun
   [...lic].map(([text, ps]) => ` * ${ps.join(', ')}\n *\n` + text.split('\n').map(l => ` * ${l}`.trimEnd()).join('\n')).join('\n *\n') +
   '\n */\n' + cm.outputFiles[0].text;
 
+// The pictures (art.js draws them): the address, width and height of each. The sea is the background of every page, in style.css.
+const IMG = {};
+for (const f of fs.readdirSync(path.join(dir, 'art')).filter(f => f.endsWith('.svg')).sort()) {
+  const svg = read('art/' + f), [, w, h] = /width="(\d+)" height="(\d+)"/.exec(svg);
+  IMG[f.slice(0, -4)] = [put('css/img/' + f, svg), +w, +h];
+}
+
 // Every script, in the order it runs. The first group is what index.html lists; the rest load later.
 const SRC = {
   boot: ['src/boot.js'], i18n: ['src/i18n.js'], levels: ['src/worlds.js'], fx: ['src/fx.js'],
@@ -70,7 +78,7 @@ const FIRST = ['boot', 'i18n', 'levels', 'fx', 'ui', 'app'];
 const DEPS = { editor: ['codemirror'], solutions: ['data'], ...Object.fromEntries(EX_PARTS.map(n => [n, ['ex']])) };
 const before = {
   // EX_LEVELS: how many practice problems are easy, medium and hard
-  levels: `const ORDER = ${J(G.ORDER)};\nconst IDX = ${J(IDX)};\nconst EX_LEVELS = ${J(EX.levels)};\n`,
+  levels: `const ORDER = ${J(G.ORDER)};\nconst IDX = ${J(IDX)};\nconst EX_LEVELS = ${J(EX.levels)};\nconst IMG = ${J(IMG)};\n`,
   data: `const TESTS = ${J(G.TESTS)};\nconst NEWL = ${J(G.NEWL)};\nconst VI = ${J(G.VI)};\n` + solsJs,
   refs: `// The lessons of the References tab, and which exercise gets which (see refs.py).\nconst REFS = ${J(JSON.parse(read('refs.json')))};\n`,
   solutions: solxJs,
@@ -78,9 +86,6 @@ const before = {
 };
 const plain = name => (before[name] || '') + SRC[name].map(read).join('\n');
 const minJS = (code, name) => esbuild.transformSync(code, { minify: true, target: 'es2020', charset: 'utf8', legalComments: 'none', sourcefile: name }).code;
-const hash = s => crypto.createHash('sha256').update(s).digest('hex').slice(0, 10);
-const out = new Map(), url = {};
-const put = (file, text) => { out.set(file, text); return `${file}?v=${hash(text)}`; };
 for (const name of Object.keys(SRC).filter(n => !FIRST.includes(n))) url[name] = put(`js/${name}.js`, name === 'codemirror' ? cmJs : minJS(plain(name), name));
 before.boot = `const ASSETS = ${J(url)};\nconst DEPS = ${J(DEPS)};\n`;
 for (const name of FIRST) url[name] = put(`js/${name}.js`, minJS(plain(name), name));
@@ -88,7 +93,8 @@ for (const name of FIRST) url[name] = put(`js/${name}.js`, minJS(plain(name), na
 // the page's root font size, scales the whole page. Hairlines (2px or less) and media queries stay in px.
 const remify = src => src.split(/(@(?:media|supports|container)[^{]*)/).map((part, i) => i % 2 ? part :
   part.replace(/(-?(?:\d+\.?\d*|\.\d+))px\b/g, (m, n) => Math.abs(+n) <= 2 ? m : `${+(n / 16).toFixed(4)}rem`)).join('');
-const css = put('css/style.css', esbuild.transformSync(remify(read('src/style.css')), { loader: 'css', minify: true, charset: 'utf8' }).code);
+const styles = read('src/style.css').replace(/url\(img\/([\w-]+)\.svg\)/g, (m, n) => `url(${IMG[n][0].slice(4)})`);
+const css = put('css/style.css', esbuild.transformSync(remify(styles), { loader: 'css', minify: true, charset: 'utf8' }).code);
 
 let html = read('src/head.html').split('{problems}').join(EX.levels.reduce((a, b) => a + b)) + read('src/body.html') + '</body>\n</html>\n';
 html = html.replace('<link rel="stylesheet" href="css/style.css">', `<link rel="stylesheet" href="${css}">`)
@@ -96,10 +102,10 @@ html = html.replace('<link rel="stylesheet" href="css/style.css">', `<link rel="
 if (!html.includes('css/style.css?v=') || !html.includes('js/app.js?v=')) throw new Error('index.html does not link the stylesheet and scripts');
 
 const site = path.resolve(process.argv[2] || path.join(dir, '..'));
-for (const sub of ['css', 'js']) {
+for (const sub of ['css', 'css/img', 'js']) {
   fs.mkdirSync(path.join(site, sub), { recursive: true });
   // Take away what an older build made and this one does not.
-  for (const f of fs.readdirSync(path.join(site, sub))) if (/\.(js|css)$/.test(f) && !out.has(`${sub}/${f}`)) fs.unlinkSync(path.join(site, sub, f));
+  for (const f of fs.readdirSync(path.join(site, sub))) if (/\.(js|css|svg)$/.test(f) && !out.has(`${sub}/${f}`)) fs.unlinkSync(path.join(site, sub, f));
 }
 for (const [file, text] of out) fs.writeFileSync(path.join(site, file), text);
 fs.writeFileSync(path.join(site, 'index.html'), html);
@@ -112,6 +118,7 @@ const gz = s => zlib.gzipSync(s, { level: 9 }).length;
 const first = [html, out.get('css/style.css'), ...FIRST.map(n => out.get(`js/${n}.js`))];
 console.log(`wrote ${site}: index.html + ${out.size} files`);
 console.log(`first screen: ${kb(first.reduce((a, s) => a + Buffer.byteLength(s), 0))}, ${kb(first.reduce((a, s) => a + gz(s), 0))} gzipped`);
+for (const n of Object.keys(IMG)) { const s = out.get(`css/img/${n}.svg`); console.log(`  picture: ${n.padEnd(12)} ${kb(Buffer.byteLength(s)).padStart(9)}, ${kb(gz(s)).padStart(8)} gzipped`); }
 for (const name of Object.keys(SRC).filter(n => !FIRST.includes(n))) {
   const s = out.get(`js/${name}.js`);
   console.log(`  later: ${name.padEnd(10)} ${kb(Buffer.byteLength(s)).padStart(9)}, ${kb(gz(s)).padStart(8)} gzipped`);

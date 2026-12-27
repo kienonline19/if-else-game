@@ -2,35 +2,39 @@
 function bindUI() {
   addEventListener('pointerdown', () => Sound.wake(), { once: true });
   $('#homeBtn').onclick = () => { Sound.click(); showMap(); };
-  $('#mapLink').onclick = $('#listLink').onclick = $('#exCard').onclick = () => Sound.click(); // links: the address does the rest
-  for (const id of ['#listLink', '#exCard']) $(id).addEventListener('pointerover', () => prefetch('ex'));
+  $('#mapLink').onclick = $('#listLink').onclick = $('#exGo').onclick = () => Sound.click(); // links: the address does the rest
+  for (const id of ['#listLink', '#exGo']) $(id).addEventListener('pointerover', () => prefetch('ex'));
+  $('#menuBtn').onclick = () => { Sound.click(); openMenu(!$('#top').classList.contains('open')); };
+  $('#menu').addEventListener('click', e => { if (e.target.closest('a, #bookBtn, #helpBtn, #setBtn')) openMenu(false); });
+  document.addEventListener('pointerdown', e => { if (!e.target.closest('#top')) openMenu(false); });
   $('#bookBtn').onclick = () => { Sound.click(); showBook(); };
   $('#helpBtn').onclick = () => { Sound.click(); showHelp(); };
   $('#setBtn').onclick = () => { Sound.click(); showSettings(); };
   $('#langBtn').onclick = () => { setLang(LANG === 'en' ? 'vi' : 'en'); Sound.click(); };
   $('#soundBtn').onclick = () => { setSound(!S.sound); Sound.click(); };
-  $('#continueBtn').onclick = () => { Sound.click(); const nx = nextLevel() || 1; if (isOpen(nx)) openLevel(nx); else gate(nx); };
+  $('#thmBtn').onclick = () => { setTheme(S.theme === 'dark' ? 'light' : 'dark'); Sound.click(); };
+  $('#skyBtn').onclick = () => { S.sky = !S.sky; save(); updateHeader(); Sound.click(); };
+  const goOn = () => { const nx = nextLevel() || 1; if (isOpen(nx)) openLevel(nx); else gate(nx); };
+  $('#continueBtn').onclick = () => { Sound.click(); goOn(); };
   $('#pwBtn').onclick = () => { Sound.click(); passwordDialog(); };
-  $('#wjump').addEventListener('click', e => {
-    const b = e.target.closest('[data-w]');
-    if (!b) return;
-    Sound.click();
-    const sec = $(`#world-${b.dataset.w}`);
-    if (sec) sec.scrollIntoView({ block: 'start', behavior: FX.reduce ? 'auto' : 'smooth' });
-  });
-  $('#worlds').addEventListener('click', e => {
-    const st = e.target.closest('.stone');
-    if (!st) return;
-    Sound.click();
-    const id = +st.dataset.id;
-    if (isOpen(id)) openLevel(id); else gate(id);
+  // The map: an island is a link. A click on the water puts the card away.
+  $('#tourBtn').onclick = () => { Sound.click(); endGreet(); $('.isle.cur').focus({ preventScroll: true }); toView('.isle.cur'); };
+  $('#sea').addEventListener('click', e => { if (e.target.closest('.isle')) Sound.click(); else endGreet(); });
+  $('#isles').addEventListener('pointerover', e => { if (e.target.closest('[data-isle="hall"]')) prefetch('ex'); });
+  if (window.ResizeObserver) new ResizeObserver(drawWays).observe($('#sea')); else addEventListener('resize', drawWays);
+  // An island's page: its levels, and the menu beside them.
+  $('#worldView').addEventListener('click', e => {
+    const st = e.target.closest('.stone'), act = e.target.closest('[data-wact]');
+    if (st || act || e.target.closest('a')) Sound.click();
+    if (st) { const id = +st.dataset.id; if (isOpen(id)) openLevel(id); else gate(id); }
+    else if (act) ({ go: goOn, pw: passwordDialog, book: showBook, help: showHelp })[act.dataset.wact]();
   });
   // Everything clickable on the left of the level page: tabs, level arrows, hints, references, submissions, solutions, and a
   // problem's edge cases and links to the list.
   $('#lpane').addEventListener('click', e => {
     const tab = e.target.closest('[data-tab]');
     if (tab) { if (tab.dataset.tab !== pane) { Sound.click(); showPane(tab.dataset.tab); setURL('replace'); } return; }
-    if (e.target.closest('a.chip, summary')) { Sound.click(); return; }
+    if (e.target.closest('a.chip, a.lvl, summary')) { Sound.click(); return; }
     const a = e.target.closest('[data-act]');
     if (!a || a.disabled) return;
     const act = a.dataset.act, i = +a.dataset.i;
@@ -50,8 +54,10 @@ function bindUI() {
   $('#dtabs').addEventListener('click', e => { const b = e.target.closest('[data-dock]'); if (!b) return; if (b.dataset.dock !== dock) Sound.click(); showDock(b.dataset.dock, true); });
   initSplit('x');
   initSplit('y');
-  // The level page fills the window below the header: keep --top-h equal to the header's height.
-  const top = $('.top'), topH = () => document.documentElement.style.setProperty('--top-h', top.offsetHeight + 'px');
+  // The level page fills the window below the header: keep --top-h equal to the header's height, which is 0 when it is at the left.
+  const top = $('#top'), atLeft = matchMedia('(min-width:900px) and (min-height:560px)');
+  let high = '';
+  const topH = () => { const h = atLeft.matches ? '0px' : top.offsetHeight + 'px'; if (h !== high) document.documentElement.style.setProperty('--top-h', high = h); };
   topH();
   if (window.ResizeObserver) new ResizeObserver(topH).observe(top); else addEventListener('resize', topH);
   $('#dots').addEventListener('click', e => {
@@ -95,6 +101,8 @@ function bindUI() {
   $('#modal').addEventListener('click', e => { if (e.target.id === 'modal' || e.target.closest('[data-close]')) { Sound.click(); closeModal(); } });
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && !$('#modal').hidden) { e.preventDefault(); closeModal(); return; }
+    if (e.key === 'Escape' && $('#top').classList.contains('open')) { openMenu(false); $('#menuBtn').focus(); return; }
+    if (e.key === 'Escape' && !$('#mapView').hidden) endGreet();
     if (e.defaultPrevented || !(e.ctrlKey || e.metaKey) || e.key !== 'Enter') return;
     if ($('#levelView').hidden || !$('#modal').hidden) return;
     e.preventDefault();
@@ -110,12 +118,11 @@ function start(hot) {
   Sound.on = S.sound;
   applyStatic();
   $('#brandBot').innerHTML = botSVG();
-  $('#bannerBot').innerHTML = botSVG();
   $('#judgeBot').outerHTML = botSVG('', 'judgeBot');
   bindUI();
   updateHeader();
-  // A link to a level or a problem opens it. Otherwise the game comes back where the player left it, on top of the list of
-  // levels or problems, so the browser's Back button goes to the list.
+  // A link to a level, a problem or an island opens it. Otherwise the game comes back where the player left it, on top of the
+  // island or the list of problems, so the browser's Back button goes there.
   const L = KEY[S.cur], resume = S.view === 'level' && L && isOpen(L.id), key = S.view === 'level' && isX(S.cur) ? S.cur : '';
   if (followURL(true)) { /* the address says it all */ }
   else if (location.hash === '#/') showMap(false, 'none'); // the header's link to the levels, opened in a new tab
@@ -123,11 +130,17 @@ function start(hot) {
     showView('level', true);
     waitFor(need('ex'), () => { showList('replace', ''); if (XK[key]) openEx(XK[key], true); });
   } else if (S.view === 'list') showList('replace', '');
-  else {
-    showMap(false, 'replace');
+  else if (S.view === 'world' || resume) {
+    showWorld(resume ? L.w : S.w, 'replace');
     if (resume) openLevel(L.id, true);
-  }
+  } else showMap(false, 'replace');
   prefetchRest();
+  // Bit blinks. (An animation that never ends would keep the page drawing all the time.)
+  setInterval(() => {
+    if (document.hidden || FX.reduce) return;
+    document.body.classList.add('blink');
+    setTimeout(() => document.body.classList.remove('blink'), 130);
+  }, 4300);
 }
 try { window.claude?.hot?.snapshot?.(() => S); } catch (e) { /* not running inside Claude */ }
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});

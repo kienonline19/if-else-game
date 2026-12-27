@@ -34,7 +34,7 @@ It then writes `gen.js`, `sols.json` and `solx.json`. `python tools/gen.py --par
 
 `refs.py` runs the examples of the References tab, chooses the lessons of every exercise and writes `refs.json` (see [References](#references)). It needs `ex.json`.
 
-`build.js` writes `index.html`, `css/style.css` and `js/*.js` into the repo root, each linked with `?v=<hash>`, so browsers load new files right after a deploy. It bundles the CodeMirror editor with esbuild (with the packages' licenses on top of `js/codemirror.js`) and minifies every script. Pass a folder to build somewhere else: `node tools/build.js some/folder`. It prints the size of what the first screen loads and of each part loaded later.
+`build.js` writes `index.html`, `css/style.css`, `css/img/*.svg` and `js/*.js` into the repo root, each linked with `?v=<hash>`, so browsers load new files right after a deploy. It bundles the CodeMirror editor with esbuild (with the packages' licenses on top of `js/codemirror.js`) and minifies every script. Pass a folder to build somewhere else: `node tools/build.js some/folder`. It prints the size of what the first screen loads, of each picture and of each part loaded later.
 
 ## How the page loads
 
@@ -50,7 +50,7 @@ Only the first screen's scripts are in `index.html`: `boot.js`, `i18n.js`, `leve
 | `ex.js` | when the list of problems opens | the list, the problem page, and how answers are compared |
 | `ex-01.js` … `ex-14.js` | when a problem of that unit opens | the unit's texts, formulas, tests, solutions and measurements |
 
-Until the editor arrives, the level shows the code as highlighted text. The page uses the system's own fonts (the UI font, and Menlo or Consolas for code), so nothing is downloaded and nothing reflows.
+Until the editor arrives, the level shows the code as highlighted text. The page uses the system's own fonts (the UI font, a condensed one for the islands' name plates, and Menlo or Consolas for code), so no font is downloaded and nothing reflows. The pictures of the map are SVG files of 1 to 52 KB (about 80 KB together, compressed).
 
 ## The interpreter
 
@@ -165,13 +165,20 @@ Every level and every problem has a References tab: three to six short lessons, 
 
 ## The look
 
-Dark by default, like a coding-practice site, with a light theme in Settings. Every colour is a CSS variable at the top of `src/style.css` (`:root` for dark, `:root[data-theme=light]` for light), and the code editor takes its colours from the same variables, so switching themes needs no reload.
+An adventure at sea, in the style of py.checkio.org but with its own pictures: the start page is a map of floating islands on a low-poly ocean, one for each of the five worlds and one for the practice problems. An island opens its page with its 26 levels. The other pages are flat, pale-blue panels on the water with blue title bars, navy tabs and boxes, and a thin dark bar at the left, which opens under the pointer. On phones and in small windows that bar is at the top, with a menu button.
 
-Settings also has a font size, from 12px to 20px (15px by default), for the whole page. `src/style.css` is written in px; `build.js` turns those sizes into rem (16px = 1rem), leaving hairlines of 2px or less and media queries in px, and the editor's theme in `editor.js` does the same. The setting changes the page's root font size, so everything grows or shrinks together.
+- **Pictures:** `art.js` draws them: it builds each island from small shapes, lights them, and writes the visible faces as an SVG file into `art/`. After changing it, run `npm run art` (or `node art.js isle-sea cloud1` for some of them), look at the files, and rebuild. The site uses no pictures of others.
+- **Colours:** every colour is a CSS variable at the top of `src/style.css`: `:root` for the day, `:root[data-theme=dark]` for the night. Three kinds of places have their own set in both themes: code, the bar and messages (`.dk`, near black), dialogs and the card on the map (`.mcard`, `.hero`, teal), and the boxes beside a page (`.nbox`, `.xcard`, navy). The editor takes its colours from the same variables, so switching themes needs no reload.
+- **Themes:** day by default, with a button for the night in the bar and in Settings. Saves from before the islands (without `look: 2`) open in the day theme once.
+- **Text** never lies on the bare water and is never half-transparent, and only pictures float: otherwise browsers draw letters less sharply. For the same reason the teal "glass" is not see-through.
+- **Movement:** clouds drift over the map only, and the island where the player is moves up and down, both in small steps, a few a second. Smooth animations that never end made the browser draw the whole window for every picture of the screen, which took half a processor core on a page nobody touched. With the system's "reduce motion" setting nothing moves by itself.
+- **Sizes:** the map, an island's page and the list of problems follow their own width in letters (container queries in `em`), so a bigger font gets the layout of a smaller window. `drawWays` in `src/ui1.js` draws the dotted routes from where the islands are.
+
+Settings has a font size, from 12px to 20px (15px by default), for the whole page. `src/style.css` is written in px; `build.js` turns those sizes into rem (16px = 1rem), leaving hairlines of 2px or less and media and container queries in px, and the editor's theme in `editor.js` does the same. The setting changes the page's root font size, so everything grows or shrinks together.
 
 ## Addresses
 
-Every level has its own link: `#/levels/<its English title>`, such as `#/levels/sign-spotter`, and `/references`, `/solutions` or `/submissions` after it for those tabs (`#/levels/12` works too). The address follows what is on screen: opening a level adds a page to the browser's history, so Back returns to the list of levels, while switching tabs only rewrites the address. A link to a locked level shows its password gate. The list of levels is the plain address.
+Every level has its own link: `#/levels/<its English title>`, such as `#/levels/sign-spotter`, and `/references`, `/solutions` or `/submissions` after it for those tabs (`#/levels/12` works too). The address follows what is on screen: opening a level adds a page to the browser's history, so Back returns to its island, while switching tabs only rewrites the address. A link to a locked level shows its password gate, in front of its island. An island is `#/worlds/<its English name>`, such as `#/worlds/divisor-desert` (or `#/worlds/2`), and the map is the plain address.
 
 The practice problems work the same way: `#/problems` is the list, with its filters after a question mark (`#/problems?topic=matrix&level=hard`), and `#/problems/<name>` a problem, such as `#/problems/divisor-sum`. Its number works too (`#/problems/021`). The part after `#` never reaches the server, so GitHub Pages needs no setup for it.
 
@@ -191,7 +198,7 @@ node tools/test_ex.js         # every solution of every practice problem on ever
 node tools/test_refs.js       # the lessons of the References tab: examples, links, both languages, three to six for every exercise
 ```
 
-`npm run check-site` (`node tools/test_site.js`) checks the built site in Chrome or Edge, without opening a window. It goes through all the pages as a player does: filters, Back and Forward, Run and Submit, typing in the editor, dragging the dividers, wrong input, references, both languages, phone and desktop sizes, small and large fonts, whether every text stands out enough from what is behind it, and whether texts run into each other or are cut off. `node tools/test_site.js judge` runs only the checks with that word in their name.
+`npm run check-site` (`node tools/test_site.js`) checks the built site in Chrome or Edge, without opening a window. It takes about three minutes. It goes through all the pages as a player does: the map and its islands, gates and passwords, filters, Back and Forward, Run and Submit, typing in the editor, dragging the dividers, wrong input, references, both languages, phone and desktop sizes, small and large fonts, whether every text stands out enough from what is behind it, and whether texts run into each other or are cut off. `node tools/test_site.js judge` runs only the checks with that word in their name.
 
 ## What is where
 
@@ -210,6 +217,7 @@ node tools/test_refs.js       # the lessons of the References tab: examples, lin
 | `ex_wrong.py` | The wrong inputs of the problems, and right ones written in unusual ways. |
 | `p_extra.py` | More tests for every level: wrong input, unusual spellings, giant numbers. |
 | `ref_cards.py`, `ref_rules.py`, `refs.py` | The References tab: the lessons with their links, which exercise gets which, and the program that runs the examples and checks the links. |
+| `art.js`, `art/` | The pictures: the program that draws the islands, the sea and the clouds, and what it drew. |
 | `core.py` | `prob()` and `vi()`, which register a level and its Vietnamese texts, plus small text helpers. |
 | `gen.py` | The map order (`ORDER`: 5 worlds of 26 levels) and all the checks above. |
 | `dump_old.js` | Copies the original levels' English texts out of `src/levels.js`; `gen.py` runs it. |

@@ -32,7 +32,7 @@ const needAll = (...names) => Promise.all(names.map(need));
 try {
   const at = /^#\/(levels|problems)(\/[^?])?/.exec(location.hash);
   const s = at ? { view: at[2] ? 'level' : 'list', x: at[1] === 'problems' } : JSON.parse(localStorage.getItem(STORE) || 'null');
-  if (s && s.view !== 'map') {
+  if (s && (s.view === 'level' || s.view === 'list')) {
     const x = at ? s.x : s.view === 'list' || /^x/.test(s.cur);
     [x ? 'ex' : 'data', ...(s.view === 'level' ? ['pymini', 'editor'] : [])].forEach(prefetch);
   }

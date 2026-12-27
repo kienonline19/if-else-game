@@ -4,7 +4,8 @@
 let cur = null, samples = [], listScroll = 0;
 
 // nav says what happens to the address: 'push' (a new page in the browser's history), 'replace' or 'none' (see ui4.js).
-function showMap(scrollToNext, nav = 'push') {
+// toIsle: on a small window, scroll to the island the player is on.
+function showMap(toIsle, nav = 'push') {
   dbgEnd();
   closeModal(true);
   cancelWait();
@@ -12,11 +13,23 @@ function showMap(scrollToNext, nav = 'push') {
   S.view = 'map'; save();
   setURL(nav);
   renderMap();
-  if (scrollToNext) requestAnimationFrame(() => {
-    const h = $('.stone .here');
-    if (h) h.closest('.stone').scrollIntoView({ block: 'center', behavior: FX.reduce ? 'auto' : 'smooth' });
-  });
-  else window.scrollTo(0, 0);
+  window.scrollTo(0, 0);
+  if (toIsle) toView('.isle.cur');
+}
+// The page of an island. toNext: go to the level that is next.
+function showWorld(w, nav = 'push', toNext = false) {
+  dbgEnd();
+  closeModal(true);
+  cancelWait();
+  showView('world');
+  S.view = 'world'; S.w = w; save();
+  setURL(nav);
+  renderWorld();
+  window.scrollTo(0, 0);
+  if (toNext) toView('.stone.cur');
+}
+function toView(sel) {
+  requestAnimationFrame(() => { const el = $(sel); if (el) el.scrollIntoView({ block: 'center', behavior: FX.reduce ? 'auto' : 'smooth' }); });
 }
 
 // The list of practice problems (ex.js). query: its filters, as in the address (null: as they were). back: on the way back
@@ -70,11 +83,14 @@ function openPage(L, nav, tab) {
   loadEditor().catch(() => {});
   havePy().then(pyStart, () => {});
 }
-// v: 'map', 'list' or 'level'. x: it belongs to the practice problems.
+// v: 'map', 'world', 'list' or 'level'. x: it belongs to the practice problems.
 function showView(v, x = false) {
   if (v !== 'list' && !$('#listView').hidden) listScroll = window.scrollY;
-  $('#mapView').hidden = v !== 'map'; $('#listView').hidden = v !== 'list'; $('#levelView').hidden = v !== 'level';
+  for (const k of ['map', 'world', 'list', 'level']) $(`#${k}View`).hidden = v !== k;
   document.body.classList.toggle('lv', v === 'level');
+  document.body.classList.toggle('mv', v === 'map');
+  if (v !== 'map') endGreet();
+  openMenu(false);
   side = x ? 'list' : 'map';
   updateHeader();
 }
@@ -107,10 +123,11 @@ function renderProblem(L) {
   const shown = S.hint[L.k] || 0, stars = S.solved[L.k], more = L.tests.length - samples.length, hints = lt(L, 'hints');
   const ex = lt(L, 'ex') || [], zero = L.tests.find(tc => tc.c === 'zero'), big = L.tests.some(tc => tc.c === 'big');
   $('#prob').innerHTML =
-    `<div class="chips"><span class="chip">${t('levelChip', L.w + 1, L.id, NL)}</span>${L.boss ? `<span class="chip boss">${t('bossChip')}</span>` : ''}` +
+    `<div class="ttl"><span class="tile">${L.id}</span><h1>${esc(lt(L, 't'))}</h1></div>` +
+    `<div class="chips"><a class="chip" href="${worldURL(L.w)}" title="${esc(wname(WORLDS[L.w]))}">${t('levelChip', L.w + 1, L.id, NL)}</a>${L.boss ? `<span class="chip boss">${t('bossChip')}</span>` : ''}` +
     `<span class="chip">${lt(L, 'tag')}</span>${stars ? `<span class="chip ok">${t('solvedChip', stars)}</span>` : ''}` +
     (stars || S.tries[L.k] ? `<button class="chip" data-act="retry"><svg class="i"><use href="#i-reset"/></svg>${t('retry')}</button>` : '') + `</div>` +
-    `<h1>${esc(lt(L, 't'))}</h1><div class="story">${botSVG()}<p>${lt(L, 'story')}</p></div>` +
+    `<div class="story">${botSVG()}<p>${lt(L, 'story')}</p></div>` +
     `<h3>${t('yourTask')}</h3><p>${lt(L, 'task')}</p>` +
     `<dl class="io"><dt>${t('input')}</dt><dd>${lt(L, 'inp')}</dd><dt>${t('output')}</dt><dd>${lt(L, 'out')}</dd><dt>${t('limits')}</dt><dd>${lt(L, 'lim')}${big ? `<br>${t('limBig')}` : ''}</dd>` +
     `<dt>${t('wrongIn')}</dt><dd>${t('wrongRule', zero && zero.v)}</dd></dl>` +

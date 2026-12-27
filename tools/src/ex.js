@@ -67,7 +67,7 @@ const xDone = list => list.filter(X => S.solved[X.k]).length;
 function xFrame() {
   const opts = (k, items) => `<select class="sel" data-xs="${k}" aria-label="${esc(t({ level: 'xLevel', status: 'xStatus', unit: 'xUnit', sort: 'xSort' }[k]))}">` +
     items.map(([v, label]) => `<option value="${v}">${esc(label)}</option>`).join('') + `</select>`;
-  $('#listView').innerHTML = `<div class="xwrap"><div class="xhead"><h1>${t('problems')}</h1><p>${t('xIntro', XS.length, EX_UNITS.length)}</p></div>` +
+  $('#listView').innerHTML = `<div class="xwrap"><div class="xhead"><div class="hbar"><svg class="o"><use href="#o-code"/></svg><h1>${t('problems')}</h1></div><p>${t('xIntro', XS.length, EX_UNITS.length)}</p></div>` +
     `<aside class="xside"><section class="xcard" id="xProg"></section><nav class="xcard xunits" id="xUnits" aria-label="${esc(t('xUnits'))}"></nav></aside>` +
     `<div class="xmain"><nav class="xtopics" id="xTopics" aria-label="${esc(t('xTopicsAria'))}"></nav>` +
     `<div class="xbar" role="search"><label class="xfind">${xIcon('i-search')}<input id="xq" type="search" autocomplete="off" spellcheck="false" placeholder="${esc(t('xSearch'))}" aria-label="${esc(t('xSearch'))}"></label>` +
@@ -238,10 +238,11 @@ function exRender(X) {
           (c === 'long' ? `<p class="note">${t('xLongOut')}</p>` : pair(tc)) + `</div>`;
       }).join('') + `</details>`;
   };
-  box.innerHTML = `<div class="xtitle"><h1>${X.id}. ${esc(X.t)}</h1>${st === 'solved' ? `<span class="xok">${xIcon('i-check')}${t('xSolved')}</span>` : ''}</div>` +
-    `<div class="chips"><span class="chip d${X.d}">${t('xLevels')[X.d]}</span>${X.tp.map(k => `<a class="chip" href="#/problems${xQuery({ ...XF0, topic: k })}">${esc(xTopic(k))}</a>`).join('')}` +
+  box.innerHTML = `<div class="ttl"><span class="tile">${X.id}</span><h1><span class="vh">${X.id}. </span>${esc(X.t)}</h1></div>` +
+    `<div class="chips"><a class="lvl d${X.d}" href="#/problems${xQuery({ ...XF0, level: XLEVEL[X.d] })}">${t('xLevels')[X.d]}</a>${X.tp.map(k => `<a class="chip" href="#/problems${xQuery({ ...XF0, topic: k })}">${esc(xTopic(k))}</a>`).join('')}` +
     `<a class="chip" href="#/problems${xQuery({ ...XF0, unit: String(X.u) })}" title="${esc(xUnit(X.u))}">${t('xUnit')} ${X.u}</a>` +
-    (st === 'todo' ? '' : `<button class="chip" data-act="retry">${xIcon('i-reset')}${t('retry')}</button>`) + `</div>` +
+    (st === 'todo' ? '' : `<button class="chip" data-act="retry">${xIcon('i-reset')}${t('retry')}</button>`) +
+    (st === 'solved' ? `<span class="xok">${xIcon('i-check')}${t('xSolved')}</span>` : '') + `</div>` +
     (t('xEnglish') ? `<p class="note xeng">${t('xEnglish')}</p>` : '') +
     X.text.split('\n').map(p => `<p class="xtext">${xText(p)}</p>`).join('') +
     (X.math ? `<div class="xmath">${X.math}${X.small ? `<div class="xsmall"><span>${t('xSmall')}</span>${X.small}</div>` : ''}</div>` : '') +

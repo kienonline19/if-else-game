@@ -530,7 +530,8 @@ async function showWin(L, stars, first) {
   }
   if (champ) c.querySelector('.wPw').insertAdjacentHTML('afterend', certHTML());
   else if (final) c.querySelector('.wPw').insertAdjacentHTML('beforeend', `<p class="note center" style="margin-top:0">${t('moreToChamp', NL - solvedCount())}</p>`);
-  c.querySelector('.wMap').onclick = () => { Sound.click(); showMap(true); };
+  // the levels of this island, or the map, when the next level is on another one
+  c.querySelector('.wMap').onclick = () => { Sound.click(); if (final || LV(id + 1).w === L.w) showWorld(L.w, 'push', true); else showMap(true); };
   c.querySelector('.wCopy').onclick = e => copyPw(pw, e.currentTarget, pwEl);
   if (champ) { FX.fireworks(8); Sound.fanfare(); }
   await sleep(250 + 3 * 300 + 120);
@@ -558,6 +559,7 @@ function opened(c, form, msg, id, gateId) {
   msg.classList.toggle('vh', !!lock && !other && !was); // the title says it already; screen readers still hear it
   unlock(id);
   if (!$('#mapView').hidden) renderMap();
+  if (!$('#worldView').hidden) renderWorld();
   const ttl = c.querySelector('.gTitle');
   if (ttl) ttl.textContent = t('gateIsOpen', id);
   const go = document.createElement('div');
@@ -573,14 +575,13 @@ function opened(c, form, msg, id, gateId) {
   msg.after(go);
   go.firstChild.focus({ preventScroll: true });
   Sound.unlock();
-  if (!was) modalClose = () => popStone(id); // closing the dialog shows the stone that just opened on the map
+  if (!was) modalClose = () => popStone(id); // closing the dialog shows what just opened: the level, or on the map its island
   const b = (lock || go).getBoundingClientRect();
   setTimeout(() => { if (go.isConnected) FX.burst(b.left + b.width / 2, b.top + b.height / 2); }, lock && !FX.reduce ? 380 : 0);
 }
-// A stone that was just unlocked jumps on the map.
+// A level that was just unlocked lights up on its island's page. On the map, the island hops.
 function popStone(id) {
-  if ($('#mapView').hidden) return;
-  const st = $(`.stone[data-id="${id}"]`);
+  const st = !$('#mapView').hidden ? $(`[data-isle="${WORLDS[LV(id).w].key}"]`) : !$('#worldView').hidden ? $(`.stone[data-id="${id}"]`) : null;
   if (!st) return;
   st.classList.remove('fresh'); void st.offsetWidth; st.classList.add('fresh');
   st.scrollIntoView({ block: 'nearest', behavior: FX.reduce ? 'auto' : 'smooth' });
@@ -628,7 +629,7 @@ function settingsHTML() {
     `<button class="segb${on ? ' on' : ''}" ${attr}="${val}" aria-pressed="${on}"${lang ? ` lang="${lang}"` : ''}>${icon ? `<svg class="i"><use href="#${icon}"/></svg>` : ''}${label}</button>`).join('') + `</div>`;
   return closeX() + `<h2 id="mTitle">${t('settingsTitle')}</h2>` +
     `<h3 id="setLang">${t('language')}</h3>` + seg('data-lang', Object.entries(LANGS).map(([k, name]) => [k, k === LANG, name, '', k])).replace('role="group"', 'role="group" aria-labelledby="setLang"') +
-    `<h3 id="setThm">${t('theme')}</h3>` + seg('data-thm', [['dark', S.theme !== 'light', t('dark'), 'i-moon'], ['light', S.theme === 'light', t('light'), 'i-sun']]).replace('role="group"', 'role="group" aria-labelledby="setThm"') +
+    `<h3 id="setThm">${t('theme')}</h3>` + seg('data-thm', [['light', S.theme !== 'dark', t('light'), 'i-sun'], ['dark', S.theme === 'dark', t('dark'), 'i-moon']]).replace('role="group"', 'role="group" aria-labelledby="setThm"') +
     `<h3 id="setFs">${t('fontSize')}</h3><div class="fsrow"><select class="sel" data-fs aria-labelledby="setFs" aria-describedby="fsNote">` +
     FONT_SIZES.map(n => `<option value="${n}"${n === S.size ? ' selected' : ''}>${n}px${n === 15 ? ` (${t('fsDefault')})` : ''}</option>`).join('') +
     `</select><span class="note" id="fsNote">${t('fontSizeNote')}</span></div>` +
@@ -647,7 +648,7 @@ function showSettings(focusSel) {
   };
   c.onclick = e => {
     const lb = e.target.closest('[data-lang]'), sb = e.target.closest('[data-snd]'), tb = e.target.closest('[data-thm]');
-    if (tb) { S.theme = tb.dataset.thm; applyTheme(); save(); Sound.click(); c.innerHTML = settingsHTML(); c.querySelector(`[data-thm="${S.theme}"]`).focus(); return; }
+    if (tb) { setTheme(tb.dataset.thm); Sound.click(); c.innerHTML = settingsHTML(); c.querySelector(`[data-thm="${S.theme}"]`).focus(); return; }
     if (lb) { Sound.click(); setLang(lb.dataset.lang); c.innerHTML = settingsHTML(); c.querySelector(`[data-lang="${LANG}"]`).focus(); return; }
     if (sb) { setSound(sb.dataset.snd === '1'); c.innerHTML = settingsHTML(); c.querySelector(`[data-snd="${S.sound ? 1 : 0}"]`).focus(); Sound.click(); return; }
     if (e.target.closest('[data-help]')) { Sound.click(); showHelp(); return; }
@@ -666,14 +667,14 @@ function askReset(c) {
 }
 function resetProgress() {
   const before = JSON.parse(JSON.stringify(S));
-  S = Object.assign(freshState(), { sound: S.sound, lang: S.lang, ws: S.ws, theme: S.theme, size: S.size, seenHelp: true });
+  S = Object.assign(freshState(), { sound: S.sound, lang: S.lang, ws: S.ws, theme: S.theme, sky: S.sky, size: S.size, seenHelp: true });
   const home = () => { if (side === 'list') showList(); else showMap(); };
   save(true);
   closeModal(true);
   home();
   Sound.pop();
   toast(t('erased'), t('undo'), () => {
-    S = Object.assign(before, { view: 'map', sound: S.sound, lang: S.lang, theme: S.theme, size: S.size });
+    S = Object.assign(before, { view: 'map', sound: S.sound, lang: S.lang, theme: S.theme, sky: S.sky, size: S.size });
     save(true); home(); Sound.pop(); toast(t('restored'));
   });
 }
@@ -695,6 +696,7 @@ function setLang(l) {
     if (DBG) dbgDraw(false);
   }
   else if (!$('#mapView').hidden) renderMap();
+  else if (!$('#worldView').hidden) renderWorld();
 }
 let toastTimer = 0;
 function toast(msg, actLabel, act, icon = 'i-reset') {

@@ -7,14 +7,17 @@
 <meta name="description" content="130 Python puzzles about if-else for young coders, and 752 practice problems by topic and difficulty: write a program, run it on test cases and submit it to the judge. Every solution comes with its running time and complexity. In English and Vietnamese.">
 <meta name="claude:search" content="A kids' coding game with 130 Python puzzles about if-else logic, divisibility and arithmetic and geometric progressions, in five worlds with a robot guide. Players write programs that read standard input, run them on test cases that show the expected output next to theirs, and submit them against hidden tests, like a youth programming contest; the judge explains every failed test, and each solved level gives the password for the next. Beside the levels there are 752 practice problems (exercises on sums, arrays, matrices, strings, recursion, linked lists, dates, geometry and text files) by topic and difficulty, with search and filters, edge cases such as negative numbers and invalid text, and solutions with their complexity and measured running times. Every level and problem has its own link. Dark and light themes, a font size setting, and English or Vietnamese; similar to LeetCode and OverTheWire Bandit.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Cpath%20d='M50%2022V11'%20stroke='%231f2140'%20stroke-width='6'/%3E%3Ccircle%20cx='50'%20cy='10'%20r='8'%20fill='%23ff5d73'%20stroke='%231f2140'%20stroke-width='4'/%3E%3Crect%20x='7'%20y='22'%20width='86'%20height='70'%20rx='24'%20fill='%23fffaf0'%20stroke='%231f2140'%20stroke-width='6'/%3E%3Crect%20x='19'%20y='34'%20width='62'%20height='46'%20rx='14'%20fill='%231f2140'/%3E%3Cellipse%20cx='37'%20cy='52'%20rx='7.5'%20ry='8.5'%20fill='%237fe8ff'/%3E%3Cellipse%20cx='63'%20cy='52'%20rx='7.5'%20ry='8.5'%20fill='%237fe8ff'/%3E%3Cpath%20d='M41%2066q9%207%2018%200'%20fill='none'%20stroke='%237fe8ff'%20stroke-width='5'%20stroke-linecap='round'/%3E%3C/svg%3E">
-<meta name="color-scheme" content="dark light">
-<link rel="stylesheet" href="css/style.css?v=0a3f79b9bf">
-<script defer src="js/boot.js?v=508d1fb841"></script>
-<script defer src="js/i18n.js?v=a697fdf1b4"></script>
-<script defer src="js/levels.js?v=e7db31ea0b"></script>
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#222222">
+<link rel="stylesheet" href="css/style.css?v=925dd0f989">
+<!-- the theme and the font size of the last visit, before anything is drawn -->
+<script>try{const s=JSON.parse(localStorage.getItem('ifelse-quest-v2')),h=document.documentElement;h.dataset.theme=s.look===2&&s.theme==='dark'?'dark':'light';if(s.size>11&&s.size<21&&s.size!==15)h.style.fontSize=+(s.size/.15).toFixed(4)+'%'}catch(e){}</script>
+<script defer src="js/boot.js?v=921c881707"></script>
+<script defer src="js/i18n.js?v=8f33923c0a"></script>
+<script defer src="js/levels.js?v=a3f80f9922"></script>
 <script defer src="js/fx.js?v=bf767d280e"></script>
-<script defer src="js/ui.js?v=c31c184ad6"></script>
-<script defer src="js/app.js?v=91661a542c"></script>
+<script defer src="js/ui.js?v=e8957fcab9"></script>
+<script defer src="js/app.js?v=097826bf40"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -33,8 +36,6 @@
   <symbol id="i-copy" viewBox="0 0 24 24"><path d="M8 3h11a2 2 0 0 1 2 2v11h-2V5H8zM4 7h11a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zm0 2v11h11V9z"/></symbol>
   <symbol id="i-crown" viewBox="0 0 24 24"><path d="M3 7.5l4.5 4L12 4l4.5 7.5 4.5-4-2 10.5H5zm2.4 12h13.2v2H5.4z"/></symbol>
   <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></symbol>
-  <symbol id="i-gear" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M10.6 2h2.8l.5 2.6c.7.2 1.3.5 1.9.9l2.2-1.5 2 2-1.5 2.2c.4.6.7 1.2.9 1.9l2.6.5v2.8l-2.6.5c-.2.7-.5 1.3-.9 1.9l1.5 2.2-2 2-2.2-1.5c-.6.4-1.2.7-1.9.9l-.5 2.6h-2.8l-.5-2.6c-.7-.2-1.3-.5-1.9-.9L6 20l-2-2 1.5-2.2c-.4-.6-.7-1.2-.9-1.9L2 13.4v-2.8l2.6-.5c.2-.7.5-1.3.9-1.9L4 6l2-2 2.2 1.5c.6-.4 1.2-.7 1.9-.9zM12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z"/></symbol>
-  <symbol id="i-globe" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.4 2.1C9.4 5.6 8.6 7.7 8.4 11H4.1a8 8 0 0 1 6.5-6.9zm2.8 0A8 8 0 0 1 19.9 11h-4.3c-.2-3.3-1-5.4-2.2-6.9zM10.4 11c.2-3.2 1-5.2 1.6-6.1.6.9 1.4 2.9 1.6 6.1zm-6.3 2h4.3c.2 3.3 1 5.4 2.2 6.9A8 8 0 0 1 4.1 13zm6.3 0h3.2c-.2 3.2-1 5.2-1.6 6.1-.6-.9-1.4-2.9-1.6-6.1zm5.2 0h4.3a8 8 0 0 1-6.5 6.9c1.2-1.5 2-3.6 2.2-6.9z"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M11 4.5h2v6.5h6.5v2H13v6.5h-2V13H4.5v-2H11z"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.4 4.6 12 10.2l5.6-5.6 1.8 1.8-5.6 5.6 5.6 5.6-1.8 1.8-5.6-5.6-5.6 5.6-1.8-1.8 5.6-5.6-5.6-5.6z"/></symbol>
   <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 1.6V8h4.4zM7.5 11.5h9v2h-9zm0 4h9v2h-9z"/></symbol>
@@ -55,36 +56,75 @@
   <symbol id="i-search" viewBox="0 0 24 24"><path d="M10.5 3.5a7 7 0 1 0 4.3 12.5l4.6 4.6 1.4-1.4-4.6-4.6a7 7 0 0 0-5.7-11.1zm0 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10z"/></symbol>
   <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M15 3.5h5.5V9h-2V6.9L5.4 20 4 18.6 17.1 5.5H15zM4 5.4 5.4 4l4.7 4.7-1.4 1.4zM13.9 15.3l1.4-1.4 3.2 3.2V15h2v5.5H15v-2h2.1z"/></symbol>
   <symbol id="i-kbd" viewBox="0 0 24 24"><path d="M3 5.5h18A1.5 1.5 0 0 1 22.5 7v10a1.5 1.5 0 0 1-1.5 1.5H3A1.5 1.5 0 0 1 1.5 17V7A1.5 1.5 0 0 1 3 5.5zm.5 2v9h17v-9zM5 9h2v2H5zm3.5 0h2v2h-2zM12 9h2v2h-2zm3.5 0H19v2h-3.5zM5 13h2v2H5zm3.5 0h7v2h-7zm8.5 0h2v2h-2z"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7.2 19a5 5 0 0 1-.9-9.9 6.3 6.3 0 0 1 12-.3A5.1 5.1 0 0 1 17.7 19z"/></symbol>
+  <!-- the side bar's icons are lines -->
+  <symbol id="o-map" viewBox="0 0 24 24"><path d="M3.5 6.5 9 4l6 2.5L20.5 4v13.5L15 20l-6-2.5L3.5 20zM9 4v13.5M15 6.5V20"/></symbol>
+  <symbol id="o-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.7 4.5l-3.4 15"/></symbol>
+  <symbol id="o-key" viewBox="0 0 24 24"><circle cx="7.7" cy="16" r="4.2"/><path d="M10.7 13 20 3.7M15.3 8.4l3 3M12.7 11l2 2"/></symbol>
+  <symbol id="o-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.7"/><path d="M9.3 9.7a2.7 2.7 0 1 1 4 2.3c-.9.5-1.3 1-1.3 2M12 17v.1"/></symbol>
+  <symbol id="o-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.7"/><path d="M3.3 12h17.4M12 3.3c2.4 2.4 3.5 5.3 3.5 8.7s-1.1 6.3-3.5 8.7c-2.4-2.4-3.5-5.3-3.5-8.7s1.1-6.3 3.5-8.7z"/></symbol>
+  <symbol id="o-moon" viewBox="0 0 24 24"><path d="M20 14.3A8.5 8.5 0 0 1 9.7 4 8.5 8.5 0 1 0 20 14.3z"/></symbol>
+  <symbol id="o-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M5.5 18.5l1.4-1.4M17.1 6.9l1.4-1.4"/></symbol>
+  <symbol id="o-sound" viewBox="0 0 24 24"><path d="M3.5 9.5v5H7l5 4v-13l-5 4zM15.3 9a4.2 4.2 0 0 1 0 6M18 6.3a8 8 0 0 1 0 11.4"/></symbol>
+  <symbol id="o-mute" viewBox="0 0 24 24"><path d="M3.5 9.5v5H7l5 4v-13l-5 4zM15.5 9.5l5 5M20.5 9.5l-5 5"/></symbol>
+  <symbol id="o-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M10.6 3.3h2.8l.5 2.3 1.8.8 2-1.3 2 2-1.3 2 .8 1.8 2.3.5v2.8l-2.3.5-.8 1.8 1.3 2-2 2-2-1.3-1.8.8-.5 2.3h-2.8l-.5-2.3-1.8-.8-2 1.3-2-2 1.3-2-.8-1.8-2.3-.5v-2.8l2.3-.5.8-1.8-1.3-2 2-2 2 1.3 1.8-.8z"/></symbol>
+  <!-- a sign for each island -->
+  <symbol id="w-meadow" viewBox="0 0 24 24"><path d="M11 21.5v-7.3C6.5 14 3.4 11 3 6c4.4 0 7.5 2 8.8 5.6C13.2 6.8 16.5 4.2 21.5 4c-.3 5.9-3.4 9.5-8.3 10.1v7.4z"/></symbol>
+  <symbol id="w-desert" viewBox="0 0 24 24"><path d="M10 21.5v-7H8A3.5 3.5 0 0 1 4.5 11V8H7v3a1 1 0 0 0 1 1h2V4.5a2 2 0 0 1 4 0V15h2a1 1 0 0 0 1-1v-3.5h2.5V14a3.5 3.5 0 0 1-3.5 3.5h-2v4z"/></symbol>
+  <symbol id="w-sea" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2.5a2.8 2.8 0 0 0-1.3 5.3v2H7.5v2.4h3.2v6.6c-2.5-.5-4.5-2.2-5-4.6l1.7.5-2.6-4L2.2 15l1.6-.4c.6 4.2 4 7.1 8.2 7.1s7.6-2.9 8.2-7.1l1.6.4-2.6-4.3-2.6 4 1.7-.5c-.5 2.4-2.5 4.1-5 4.6v-6.6h3.2V9.8h-3.2v-2A2.8 2.8 0 0 0 12 2.5zm0 1.9a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8z"/></symbol>
+  <symbol id="w-space" viewBox="0 0 24 24"><path d="M12 6a6 6 0 0 1 5.9 4.9c2.3-1.6 3.5-3.1 3.1-3.9-.3-.5-1.3-.5-2.7-.2l-.9-1.4c2.5-.7 4.6-.6 5.3.6 1.2 2.1-2.1 5.6-7.6 8.7S3.7 19 2.5 17c-.7-1.3.3-3.2 2.5-5.3l.9 1.4c-1.3 1.3-2 2.3-1.7 2.8.4.8 2.3.6 4.9-.4A6 6 0 0 1 12 6zm4.6 9.9A6 6 0 0 1 8 16.5c2.4-.5 5.2-1.6 8-3.2l1.9-1.1a6 6 0 0 1-1.3 3.7z"/></symbol>
+  <symbol id="w-castle" viewBox="0 0 24 24"><path d="M3 21.5V8.8h1V3.5h2.7v2h1.9v-2h2.3v2h2.2v-2h2.3v2h1.9v-2H20v5.3h1v12.7h-6.3v-4a2.7 2.7 0 0 0-5.4 0v4z"/></symbol>
+  <symbol id="w-hall" viewBox="0 0 24 24"><path d="M1.5 3.5C4.8 4.6 8.3 5.1 12 5.1s7.2-.5 10.5-1.6v3c-.9.4-1.9.7-3 .9v3h2v2.4h-2v8.7h-2.7v-8.7H7.2v8.7H4.5v-8.7h-2v-2.4h2v-3c-1.1-.2-2.1-.5-3-.9zm5.7 4.4v2.5h3.5V8.1c-1.2 0-2.4-.1-3.5-.2zm6.1.2v2.3h3.5V7.9c-1.1.1-2.3.2-3.5.2z"/></symbol>
 </svg>
-<header class="top">
+<header class="top dk" id="top">
   <button class="brand" id="homeBtn" data-ta="aria-label:brandAria"><span id="brandBot"></span><b>If-Else Quest</b></button>
-  <nav class="hnav" data-ta="aria-label:navAria"><a id="mapLink" href="#/" data-t="map">Levels</a><a id="listLink" href="#/problems" data-t="problems">Problems</a></nav>
-  <span class="sp"></span>
-  <span class="pill" id="pill"><svg class="i"><use href="#i-star"/></svg><span id="starCount">0 / 390</span></span>
-  <button class="ib" id="bookBtn" data-ta="aria-label:bookAria;title:bookAria"><svg class="i"><use href="#i-key"/></svg><span data-t="book">Passwords</span></button>
-  <button class="ib hide-sm" id="helpBtn" data-ta="aria-label:helpAria;title:helpAria"><svg class="i"><use href="#i-help"/></svg><span data-t="help">Help</span></button>
-  <button class="ib lang hide-sm" id="langBtn"><svg class="i"><use href="#i-globe"/></svg><b data-l="en">EN</b><b data-l="vi">VI</b></button>
-  <button class="ib" id="setBtn" data-ta="aria-label:settings;title:settings"><svg class="i"><use href="#i-gear"/></svg><span data-t="settings">Settings</span></button>
-  <button class="ib hide-sm" id="soundBtn"><svg class="i"><use href="#i-sound"/></svg></button>
+  <span class="pill" id="pill"><svg class="i"><use href="#i-star"/></svg><b id="starCount">0 / 390</b><span id="pillText"></span></span>
+  <button class="mbtn" id="menuBtn" aria-expanded="false" aria-controls="menu" data-ta="aria-label:menu"><i></i><i></i><i></i></button>
+  <div class="menu" id="menu">
+    <nav class="hnav" data-ta="aria-label:navAria">
+      <a id="mapLink" href="#/"><svg class="o"><use href="#o-map"/></svg><span data-t="map">Map</span></a>
+      <a id="listLink" href="#/problems"><svg class="o"><use href="#o-code"/></svg><span data-t="problems">Problems</span></a>
+    </nav>
+    <span class="sp"></span>
+    <button class="ib" id="bookBtn" data-ta="aria-label:bookAria"><svg class="o"><use href="#o-key"/></svg><span data-t="book">Passwords</span></button>
+    <button class="ib" id="helpBtn" data-ta="aria-label:helpAria"><svg class="o"><use href="#o-help"/></svg><span data-t="help">Help</span></button>
+    <button class="ib lang" id="langBtn"><svg class="o"><use href="#o-globe"/></svg><span><b data-l="en">EN</b><b data-l="vi">VI</b></span></button>
+    <button class="ib" id="thmBtn"><svg class="o"><use href="#o-moon"/></svg><span></span></button>
+    <button class="ib" id="soundBtn"><svg class="o"><use href="#o-sound"/></svg><span></span></button>
+    <button class="ib" id="setBtn" data-ta="aria-label:settings"><svg class="o"><use href="#o-gear"/></svg><span data-t="settings">Settings</span></button>
+  </div>
 </header>
+<div class="sky" id="sky" aria-hidden="true"><i></i><i></i><i></i></div>
 <main>
+  <!-- home: the map of the islands, and in front of it a card with the two ways to go. src/ui1.js fills them in -->
   <section id="mapView">
-    <div class="banner"><div class="banner-in">
-      <span id="bannerBot"></span>
-      <div class="bubble">
-        <h1 id="bannerTitle">Hi, I’m Bit! Ready for a quest?</h1>
+    <section class="hero dk" id="hero" aria-labelledby="bannerTitle">
+      <div class="hq">
+        <h1 id="bannerTitle">Start the quest</h1>
+        <div class="hpic" id="heroPic"></div>
         <p id="bannerText">130 coding puzzles wait across five worlds. Write a Python program, pass every test, and you win the password that opens the next level.</p>
         <div class="prog"><span id="progText">0 of 130 solved</span><div class="bar"><i id="progBar" style="width:0%"></i></div></div>
+        <div class="acts">
+          <button class="btn dark" id="continueBtn"><svg class="i"><use href="#i-play"/></svg><span id="continueText">Start Level 1</span></button>
+          <button class="ulink" id="pwBtn" data-t="havePw">I have a password</button>
+        </div>
       </div>
-      <div class="acts">
-        <button class="btn sun" id="continueBtn"><svg class="i"><use href="#i-play"/></svg><span id="continueText">Start Level 1</span></button>
-        <button class="btn" id="pwBtn"><svg class="i"><use href="#i-key"/></svg><span data-t="havePw">I have a password</span></button>
+      <div class="hx">
+        <h2 data-t="exCardTitle">Practice problems</h2>
+        <div class="hpic" id="exPic"></div>
+        <p id="exCardText"></p>
+        <div class="acts">
+          <a class="btn pale" id="exGo" href="#/problems"><svg class="i"><use href="#i-code"/></svg><span data-t="exCardGo">See the problems</span></a>
+          <button class="ulink" id="tourBtn" data-t="tour">Look around the map</button>
+        </div>
       </div>
-      <nav class="wjump" id="wjump" data-ta="aria-label:jumpAria"></nav>
-    </div></div>
-    <a class="excard" id="exCard" href="#/problems"><svg class="i"><use href="#i-code"/></svg><span><b data-t="exCardTitle">Practice problems</b><span id="exCardText"></span></span><span class="btn sm"><span data-t="exCardGo">See the problems</span><svg class="i flip"><use href="#i-back"/></svg></span></a>
-    <div id="worlds"></div>
+    </section>
+    <div class="sea" id="sea"><svg class="way" id="way" aria-hidden="true"></svg><nav id="isles" data-ta="aria-label:islesAria"></nav></div>
+    <button class="skybtn" id="skyBtn"><svg class="i"><use href="#i-cloud"/></svg></button>
   </section>
+
+  <!-- the page of an island: its 26 levels -->
+  <section id="worldView" hidden></section>
 
   <!-- the practice problems: src/ex.js fills in the list -->
   <section id="listView" hidden><p class="xload" data-t="loading">Loading…</p></section>
@@ -114,7 +154,7 @@
       </section>
       <div class="split" id="splitX" role="separator" aria-orientation="vertical" tabindex="0" aria-valuemin="0" aria-valuemax="100" data-ta="aria-label:resizeX;title:resizeTip"></div>
       <div class="rcol" id="rcol">
-        <div class="ed-card">
+        <div class="ed-card dk">
           <div class="ed-bar">
             <span class="file"><svg class="i"><use href="#i-code"/></svg>solution.py</span>
             <button class="btn sm ghost" id="keysBtn" data-ta="aria-label:shortcuts;title:shortcuts"><svg class="i"><use href="#i-kbd"/></svg></button>
@@ -200,10 +240,10 @@
   </section>
 </main>
 
-<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="mcard" id="mcard"></div></div>
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="mcard dk" id="mcard"></div></div>
 <canvas id="fx" aria-hidden="true"></canvas>
 
-<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<div class="toast dk" id="toast" role="status" aria-live="polite" hidden></div>
 
 <template id="tGate">
   <button class="x" data-close data-ta="aria-label:close"><svg class="i"><use href="#i-close"/></svg></button>
@@ -243,7 +283,7 @@
   <div class="row" style="justify-content:center;margin-top:.875rem">
     <button class="btn wCopy"><svg class="i"><use href="#i-copy"/></svg><span data-t="copy">Copy</span></button>
     <button class="btn sun wNext"><svg class="i"><use href="#i-key"/></svg><span data-t="openNextGate">Open the next gate</span></button>
-    <button class="btn wMap"><svg class="i"><use href="#i-map"/></svg><span data-t="map">Levels</span></button>
+    <button class="btn wMap"><svg class="i"><use href="#i-map"/></svg><span data-t="levels">Levels</span></button>
   </div>
 </template>
 </body>

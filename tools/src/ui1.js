@@ -14,8 +14,8 @@ const FONT_SIZES = [12, 13, 14, 15, 16, 17, 18, 19, 20];
 // Progress is keyed by level key ('1'..'30' for the original levels, 'a1'..'e20' for the newer ones),
 // so adding levels to the map never mixes up anybody's stars, code or passwords.
 function freshState() {
-  return { v: 2, unlocked: ['1'], solved: {}, tries: {}, code: {}, hint: {}, subs: {}, peek: {}, sound: true, seenHelp: false, view: 'map', cur: '1',
-    lang: pickLang(), ws: { x: 44, y: 36, n: 1 }, theme: 'dark', size: 15, bp: {} };
+  return { v: 2, unlocked: ['1'], solved: {}, tries: {}, code: {}, hint: {}, subs: {}, peek: {}, sound: true, seenHelp: false, view: 'map', w: 0, cur: '1',
+    lang: pickLang(), ws: { x: 44, y: 36, n: 1 }, theme: 'light', look: 2, sky: true, size: 15, bp: {} };
 }
 // Version 1 had only the 30 original levels and used their numbers 1..30, which are exactly their keys now.
 function fromV1(s) {
@@ -49,7 +49,10 @@ function loadState(hot) {
   // Old saves: open each new level that comes right after a level the player already solved.
   if (s.migrated) LEVELS.forEach((L, i) => { if (i && f.solved[LEVELS[i - 1].k] && !f.unlocked.includes(L.k)) f.unlocked.push(L.k); });
   if (!KEY[f.cur] && !isX(f.cur)) f.cur = '1';
-  if (!['map', 'list', 'level'].includes(f.view)) f.view = 'map';
+  if (!['map', 'world', 'list', 'level'].includes(f.view)) f.view = 'map';
+  if (!WORLDS[f.w]) f.w = 0;
+  if (s.look !== 2) f.theme = 'light'; // saved before the site had its islands: dark was the default then, not the player's choice
+  f.look = 2;
   if (!LANGS[f.lang]) f.lang = 'en';
   if (s.fs && !s.size) f.size = s.fs === 14 ? 15 : s.fs; // the old name of the font size, when 14 was the default
   delete f.fs;
@@ -140,11 +143,12 @@ function botSVG(cls = '', id = '') {
 <path class="m2" d="M41 60q9-7 18 0" fill="none" stroke="#7fe8ff" stroke-width="3.5" stroke-linecap="round"/>
 <ellipse class="m3" cx="50" cy="58" rx="5" ry="5.5" fill="#7fe8ff"/></svg>`;
 }
-// Dark like a coding site by default; light when the player picks it in Settings.
+// The bright sea by default, the sea at night when the player picks the dark theme. Code is on dark in both.
 function applyTheme() {
-  if (S.theme !== 'light') S.theme = 'dark';
+  if (S.theme !== 'dark') S.theme = 'light';
   document.documentElement.dataset.theme = S.theme;
 }
+function setTheme(name) { S.theme = name; applyTheme(); save(); updateHeader(); }
 // The stylesheet is sized in rem (build.js turns its px into rem), so the page's root font size scales all of it:
 // text, buttons, gaps and the code editor. 15 (the default) leaves the browser's own text size, 16px.
 function applyFontSize() {
@@ -154,42 +158,47 @@ function applyFontSize() {
 }
 function mood(el, m) { if (!el) return; el.classList.remove('sad', 'wow'); if (m) el.classList.add(m); }
 
-// ===================== Header =====================
+// ===================== Header: a bar at the left of a big window, at the top of a small one =====================
 // side: which part of the site is on screen, the levels ('map') or the practice problems ('list'). The header marks its
 // link, and shows the stars of the levels or the number of problems solved.
 let side = 'map';
+const icon = (el, name) => el.querySelector('use').setAttribute('href', name);
 function updateHeader() {
   const x = side === 'list', pill = $('#pill');
   $('#starCount').textContent = x ? `${xSolved()} / ${X_ALL}` : `${totalStars()} / ${NL * 3}`;
-  pill.title = t(x ? 'xPill' : 'starsTitle');
+  $('#pillText').textContent = pill.title = t(x ? 'xPill' : 'starsTitle');
   pill.classList.toggle('probs', x);
-  pill.querySelector('use').setAttribute('href', x ? '#i-check' : '#i-star');
+  icon(pill, x ? '#i-check' : '#i-star');
   for (const [id, on] of [['#mapLink', !x], ['#listLink', x]]) { if (on) $(id).setAttribute('aria-current', 'true'); else $(id).removeAttribute('aria-current'); }
-  const b = $('#soundBtn');
-  b.querySelector('use').setAttribute('href', S.sound ? '#i-sound' : '#i-mute');
+  const b = $('#soundBtn'), th = $('#thmBtn'), sky = $('#skyBtn');
+  icon(b, S.sound ? '#o-sound' : '#o-mute');
   b.setAttribute('aria-label', t(S.sound ? 'soundOff' : 'soundOn'));
-  b.title = t(S.sound ? 'soundIsOn' : 'soundIsOff');
+  b.title = b.querySelector('span').textContent = t(S.sound ? 'soundIsOn' : 'soundIsOff');
+  icon(th, S.theme === 'dark' ? '#o-sun' : '#o-moon');
+  th.title = th.querySelector('span').textContent = t(S.theme === 'dark' ? 'toLight' : 'toDark');
+  sky.title = t(S.sky ? 'skyOff' : 'skyOn');
+  sky.setAttribute('aria-label', sky.title);
+  document.body.classList.toggle('clear', !S.sky);
   const lb = $('#langBtn'), other = LANG === 'en' ? 'vi' : 'en';
   lb.setAttribute('aria-label', t('langAria', LANGS[LANG], LANGS[other]));
   lb.title = t('langAria', LANGS[LANG], LANGS[other]);
   $$('#langBtn [data-l]').forEach(el => el.classList.toggle('on', el.dataset.l === LANG));
 }
-
-// ===================== Home: one card per world, its levels as rows =====================
-function stoneHTML(L, here) {
-  const id = L.id, stars = S.solved[L.k] || 0, st = stars ? 'done' : isOpen(id) ? 'open' : 'locked', key = st === 'locked' && prevSolved(id);
-  const icon = st === 'done' ? 'i-check' : st === 'locked' ? (key ? 'i-key' : 'i-lock') : '';
-  const label = st === 'done' ? t('stStars', stars) : st === 'open' ? t('stOpen') : key ? t('stHavePw') : t('stLocked');
-  return `<button class="stone ${st}${key ? ' key' : ''}${L.boss ? ' boss' : ''}${here ? ' cur' : ''}" data-id="${id}" aria-label="${esc(t('stoneAria', id, lt(L, 't'), label))}">` +
-    `<span class="st-ico">${icon ? `<svg class="i"><use href="#${icon}"/></svg>` : ''}</span>` +
-    `<span class="st-t"><span class="st-n">${id}.</span> ${esc(lt(L, 't'))}</span>` +
-    (here ? `<span class="here">${botSVG()}<span>${t('hereTag')}</span></span>` : '') +
-    (L.boss ? `<span class="st-boss"><svg class="i"><use href="#i-crown"/></svg>${t('bossTag')}</span>` : '') +
-    `<span class="mini">${[1, 2, 3].map(k => `<svg class="${k <= stars ? 'on' : ''}"><use href="#i-star"/></svg>`).join('')}</span></button>`;
+// On a small window the links and buttons are behind the menu button.
+function openMenu(on) {
+  $('#top').classList.toggle('open', on);
+  $('#menuBtn').setAttribute('aria-expanded', on);
 }
 
+// ===================== Home: the map. Every world is an island, and the practice problems are one, too =====================
+const inWorld = w => LEVELS.filter(L => L.w === w);
+const doneIn = w => inWorld(w).filter(L => S.solved[L.k]).length;
+const openIn = w => inWorld(w).some(L => isOpen(L.id));
+const isleImg = (key, cls = '') => { const [src, w, h] = IMG['isle-' + key]; return `<img${cls && ` class="${cls}"`} src="${src}" width="${w}" height="${h}" alt="" draggable="false">`; };
+let greet = true; // the card with the two ways to go is in front of the map: once, when the site opens there
+
 function renderMap() {
-  const done = solvedCount(), nx = nextLevel();
+  const done = solvedCount(), nx = nextLevel(), at = LV(nx || NL).w;
   const T = $('#bannerTitle'), P = $('#bannerText');
   if (!nx) {
     T.textContent = t('champTitle');
@@ -206,15 +215,67 @@ function renderMap() {
   $('#progBar').style.width = `${(done / NL) * 100}%`;
   $('#exCardText').textContent = t('exCardText', X_ALL, xSolved());
   $('#continueText').textContent = !nx ? t('contReplay') : !done ? t('contStart') : isOpen(nx) ? t('contGo', nx) : t('contGate', nx);
-  const per = WORLDS.map((W, w) => LEVELS.filter(L => L.w === w));
-  $('#wjump').innerHTML = WORLDS.map((W, w) =>
-    `<button data-w="${w}"><i class="w-${W.key}"></i>${esc(wname(W))}<b>${per[w].filter(L => S.solved[L.k]).length}/${per[w].length}</b></button>`).join('');
-  $('#worlds').innerHTML = WORLDS.map((W, w) => {
-    const lv = per[w], n = lv.filter(L => S.solved[L.k]).length;
-    return `<section class="world w-${W.key}" id="world-${w}"><div class="wlabel"><span class="wnum">${t('worldN', w + 1)}</span><h2>${esc(wname(W))}</h2>` +
-      `<span class="count">${t('solvedOf', n, lv.length)}</span><p>${esc(wsub(W))}</p><span class="wbar"><i style="width:${(n / lv.length) * 100}%"></i></span></div>` +
-      `<div class="stones">${lv.map(L => stoneHTML(L, L.id === (nx || NL))).join('')}</div></section>`;
-  }).join('');
+  $('#mapView').classList.toggle('hello', greet);
+  if (greet) for (const [id, key] of [['#heroPic', WORLDS[at].key], ['#exPic', 'hall']]) $(id).innerHTML = isleImg(key);
+  // The islands stay where they are when something changes, so their pictures neither blink nor start to float anew.
+  const box = $('#isles');
+  if (!box.firstChild) box.innerHTML = [...WORLDS.map(W => W.key), 'hall'].map(k => `<a data-isle="${k}"><span class="lift">${isleImg(k)}<span class="me"></span></span><span class="yah"></span><span class="plate"></span></a>`).join('');
+  const put = (key, name, href, n, all, open, here) => {
+    const a = $(`[data-isle="${key}"]`, box);
+    a.className = `isle at-${key}${open ? '' : ' shut'}${here ? ' cur' : ''}`;
+    a.setAttribute('href', href);
+    a.setAttribute('aria-label', t('isleAria', name, open ? t('solvedOf', n, all) : t('stLocked'), here));
+    a.querySelector('.me').innerHTML = here ? botSVG() : '';
+    a.querySelector('.yah').textContent = here ? t('hereTag') : '';
+    a.querySelector('.plate').innerHTML = `<i class="pi"><svg><use href="#w-${key}"/></svg></i><span class="pn">${esc(name)}</span>` +
+      (open ? `<span class="pc">${n}/${all}</span>` : `<svg class="i"><use href="#i-lock"/></svg>`) + `<i class="pb" style="width:${(n / all) * 100}%"></i>`;
+  };
+  WORLDS.forEach((W, w) => put(W.key, wname(W), worldURL(w), doneIn(w), inWorld(w).length, openIn(w), w === at));
+  put('hall', t('exCardTitle'), $('#listLink').getAttribute('href'), xSolved(), X_ALL, true, false);
+  drawWays();
+}
+// The dotted routes over the sea, from where one island lies to where the next one does.
+function drawWays() {
+  const sea = $('#sea').getBoundingClientRect(), n = v => Math.round(v * 10) / 10;
+  if (!sea.width || !$('#isles').firstChild) return;
+  const at = key => { const r = $(`[data-isle="${key}"]`).getBoundingClientRect(); return [r.left - sea.left + r.width / 2, r.top - sea.top + r.height * .5]; };
+  const way = (a, b, on, bend) => {
+    const [x, y] = at(a), [X, Y] = at(b);
+    return `<path${on ? ' class="on"' : ''} d="M${n(x)} ${n(y)}Q${n((x + X) / 2 + (Y - y) * bend)} ${n((y + Y) / 2 - (X - x) * bend)} ${n(X)} ${n(Y)}"/>`;
+  };
+  $('#way').innerHTML = WORLDS.slice(1).map((W, i) => way(WORLDS[i].key, W.key, openIn(i + 1), i % 2 ? .16 : -.16)).join('') + way('meadow', 'hall', true, .16);
+}
+// Put the card away and look at the map. (The part about the levels stays, small, in the corner.)
+function endGreet() {
+  if (!greet) return;
+  greet = false;
+  $('#mapView').classList.remove('hello');
+}
+
+// ===================== The page of an island: its levels =====================
+function stoneHTML(L, here) {
+  const id = L.id, stars = S.solved[L.k] || 0, st = stars ? 'done' : isOpen(id) ? 'open' : 'locked', key = st === 'locked' && prevSolved(id);
+  const label = st === 'done' ? t('stStars', stars) : st === 'open' ? t('stOpen') : key ? t('stHavePw') : t('stLocked');
+  return `<button class="stone ${st}${key ? ' key' : ''}${L.boss ? ' boss' : ''}${here ? ' cur' : ''}" data-id="${id}" aria-label="${esc(t('stoneAria', id, lt(L, 't'), label))}">` +
+    `<span class="st-n">${id}</span><span class="st-t">${esc(lt(L, 't'))}</span>` +
+    (here ? `<span class="here">${botSVG()}<span>${t('hereTag')}</span></span>` : '') +
+    (L.boss ? `<span class="st-boss"><svg class="i"><use href="#i-crown"/></svg>${t('bossTag')}</span>` : '') +
+    (st === 'locked' ? `<span class="st-ico"><svg class="i"><use href="#${key ? 'i-key' : 'i-lock'}"/></svg></span>`
+      : `<span class="mini">${[1, 2, 3].map(k => `<svg class="${k <= stars ? 'on' : ''}"><use href="#i-star"/></svg>`).join('')}</span>`) + `</button>`;
+}
+function renderWorld() {
+  const w = S.w, W = WORLDS[w], list = inWorld(w), n = doneIn(w), nx = nextLevel(), first = list[0].id, open = openIn(w);
+  const go = (d, key, a, b) => WORLDS[w + d] ? `<a href="${worldURL(w + d)}" title="${esc(wname(WORLDS[w + d]))}">${a}${t(key)}${b}</a>` : `<span>${a}${t(key)}${b}</span>`;
+  const act = (id, text) => `<button data-wact="${id}">${esc(text)}</button>`;
+  updateHeader();
+  $('#worldView').innerHTML = `<div class="wpage"><div class="wsay">${botSVG()}<p>${esc(wsub(W))}</p></div>${isleImg(W.key, open ? 'wpic' : 'wpic shut')}` +
+    `<section class="sheet"><div class="ttl"><span class="tile"><svg><use href="#w-${W.key}"/></svg></span><h1>${esc(wname(W))}</h1></div>` +
+    (open ? '' : `<div class="wshut"><svg class="i"><use href="#i-lock"/></svg><p>${esc(prevSolved(first) ? t('worldKey', first) : t('worldShut', first - 1, lt(LV(first - 1), 't')))}</p></div>`) +
+    `<div class="stones">${list.map(L => stoneHTML(L, L.id === (nx || NL))).join('')}</div></section>` +
+    `<aside class="wside"><a class="tomap" href="#/"><svg class="o"><use href="#o-map"/></svg><span>${t('backMap')}</span></a>` +
+    `<div class="nbox wprog"><h2>${t('worldOf', w + 1, WORLDS.length)}</h2><p>${go(-1, 'prevWorld', '← ', '')}${go(1, 'nextWorld', '', ' →')}</p>` +
+    `<div class="bar"><i style="width:${(n / list.length) * 100}%"></i></div><p><span>${t('solvedOf', n, list.length)}</span><b>${Math.round((n / list.length) * 100)}%</b></p></div>` +
+    `<div class="nbox wmenu">${nx && LV(nx).w === w ? act('go', isOpen(nx) ? t('contGo', nx) : t('contGate', nx)) : ''}${act('pw', t('havePw'))}${act('book', t('book'))}${act('help', t('helpAria'))}</div></aside></div>`;
 }
 
 // ===================== Modal dialog (in-page, no browser popups) =====================
@@ -222,7 +283,7 @@ let modalClose = null, lastFocus = null;
 function openModal({ html = '', tpl = null, wide = false, onClose = null, focus = 'input' } = {}) {
   const m = $('#modal'), c = $('#mcard');
   if (!m.hidden) closeModal(true);
-  c.className = 'mcard' + (wide ? ' wide' : '');
+  c.className = 'mcard dk' + (wide ? ' wide' : '');
   c.tabIndex = -1;
   c.onclick = null; c.onkeydown = null;
   c.innerHTML = html;

@@ -119,7 +119,7 @@ body.clear .skybtn{color:#7d95a3}
 .top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:6px;height:56px;padding:0 6px 0 8px;background:var(--l1)}
 .brand{display:flex;align-items:center;gap:10px;height:48px;padding:0 8px 0 4px;background:none;border:0;border-radius:3px;color:#fff;font:700 18px/1 var(--cond);font-stretch:condensed;letter-spacing:.02em;white-space:nowrap;text-transform:uppercase}
 .brand:hover{background:var(--fill2)}
-.brand .bot{width:34px;height:38px}
+.brand .bot{flex:none;width:34px;height:38px}
 .brand b{color:inherit;font-weight:inherit}
 .pill{display:inline-flex;align-items:center;gap:6px;height:34px;margin-left:auto;padding:0 10px;color:#a9cfe0;font:600 14px/1 var(--font);white-space:nowrap;font-variant-numeric:tabular-nums}
 .pill svg{width:17px;height:17px;fill:var(--yellow)}
@@ -148,7 +148,8 @@ body.clear .skybtn{color:#7d95a3}
   .top::-webkit-scrollbar{display:none}
   .top:hover,.top:has(:focus-visible){width:212px;box-shadow:6px 0 24px #00121f66;transition-delay:.2s}
   .top>*,.menu>*{flex:none}
-  .brand{gap:14px;width:212px;height:68px;padding:0 10px;border-radius:0}
+  .brand{gap:14px;width:212px;height:68px;padding:0 10px;border-radius:0;line-height:1.15;text-align:left;white-space:normal}
+  .brand b{flex:none;width:140px}
   .pill{order:1;display:grid;grid-template-columns:55px 1fr;grid-template-rows:auto auto;align-content:center;justify-items:center;gap:3px 0;width:212px;height:58px;margin:0;padding:0;border-top:1px solid #333;font-size:12px}
   .pill b{font:600 12px/1.2 var(--cond);font-stretch:condensed}
   #pillText{display:block;grid-area:1/2/3/3;align-self:center;justify-self:start;padding-left:4px;font:500 15px/1.2 var(--font)}
@@ -182,13 +183,21 @@ body.clear .skybtn{color:#7d95a3}
 .ttl h1{flex:1;display:flex;align-items:center;margin:0;padding:7px 14px;background:var(--bar);color:#fff;font:700 24px/1.35 var(--font);overflow-wrap:anywhere}
 
 /* ---------- home: the map. How it is laid out depends on its width in letters (em), as a bigger font needs more room ---------- */
-#mapView{position:relative;container:map/inline-size}
-.sea{position:relative;height:max(calc(100vh - var(--top-h,56px)),680px);height:max(calc(100dvh - var(--top-h,56px)),680px);overflow:hidden;--w:clamp(180px,min(20.5vw,35vh),560px)}
+#mapView{position:relative;container:map/inline-size;--full:max(calc(100vh - var(--top-h,56px)),680px)}
+@supports (height:1dvh){#mapView{--full:max(calc(100dvh - var(--top-h,56px)),680px)}}
+.sea{position:relative;overflow:hidden;--w:clamp(170px,min(20vw,33vh),540px)}
 .sea::before{content:"";position:absolute;inset:0;background:radial-gradient(closest-side,transparent 50%,#000a12a6 100%)}
 .way{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .way path{fill:none;stroke:#0e3c5c;stroke-width:6;stroke-dasharray:6 11}
 .way path.on{stroke:#8fd0ee}
-/* --x, --y: the middle of an island on the map; --bx, --by: where Bit stands on it, in percent of its picture; --hud: how far the
+/* a section of the map: its name, written on the water, and its islands. The first one leaves the name of the second in sight */
+.reg{position:relative;height:var(--full);scroll-margin-top:-8px}
+.reg:first-child{height:calc(var(--full) - 64px)}
+.rname{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;justify-content:center;gap:16px;height:64px;margin:0;color:#fff;font:700 26px/1 var(--cond);font-stretch:condensed;letter-spacing:.14em;text-transform:uppercase;text-shadow:0 2px 8px #00121f80}
+.rname::before,.rname::after{content:"";width:clamp(20px,9%,120px);height:2px;background:#ffffff66}
+.rname small{color:#cfeaf7;font:600 16px/1 var(--cond);font-stretch:condensed;letter-spacing:.04em}
+.reg:first-child .rname{left:var(--hud)}
+/* --x, --y: the middle of an island in its section; --bx, --by: where Bit stands on it, in percent of its picture; --hud: how far the
    small box in the corner reaches, for the desert has to lie beside it */
 #isles{--hud:382px}
 .isle{position:absolute;left:calc(var(--x) - var(--w)*var(--k)/2);top:calc(var(--y) - var(--w)*var(--k)*var(--r)/2);width:calc(var(--w)*var(--k));color:#fff;text-decoration:none;outline:none}
@@ -200,12 +209,16 @@ body.clear .skybtn{color:#7d95a3}
 .lift img{display:block;width:100%;height:auto;transition:filter .2s}
 .me{position:absolute;left:var(--bx);top:var(--by)}
 .me .bot{width:calc(var(--w)*.15);height:calc(var(--w)*.165);margin:calc(var(--w)*-.15) 0 0 calc(var(--w)*-.075)}
-.at-meadow{--x:max(14%,138px);--y:63%;--k:1;--r:.869;--bx:52%;--by:62%}
-.at-desert{--x:max(39%,var(--hud) + max(var(--w)*.52,126px));--y:21%;--k:1.02;--r:.793;--bx:44%;--by:60%}
-.at-sea{--x:53%;--y:67%;--k:.98;--r:.959;--bx:62%;--by:66%}
-.at-space{--x:70%;--y:26%;--k:.95;--r:1.086;--bx:37%;--by:62%}
-.at-castle{--x:87%;--y:62%;--k:1;--r:1.139;--bx:50%;--by:74%}
-.at-hall{--x:32%;--y:80%;--k:.9;--r:.995;--bx:50%;--by:70%}
+.at-meadow{--x:max(14%,138px);--y:69%;--k:1;--r:.869;--bx:52%;--by:62%}
+.at-desert{--x:max(40%,var(--hud) + max(var(--w)*.52,126px));--y:31%;--k:1.02;--r:.793;--bx:44%;--by:60%}
+.at-sea{--x:50%;--y:75%;--k:.98;--r:.959;--bx:62%;--by:66%}
+.at-space{--x:68%;--y:34%;--k:.95;--r:1.086;--bx:37%;--by:62%}
+.at-castle{--x:min(86%,100% - 122px);--y:66%;--k:1;--r:1.139;--bx:50%;--by:74%}
+.at-park{--x:min(86%,100% - 142px);--y:34%;--k:1;--r:.928;--bx:42%;--by:75%}
+.at-mill{--x:67%;--y:72%;--k:.98;--r:1.061;--bx:66%;--by:58%}
+.at-volcano{--x:48%;--y:33%;--k:.95;--r:1.155;--bx:34%;--by:64%}
+.at-peak{--x:29%;--y:72%;--k:.97;--r:1.085;--bx:68%;--by:73%}
+.at-hall{--x:max(12%,152px);--y:35%;--k:.9;--r:.995;--bx:50%;--by:70%}
 /* an island nobody has reached yet lies in the dark */
 .isle.shut img,.wpic.shut{filter:brightness(.24) saturate(.5)}
 .isle:hover img{filter:brightness(1.08)}
@@ -230,60 +243,78 @@ body.clear .skybtn{color:#7d95a3}
 .yah::after{content:"";position:absolute;left:50%;bottom:-13px;margin-left:-7px;border:7px solid transparent;border-top-color:#ffd27a;border-bottom:0}
 .isle.fresh .lift,.isle.cur.fresh .lift{animation:hopIsle .9s ease-out}
 @keyframes hopIsle{0%,100%{transform:none}30%{transform:translateY(-26px)}55%{transform:translateY(0)}72%{transform:translateY(-9px)}}
-/* the card: first in the middle of the map, with both ways to go; then small, in the corner, with the levels only */
-.hero{position:absolute;z-index:4;left:24px;top:24px;width:344px;border-radius:20px;background:#2f6076;overflow:hidden}
-.hq{padding:20px 22px}
+/* the card: first in the middle of the window, with all ways to go; then small, in the corner, with a button for each section */
+.front{position:absolute;z-index:4;left:0;right:0;top:0;height:var(--full);display:grid;place-items:start;padding:24px;pointer-events:none}
+.hero{width:344px;padding:18px 20px 10px;border-radius:20px;background:#2f6076;pointer-events:auto;overflow:hidden}
 .hero h1,.hero h2{margin:0;color:#fff;font:700 21px/1.3 var(--font);text-wrap:balance}
-.hero p{margin:8px 0 0;font-size:15px}
-.hpic,.hx{display:none}
-.prog{display:flex;align-items:center;gap:12px;margin-top:14px;color:var(--t1);font:600 14px/1 var(--font);font-variant-numeric:tabular-nums}
-.prog .bar{flex:1}
-.prog .bar i{background:#ffd23f}
-.hero .acts{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:16px}
-.hero .btn{width:100%;height:44px;border:0;border-radius:10px;font-size:16px}
-.hero .btn.dark{background:#222}
-.hero .btn.dark:hover{background:#3a3a3a}
+.hero p{margin:8px 0 0;font-size:15px;text-wrap:balance}
+.htop p,.hw>h2,.hw>p,.hpic,#wayX,#tourBtn,.gt{display:none}
+.hways{display:grid;gap:8px;margin-top:12px}
+.go2{position:relative;justify-content:flex-start;gap:10px;width:100%;height:auto;min-height:46px;padding:7px 14px;border:0;border-radius:10px;background:#222;font-size:16px;line-height:1.35;text-align:left;white-space:normal;overflow:hidden}
+.go2:hover{background:#3a3a3a}
+.go2>.i{flex:none}
+.go2 b{flex:none;margin-left:auto;padding-left:6px;color:#bfe3f5;font:600 15px/1 var(--cond);font-stretch:condensed;font-variant-numeric:tabular-nums}
+.go2 .pb{left:0;max-width:100%;background:#ffd23f}
+.hend{display:flex;justify-content:center;gap:4px 28px;margin-top:4px}
 .ulink{min-height:34px;padding:4px 10px;border:0;background:none;color:#fff;font:600 15px/1.3 var(--font);text-decoration:underline;text-underline-offset:3px}
 .ulink:hover{color:#ffe08a}
+.hello .gl{display:none}
+.hello .gt,.hello #tourBtn,.hello .htop p{display:block}
 @container map (min-width:56em){
-  .at-space .plate,.at-sea .plate,.at-hall .plate{left:-50%;right:-50%;max-width:200%} /* long names, with room beside them */
-  .hello .hero{inset:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);width:min(960px,100% - 48px);height:max-content;margin:auto;box-shadow:0 18px 60px #00121f99}
-  .hello .hq,.hello .hx{display:flex;flex-direction:column;align-items:center;padding:clamp(16px,4vh,34px) 34px clamp(14px,3vh,26px);text-align:center}
-  .hello .hq{background:#3d778f}
-  .hello .hx{background:#28505f}
-  .hello .hero h1,.hello .hero h2{font-size:28px}
-  .hello .hero p{margin-top:0;font-size:16px}
-  .hello .hpic{display:block;width:100%;height:clamp(150px,37vh,320px);margin:clamp(6px,2vh,16px) 0}
+  .at-space .plate,.at-sea .plate,.at-hall .plate,.at-mill .plate{left:-50%;right:-50%;max-width:200%} /* long names, with room beside them */
+  .hello .front{place-items:center}
+  .hello .reg:first-child .rname{left:0}
+  .hello .hero{width:min(1120px,100%);padding:0;box-shadow:0 18px 60px #00121f99}
+  .hello .htop{padding:clamp(14px,3vh,26px) 34px clamp(12px,2.4vh,20px);text-align:center}
+  .hello .hero h1{font-size:28px}
+  .hello .htop p{max-width:52em;margin:6px auto 0;font-size:16px}
+  .hello .hways{grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:0}
+  .hello .hw,.hello #wayX{display:flex;flex-direction:column;align-items:center;padding:clamp(12px,2.6vh,22px) 24px clamp(14px,2.8vh,24px);background:#3d778f;text-align:center}
+  .hello .hw:nth-child(2){background:#36697f}
+  .hello .hw:nth-child(3){background:#2b5668}
+  .hello .hw>h2{display:block;font-size:24px}
+  .hello .hw>p{display:block;margin:0 0 clamp(10px,2vh,18px)}
+  .hello .hpic{display:block;width:100%;height:clamp(110px,27vh,260px);margin:clamp(6px,1.6vh,14px) 0}
   .hello .hpic img{display:block;width:100%;height:100%;object-fit:contain}
-  .hello .prog{width:100%}
-  .hello .acts{width:100%;margin-top:auto;padding-top:clamp(10px,2.4vh,20px)}
+  .hello .go2{margin-top:auto}
+  .hello .hend{margin:0;padding:8px 20px}
 }
-/* less room: a narrower box, without its text */
+/* less room: a narrower box, without a title */
 @container map (min-width:56em) and (max-width:75.99em){
   #isles{--hud:274px}
-  .at-desert{--x:max(39%,var(--hud) + 122px)}
-  .at-space{--x:76%}
-  .at-sea{--x:55%}
-  .at-hall{--x:31%}
-  #mapView:not(.hello) .hero{width:236px;border-radius:16px}
-  #mapView:not(.hello) .hq{padding:16px 18px 12px}
+  .at-desert{--x:max(39%,var(--hud) + 122px);--y:29%}
+  .at-space{--x:69%;--y:38%}
+  .at-volcano{--x:50%}
+  #mapView:not(.hello) .hero{width:236px;padding:14px 14px 6px;border-radius:16px}
   #mapView:not(.hello) .hero h1{font-size:18px}
-  #mapView:not(.hello) .hero p{display:none}
+  #mapView:not(.hello) .go2{gap:0;padding:7px 12px;font-size:15px}
+  #mapView:not(.hello) .go2>.i{display:none}
 }
 /* phones: the card, then the islands under each other, a little to the left and a little to the right */
 @container map (max-width:55.99em){
-  .hero{position:relative;left:auto;top:auto;width:auto;max-width:560px;margin:12px auto 0;width:calc(100% - 24px)}
-  .hello .hx{display:block;padding:20px 22px;background:#28505f}
-  .hello .hpic{display:block;margin:10px 0 0}
-  .hello .hpic img{display:block;width:min(74%,300px);height:auto;margin:0 auto}
-  .sea{height:auto;padding:30px 12px 70px;--w:min(62vw,330px)}
-  .sea::before,.way path:last-child{display:none}
-  #isles{display:grid;gap:34px;max-width:600px;margin:0 auto}
+  .front{position:relative;display:block;place-items:normal;height:auto;padding:12px 12px 0}
+  .hero{width:auto;max-width:560px;margin:0 auto}
+  .hways{grid-template-columns:repeat(auto-fit,minmax(min(100%,256px),1fr))}
+  .hello .hw,.hello #wayX{display:grid;grid-template-columns:104px minmax(0,1fr);gap:0 14px;align-content:start;padding:14px 0;border-top:1px solid #ffffff2e}
+  .hello .hw>h2,.hello .hw>p,.hello .hpic{display:block}
+  .hello .hpic{grid-row:1/3}
+  .hello .hpic img{display:block;width:100%;height:auto}
+  .hello .hw>p{margin:4px 0 12px;font-size:14px}
+  .hello .go2{grid-column:1/-1}
+  .hello .hways{grid-template-columns:none;gap:0}
+  .hello .hend{flex-wrap:wrap}
+  .sea{padding:0 12px 70px;--w:min(62vw,330px)}
+  .sea::before,.way path:last-child,.way path:nth-child(5){display:none} /* neither to the last island nor through the second name */
+  .reg,.reg:first-child{display:grid;gap:34px;height:auto;max-width:600px;margin:0 auto;padding-top:90px}
+  .reg:first-child .rname{left:0}
+  .rname{top:12px;font-size:22px;letter-spacing:.1em}
   .isle{position:relative;left:auto;top:auto;justify-self:start}
-  .isle:nth-child(even){justify-self:end}
+  .isle:nth-of-type(even){justify-self:end}
   .isle.cur{margin-top:30px}
 }
-@container map (max-width:30em){.plate{max-width:calc(100cqw - 24px)}.isle:nth-child(odd) .plate{left:0;right:-40%;margin:0}.isle:nth-child(even) .plate{left:-40%;right:0;margin:0 0 0 auto}}
+/* very little room (a small phone with a big font): the pictures of the card above the texts */
+@container map (max-width:20em){.hello .hw,.hello #wayX{grid-template-columns:minmax(0,1fr)}.hello .hpic{grid-row:auto;width:150px;margin-bottom:6px}}
+@container map (max-width:36em){.go2>.i{display:none}.yah{padding:0 10px;font-size:min(19px,5cqw)}.plate{max-width:calc(100cqw - 24px)}.isle:nth-of-type(odd) .plate{left:0;right:-40%;margin:0}.isle:nth-of-type(even) .plate{left:-40%;right:0;margin:0 0 0 auto}}
 
 /* ---------- the page of an island ---------- */
 #worldView{container:isle/inline-size}
@@ -431,6 +462,7 @@ button.chip:hover,a.chip:hover,.tchip:hover{background:var(--btn-h)}
 .io{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 16px;margin:0}
 .io dt{font-weight:700;color:var(--t1)}.io dd{margin:0}
 .exs{display:flex;flex-direction:column;gap:18px}
+.exs+.note{margin-top:14px}
 .exc{border-left:4px solid var(--bar);padding:2px 0 2px 14px}
 .exio{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .exio span{font:600 14px/1.5 var(--font);color:var(--t1)}
@@ -985,7 +1017,14 @@ sup,sub{font-size:max(.78em,12px);line-height:0}
 .book td{padding:8px 6px;border-top:1px solid var(--line)}
 .book td:last-child{color:var(--t1);font:500 15px var(--mono);text-align:right;white-space:nowrap}
 .book td:last-child .note{font:italic 400 14px/1.3 var(--font)}
-.book .wrow th{padding:16px 6px 6px;color:var(--yellow-t);font:600 15px var(--font);text-align:left}
+.books{border-bottom:1px solid var(--line)}
+.bookw{border-top:1px solid var(--line)}
+.bookw summary{display:flex;align-items:center;gap:12px;min-height:46px;padding:6px;color:var(--yellow-t);font-weight:600;cursor:pointer;list-style:none}
+.bookw summary::-webkit-details-marker{display:none}
+.bookw summary::before{content:"";flex:none;width:8px;height:8px;margin:0 4px 3px 5px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .15s}
+.bookw:not([open]) summary::before{margin:0 7px 0 2px;transform:rotate(-45deg)}
+.bookw summary:hover{background:var(--fill)}
+.bookw summary b{margin-left:auto;color:var(--t2);font-weight:500;font-variant-numeric:tabular-nums}
 /* a switch: its parts share one frame */
 .seg{display:inline-flex;flex-wrap:wrap;overflow:hidden;border-radius:10px;background:var(--field)}
 .segb{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 18px;border:0;background:none;color:var(--t2);font:600 15px/1 var(--font)}

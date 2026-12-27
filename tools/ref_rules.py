@@ -276,4 +276,25 @@ e7 ceildiv divmod bigint | 26 divis divmod testing | e5 chess parity abs | e8 mo
 27 apsum divis divmod | e11 cases nested comb | e12 pigeon testing minmax | e14 abs coords vars | e13 compare abs vars | e15 parity comb divmod
 28 ap linear zerodiv divis | e16 divisors parity isqrt | e17 palin while digits | e18 magic anyall minmax | 29 divis testing while | e19 crt cycle while
 e20 ap gp order | 30 ap gp zerodiv logic
+f1 for print | f2 for while print | f3 for while interval | f4 readn accum for | f5 readn counting compare | f6 for logic divis digits
+f7 fact accum bigint | f8 readn search where | f9 altern readn parity | f10 search counting readn | f11 accum for bigint sumsq | f12 minmax accum readn
+f13 apsum readn set | f14 draw for nested | f15 nested comb fstr | f16 nested print vars | f17 mean counting split float | f18 draw nested logic
+f19 sumsq accum bigint | f20 search sort set split | f21 runs neigh split | f22 neigh logic counting split | f23 nested parity for join
+f24 prefix minmax split | f25 nested comb dict split | f26 window prefix subarr where split
+g1 until while accum break | g2 until compare break | g3 while break logic accum | g4 sim while ceildiv | g5 sim while divmod | g6 digits while str accum
+g7 digits palin slice text2num | g8 accum while sumsq ansearch | g9 collatz while parity minmax | g10 digits search str count | g11 digits strmeth text2num
+g12 digroot digits nested while | g13 digits slice text2num | g14 bits divmod while str | g15 bits pow2 digits text2num | g16 ansearch pow2 bits while
+g17 set digits while loopelse | g18 blocks apsum isqrt while | g19 sim cycle while list | g20 loopcycle digits while set | g21 revadd palin while loopelse
+g22 greedy digits divmod str | g23 kaprekar digits sort while | g24 blocks digits while | g25 greedy slice str digits | g26 blocks digits divmod while
+h1 divisors divis for bigo | h2 perfect divisors accum | h3 gcd divis while bigo | h4 square isqrt while bigo | h5 prime divisors while | h6 lcm gcd while
+h7 fib dp vars bigint | h8 legendre fact divmod | h9 prime func isqrt split | h10 gcd split while | h11 divisors isqrt square | h12 divisors isqrt minmax
+h13 factor prime divisors while | h14 fib while vars | h15 sieve prime func counting | h16 amic divisors func | h17 primefun prime func while
+h18 prime digits flag func | h19 primefun prime brute func | h20 modlaw loopcycle while loopelse | h21 divisors sieve func while | h22 square divisors isqrt factor
+h23 phi gcd factor | h24 fastpow modlaw power bigint | h25 consec apsum divisors | h26 factor prime join power
+i1 runs neigh search split | i2 search maxsub bigo split | i3 brute unknowns nested flag | i4 prefix accum split bigo | i5 sort comb minmax split
+i6 closest sort abs split | i7 pythag brute isqrt nested | i8 narciss digits power flag | i9 minmax search split testing | i10 set first while split
+i11 pascal comb list nested | i12 josephus cycle deque sim | i13 invpairs sortalgo merge nested | i14 sim split minmax for | i15 maxsub subarr prefix split
+i16 union interval sort counting | i17 median abs sort split | i18 dict count sort split | i19 window twoptr subarr split | i20 heap merge set while
+i21 ansearch bisect bigo split | i22 palsub palin nested subarr | i23 blocks digits divmod bigo | i24 twoptr prefix minmax split | i25 dp brute nested
+i26 prefix modlaw dict subarr
 '''

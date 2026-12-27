@@ -3,18 +3,20 @@
 // The Try it tab holds test cases, as on coding sites: Case 1, Case 2… start as the puzzle's examples. The player can
 // change any of them, add more (+) and remove some (×). Run runs the program on every case and marks each one right,
 // wrong or crashed, next to the output it should print. When a case's input is an example's, that example's output is
-// the right one; for any other input Bit's correct program (SOLS, in js/data.js) works it out, without showing its code.
+// the right one; for any other input Bit's correct program (SOLS, from the level's script) works it out, without showing its code.
 // For a practice problem (cur.x), ex.js says how answers are compared and works out the right ones.
 const normIn = s => { s = String(s).replace(/\r\n?/g, '\n'); return !s || s.endsWith('\n') ? s : s + '\n'; };
 const words = s => String(s).trim().split(/\s+/).join(' ');
-const sameOut = (a, b) => words(a) === words(b);
+// Spaces and line ends do not matter, but in a level about rows (lines: a flag, a frame, a table) each row has a line of its own.
+const rows = s => String(s).trim().split(/\r?\n/).map(words);
+const sameOut = (a, b, lines) => lines ? rows(a).join('\n') === rows(b).join('\n') : words(a) === words(b);
 const pickIdx = a => (Math.random() * a.length) | 0;
 function explain(r) {
   const x = !!(cur && cur.x);
   if (r.status === 'tle') return { title: t('tooSlow'), msg: t('tooSlowMsg'), tip: t(x ? 'xSlowTip' : 'tooSlowTip') };
   if (r.status === 'ole') return { title: t('tooMuch'), msg: t('tooMuchMsg'), tip: t('tooMuchTip') };
   const e = r.error || {};
-  return { title: t('errTitle', e.type || 'Error', e.line), msg: e.msg || '', tip: (x && t('xTips')[e.type]) || t('errTips')[e.type] || '' };
+  return { title: t('errTitle', e.type || 'Error', e.line), msg: e.msg || '', tip: (x && t('xTips')[e.type]) || (!x && cur && e.type === 'ValueError' && isRow(cur) ? t('rowTip') : t('errTips')[e.type]) || '' };
 }
 // The Python interpreter (js/pymini.js) loads after the map. Run and Submit wait for it the first time.
 const havePy = () => typeof PyMini !== 'undefined' ? Promise.resolve() : need('pymini');
@@ -46,12 +48,14 @@ async function workOut(L, s) {
   }
   if (turn === pyTurn) refOut.set(key, e);
 }
+// Does a level have a line with several numbers? Then its texts about wrong input speak of that line, too.
+const isRow = L => L.tests.some(tc => tc.s && / /.test(tc.i.trim()));
 // Why a run is wrong that should have stopped with an error (HTML). tc: the test with this input, if there is one.
 const whyWrong = (L, tc, r) => [t('whyBad', r.status !== 'ok' ? t('gotErr', esc(explain(r).title)) : r.stdout.trim() ? t('gotOut') : t('gotNone')),
-  (tc && t(L.x ? 'xWhyBads' : 'whyBads')[tc.c]) || ''].join(' ');
+  (tc && (L.x ? t('xWhyBads')[tc.c] : t('whyBads', isRow(L))[tc.c])) || ''].join(' ');
 // Did a run on input s do the right thing? e: what expected(s) says.
 const runRight = (L, s, r, e) => e.err ? r.status === 're'
-  : r.status === 'ok' && (L.x ? exRight(L, normIn(s), r.stdout, e.o) : sameOut(r.stdout, e.o));
+  : r.status === 'ok' && (L.x ? exRight(L, normIn(s), r.stdout, e.o) : sameOut(r.stdout, e.o, L.lines));
 // While a program runs or is judged, the buttons that would change it wait.
 const busy = () => judging || running;
 function setBusy(what) {
@@ -91,7 +95,7 @@ function drawCases(keepInput) {
 }
 function drawCase() {
   const s = cases[csel], e = expected(s), x = runs[csel], r = x && !x.skip ? x.r : null;
-  const d = r && r.status === 'ok' && e && e.o != null && x.ok === false ? (cur.x ? exDiagnose(cur, { i: normIn(s), o: e.o }, r.stdout) : diagnose(r.stdout, e.o)) : null;
+  const d = r && r.status === 'ok' && e && e.o != null && x.ok === false ? (cur.x ? exDiagnose(cur, { i: normIn(s), o: e.o }, r.stdout) : diagnose(r.stdout, e.o, cur.lines)) : null;
   $('#expOut').innerHTML = !e ? dim(t('expRun')) : e.bad ? dim(t(cur.x ? 'xExpBad' : 'expBad')) : e.err ? `<span class="err">${t('expErr')}</span>\n${dim(t('expErrNote'))}` : e.o ? markWord(e.o, d ? d.at : -1, 'ok') : dim(t('nothing'));
   let out, note = '';
   if (!x) out = dim(runMsg ? runMsg() : x === null && runSum ? t('caseStale') : t('pressRun'));
@@ -267,7 +271,7 @@ async function submit() {
     if (gone()) return;
     const tc = L.x ? await exTest(L, tests[k]) : tests[k], r = await pyRun(src, L.x ? exStdin(tc.i) : tc.i);
     if (gone()) return;
-    const ok = L.x ? exPassed(L, tc, r) : tc.e ? r.status === 're' : r.status === 'ok' && sameOut(r.stdout, tc.o);
+    const ok = L.x ? exPassed(L, tc, r) : tc.e ? r.status === 're' : r.status === 'ok' && sameOut(r.stdout, tc.o, L.lines);
     ms += r.ms;
     results[k] = { r, ok };
     dots[k].classList.remove('run');
@@ -348,9 +352,11 @@ function diffHTML(tc, out, at, x) {
 }
 const isInt = s => /^-?\d+$/.test(s);
 // Work out what exactly is different between the printed answer and the right one.
-function diagnose(outRaw, expRaw) {
+// lines: the answer has rows, each on a line of its own.
+function diagnose(outRaw, expRaw, lines) {
   const out = words(outRaw), exp = words(expRaw);
   if (!out) return { at: -1, msg: t('dNothing') };
+  if (lines && out === exp) return { at: -1, msg: t('dLines', rows(expRaw).length, rows(outRaw).length) };
   if (out.toLowerCase() === exp.toLowerCase()) return { at: -1, msg: t('dCase', esc(exp)) };
   const o = out.split(' '), e = exp.split(' ');
   if (o.length === e.length && o.every((x, i) => x === e[i] || (/^-?\d+\.0+$/.test(x) && x.replace(/\.0+$/, '') === e[i]))) {
@@ -366,7 +372,7 @@ function diagnose(outRaw, expRaw) {
   let msg = t('dValue', esc(x), e.length > 1 ? i + 1 : 0, esc(y));
   if (isInt(x) && isInt(y)) {
     const d = BigInt(x) - BigInt(y);
-    if (d === 1n || d === -1n) msg += t('dOffByOne');
+    if (d === 1n || d === -1n) msg += t('dOffByOne', cur && cur.sec);
     else if (BigInt(x) === -BigInt(y)) msg += t('dSign');
     else msg += t('dByHand');
   } else if (/\./.test(x) && isInt(y)) msg += t('dDecimal');
@@ -403,7 +409,7 @@ function showTest(k) {
     head = t('tPassed', name);
     body = diffHTML(tc, r.stdout, -1) + whyHTML(tc);
   } else if (r.status === 'ok') {
-    const d = diagnose(r.stdout, tc.o);
+    const d = diagnose(r.stdout, tc.o, L.lines);
     head = t('tWrong', name);
     body = diffHTML(tc, r.stdout, d.at) + `<div class="diag"><svg class="i"><use href="#i-close"/></svg><span>${d.msg}</span></div>` + whyHTML(tc);
   } else {
@@ -506,12 +512,14 @@ async function copyPw(text, btn, el) {
   if (ok) Sound.pop();
   setTimeout(() => { if (btn.isConnected) lab.textContent = t('copy'); }, 1800);
 }
-const certHTML = () => `<div class="cert" style="margin-top:1rem">${botSVG('wow')}<div class="champ">${t('champ')}</div>` +
-  `<p style="margin:0">${t('champLine', NL, totalStars(), NL * 3)}</p></div>`;
+// s: a section of the map that is solved.
+const certHTML = s => `<div class="cert" style="margin-top:1rem">${botSVG('wow')}<div class="champ">${t('champs')[s]}</div>` +
+  `<p style="margin:0">${t('champLine', SECS[s].n, totalStars(s), SECS[s].n * 3, wname(SECS[s]))}</p></div>`;
 async function showWin(L, stars, first) {
-  const id = L.id, final = id === NL, pw = final ? PW.champ : PW[LV(id + 1).k], champ = first && solvedCount() === NL;
+  // final: the last level of a section. It gives the champion code, and the next section is open already.
+  const id = L.id, s = L.sec, final = isLast(id), pw = PW[final ? champKey(s) : LV(id + 1).k], champ = first && solvedCount(s) === SECS[s].n;
   const c = openModal({ tpl: '#tWin', focus: '.wNext' });
-  c.querySelector('.wTitle').textContent = final ? t('beatOracle') : L.boss ? t('bossDefeated') : t('winTitles')[pickIdx(TX.en.winTitles)];
+  c.querySelector('.wTitle').textContent = final ? t('beatLast')[s] : L.boss ? t('bossDefeated') : t('winTitles')[pickIdx(TX.en.winTitles)];
   c.querySelector('.wText').innerHTML = (S.peek[L.k] ? t('peekWin') : stars === 3 ? t('perfect') : stars === 2 ? t('fixedAll') : t('neverGaveUp')) +
     t('allTestsPassed', L.tests.length) + (first ? '' : t('replayKeeps'));
   $$('.bigstars svg', c).forEach((s, i) => setTimeout(() => {
@@ -520,16 +528,15 @@ async function showWin(L, stars, first) {
     if (i < stars) { s.classList.add('on'); Sound.star(i); }
   }, 250 + i * 300));
   const pwEl = c.querySelector('.pw'), next = c.querySelector('.wNext');
-  if (final) {
-    c.querySelector('.wPwTitle').textContent = t('champCode');
-    next.hidden = true;
-  } else {
-    if (L.w !== LV(id + 1).w) c.querySelector('.wPwTitle').textContent = t('pwForWorld', L.w + 2, wname(WORLDS[L.w + 1]));
-    next.querySelector('span').textContent = isOpen(id + 1) ? t('goLevel', id + 1) : t('openGate', id + 1);
+  if (final) c.querySelector('.wPwTitle').textContent = t('champCode');
+  if (id === NL) next.hidden = true;
+  else {
+    if (!final && L.w !== LV(id + 1).w) c.querySelector('.wPwTitle').textContent = t('pwForWorld', L.w + 2, wname(WORLDS[L.w + 1]));
+    next.querySelector('span').textContent = final ? t('goSec', wname(SECS[s + 1]), id + 1) : isOpen(id + 1) ? t('goLevel', id + 1) : t('openGate', id + 1);
     next.onclick = () => { Sound.click(); if (isOpen(id + 1)) openLevel(id + 1); else gate(id + 1); };
   }
-  if (champ) c.querySelector('.wPw').insertAdjacentHTML('afterend', certHTML());
-  else if (final) c.querySelector('.wPw').insertAdjacentHTML('beforeend', `<p class="note center" style="margin-top:0">${t('moreToChamp', NL - solvedCount())}</p>`);
+  if (champ) c.querySelector('.wPw').insertAdjacentHTML('afterend', certHTML(s));
+  else if (final) c.querySelector('.wPw').insertAdjacentHTML('beforeend', `<p class="note center" style="margin-top:0">${t('moreToChamp', SECS[s].n - solvedCount(s), t('champs')[s])}</p>`);
   // the levels of this island, or the map, when the next level is on another one
   c.querySelector('.wMap').onclick = () => { Sound.click(); if (final || LV(id + 1).w === L.w) showWorld(L.w, 'push', true); else showMap(true); };
   c.querySelector('.wCopy').onclick = e => copyPw(pw, e.currentTarget, pwEl);
@@ -603,19 +610,23 @@ function passwordDialog() {
 }
 const closeX = () => `<button class="x" data-close aria-label="${esc(t('close'))}"><svg class="i"><use href="#i-close"/></svg></button>`;
 function showBook() {
-  let rows = '';
-  for (let id = 2; id <= NL + 1; id++) {
-    const L = LV(id), known = prevSolved(id) || (id <= NL && isOpen(id)) || (id > NL && !!S.solved[LV(NL).k]);
-    if (L && L.w !== LV(id - 1).w) rows += `<tr class="wrow"><th colspan="2">${esc(t('worldRow', L.w + 1, wname(WORLDS[L.w])))}</th></tr>`;
-    const name = L ? esc(t('gateRow', id, lt(L, 't'))) : `<b>${t('champRow')}</b>`;
-    rows += `<tr><td>${name}</td><td>${known ? (L ? PW[L.k] : PW.champ) : `<span class="note">${t('notWon')}</span>`}</td></tr>`;
-  }
+  // Every gate with its password, island by island: the one the player is on is open. The first level of a section has no gate, and
+  // its last one gives the champion code.
+  const isles = WORLDS.map((W, w) => {
+    const rows = [];
+    for (const L of inWorld(w)) {
+      if (!isFirst(L.id)) rows.push([esc(t('gateRow', L.id, lt(L, 't'))), prevSolved(L.id) || isOpen(L.id), PW[L.k]]);
+      if (isLast(L.id)) rows.push([`<b>${t('champRow')} · ${t('champs')[L.sec]}</b>`, !!S.solved[L.k], PW[champKey(L.sec)]]);
+    }
+    return `<details class="bookw"${w === worldNow() ? ' open' : ''}><summary><span>${esc(t('worldRow', w + 1, wname(W)))}</span><b>${rows.filter(r => r[1]).length} / ${rows.length}</b></summary><table class="book"><tbody>` +
+      rows.map(([name, known, pw]) => `<tr><td>${name}</td><td>${known ? pw : `<span class="note">${t('notWon')}</span>`}</td></tr>`).join('') + '</tbody></table></details>';
+  }).join('');
   const c = openModal({ wide: true, focus: '[data-close]', html:
-    closeX() + `<h2 id="mTitle">${t('bookTitle')}</h2>` + (solvedCount() === NL ? certHTML() : '') +
+    closeX() + `<h2 id="mTitle">${t('bookTitle')}</h2>` + SECS.map((s, i) => solvedCount(i) === s.n ? certHTML(i) : '').join('') +
     `<p class="note">${t('bookNote')}</p>` +
     `<h3>${t('havePwQ')}</h3><form class="field gForm" autocomplete="off"><input class="gIn" spellcheck="false" aria-label="${esc(t('password'))}" placeholder="WORD-WORD-00">` +
     `<button class="btn sun" type="submit"><svg class="i"><use href="#i-key"/></svg>${t('unlock')}</button></form><div class="msg gMsg" role="status"></div>` +
-    `<table class="book"><tbody><tr class="wrow"><th colspan="2">${esc(t('worldRow', 1, wname(WORLDS[0])))}</th></tr>${rows}</tbody></table>` });
+    `<div class="books">${isles}</div>` });
   bindPwForm(c, 0);
 }
 function showHelp() { openModal({ html: helpHTML(), wide: true, focus: '[data-close]' }); }
@@ -624,7 +635,7 @@ function showHelp() { openModal({ html: helpHTML(), wide: true, focus: '[data-cl
 function settingsHTML() {
   const solved = solvedCount(), stars = totalStars(), probs = xSolved();
   const codes = Object.keys(S.code).filter(k => isX(k) || (KEY[k] && !isStarter(KEY[k], S.code[k]))).length;
-  const any = solved || probs || codes || S.unlocked.length > 1 || Object.keys(S.tries).length || Object.keys(S.hint).length;
+  const any = solved || probs || codes || S.unlocked.length > SECS.length || Object.keys(S.tries).length || Object.keys(S.hint).length;
   const seg = (attr, items) => `<div class="seg" role="group">` + items.map(([val, on, label, icon, lang]) =>
     `<button class="segb${on ? ' on' : ''}" ${attr}="${val}" aria-pressed="${on}"${lang ? ` lang="${lang}"` : ''}>${icon ? `<svg class="i"><use href="#${icon}"/></svg>` : ''}${label}</button>`).join('') + `</div>`;
   return closeX() + `<h2 id="mTitle">${t('settingsTitle')}</h2>` +
@@ -640,7 +651,9 @@ function settingsHTML() {
     `<div class="resetbox"><button class="btn sm coral" data-reset${any ? '' : ' disabled'}><svg class="i"><use href="#i-reset"/></svg>${t('resetBtn')}</button></div>`;
 }
 function showSettings(focusSel) {
-  if (!DATA) { waitFor(need('data'), () => showSettings(focusSel)); return; }
+  // To count the programs of the player it has to know the starter code of those levels.
+  const miss = new Set(Object.keys(S.code).filter(k => KEY[k] && !isHere(KEY[k])).map(k => partOf(KEY[k])));
+  if (miss.size) { waitFor(needAll(...miss), () => showSettings(focusSel)); return; }
   const c = openModal({ html: settingsHTML(), focus: focusSel || '[data-close]' });
   c.onchange = e => {
     const fs = e.target.closest('[data-fs]');
@@ -688,7 +701,7 @@ function setLang(l) {
   if (ED.view) edRelabel();
   updateHeader();
   if (!$('#listView').hidden) { if (typeof XS !== 'undefined') exRelabel(); }
-  else if (!$('#levelView').hidden && cur && (cur.x || DATA)) {
+  else if (!$('#levelView').hidden && cur && isHere(cur)) {
     const v = edText();
     if (isStarter(cur, v) && v !== lt(cur, 'code')) setCode(lt(cur, 'code'), true);
     renderProblem(cur); drawCases(); renderSide();

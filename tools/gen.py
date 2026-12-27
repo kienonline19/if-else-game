@@ -1,6 +1,6 @@
 # Builds gen.js (tests with explanations, level texts, Vietnamese texts, map order) and sols.json.
 # Every expected output comes from running the reference solution in real CPython.
-# Run: python tools/gen.py   (or with --partial to check without writing anything)
+# Run: python tools/gen.py   (with --partial it only checks, and writes nothing; --partial f g checks the levels f… and g…)
 import io, os, sys, json, re, time, contextlib, importlib, subprocess
 from collections import Counter
 from core import P, V
@@ -11,14 +11,15 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 here = lambda name: os.path.join(HERE, name)
 sys.stdout.reconfigure(encoding='utf-8')  # messages can quote Vietnamese text
 PARTIAL = '--partial' in sys.argv  # check only the level files that exist so far, write nothing
-for mod in ['p_a', 'p_a2', 'p_b', 'p_b2', 'p_c', 'p_c2', 'p_d', 'p_d2', 'p_e', 'p_e2']:
+for mod in ['p_a', 'p_a2', 'p_b', 'p_b2', 'p_c', 'p_c2', 'p_d', 'p_d2', 'p_e', 'p_e2', 'p_f', 'p_f2', 'p_g', 'p_g2', 'p_h', 'p_h2', 'p_i', 'p_i2']:
     try:
         importlib.import_module(mod)  # each module registers its levels in P
     except ModuleNotFoundError as e:
         if not PARTIAL or e.name != mod:
             raise
 # The Vietnamese texts. A level without them shows its English texts.
-for mod in ['vi_a', 'vi_a2', 'vi_b', 'vi_b2', 'vi_c', 'vi_c2', 'vi_d', 'vi_d2', 'vi_e', 'vi_e2', 'vi_old']:
+for mod in ['vi_a', 'vi_a2', 'vi_b', 'vi_b2', 'vi_c', 'vi_c2', 'vi_d', 'vi_d2', 'vi_e', 'vi_e2', 'vi_f', 'vi_f2', 'vi_g', 'vi_g2', 'vi_h', 'vi_h2',
+            'vi_i', 'vi_i2', 'vi_old']:
     try:
         importlib.import_module(mod)
     except ModuleNotFoundError as e:
@@ -31,7 +32,8 @@ OLD = json.load(open(here('old_texts.json'), encoding='utf8'))
 for i, d in p_old.L.items():
     P[str(i)] = dict(key=str(i), new=False, why=p_old_why.WHY[i], **d)
 
-# The quest map: 5 worlds x 26 levels. Numbers are the 30 original levels, letters the new ones.
+# The quest map: 9 worlds x 26 levels. Numbers are the 30 original levels, letters the newer ones. The first five worlds
+# are the section about if-else, the last four (f to i) the section about loops.
 ORDER = [
     ['1', 'a1', 'a2', '2', 'a3', 'a4', 'a5', '3', '4', 'a7', 'a8', 'a16', '5',
      'a6', 'a11', 'a12', 'a9', 'a10', 'a13', 'a18', 'a14', 'a17', 'a19', 'a15', 'a20', '6'],
@@ -43,7 +45,7 @@ ORDER = [
      'd10', '23', 'd11', 'd12', 'd14', 'd13', 'd15', 'd16', 'd17', 'd18', 'd19', 'd20', '24'],
     ['e1', 'e2', '25', 'e3', 'e4', 'e6', 'e7', '26', 'e5', 'e8', 'e9', 'e10', '27',
      'e11', 'e12', 'e14', 'e13', 'e15', '28', 'e16', 'e17', 'e18', '29', 'e19', 'e20', '30'],
-]
+] + [[f'{w}{n}' for n in range(1, 27)] for w in 'fghi']
 
 
 def run(sol, inp):
@@ -60,8 +62,14 @@ def run(sol, inp):
         sys.stdin = old
 
 
-def norm(s):
-    return ' '.join(str(s).split())
+def norm(s, lines=False):
+    """What the judge compares: the words of an output, and for a shape its lines, too."""
+    return '\n'.join(' '.join(x.split()) for x in str(s).strip().split('\n')) if lines else ' '.join(str(s).split())
+
+
+def lay(s):
+    """An input as the program reads it: its own lines if it has any, otherwise a line for every number."""
+    return '\n'.join(x.strip() for x in s.strip().split('\n') if x.strip()) + '\n' if '\n' in s.strip() else '\n'.join(s.split()) + '\n'
 
 
 def flat(ans):
@@ -116,7 +124,7 @@ def vi_level(k, d, arr):
             continue
         nums = [int(x) for x in t['i'].split()]
         ans, why = v['why'](*nums)
-        assert norm(flat(ans)) == norm(t['o']), f'level {k} {nums}: the Vietnamese why says {flat(ans)!r}, the solution says {t["o"]!r}'
+        assert norm(flat(ans), d.get('lines')) == norm(t['o'], d.get('lines')), f'level {k} {nums}: the Vietnamese why says {flat(ans)!r}, the solution says {t["o"]!r}'
         assert why and why[-1] in '.!)', f'level {k} {nums}: the Vietnamese explanation should end a sentence: {why!r}'
         t['yv'] = why  # shown as plain text, like the English one
     for t, n in zip(hidden, v['notes']):
@@ -149,19 +157,26 @@ assert all(len(w) == 26 for w in ORDER), [len(w) for w in ORDER]
 assert len(keys) == len(set(keys)), 'a level is used twice'
 assert set(P) <= set(keys), set(P) - set(keys)
 if PARTIAL:
-    keys = [k for k in keys if k in P]
+    only = sys.argv[sys.argv.index('--partial') + 1:]
+    keys = [k for k in keys if k in P and (not only or k[0] in only)]
 else:
     assert set(keys) == set(P), set(keys) - set(P)
-    assert sum(1 for k in keys if P[k]['new']) == 100
+    assert sum(1 for k in keys if P[k]['new']) == 204
+
+def right(src, t, by):
+    """Does this program pass the test? (Its answer must be right, not an error.)"""
+    out, e = run(src, t['i'])
+    return e is None and norm(out, by) == norm(t['o'], by)
+
 
 tests, newl, viet, problems, slow = {}, {}, {}, 0, []
 for k in keys:
     d = P[k]
-    arr, seen = [], set()
+    arr, seen, by = [], set(), bool(d.get('lines'))
     for s in d['samples']:
-        arr.append({'i': '\n'.join(s.split()) + '\n', 's': 1})
+        arr.append({'i': lay(s), 's': 1})
     for s, note in d['hidden']:
-        arr.append({'i': '\n'.join(s.split()) + '\n', 'n': note})
+        arr.append({'i': lay(s), 'n': note})
     arr += p_extra.extra(k, arr[0]['i'], keys.index(k))
     for t in arr:
         assert t['i'] not in seen, f'duplicate input in level {k}: {t["i"]!r}'
@@ -175,10 +190,10 @@ for k in keys:
             assert e in WRONG, f'level {k} should stop with an error on {t["i"]!r}, not {e} {out!r}'
             continue
         assert e is None, f'reference crashed on level {k} with {t["i"]!r}: {e}'
-        t['o'] = out.strip()
+        t['o'] = re.sub(r'[ \t]+\n', '\n', out.strip())
         nums = [int(x) for x in t['i'].split()]
         ans, why = d['why'](*nums)
-        assert norm(flat(ans)) == norm(out), f'level {k} {nums}: why says {flat(ans)!r}, solution says {out.strip()!r}'
+        assert norm(flat(ans), by) == norm(out, by), f'level {k} {nums}: why says {flat(ans)!r}, solution says {out.strip()!r}'
         assert why and why[-1] in '.!)', f'level {k} {nums}: explanation should end a sentence: {why!r}'
         t['y'] = why
     tests[k] = arr
@@ -186,11 +201,11 @@ for k in keys:
         viet[k] = vi_level(k, d, arr)
     own = [t for t in arr if not t.get('c')]  # a level's own tests must find the bugs, and no starter code may pass one
     for bug in d['bugs']:
-        if all(run(bug, t['i'])[1] is None and norm(run(bug, t['i'])[0]) == norm(t['o']) for t in own):
+        if all(right(bug, t, by) for t in own):
             problems += 1
             print(f'Level {k}: a buggy solution passes every test!\n{bug}\n')
     if d['new']:
-        start_ok = sum(1 for t in own if run(d['code'], t['i'])[1] is None and norm(run(d['code'], t['i'])[0]) == norm(t['o']))
+        start_ok = sum(right(d['code'], t, by) for t in own)
         assert start_ok == 0, f'level {k}: the starter code already passes {start_ok} tests'
         for f in ('t', 'tag', 'story', 'task', 'inp', 'out', 'lim'):
             check_html(k, f, d[f])
@@ -207,12 +222,19 @@ for k in keys:
                  ex=[t['y'] for t in arr if t.get('s')], hints=hints, code=d['code'])
         if d['boss']:
             L['boss'] = 1
+        if by:
+            L['lines'] = 1
         newl[k] = L
 
 # The ways to solve each level (sx_*.py), slowest first. Every way that is not marked slow must pass every test.
 import sx
-import sx_1, sx_2, sx_3, sx_4, sx_5  # noqa: E401,F401 (each one fills sx.W)
-assert set(sx.W) <= set(P), f'ways for unknown levels: {set(sx.W) - set(P)}'
+for mod in ['sx_1', 'sx_2', 'sx_3', 'sx_4', 'sx_5', 'sx_6', 'sx_6b', 'sx_7', 'sx_7b', 'sx_8', 'sx_8b', 'sx_9', 'sx_9b']:  # each one fills sx.W
+    try:
+        importlib.import_module(mod)
+    except ModuleNotFoundError as e:
+        if not PARTIAL or e.name != mod:
+            raise
+assert PARTIAL or set(sx.W) <= set(P), f'ways for unknown levels: {set(sx.W) - set(P)}'
 assert PARTIAL or set(sx.W) == set(keys), f'levels without ways to solve them: {set(keys) - set(sx.W)}'
 solx = {}
 for k in keys:
@@ -223,15 +245,15 @@ for k in keys:
             continue
         for t in tests[k]:
             out, e = run(w['c'], t['i'])
-            assert e in WRONG if t.get('e') else e is None and norm(out) == norm(t['o']), \
+            assert e in WRONG if t.get('e') else e is None and norm(out, P[k].get('lines')) == norm(t['o'], P[k].get('lines')), \
                 f'way {j + 1} ({w["t"]}) of level {k} fails on {t["i"]!r}: {e or out.strip()!r}, not {t.get("o", "an error")!r}'
     if k in sx.W:
         solx[k] = sx.W[k]
-assert set(V) <= set(keys), f'Vietnamese texts for unknown levels: {set(V) - set(keys)}'
 if PARTIAL:
     print(f'partial check OK: {len(keys)} levels, {sum(len(v) for v in tests.values())} tests, {problems} weak spots, '
           f'{len(viet)} in Vietnamese, slow: {slow}')
     sys.exit(0)
+assert set(V) <= set(keys), f'Vietnamese texts for unknown levels: {set(V) - set(keys)}'
 with open(here('gen.js'), 'w', encoding='utf8', newline='\n') as f:  # LF on every OS, so builds match
     f.write('const TESTS = ' + json.dumps(tests, ensure_ascii=False, separators=(',', ':')) + ';\n')
     f.write('const NEWL = ' + json.dumps(newl, ensure_ascii=False, separators=(',', ':')) + ';\n')

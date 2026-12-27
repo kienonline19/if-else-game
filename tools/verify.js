@@ -6,16 +6,16 @@ const rd = p => fs.readFileSync(path.join(__dirname, p), 'utf8');
 const PyMini = require('./pymini.js');
 eval(rd('gen.js').replace('const TESTS', 'global.TESTS').replace('const NEWL', 'global.NEWL').replace('const ORDER', 'global.ORDER'));
 const sols = JSON.parse(rd('sols.json'));
-const norm = s => s.split(/\s+/).filter(Boolean).join(' ');
+const norm = (s, lines) => lines ? s.trim().split('\n').map(x => norm(x)).join('\n') : s.split(/\s+/).filter(Boolean).join(' ');
 let bad = 0, total = 0, maxMs = 0, slowest = '', maxSteps = 0;
 for (const id of Object.keys(TESTS)) {
-  const ast = PyMini.compile(sols[id]);
+  const ast = PyMini.compile(sols[id]), lines = NEWL[id] && NEWL[id].lines;
   for (const t of TESTS[id]) {
     total++;
     const r = PyMini.execute(ast, t.i);
     if (r.ms > maxMs) { maxMs = r.ms; slowest = id + ' ' + JSON.stringify(t.i); }
     maxSteps = Math.max(maxSteps, r.steps);
-    if (t.e ? r.status !== 're' : r.status !== 'ok' || norm(r.stdout) !== norm(t.o)) { bad++; console.log('Level', id, JSON.stringify(t.i), 'expected', t.e ? 'an error' : t.o, 'got', r.status, JSON.stringify(r.stdout), r.error); }
+    if (t.e ? r.status !== 're' : r.status !== 'ok' || norm(r.stdout, lines) !== norm(t.o, lines)) { bad++; console.log('Level', id, JSON.stringify(t.i), 'expected', t.e ? 'an error' : t.o, 'got', r.status, JSON.stringify(r.stdout), r.error); }
   }
 }
 for (const [k, L] of Object.entries(NEWL)) {
@@ -24,5 +24,5 @@ for (const [k, L] of Object.entries(NEWL)) {
 // Every level must have tests of these kinds (see p_extra.py).
 for (const [k, list] of Object.entries(TESTS)) for (const c of ['odd', 'bad', 'miss']) if (!list.some(t => t.c === c)) { bad++; console.log('Level', k, 'has no test of the kind', c); }
 const keys = ORDER.flat();
-if (keys.length !== 130 || new Set(keys).size !== 130 || keys.some(k => !TESTS[k])) { bad++; console.log('ORDER is broken'); }
+if (keys.length !== 234 || new Set(keys).size !== 234 || keys.some(k => !TESTS[k])) { bad++; console.log('ORDER is broken'); }
 console.log(`${total} tests checked with PyMini, ${bad} problems, slowest ${maxMs.toFixed(1)}ms (${slowest}), most steps ${maxSteps}`);

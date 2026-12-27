@@ -14,11 +14,12 @@ function bindUI() {
   $('#soundBtn').onclick = () => { setSound(!S.sound); Sound.click(); };
   $('#thmBtn').onclick = () => { setTheme(S.theme === 'dark' ? 'light' : 'dark'); Sound.click(); };
   $('#skyBtn').onclick = () => { S.sky = !S.sky; save(); updateHeader(); Sound.click(); };
-  const goOn = () => { const nx = nextLevel() || 1; if (isOpen(nx)) openLevel(nx); else gate(nx); };
-  $('#continueBtn').onclick = () => { Sound.click(); goOn(); };
+  // On with a section of the map: to its next level, or once all are solved to its first.
+  const goOn = s => { const nx = nextLevel(s) || SECS[s].first; if (isOpen(nx)) openLevel(nx); else gate(nx); };
+  $$('#hero [data-go]').forEach(b => { b.onclick = () => { Sound.click(); goOn(+b.dataset.go); }; });
   $('#pwBtn').onclick = () => { Sound.click(); passwordDialog(); };
   // The map: an island is a link. A click on the water puts the card away.
-  $('#tourBtn').onclick = () => { Sound.click(); endGreet(); $('.isle.cur').focus({ preventScroll: true }); toView('.isle.cur'); };
+  $('#tourBtn').onclick = () => { Sound.click(); endGreet(); $('.isle.cur').focus({ preventScroll: true }); toIsle(); };
   $('#sea').addEventListener('click', e => { if (e.target.closest('.isle')) Sound.click(); else endGreet(); });
   $('#isles').addEventListener('pointerover', e => { if (e.target.closest('[data-isle="hall"]')) prefetch('ex'); });
   if (window.ResizeObserver) new ResizeObserver(drawWays).observe($('#sea')); else addEventListener('resize', drawWays);
@@ -27,7 +28,7 @@ function bindUI() {
     const st = e.target.closest('.stone'), act = e.target.closest('[data-wact]');
     if (st || act || e.target.closest('a')) Sound.click();
     if (st) { const id = +st.dataset.id; if (isOpen(id)) openLevel(id); else gate(id); }
-    else if (act) ({ go: goOn, pw: passwordDialog, book: showBook, help: showHelp })[act.dataset.wact]();
+    else if (act) ({ go: () => goOn(WORLDS[S.w].sec), pw: passwordDialog, book: showBook, help: showHelp })[act.dataset.wact]();
   });
   // Everything clickable on the left of the level page: tabs, level arrows, hints, references, submissions, solutions, and a
   // problem's edge cases and links to the list.

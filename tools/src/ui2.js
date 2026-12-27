@@ -4,8 +4,8 @@
 let cur = null, samples = [], listScroll = 0;
 
 // nav says what happens to the address: 'push' (a new page in the browser's history), 'replace' or 'none' (see ui4.js).
-// toIsle: on a small window, scroll to the island the player is on.
-function showMap(toIsle, nav = 'push') {
+// go: scroll to the island the player is on. (Where that is in the second section, the map always does, if no card is in front.)
+function showMap(go, nav = 'push') {
   dbgEnd();
   closeModal(true);
   cancelWait();
@@ -14,7 +14,13 @@ function showMap(toIsle, nav = 'push') {
   setURL(nav);
   renderMap();
   window.scrollTo(0, 0);
-  if (toIsle) toView('.isle.cur');
+  if (go || secNow() && !greet) toIsle();
+}
+// To the island the player is on. On a big window a section of the map fills it: then show that whole section.
+function toIsle() {
+  const a = $('.isle.cur');
+  if (getComputedStyle(a).position !== 'absolute') toView('.isle.cur');
+  else if (secNow()) $('.isle.cur').closest('.reg').scrollIntoView({ behavior: FX.reduce ? 'auto' : 'smooth' });
 }
 // The page of an island. toNext: go to the level that is next.
 function showWorld(w, nav = 'push', toNext = false) {
@@ -44,15 +50,15 @@ function showList(nav = 'push', query = null, back = false) {
   exShowList(nav, query == null ? xQuery(XF) : query, back);
 }
 
-// Open a level, on one of its tabs. Its texts and tests are in js/data.js, which loads after the map: wait for it if
-// it is not here yet. At start-up (shell), show the level page's frame right away instead of the map.
+// Open a level, on one of its tabs. Its texts and tests are in js/data.js or js/loops.js, which load after the map: wait for that
+// if it is not here yet. At start-up (shell), show the level page's frame right away instead of the map.
 function openLevel(id, shell, nav = 'push', tab = 'desc') {
   const L = LV(id);
   if (!L) return;
   if (!isOpen(id)) { gate(id); return; }
-  if (!DATA) {
+  if (!isHere(L)) {
     if (shell) showView('level');
-    waitFor(need('data'), () => openLevel(id, false, nav, tab));
+    waitFor(need(partOf(L)), () => openLevel(id, false, nav, tab));
     return;
   }
   openPage(L, nav, tab);
@@ -63,7 +69,9 @@ function openPage(L, nav, tab) {
   cancelWait();
   closeModal(true);
   dbgEnd();
-  cur = L; S.view = 'level'; S.cur = L.k; save();
+  cur = L; S.view = 'level'; S.cur = L.k;
+  if (!L.x) S.sec = L.sec;
+  save();
   showView('level', !!L.x);
   relabelPage();
   samples = L.tests.filter(t => t.s);
@@ -130,7 +138,7 @@ function renderProblem(L) {
     `<div class="story">${botSVG()}<p>${lt(L, 'story')}</p></div>` +
     `<h3>${t('yourTask')}</h3><p>${lt(L, 'task')}</p>` +
     `<dl class="io"><dt>${t('input')}</dt><dd>${lt(L, 'inp')}</dd><dt>${t('output')}</dt><dd>${lt(L, 'out')}</dd><dt>${t('limits')}</dt><dd>${lt(L, 'lim')}${big ? `<br>${t('limBig')}` : ''}</dd>` +
-    `<dt>${t('wrongIn')}</dt><dd>${t('wrongRule', zero && zero.v)}</dd></dl>` +
+    `<dt>${t('wrongIn')}</dt><dd>${t('wrongRule', zero && zero.v, isRow(L))}</dd></dl>` +
     `<h3>${t('examples')}</h3><div class="exs">` +
     samples.map((tc, k) => `<div class="exc"><div class="exio"><div><span>${t('exInput', k + 1)}</span><pre>${esc(tc.i.replace(/\n$/, ''))}</pre></div>` +
       `<div><span>${t('output')}</span><pre>${esc(tc.o)}</pre></div></div><p class="whyt"><b>${t('whyQ')}</b> ${esc(testWhy(tc) || ex[k] || '')}</p></div>`).join('') +

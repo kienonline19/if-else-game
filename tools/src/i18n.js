@@ -11,26 +11,28 @@ const andList = (xs, and) => xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).jo
 const TX = {};
 TX.en = {
   // header
-  brandAria: 'If-Else Quest: to the map', starsTitle: 'Stars collected', map: 'Map', problems: 'Problems', navAria: 'Map and problems', xPill: 'Problems solved',
+  brand: 'Informatics Exam Practice', brandAria: 'Informatics Exam Practice: to the map', starsTitle: 'Stars collected', map: 'Map', problems: 'Problems', navAria: 'Map and problems', xPill: 'Problems solved',
   menu: 'Menu', toDark: 'Dark theme', toLight: 'Light theme', skyOff: 'Hide the clouds', skyOn: 'Show the clouds',
   book: 'Passwords', bookAria: 'Passwords book', help: 'Help', helpAria: 'How to play', settings: 'Settings',
   soundOff: 'Turn sound off', soundOn: 'Turn sound on', soundIsOn: 'Sound is on', soundIsOff: 'Sound is off',
   langAria: (cur, other) => `Language: ${cur}. Switch to ${other}`,
   // quest map
-  champTitle: 'You are an If-Else Champion!',
+  champTitle: 'You solved every puzzle!',
   champText: (n, s, max) => `All ${n} puzzles solved with ${s} of ${max} stars. Replay any level to try for more stars.`,
   helloTitle: 'Hi, I’m Bit! Ready for a quest?',
-  helloText: n => `${n} coding puzzles wait across five worlds. Write a Python program, pass every test, and you win the password that opens the next level.`,
+  helloText: (n, x) => `${n} coding puzzles and ${x} practice problems get you ready for an informatics exam. Write a Python program, pass every test, and win the password that opens the next level.`,
   progTitle: (done, nl) => done < 10 ? 'Nice start, coder!' : done < nl / 2 ? 'You’re on a roll!' : done < nl - 10 ? 'Past halfway. Amazing!' : 'Almost a champion!',
-  nextUp: (id, title, open) => `Next up is Level ${id}, “${title}”.` + (open ? ' Your program is waiting.' : ' Type its password at the gate to go in.'),
-  progText: (done, n) => `${done} of ${n} solved`,
-  contReplay: 'Replay Level 1', contStart: 'Start Level 1', contGo: id => `Continue: Level ${id}`, contGate: id => `Open Gate ${id}`,
-  exCardTitle: 'Practice problems', exCardText: (n, done) => `${n} more Python exercises by topic, from easy to hard: arrays, matrices, strings, recursion, linked lists and more.${done ? ` ${done} solved so far.` : ''}`, exCardGo: 'See the problems',
+  progText: (done, n) => `You have solved ${done} of ${n} puzzles. Where do you want to go on?`,
+  // the two sections of the map (see SECS in worlds.js)
+  secText: (s, n, isles) => `${n} puzzles on ${isles} islands: ` + ['decisions with if, elif and else, remainders and number patterns.', 'for and while, sums, digits, primes, and problems like those of a real exam.'][s],
+  levelsTo: (a, b) => `Levels ${a}–${b}`, levelN: id => `Level ${id}`,
+  contReplay: id => `Replay Level ${id}`, contStart: id => `Start Level ${id}`, contGo: id => `Continue: Level ${id}`, contGate: id => `Open Gate ${id}`,
+  exCardTitle: 'Practice problems', exCardText: n => `${n} more Python exercises by topic, from easy to hard: arrays, matrices, strings, recursion and more.`, exCardGo: 'See the problems',
   tour: 'Look around the map', islesAria: 'Islands', isleAria: (name, state, here) => `${name}: ${state}${here ? '. You are here' : ''}`,
   havePw: 'I have a password', solvedOf: (a, b) => `${a} / ${b} solved`,
   stoneAria: (id, title, state) => `Level ${id}: ${title}, ${state}`,
   stStars: n => `${n} of 3 stars`, stOpen: 'open', stHavePw: 'locked, you have the password', stLocked: 'locked',
-  hereTag: 'You are here', bossTag: 'Boss',
+  hereTag: 'You are here', nextTag: 'Up next', bossTag: 'Boss',
   // the page of an island
   backMap: 'Back to map', worldOf: (n, all) => `World ${n} of ${all}`, prevWorld: 'Prev', nextWorld: 'Next', levels: 'Levels',
   worldShut: (id, title) => `No one has reached this island yet. Solve Level ${id}, “${title}”, to win the password that opens its first gate.`,
@@ -56,12 +58,16 @@ TX.en = {
   errRight: (type, msg) => `Your program stopped with <b>${type}</b>, as it should: ${msg}`,
   whyBad: got => `This input breaks the rules, so the program must stop with an error. ${got}`,
   gotOut: 'Yours went on and printed an answer.', gotNone: 'Yours ended without an error.', gotErr: type => `Yours stopped with <code>${type}</code> instead.`,
-  wrongIn: 'Wrong input', wrongRule: zero => `If a number is missing or is not a whole number (like <code>abc</code> or <code>2.5</code>)${zero ? `, or if <var>${zero}</var> is 0` : ''}, your program must stop with an error. <code>int(input())</code> ${zero ? 'and <code>//</code> or <code>%</code> do that by themselves' : 'does that by itself'}.`,
-  whyBads: {
-    bad: 'One line is not a whole number. Read every number with <code>int(input())</code>, and let its <code>ValueError</code> stop the program.',
-    miss: 'A number is missing. Read every number with <code>int(input())</code> before you print the answer, and let its <code>EOFError</code> stop the program.',
+  // row: a line of the input has several numbers
+  wrongIn: 'Wrong input', wrongRule: (zero, row) => `If ${row ? 'a line is missing or something in the input' : 'a number is missing or'} is not a whole number (like <code>abc</code> or <code>2.5</code>)${zero ? `, or if <var>${zero}</var> is 0` : ''}, your program must stop with an error. ` +
+    (row ? `<code>int(input())</code> and <code>list(map(int, input().split()))</code> do that by themselves${zero ? ', and so do <code>//</code> and <code>%</code>' : ''}.` : `<code>int(input())</code> ${zero ? 'and <code>//</code> or <code>%</code> do that by themselves' : 'does that by itself'}.`),
+  whyBads: row => ({
+    bad: row ? 'Something in the input is not a whole number. Turn everything you read into numbers with <code>int()</code>, also the row (<code>list(map(int, input().split()))</code>), and let the <code>ValueError</code> stop the program.'
+      : 'One line is not a whole number. Read every number with <code>int(input())</code>, and let its <code>ValueError</code> stop the program.',
+    miss: row ? 'A line is missing. Read the whole input before you print the answer, and let the <code>EOFError</code> of <code>input()</code> stop the program.'
+      : 'A number is missing. Read every number with <code>int(input())</code> before you print the answer, and let its <code>EOFError</code> stop the program.',
     zero: 'Nothing can be divided by 0. Let the <code>ZeroDivisionError</code> of <code>//</code> or <code>%</code> stop the program, or stop it yourself with <code>raise ValueError("division by 0")</code>.',
-  },
+  }),
   limBig: 'The last tests use numbers with up to 31 digits.',
   kindTips: {
     odd: '<code>int()</code> reads <code>+05</code> as 5 and <code>007</code> as 7, with or without spaces around them. Work with the number, not with the text of the line.',
@@ -87,6 +93,7 @@ TX.en = {
     RecursionError: 'A function called itself too many times in a row (more than about 1,000 calls deep). Check that it stops, or use a loop instead.',
     IndexError: 'You asked for a position that doesn’t exist in the list or text.',
   },
+  rowTip: '<code>int()</code> needs one whole number like <code>42</code>. A line with several numbers must be cut into pieces first: <code>a = list(map(int, input().split()))</code>.',
   tooSlow: 'Too slow!', tooSlowMsg: 'Your program took more than 12 million steps.',
   tooSlowTip: 'Is there a loop that never stops? Check that the loop’s condition becomes false at some point. With giant numbers, a formula is much faster than counting one by one.',
   tooMuch: 'Too much output!', tooMuchMsg: 'Your program printed far too much.', tooMuchTip: 'Is a <code>print()</code> stuck inside a loop that never ends?',
@@ -104,7 +111,8 @@ TX.en = {
   findBug: 'Let’s find that bug together!', typo: 'Oops, a typo somewhere!', cantRead: 'Python can’t read your program',
   noTestsRan: 'No tests ran yet. Fix this line, then press Submit again.',
   diffRight: 'Right answer', diffMine: 'Your program printed', nothing: '(nothing)',
-  dNothing: 'Your program printed nothing for this input. Check that every path through your <code>if</code> / <code>elif</code> / <code>else</code> ends with a <code>print()</code>.',
+  dNothing: 'Your program printed nothing for this input. Check that every path through your program, whatever the <code>if</code>s decide, comes to a <code>print()</code>.',
+  dLines: (e, o) => 'The values are right, but not the lines. ' + (o === e ? 'Some values are on the wrong line: look at where each row ends.' : `The answer has ${plural(e, 'line', 'lines')}, and yours has ${o}. ` + (o < e ? 'Start a new line after each row, for instance with an empty <code>print()</code>.' : 'Start a new line only at the end of a row, and leave no empty lines.')),
   dCase: exp => `So close! The letters must match exactly, capitals too: print <code>${exp}</code>.`,
   dFloat: (o, e) => `You printed <code>${o}</code>, but the answer is the whole number <code>${e}</code>. The <code>/</code> sign always makes a decimal number. Use <code>//</code> for whole-number division.`,
   dExtra: 'The right answer is in there, but with extra words or numbers around it. Print only what the task asks for.',
@@ -112,7 +120,7 @@ TX.en = {
   dTooFew: (e, o) => `The right answer has ${e} values, but you printed only ${o}. Did you forget to print ${e - o === 1 ? 'one of them' : 'some of them'}?`,
   dValue: (x, i, y) => `You printed <code>${x}</code>${i ? ` as value ${i}` : ''}, but the right answer is <code>${y}</code>.`,
   dByHand: ' Work through your program by hand with this input, line by line, to see where it goes a different way.',
-  dOffByOne: ' That is off by one! Check <code>&lt;</code> versus <code>&lt;=</code> (or <code>&gt;</code> versus <code>&gt;=</code>), and whether you start counting at 0 or at 1.',
+  dOffByOne: loops => ' That is off by one! Check <code>&lt;</code> versus <code>&lt;=</code> (or <code>&gt;</code> versus <code>&gt;=</code>), and whether you start counting at 0 or at 1.' + (loops ? ' Remember that <code>range(a, b)</code> stops at b − 1.' : ''),
   dSign: ' The size is right, but the sign is wrong.',
   dDecimal: ' Decimal numbers come from <code>/</code>. Whole-number division is <code>//</code>.',
   dBranch: ' Your program took the wrong branch for this input. Follow your <code>if</code> conditions by hand with these numbers.',
@@ -122,20 +130,20 @@ TX.en = {
   allPassed: n => `All ${n} tests passed!`,
   accepted: n => `<b>Accepted!</b> Your program is right on all ${n} tests. Click any number to look at a test.`, // HTML
   // win dialog, champion
-  copy: 'Copy', copied: 'Copied!', selectCopy: 'Select it and copy', copyCode: 'Copy the code', champ: 'If-Else Champion',
-  champLine: (n, s, max) => `solved all ${n} quests and collected <b>${s} of ${max}</b> stars`, // HTML
-  beatOracle: 'You beat the Sequence Oracle!', bossDefeated: 'Boss defeated!',
+  copy: 'Copy', copied: 'Copied!', selectCopy: 'Select it and copy', copyCode: 'Copy the code', champs: ['If-Else Champion', 'Loop Champion'], // one for each section of the map, as beatLast
+  champLine: (n, s, max, sec) => `solved all ${n} puzzles of “${sec}” and collected <b>${s} of ${max}</b> stars`, // HTML
+  beatLast: ['You beat the Sequence Oracle!', 'You opened the Olympiad Gate!'], bossDefeated: 'Boss defeated!',
   winTitles: ['Level complete!', 'You did it!', 'Brilliant coding!', 'Super solve!'],
   perfect: 'Perfect: right on the first try!', fixedAll: 'Great work, you fixed every bug!', neverGaveUp: 'You never gave up. That’s what real coders do!',
   allTestsPassed: n => ` All <b>${n}</b> tests passed.`, replayKeeps: ' (Replays keep your best stars.)', // HTML
   champCode: 'Your champion code', pwForWorld: (n, name) => `Password for World ${n}: ${name}`, pwNext: 'Password for the next level',
-  remember: 'Remember it, or find it later in the Passwords book.', goLevel: id => `Go to Level ${id}`, openGate: id => `Open Gate ${id}`,
+  remember: 'Remember it, or find it later in the Passwords book.', goLevel: id => `Go to Level ${id}`, goSec: (name, id) => `On to ${name}: Level ${id}`, openGate: id => `Open Gate ${id}`,
   openNextGate: 'Open the next gate', levelDone: 'Level complete!',
-  moreToChamp: n => `<b>${plural(n, 'more level', 'more levels')}</b> to solve before you become an If-Else Champion.`, // HTML
+  moreToChamp: (n, champ) => `<b>${plural(n, 'more level', 'more levels')}</b> to solve before you win the title <b>${champ}</b>.`, // HTML
   // gates and passwords
   pwOther: (a, b) => `That password opens Gate ${a}, not Gate ${b}. Let’s go there!`, alreadyOpen: 'That gate is already open. In you go!',
   gateClick: id => `Click! Gate ${id} is open.`, gateIsOpen: id => `Gate ${id} is open!`, typeFirst: 'Type the password first.',
-  champNoGate: 'That’s the champion code! It proves you finished the whole quest, but it doesn’t open a gate.',
+  champNoGate: 'That’s a champion code! It proves that you came to the end of a part of the map, but it doesn’t open a gate.',
   wrongPw: 'Wrong password. Check the spelling and try again!', gateLocked: id => `Gate ${id} is locked`, gateLockedAny: 'This gate is locked',
   gateHavePw: (prev, title) => `You won this password by solving Level ${prev}. Type it in to open <b>${title}</b>! (It is also in your Passwords book.)`, // HTML
   gateNeedSolve: (prev, title) => `Solve Level ${prev}, “${title}”, to win the password for this gate. Already know it? Type it below.`, // HTML
@@ -232,25 +240,26 @@ TX.en = {
 };
 
 TX.vi = {
-  brandAria: 'If-Else Quest: về bản đồ', starsTitle: 'Số sao đã có', map: 'Bản đồ', problems: 'Bài tập', navAria: 'Bản đồ và bài tập', xPill: 'Số bài tập đã giải',
+  brand: 'Luyện thi Tin học', brandAria: 'Luyện thi Tin học: về bản đồ', starsTitle: 'Số sao đã có', map: 'Bản đồ', problems: 'Bài tập', navAria: 'Bản đồ và bài tập', xPill: 'Số bài tập đã giải',
   menu: 'Menu', toDark: 'Giao diện tối', toLight: 'Giao diện sáng', skyOff: 'Ẩn mây', skyOn: 'Hiện mây',
   book: 'Mật khẩu', bookAria: 'Sổ mật khẩu', help: 'Trợ giúp', helpAria: 'Cách chơi', settings: 'Cài đặt',
   soundOff: 'Tắt âm thanh', soundOn: 'Bật âm thanh', soundIsOn: 'Âm thanh đang bật', soundIsOff: 'Âm thanh đang tắt',
   langAria: (cur, other) => `Ngôn ngữ: ${cur}. Chuyển sang ${other}`,
-  champTitle: 'Bạn là Nhà vô địch If-Else!',
+  champTitle: 'Bạn đã giải hết mọi câu đố!',
   champText: (n, s, max) => `Bạn đã giải cả ${n} câu đố, được ${s}/${max} sao. Hãy chơi lại màn bất kỳ để lấy thêm sao.`,
   helloTitle: 'Chào bạn, mình là Bit! Cùng lên đường nhé?',
-  helloText: n => `${n} câu đố lập trình đang chờ bạn ở năm thế giới. Hãy viết chương trình Python, vượt qua mọi test, và bạn sẽ nhận được mật khẩu mở màn tiếp theo.`,
+  helloText: (n, x) => `${n} câu đố lập trình và ${x} bài tập giúp bạn sẵn sàng cho kỳ thi Tin học. Hãy viết chương trình Python, vượt qua mọi test, và nhận mật khẩu mở màn tiếp theo.`,
   progTitle: (done, nl) => done < 10 ? 'Khởi đầu tốt lắm!' : done < nl / 2 ? 'Bạn đang vào guồng rồi!' : done < nl - 10 ? 'Đã qua nửa chặng. Tuyệt vời!' : 'Sắp thành nhà vô địch rồi!',
-  nextUp: (id, title, open) => `Tiếp theo là Màn ${id}, “${title}”.` + (open ? ' Chương trình của bạn đang chờ.' : ' Hãy nhập mật khẩu ở cổng để vào.'),
-  progText: (done, n) => `Đã giải ${done}/${n}`,
-  contReplay: 'Chơi lại Màn 1', contStart: 'Bắt đầu Màn 1', contGo: id => `Chơi tiếp: Màn ${id}`, contGate: id => `Mở Cổng ${id}`,
-  exCardTitle: 'Bài tập luyện thêm', exCardText: (n, done) => `Thêm ${n} bài tập Python theo chủ đề, từ dễ đến khó: mảng, ma trận, chuỗi, đệ quy, danh sách liên kết và nhiều nữa.${done ? ` Bạn đã giải ${done} bài.` : ''}`, exCardGo: 'Xem các bài tập',
+  progText: (done, n) => `Bạn đã giải ${done}/${n} câu đố. Bạn muốn đi tiếp ở đâu?`,
+  secText: (s, n, isles) => `${n} câu đố trên ${isles} hòn đảo: ` + ['rẽ nhánh với if, elif và else, số dư và các dãy số có quy luật.', 'for và while, tính tổng, chữ số, số nguyên tố, và những bài như trong đề thi thật.'][s],
+  levelsTo: (a, b) => `Màn ${a}–${b}`, levelN: id => `Màn ${id}`,
+  contReplay: id => `Chơi lại Màn ${id}`, contStart: id => `Bắt đầu Màn ${id}`, contGo: id => `Chơi tiếp: Màn ${id}`, contGate: id => `Mở Cổng ${id}`,
+  exCardTitle: 'Bài tập luyện thêm', exCardText: n => `Thêm ${n} bài tập Python theo chủ đề, từ dễ đến khó: mảng, ma trận, chuỗi, đệ quy và nhiều nữa.`, exCardGo: 'Xem các bài tập',
   tour: 'Xem bản đồ', islesAria: 'Các hòn đảo', isleAria: (name, state, here) => `${name}: ${state}${here ? '. Bạn ở đây' : ''}`,
   havePw: 'Mình có mật khẩu', solvedOf: (a, b) => `Đã giải ${a}/${b}`,
   stoneAria: (id, title, state) => `Màn ${id}: ${title}, ${state}`,
   stStars: n => `${n}/3 sao`, stOpen: 'đang mở', stHavePw: 'đang khóa, bạn đã có mật khẩu', stLocked: 'đang khóa',
-  hereTag: 'Bạn ở đây', bossTag: 'Trùm',
+  hereTag: 'Bạn ở đây', nextTag: 'Tiếp theo', bossTag: 'Trùm',
   backMap: 'Về bản đồ', worldOf: (n, all) => `Thế giới ${n}/${all}`, prevWorld: 'Trước', nextWorld: 'Sau', levels: 'Các màn',
   worldShut: (id, title) => `Chưa ai đặt chân đến hòn đảo này. Hãy giải Màn ${id}, “${title}”, để nhận mật khẩu mở cánh cổng đầu tiên của đảo.`,
   worldKey: id => `Bạn đã có mật khẩu của hòn đảo này. Hãy nhập nó ở Cổng ${id} để lên đảo.`,
@@ -272,12 +281,15 @@ TX.vi = {
   errRight: (type, msg) => `Chương trình của bạn đã dừng với <b>${type}</b>, đúng như yêu cầu: ${msg}`,
   whyBad: got => `Đầu vào này không theo đúng quy tắc, nên chương trình phải dừng với một lỗi. ${got}`,
   gotOut: 'Chương trình của bạn vẫn chạy tiếp và in ra đáp án.', gotNone: 'Chương trình của bạn kết thúc mà không có lỗi.', gotErr: type => `Chương trình của bạn lại dừng với <code>${type}</code>.`,
-  wrongIn: 'Đầu vào sai', wrongRule: zero => `Nếu thiếu một số, hoặc có dòng không phải số nguyên (như <code>abc</code> hay <code>2.5</code>)${zero ? `, hoặc <var>${zero}</var> bằng 0` : ''}, chương trình của bạn phải dừng với một lỗi. <code>int(input())</code>${zero ? ', <code>//</code> và <code>%</code>' : ''} tự làm việc đó.`,
-  whyBads: {
-    bad: 'Có một dòng không phải số nguyên. Hãy đọc mọi số bằng <code>int(input())</code>, và để lỗi <code>ValueError</code> của nó dừng chương trình.',
-    miss: 'Thiếu một số. Hãy đọc mọi số bằng <code>int(input())</code> trước khi in đáp án, và để lỗi <code>EOFError</code> của nó dừng chương trình.',
+  wrongIn: 'Đầu vào sai', wrongRule: (zero, row) => `Nếu ${row ? 'thiếu một dòng, hoặc trong đầu vào có thứ' : 'thiếu một số, hoặc có dòng'} không phải số nguyên (như <code>abc</code> hay <code>2.5</code>)${zero ? `, hoặc <var>${zero}</var> bằng 0` : ''}, chương trình của bạn phải dừng với một lỗi. ` +
+    `<code>int(input())</code>${row ? `${zero ? ',' : ' và'} <code>list(map(int, input().split()))</code>` : ''}${zero ? ', <code>//</code> và <code>%</code>' : ''} tự làm việc đó.`,
+  whyBads: row => ({
+    bad: row ? 'Trong đầu vào có thứ không phải số nguyên. Hãy đổi mọi thứ bạn đọc thành số bằng <code>int()</code>, cả dãy số trên một dòng cũng vậy (<code>list(map(int, input().split()))</code>), và để lỗi <code>ValueError</code> dừng chương trình.'
+      : 'Có một dòng không phải số nguyên. Hãy đọc mọi số bằng <code>int(input())</code>, và để lỗi <code>ValueError</code> của nó dừng chương trình.',
+    miss: row ? 'Thiếu một dòng. Hãy đọc hết đầu vào trước khi in đáp án, và để lỗi <code>EOFError</code> của <code>input()</code> dừng chương trình.'
+      : 'Thiếu một số. Hãy đọc mọi số bằng <code>int(input())</code> trước khi in đáp án, và để lỗi <code>EOFError</code> của nó dừng chương trình.',
     zero: 'Không thể chia cho 0. Hãy để lỗi <code>ZeroDivisionError</code> của <code>//</code> hoặc <code>%</code> dừng chương trình, hoặc tự dừng bằng <code>raise ValueError("chia cho 0")</code>.',
-  },
+  }),
   limBig: 'Các test cuối dùng số có tới 31 chữ số.',
   kindTips: {
     odd: '<code>int()</code> đọc <code>+05</code> là 5 và <code>007</code> là 7, dù có dấu cách ở hai bên hay không. Hãy làm việc với con số, đừng làm việc với chuỗi ký tự của dòng đó.',
@@ -302,6 +314,7 @@ TX.vi = {
     RecursionError: 'Một hàm gọi lại chính nó quá nhiều lần liên tiếp (sâu hơn khoảng 1.000 lần). Hãy kiểm tra điều kiện dừng, hoặc dùng vòng lặp thay thế.',
     IndexError: 'Bạn hỏi đến một vị trí không có trong danh sách hay chuỗi.',
   },
+  rowTip: '<code>int()</code> chỉ đổi được một số nguyên như <code>42</code>. Một dòng có nhiều số thì phải tách ra trước: <code>a = list(map(int, input().split()))</code>.',
   tooSlow: 'Chậm quá!', tooSlowMsg: 'Chương trình của bạn chạy quá 12 triệu bước.',
   tooSlowTip: 'Có vòng lặp nào không bao giờ dừng không? Hãy kiểm tra xem điều kiện của vòng lặp có lúc nào trở thành False không. Với số khổng lồ, một công thức nhanh hơn nhiều so với đếm từng số.',
   tooMuch: 'In ra quá nhiều!', tooMuchMsg: 'Chương trình của bạn in ra quá nhiều.', tooMuchTip: 'Có lệnh <code>print()</code> nào bị kẹt trong một vòng lặp không bao giờ dừng không?',
@@ -318,7 +331,8 @@ TX.vi = {
   findBug: 'Cùng nhau tìm lỗi nào!', typo: 'Ối, có chỗ gõ nhầm rồi!', cantRead: 'Python không đọc được chương trình của bạn',
   noTestsRan: 'Chưa có test nào được chạy. Hãy sửa dòng này rồi bấm Nộp bài lại.',
   diffRight: 'Đáp án đúng', diffMine: 'Chương trình của bạn in ra', nothing: '(không có gì)',
-  dNothing: 'Chương trình của bạn không in ra gì với đầu vào này. Hãy kiểm tra xem mọi nhánh của <code>if</code> / <code>elif</code> / <code>else</code> đều kết thúc bằng một lệnh <code>print()</code> chưa.',
+  dNothing: 'Chương trình của bạn không in ra gì với đầu vào này. Hãy kiểm tra xem dù các lệnh <code>if</code> rẽ hướng nào, chương trình có đi tới một lệnh <code>print()</code> không.',
+  dLines: (e, o) => 'Các giá trị đều đúng, nhưng xuống dòng chưa đúng. ' + (o === e ? 'Có giá trị nằm nhầm dòng: hãy xem mỗi hàng kết thúc ở đâu.' : `Đáp án có ${e} dòng, còn bạn in ra ${o} dòng. ` + (o < e ? 'Hãy xuống dòng sau mỗi hàng, chẳng hạn bằng một lệnh <code>print()</code> rỗng.' : 'Chỉ xuống dòng ở cuối mỗi hàng, và đừng để dòng trống.')),
   dCase: exp => `Gần đúng rồi! Các chữ phải khớp chính xác, cả chữ hoa: hãy in <code>${exp}</code>.`,
   dFloat: (o, e) => `Bạn in ra <code>${o}</code>, nhưng đáp án là số nguyên <code>${e}</code>. Dấu <code>/</code> luôn cho ra số thập phân. Hãy dùng <code>//</code> để chia lấy phần nguyên.`,
   dExtra: 'Đáp án đúng có trong đó, nhưng bị kèm thêm chữ hoặc số khác. Chỉ in đúng những gì đề bài yêu cầu thôi.',
@@ -326,7 +340,7 @@ TX.vi = {
   dTooFew: (e, o) => `Đáp án đúng có ${e} giá trị, nhưng bạn chỉ in ra ${o}. Có phải bạn quên in ${e - o === 1 ? 'một giá trị' : 'vài giá trị'}?`,
   dValue: (x, i, y) => `Bạn in ra <code>${x}</code>${i ? ` ở giá trị thứ ${i}` : ''}, nhưng đáp án đúng là <code>${y}</code>.`,
   dByHand: ' Hãy tự chạy chương trình bằng tay với đầu vào này, từng dòng một, để xem nó rẽ khác đi ở chỗ nào.',
-  dOffByOne: ' Lệch đúng 1 đơn vị! Hãy xem lại <code>&lt;</code> với <code>&lt;=</code> (hoặc <code>&gt;</code> với <code>&gt;=</code>), và việc bắt đầu đếm từ 0 hay từ 1.',
+  dOffByOne: loops => ' Lệch đúng 1 đơn vị! Hãy xem lại <code>&lt;</code> với <code>&lt;=</code> (hoặc <code>&gt;</code> với <code>&gt;=</code>), và việc bắt đầu đếm từ 0 hay từ 1.' + (loops ? ' Nhớ rằng <code>range(a, b)</code> dừng ở b − 1.' : ''),
   dSign: ' Độ lớn đúng rồi, nhưng sai dấu.',
   dDecimal: ' Số thập phân sinh ra từ dấu <code>/</code>. Phép chia lấy phần nguyên là <code>//</code>.',
   dBranch: ' Chương trình của bạn đi nhầm nhánh với đầu vào này. Hãy dò lại các điều kiện <code>if</code> bằng tay với những số này.',
@@ -335,19 +349,19 @@ TX.vi = {
   tSlow: n => `${n}: chạy quá chậm`, tMuch: n => `${n}: in ra quá nhiều`, tCrash: n => `${n}: chương trình bị lỗi khi chạy`,
   allPassed: n => `Đúng cả ${n} test!`,
   accepted: n => `<b>Chính xác!</b> Chương trình của bạn đúng cả ${n} test. Bấm vào một số để xem lại test.`,
-  copy: 'Chép', copied: 'Đã chép!', selectCopy: 'Hãy bôi đen rồi chép', copyCode: 'Chép code', champ: 'Nhà vô địch If-Else',
-  champLine: (n, s, max) => `đã giải cả ${n} thử thách và thu được <b>${s}/${max}</b> sao`,
-  beatOracle: 'Bạn đã đánh bại Nhà Tiên Tri Dãy Số!', bossDefeated: 'Đã hạ gục trùm!',
+  copy: 'Chép', copied: 'Đã chép!', selectCopy: 'Hãy bôi đen rồi chép', copyCode: 'Chép code', champs: ['Nhà vô địch If-Else', 'Nhà vô địch Vòng lặp'],
+  champLine: (n, s, max, sec) => `đã giải cả ${n} câu đố của phần “${sec}” và thu được <b>${s}/${max}</b> sao`,
+  beatLast: ['Bạn đã đánh bại Nhà Tiên Tri Dãy Số!', 'Bạn đã mở được cánh cổng Olympic!'], bossDefeated: 'Đã hạ gục trùm!',
   winTitles: ['Hoàn thành màn!', 'Bạn làm được rồi!', 'Code đỉnh quá!', 'Giải siêu đẳng!'],
   perfect: 'Hoàn hảo: đúng ngay lần đầu!', fixedAll: 'Giỏi lắm, bạn đã sửa hết lỗi!', neverGaveUp: 'Bạn không bỏ cuộc. Lập trình viên thật thụ là như thế!',
   allTestsPassed: n => ` Đúng cả <b>${n}</b> test.`, replayKeeps: ' (Chơi lại vẫn giữ số sao cao nhất của bạn.)',
   champCode: 'Mã nhà vô địch của bạn', pwForWorld: (n, name) => `Mật khẩu vào Thế giới ${n}: ${name}`, pwNext: 'Mật khẩu cho màn tiếp theo',
-  remember: 'Hãy nhớ nó, hoặc xem lại sau trong Sổ mật khẩu.', goLevel: id => `Đến Màn ${id}`, openGate: id => `Mở Cổng ${id}`,
+  remember: 'Hãy nhớ nó, hoặc xem lại sau trong Sổ mật khẩu.', goLevel: id => `Đến Màn ${id}`, goSec: (name, id) => `Sang phần ${name}: Màn ${id}`, openGate: id => `Mở Cổng ${id}`,
   openNextGate: 'Mở cổng tiếp theo', levelDone: 'Hoàn thành màn!',
-  moreToChamp: n => `Còn <b>${n} màn</b> nữa là bạn thành Nhà vô địch If-Else.`,
+  moreToChamp: (n, champ) => `Còn <b>${n} màn</b> nữa là bạn thành <b>${champ}</b>.`,
   pwOther: (a, b) => `Mật khẩu này mở Cổng ${a}, không phải Cổng ${b}. Mình đến đó nhé!`, alreadyOpen: 'Cổng này mở sẵn rồi. Vào thôi!',
   gateClick: id => `Cạch! Cổng ${id} đã mở.`, gateIsOpen: id => `Cổng ${id} đã mở!`, typeFirst: 'Hãy nhập mật khẩu trước đã.',
-  champNoGate: 'Đây là mã nhà vô địch! Nó chứng tỏ bạn đã đi hết hành trình, nhưng nó không mở cổng nào cả.',
+  champNoGate: 'Đây là một mã nhà vô địch! Nó chứng tỏ bạn đã đi hết một phần của bản đồ, nhưng nó không mở cổng nào cả.',
   wrongPw: 'Sai mật khẩu. Hãy kiểm tra chính tả rồi thử lại nhé!', gateLocked: id => `Cổng ${id} đang khóa`, gateLockedAny: 'Cổng này đang khóa',
   gateHavePw: (prev, title) => `Bạn đã nhận được mật khẩu này khi giải Màn ${prev}. Nhập vào để mở <b>${title}</b>! (Nó cũng có trong Sổ mật khẩu.)`,
   gateNeedSolve: (prev, title) => `Hãy giải Màn ${prev}, “${title}”, để nhận mật khẩu của cổng này. Biết rồi à? Nhập vào bên dưới.`,
@@ -534,16 +548,18 @@ const CHEAT = {
   en: ['# read one number per line\nn = int(input())\na = int(input())\n\n# decide\nif n > 0:\n    print("POSITIVE")\nelif n == 0:\n    print("ZERO")\nelse:\n    print("NEGATIVE")',
     '# maths\n7 // 2   # 3  whole division\n7 % 2    # 1  remainder\n2 ** 10  # 1024  power\nabs(-5)  # 5\n\n# divisible?\nif a % 3 == 0 and a % 5 != 0:\n    print("Fizz")\nprint(a, n)  # prints both, a space between',
     '# repeat while something is true\nsteps = 0\nwhile n > 1:\n    n = n // 2\n    steps += 1\n\n# repeat for i = 1, 2, ..., n\ntotal = 0\nfor i in range(1, n + 1):\n    total += i',
+    '# several numbers on one line\na = list(map(int, input().split()))\nbest = a[0]\nfor x in a:\n    if x > best:\n        best = x\n\n# the digits of n, from the right\nwhile n > 0:\n    digit = n % 10\n    n = n // 10',
     '# handy tools\nmax(a, b, c)    # the biggest\nmin(a, b)       # the smallest\na, b = b, a     # swap two values\n1 <= d <= 31  # d is from 1 to 31\nf"{m:02d}"      # 7 becomes 07\nprint(f"{h}:{m:02d}")  # 9:05'],
   vi: ['# đọc mỗi dòng một số\nn = int(input())\na = int(input())\n\n# chọn nhánh\nif n > 0:\n    print("POSITIVE")\nelif n == 0:\n    print("ZERO")\nelse:\n    print("NEGATIVE")',
     '# toán\n7 // 2   # 3  chia lấy phần nguyên\n7 % 2    # 1  số dư\n2 ** 10  # 1024  lũy thừa\nabs(-5)  # 5\n\n# có chia hết không?\nif a % 3 == 0 and a % 5 != 0:\n    print("Fizz")\nprint(a, n)  # in cả hai, cách nhau một dấu cách',
     '# lặp khi điều kiện còn đúng\nsteps = 0\nwhile n > 1:\n    n = n // 2\n    steps += 1\n\n# lặp với i = 1, 2, ..., n\ntotal = 0\nfor i in range(1, n + 1):\n    total += i',
+    '# nhiều số trên một dòng\na = list(map(int, input().split()))\nbest = a[0]\nfor x in a:\n    if x > best:\n        best = x\n\n# các chữ số của n, từ phải sang\nwhile n > 0:\n    digit = n % 10\n    n = n // 10',
     '# công cụ tiện lợi\nmax(a, b, c)    # số lớn nhất\nmin(a, b)       # số nhỏ nhất\na, b = b, a     # đổi chỗ hai giá trị\n1 <= d <= 31  # d nằm từ 1 đến 31\nf"{m:02d}"      # 7 thành 07\nprint(f"{h}:{m:02d}")  # 9:05'],
 };
 const HELP = {
   en: {
     title: 'How to play',
-    steps: ['<b>Pick an island</b> on the map, then a level (<b>You are here</b> marks your next one), and read the story and the task.',
+    steps: ['<b>Pick an island</b> on the map, then a level (<b>You are here</b> marks your next one), and read the story and the task. First come the islands about <b>if-else</b>, then those about <b>loops</b>. The first level of both parts is open, so you can start with either.',
       '<b>Write a Python program.</b> It reads numbers with <code>input()</code> and prints the answer with <code>print()</code>, just like in a programming contest.',
       '<b>Run</b> tries your program on the test cases under the editor: the examples, and any input you type in or add with <b>+</b>. Each case shows the expected output next to yours. <b>Submit</b> checks it against every test: the examples, plus more tests with other numbers, like zero, negative numbers or giant numbers, and with wrong input, such as text instead of a number. There your program must stop with an error, which <code>int()</code> does by itself.',
       '<b>Debug</b> goes through your program one step at a time on the chosen case. A box over the code shows each part being worked out (<code>int(input())</code> → <code>int(\'3\')</code> → <code>3</code>), each function call opens its own window, and the <b>Debug</b> tab shows your variables, the input read so far and the output. <b>Step over</b> (↓) goes to the next line, <b>Step into</b> (→) takes smaller steps and <b>Back</b> (←) goes back. Click a line number to put a breakpoint there (a red dot): <b>Resume</b> runs on to it.',
@@ -563,7 +579,7 @@ const HELP = {
   },
   vi: {
     title: 'Cách chơi',
-    steps: ['<b>Chọn một hòn đảo</b> trên bản đồ, rồi chọn một màn (chữ <b>Bạn ở đây</b> chỉ màn tiếp theo của bạn), và đọc câu chuyện cùng nhiệm vụ.',
+    steps: ['<b>Chọn một hòn đảo</b> trên bản đồ, rồi chọn một màn (chữ <b>Bạn ở đây</b> chỉ màn tiếp theo của bạn), và đọc câu chuyện cùng nhiệm vụ. Trước hết là các đảo về <b>if-else</b>, rồi đến các đảo về <b>vòng lặp</b>. Màn đầu của cả hai phần đều mở sẵn, nên bạn bắt đầu từ phần nào cũng được.',
       '<b>Viết một chương trình Python.</b> Chương trình đọc số bằng <code>input()</code> và in đáp án bằng <code>print()</code>, giống hệt một kỳ thi lập trình.',
       '<b>Chạy</b> thử chương trình với các ca thử bên dưới trình soạn thảo: các ví dụ, và mọi đầu vào bạn gõ hay thêm bằng nút <b>+</b>. Mỗi ca thử cho thấy đầu ra đúng ngay cạnh đầu ra của bạn. <b>Nộp bài</b> sẽ chấm nó với mọi test: các ví dụ, cùng nhiều test khác với những số khác, như số 0, số âm hay số khổng lồ, và với đầu vào sai, chẳng hạn chữ thay cho số. Khi đó chương trình phải dừng với một lỗi, và <code>int()</code> tự làm việc đó.',
       '<b>Gỡ lỗi</b> chạy chương trình của bạn từng bước một với ca thử đang chọn. Một khung trên code cho thấy từng phần được tính (<code>int(input())</code> → <code>int(\'3\')</code> → <code>3</code>), mỗi lần gọi hàm mở một cửa sổ riêng, và thẻ <b>Gỡ lỗi</b> cho thấy các biến, đầu vào đã đọc và đầu ra. <b>Bước qua</b> (↓) sang dòng tiếp theo, <b>Bước vào</b> (→) đi những bước nhỏ hơn, còn <b>Lùi lại</b> (←) quay lại. Bấm vào số dòng để đặt điểm dừng (chấm đỏ) ở đó: <b>Chạy tiếp</b> sẽ chạy tới đó.',

@@ -250,5 +250,5 @@ const OLD_CODE = {
   29: ['Try 0, 1 or 2 boxes of 5:', 'ok = False\nfor fives in range(3):\n    rest = n - 5 * fives\n    if rest >= 0 and rest % 3 == 0:\n        ok = True\nif ok:\n    ...'],
   30: ['Two flags again, with the zeros handled first:', 'ap = b - a == c - b == d - c\nif a == 0:\n    gp = b == 0 and c == 0 and d == 0\nelse:\n    gp = a * c == b * b and ...\nif ap and gp:\n    print("BOTH")\nelif ...'],
 };
-// Everything is here now: fill in the levels the map already lists (see fillLevels in worlds.js).
-fillLevels(OLDL, OLD_CODE);
+// Fill in the levels the map already lists (see fillLevels in worlds.js).
+fillLevels(TESTS, NEWL, VI, OLDL, OLD_CODE);

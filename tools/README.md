@@ -1,6 +1,6 @@
-# If-Else Quest: sources and tools
+# Informatics Exam Practice: sources and tools
 
-The game at the repo root (`index.html`, `css/`, `js/`) is built from this folder: 130 levels, and 752 practice problems made from `Exercises.md`. Edit the files here, rebuild, and commit the rebuilt site together with the change. The Pages workflow publishes only `index.html`, `css/` and `js/`, never this folder; `_config.yml` at the repo root keeps this folder and `Exercises.md` out too if Pages builds the site from the branch instead (Settings → Pages → Source).
+The site at the repo root (`index.html`, `css/`, `js/`) is built from this folder: 234 levels in two sections (130 about if-else, 104 about loops), and 752 practice problems made from `Exercises.md`. Until December 2026 it was called If-Else Quest, and the names under which a browser keeps a player's progress still say so. Edit the files here, rebuild, and commit the rebuilt site together with the change. The Pages workflow publishes only `index.html`, `css/` and `js/`, never this folder; `_config.yml` at the repo root keeps this folder and `Exercises.md` out too if Pages builds the site from the branch instead (Settings → Pages → Source).
 
 You need Python 3.8 or newer and Node.js 18 or newer. Install the build tools once (esbuild and the CodeMirror editor packages, into `tools/node_modules`):
 
@@ -28,7 +28,7 @@ node tools/build.js
 - every way to solve a level (`sx_*.py`) that is not marked slow passes every test;
 - the solution and those ways stop with an error on every wrong input (see [Tests of the levels](#tests-of-the-levels)).
 
-It then writes `gen.js`, `sols.json` and `solx.json`. `python tools/gen.py --partial` runs the checks without writing anything.
+It then writes `gen.js`, `sols.json` and `solx.json`. `python tools/gen.py --partial` runs the checks without writing anything, also when some levels are not there yet; `--partial f g` does so for the levels whose keys begin with those letters only.
 
 `ex_gen.py` does the same for the practice problems and writes `ex.json` (see [Practice problems](#practice-problems)). It shares the work out among a few processes and takes about ten seconds.
 
@@ -42,15 +42,15 @@ Only the first screen's scripts are in `index.html`: `boot.js`, `i18n.js`, `leve
 
 | Part | Loaded | Holds |
 | --- | --- | --- |
-| `data.js` | when a level opens | every level's texts, tests and hints |
+| `data.js`, `loops.js` | when a level of that section opens | the texts, tests and hints of the levels about if-else, and of those about loops |
 | `pymini.js` | on Run, Submit or Debug | the Python interpreter, and the debugger's step recorder |
 | `codemirror.js`, `editor.js` | when a level opens | the code editor (CodeMirror 6, with autocomplete, hover help and error marks) and the debugger |
 | `refs.js` | on the References tab | the lessons with their links, and which exercise gets which |
-| `solutions.js` | on the Solutions tab of a level | every level's ways to solve it |
+| `solutions.js`, `solutions2.js` | on the Solutions tab of a level of that section | the ways to solve the levels |
 | `ex.js` | when the list of problems opens | the list, the problem page, and how answers are compared |
 | `ex-01.js` … `ex-14.js` | when a problem of that unit opens | the unit's texts, formulas, tests, solutions and measurements |
 
-Until the editor arrives, the level shows the code as highlighted text. The page uses the system's own fonts (the UI font, a condensed one for the islands' name plates, and Menlo or Consolas for code), so no font is downloaded and nothing reflows. The pictures of the map are SVG files of 1 to 52 KB (about 80 KB together, compressed).
+Until the editor arrives, the level shows the code as highlighted text. The page uses the system's own fonts (the UI font, a condensed one for the islands' name plates, and Menlo or Consolas for code), so no font is downloaded and nothing reflows. The pictures of the map are SVG files of 1 to 65 KB (about 145 KB together, compressed); those of the second section load when the player comes near them.
 
 ## The interpreter
 
@@ -120,6 +120,8 @@ A level's own tests (`p_*.py`) are its examples and hidden tests with a note eac
 | `zero` | a zero where every good way to solve the level divides by that number |
 | `big` | numbers with up to 31 digits: beyond 64 bits, and too long for a float to keep exactly |
 
+Many levels about loops read a row of numbers. Their wrong inputs have a letter or a decimal number in the row, or no row at all. In a level marked `lines` (a flag, a frame, a triangle of numbers) the judge also looks at where the lines end; everywhere else spaces and line ends do not matter.
+
 On `bad`, `miss` and `zero` the program must stop with an error; it does not matter which. `int(input())`, `//` and `%` do that by themselves, so a plain program passes, and one that hides errors with `try` does not. The level page says so under Limits, and says when a level has giant numbers. A level about something small (a month, a die, a chessboard), or one where a loop up to the limit is a fair way to solve it, has none. Numbers just outside a level's limits are not tested, because beginners would have to write checks before they have learned how.
 
 ## Practice problems
@@ -156,7 +158,7 @@ Progress is kept with the levels', under `x` and the problem's number (`x077`). 
 
 ## References
 
-Every level and every problem has a References tab: three to six short lessons, each with a small example, what it prints, and two to four links to pages to read more. The tab is open from the start, so no example is the solution of an exercise. A lesson is in both languages; pages in Vietnamese are listed only in the Vietnamese interface, first. The links go to the official Python documentation, Real Python, Math is Fun, Wikipedia (English and Vietnamese), VNOI Wiki, CP-Algorithms, VisuAlgo and MathWorld.
+Every level and every problem has a References tab: three to six short lessons, each with a small example, what it prints, and two to four links to pages to read more. The tab is open from the start, so no example is the solution of an exercise. A lesson is in both languages; pages in Vietnamese are listed only in the Vietnamese interface, first. The links go to the official Python documentation, Real Python, Math is Fun, Wikipedia (English and Vietnamese), VNOI Wiki, CP-Algorithms, VisuAlgo, MathWorld and the USACO Guide.
 
 - `ref_cards.py` has the lessons: `card(id, group, titles, texts, example, links)`. A link is written `py:tutorial/controlflow.html#if-statements`; `SITES` has the addresses, `TITLES` the pages' titles.
 - `ref_rules.py` says which exercise gets which lessons: by hand for the levels, and with rules for the problems (words of the text or the solutions, topics, units, numbers).
@@ -165,12 +167,12 @@ Every level and every problem has a References tab: three to six short lessons, 
 
 ## The look
 
-An adventure at sea, in the style of py.checkio.org but with its own pictures: the start page is a map of floating islands on a low-poly ocean, one for each of the five worlds and one for the practice problems. An island opens its page with its 26 levels. The other pages are flat, pale-blue panels on the water with blue title bars, navy tabs and boxes, and a thin dark bar at the left, which opens under the pointer. On phones and in small windows that bar is at the top, with a menu button.
+An adventure at sea, in the style of py.checkio.org but with its own pictures: the start page is a map of floating islands on a low-poly ocean, one for each of the nine worlds and one for the practice problems. The map has two sections, five islands about if-else and below them four about loops. Each of them has a first level that is open from the start and a champion code at its end. When the site opens, a card in front of the map offers the ways to go: the next level of each section, and the practice problems. An island opens its page with its 26 levels. The other pages are flat, pale-blue panels on the water with blue title bars, navy tabs and boxes, and a thin dark bar at the left, which opens under the pointer. On phones and in small windows that bar is at the top, with a menu button.
 
 - **Pictures:** `art.js` draws them: it builds each island from small shapes, lights them, and writes the visible faces as an SVG file into `art/`. After changing it, run `npm run art` (or `node art.js isle-sea cloud1` for some of them), look at the files, and rebuild. The site uses no pictures of others.
 - **Colours:** every colour is a CSS variable at the top of `src/style.css`: `:root` for the day, `:root[data-theme=dark]` for the night. Three kinds of places have their own set in both themes: code, the bar and messages (`.dk`, near black), dialogs and the card on the map (`.mcard`, `.hero`, teal), and the boxes beside a page (`.nbox`, `.xcard`, navy). The editor takes its colours from the same variables, so switching themes needs no reload.
 - **Themes:** day by default, with a button for the night in the bar and in Settings. Saves from before the islands (without `look: 2`) open in the day theme once.
-- **Text** never lies on the bare water and is never half-transparent, and only pictures float: otherwise browsers draw letters less sharply. For the same reason the teal "glass" is not see-through.
+- **Text** does not lie on the bare water (but for the large names of the map's two sections) and is never half-transparent, and only pictures float: otherwise browsers draw letters less sharply. For the same reason the teal "glass" is not see-through.
 - **Movement:** clouds drift over the map only, and the island where the player is moves up and down, both in small steps, a few a second. Smooth animations that never end made the browser draw the whole window for every picture of the screen, which took half a processor core on a page nobody touched. With the system's "reduce motion" setting nothing moves by itself.
 - **Sizes:** the map, an island's page and the list of problems follow their own width in letters (container queries in `em`), so a bigger font gets the layout of a smaller window. `drawWays` in `src/ui1.js` draws the dotted routes from where the islands are.
 
@@ -178,7 +180,7 @@ Settings has a font size, from 12px to 20px (15px by default), for the whole pag
 
 ## Addresses
 
-Every level has its own link: `#/levels/<its English title>`, such as `#/levels/sign-spotter`, and `/references`, `/solutions` or `/submissions` after it for those tabs (`#/levels/12` works too). The address follows what is on screen: opening a level adds a page to the browser's history, so Back returns to its island, while switching tabs only rewrites the address. A link to a locked level shows its password gate, in front of its island. An island is `#/worlds/<its English name>`, such as `#/worlds/divisor-desert` (or `#/worlds/2`), and the map is the plain address.
+Every level has its own link: `#/levels/<its English title>`, such as `#/levels/sign-spotter`, and `/references`, `/solutions` or `/submissions` after it for those tabs (`#/levels/12` works too). The address follows what is on screen: opening a level adds a page to the browser's history, so Back returns to its island, while switching tabs only rewrites the address. A link to a locked level shows its password gate, in front of its island. An island is `#/worlds/<its English name>`, such as `#/worlds/divisor-desert` (or `#/worlds/2`, up to 9), and the map is the plain address.
 
 The practice problems work the same way: `#/problems` is the list, with its filters after a question mark (`#/problems?topic=matrix&level=hard`), and `#/problems/<name>` a problem, such as `#/problems/divisor-sum`. Its number works too (`#/problems/021`). The part after `#` never reaches the server, so GitHub Pages needs no setup for it.
 
@@ -187,7 +189,7 @@ The practice problems work the same way: `#/problems` is the list, with its filt
 From `tools/`, `npm run check` runs them all after a rebuild:
 
 ```
-node tools/verify.js          # the browser's Python interpreter gives CPython's answer on all 1990 tests of the levels
+node tools/verify.js          # the browser's Python interpreter gives CPython's answer on all 3488 tests of the levels
 node tools/test_ac.js         # autocomplete suggestions and what accepting one inserts
 node tools/fuzz_ac.js         # autocomplete at every caret position of every program
 node tools/test_enter.js      # the Enter key: a table of cases, then at every 8th place of every solution (test_enter.js 1: at every place)
@@ -204,10 +206,10 @@ node tools/test_refs.js       # the lessons of the References tab: examples, lin
 
 | Files | What they hold |
 | --- | --- |
-| `p_a.py` … `p_e2.py` | The 100 new levels, two files per world. Each level gives its texts, starter code, reference solution, example and hidden tests, buggy solutions the tests must catch, and a `why()` function that explains each test's answer. |
+| `p_a.py` … `p_i2.py` | The levels, but for the 30 original ones, two files per world: `a` to `e` about if-else, `f` to `i` about loops. Each level gives its texts, starter code, reference solution, example and hidden tests, buggy solutions the tests must catch, and a `why()` function that explains each test's answer. |
 | `p_old.py`, `p_old_why.py` | Tests, solutions and explanations of the 30 original levels. Their English texts are in `src/levels.js`. |
-| `vi_a.py` … `vi_e2.py`, `vi_old.py` | The Vietnamese texts of all 130 levels, each with a Vietnamese `why()`. |
-| `sx.py`, `sx_1.py` … `sx_5.py` | The Solutions tab: two to four ways to solve each level, one file per world, from the slowest to the fastest, each with English and Vietnamese titles and explanations, its code, how its work grows (big O) and a speed: `slow`, `ok` or `best`. |
+| `vi_a.py` … `vi_i2.py`, `vi_old.py` | The Vietnamese texts of all levels, each with a Vietnamese `why()`. |
+| `sx.py`, `sx_1.py` … `sx_9b.py` | The Solutions tab: two to four ways to solve each level, one file per world (two for each world about loops), from the slowest to the fastest, each with English and Vietnamese titles and explanations, its code, how its work grows (big O) and a speed: `slow`, `ok` or `best`. |
 | `ex_01.py` … `ex_14.py` | The practice problems, one file per unit: each problem's difficulty, topics, solutions with their complexity, and its own edge cases. Texts and first tests come from `Exercises.md`. |
 | `ex_core.py` | `S()`, which registers a problem, the topics, and how each kind of input is read. |
 | `ex_gen.py`, `ex_math.py`, `ex_tex.py` | Reads `Exercises.md`, adds the edge cases, runs every solution in CPython; the formulas, and their translation to MathML. |
@@ -219,15 +221,15 @@ node tools/test_refs.js       # the lessons of the References tab: examples, lin
 | `ref_cards.py`, `ref_rules.py`, `refs.py` | The References tab: the lessons with their links, which exercise gets which, and the program that runs the examples and checks the links. |
 | `art.js`, `art/` | The pictures: the program that draws the islands, the sea and the clouds, and what it drew. |
 | `core.py` | `prob()` and `vi()`, which register a level and its Vietnamese texts, plus small text helpers. |
-| `gen.py` | The map order (`ORDER`: 5 worlds of 26 levels) and all the checks above. |
+| `gen.py` | The map order (`ORDER`: 9 worlds of 26 levels) and all the checks above. |
 | `dump_old.js` | Copies the original levels' English texts out of `src/levels.js`; `gen.py` runs it. |
 | `extract.py` | Prints one level file's English texts compactly, for translating: `python tools/extract.py p_a`. |
 | `src/cm.js` | What `build.js` takes from CodeMirror. |
-| `src/` | The page: `head.html` and `body.html`, `style.css`, the loader (`boot.js`), the map skeleton (`worlds.js`), the screens (`ui1.js`–`ui4.js`, `main.js`), the practice problems (`ex.js`, and `exjudge.js`, which `test_ex.js` uses too), the References tab (`refs.js`), interface texts in both languages (`i18n.js`, `i18n_ex.js`), the thread that runs programs (`run.js`), the editor (`editor.js`, with `ac.js`, which works out the suggestions and what Enter does, and its Vietnamese texts `ac_vi.js`), sound and effects (`fx.js`), the Python interpreter (`py1.js`–`py10.js`, `pyend.js`), and the debugger (`pydebug.js` records the steps, `dbg.js` shows them). |
+| `src/` | The page: `head.html` and `body.html`, `style.css`, the loader (`boot.js`), the map's sections, islands and names of the levels (`worlds.js`), the screens (`ui1.js`–`ui4.js`, `main.js`), the practice problems (`ex.js`, and `exjudge.js`, which `test_ex.js` uses too), the References tab (`refs.js`), interface texts in both languages (`i18n.js`, `i18n_ex.js`), the thread that runs programs (`run.js`), the editor (`editor.js`, with `ac.js`, which works out the suggestions and what Enter does, and its Vietnamese texts `ac_vi.js`), sound and effects (`fx.js`), the Python interpreter (`py1.js`–`py10.js`, `pyend.js`), and the debugger (`pydebug.js` records the steps, `dbg.js` shows them). |
 
 ## Changing levels and translations
 
-- To change a level, edit its entry in its `p_*.py` file, or `src/levels.js` and `p_old.py` for an original level, then rebuild. The map holds exactly 26 levels per world, and `gen.py` and `verify.js` check those counts.
+- To change a level, edit its entry in its `p_*.py` file, or `src/levels.js` and `p_old.py` for an original level, then rebuild. The map holds exactly 26 levels per world, and `gen.py` and `verify.js` check those counts. Which world belongs to which section is in `src/worlds.js` (`SECS`, `WORLDS`).
 - A level's Vietnamese entry in `vi_*.py` must match its English one. It needs the same number of hints, with each code hint in the same place, written `(text,)` or `(text, [Vietnamese comments])`. It needs one note per hidden test (not for those of `p_extra.py`) and one Vietnamese comment for each comment in the starter code. `gen.py` names the level and the field when something doesn't match. A level without a Vietnamese entry shows its English texts.
 - Program outputs such as YES and NO stay in English in every language, because they are what the programs must print.
 - A new level gets wrong inputs and unusual spellings by itself. Its giant numbers go into `BIG` in `p_extra.py`, and, if it divides by an input, that number into `ZERO`. It also needs lessons in `LEVELS` in `ref_rules.py`.

@@ -13,6 +13,7 @@ SITES = {
     'cp': ['CP-Algorithms', 'https://cp-algorithms.com/', 'en'],
     'vg': ['VisuAlgo', 'https://visualgo.net/en/', 'en'],
     'mw': ['MathWorld', 'https://mathworld.wolfram.com/', 'en'],
+    'us': ['USACO Guide', 'https://usaco.guide/', 'en'],
 }
 # The titles of the pages. A Wikipedia link is the title of its article.
 TITLES = {
@@ -45,7 +46,8 @@ TITLES = {
         'library/datetime.html#datetime.date.weekday': 'date.weekday()', 'library/calendar.html#calendar.isleap': 'calendar.isleap()',
         'library/calendar.html#calendar.monthrange': 'calendar.monthrange()', 'library/statistics.html#statistics.mean': 'statistics.mean()',
         'library/statistics.html#statistics.median': 'statistics.median()', 'library/statistics.html#statistics.geometric_mean': 'statistics.geometric_mean()',
-        'library/os.path.html#os.path.exists': 'os.path.exists()',
+        'library/os.path.html#os.path.exists': 'os.path.exists()', 'library/collections.html#deque-objects': 'deque objects',
+        'library/heapq.html': 'heapq: Heap queue algorithm', 'tutorial/controlflow.html#else-clauses-on-loops': 'else Clauses on Loops',
         'tutorial/index.html': 'The Python Tutorial', 'builtins/functions.html': 'Built-in Functions', 'library/index.html': 'The Python Standard Library',
         'tutorial/introduction.html#first-steps-towards-programming': 'First Steps Towards Programming', 'tutorial/introduction.html#numbers': 'Numbers',
         'tutorial/introduction.html#text': 'Text', 'tutorial/introduction.html#lists': 'Lists',
@@ -108,7 +110,7 @@ TITLES = {
         'python-data-types': 'Basic Data Types in Python: A Quick Exploration', 'python-itertools': 'Python itertools By Example',
         'binary-search-python': 'How to Do a Binary Search in Python', 'sorting-algorithms-python': 'Sorting Algorithms in Python',
         'python-reverse-list': 'Reverse Python Lists: Beyond .reverse() and reversed()', 'reverse-string-python': 'Reverse Strings in Python: reversed(), Slicing, and More',
-        'linked-lists-python': 'Linked Lists in Python: An Introduction',
+        'linked-lists-python': 'Linked Lists in Python: An Introduction', 'python-deque': 'Python’s deque: Implement Efficient Queues and Stacks',
     },
     'mf': {
         'numbers/division-remainder.html': 'Division and Remainders', 'exponent.html': 'Exponents', 'algebra/negative-exponents.html': 'Negative Exponents',
@@ -140,6 +142,8 @@ TITLES = {
         'fractions_addition.html': 'Adding Fractions', 'fractions_multiplication.html': 'Multiplying Fractions', 'fractions_division.html': 'Dividing Fractions',
         'simplifying-fractions.html': 'Simplifying Fractions', 'mixed-fractions.html': 'Mixed Fractions', 'comparing-fractions.html': 'Comparing Fractions',
         'percentage.html': 'Introduction to Percents', 'money/compound-interest.html': 'Compound Interest', 'games/towerofhanoi.html': 'Play Tower of Hanoi Game',
+        'prime-factorization.html': 'Prime Factorization', 'pascals-triangle.html': 'Pascal\'s Triangle', 'pythagoras.html': 'Pythagorean Theorem',
+        'pythagorean_triples.html': 'Pythagorean Triples', 'numbers/modulo.html': 'Modulo Operation', 'definitions/coprime.html': 'Coprime Definition',
     },
     'cp': {
         'algebra/euclid-algorithm.html': 'Euclidean algorithm for computing the greatest common divisor', 'algebra/primality_tests.html': 'Primality tests',
@@ -149,6 +153,10 @@ TITLES = {
         'linear_algebra/determinant-gauss.html': 'Gauss & Determinant', 'linear_algebra/linear-system-gauss.html': 'Gauss & System of Linear Equations',
         'others/maximum_average_segment.html': 'Search the subsegment with the maximum/minimum sum', 'geometry/oriented-triangle-area.html': 'Oriented area of a triangle',
         'algebra/divisors.html': 'Number of divisors / sum of divisors', 'string/prefix-function.html': 'Prefix function - Knuth-Morris-Pratt',
+        'algebra/phi-function.html': 'Euler\'s totient function', 'algebra/factorization.html': 'Integer factorization',
+        'algebra/factorial-divisors.html': 'Finding Power of Factorial Divisor', 'others/josephus_problem.html': 'Josephus problem',
+        'geometry/length-of-segments-union.html': 'Length of the union of segments', 'others/tortoise_and_hare.html': 'Tortoise and Hare Algorithm',
+        'string/manacher.html': 'Manacher\'s Algorithm - Finding all sub-palindromes in O(N)',
     },
     'vg': {'sorting': 'Sorting', 'list': 'Linked List', 'bst': 'Binary Search Tree', 'recursion': 'Recursion Tree', 'array': 'Array'},
     'vn': {
@@ -157,11 +165,16 @@ TITLES = {
         'algo/math/modulo': 'Modulo cơ bản', 'algo/basic/binary-search': 'Tìm kiếm nhị phân', 'algo/basic/backtracking': 'Đệ quy và Thuật toán quay lui',
         'algo/basic/sorting': 'Thuật toán sắp xếp', 'algo/basic/two-pointers': 'Kĩ thuật hai con trỏ',
         'algo/data-structures/prefix-sum-and-difference-array': 'Mảng cộng dồn và mảng hiệu', 'algo/dp/basic-dynamic-programming-1': 'Quy hoạch động cơ bản (Phần 1)',
+        'algo/math/integer-factorization': 'Phân tích thừa số nguyên tố', 'algo/basic/computational-complexity': 'Độ phức tạp thời gian',
     },
     'mw': {
         'NestedRadical.html': 'Nested Radical', 'Circle-CircleIntersection.html': 'Circle-Circle Intersection', 'PerfectNumber.html': 'Perfect Number',
         'MagicSquare.html': 'Magic Square', 'TelescopingSum.html': 'Telescoping Sum', 'Sphere-SphereIntersection.html': 'Sphere-Sphere Intersection',
         'TriangleInterior.html': 'Triangle Interior', 'PowerSum.html': 'Power Sum',
+    },
+    'us': {
+        'bronze/simulation': 'Simulation', 'bronze/intro-complete': 'Basic Complete Search', 'bronze/time-comp': 'Time Complexity',
+        'silver/two-pointers': 'Two Pointers', 'silver/binary-search': 'Binary Search',
     },
 }
 
@@ -1905,7 +1918,7 @@ card('bigo', 'a', 'How much work is it? Big-O', 'Mất bao nhiêu công? Ký hi�
 import math
 for n in (10, 1000, 100000):
     print(n, n * n, round(math.log2(n)))
-''', 'py:builtins/time-complexity.html | we:Big O notation | wv:Ký hiệu O lớn')
+''', 'us:bronze/time-comp | py:builtins/time-complexity.html | we:Big O notation | vn:algo/basic/computational-complexity')
 card('fastpow', 'a', 'Powers by squaring', 'Tính lũy thừa bằng bình phương',
      'x<sup>10</sup> does not need ten multiplications: x² · x² = x⁴, x⁴ · x⁴ = x⁸, and x⁸ · x² = x<sup>10</sup>. Squaring again and again reaches even huge powers in a few steps.',
      'x<sup>10</sup> không cần mười phép nhân: x² · x² = x⁴, x⁴ · x⁴ = x⁸, và x⁸ · x² = x<sup>10</sup>. Bình phương liên tiếp thì lũy thừa rất lớn cũng chỉ cần vài bước.',
@@ -1915,3 +1928,283 @@ x4 = x2 * x2
 x8 = x4 * x4
 print(x8 * x2, 3 ** 10)
 ''', 'cp:algebra/binary-exp.html | we:Exponentiation by squaring | wv:Thuật toán nhân lũy thừa bằng bình phương')
+
+
+# ===================== For the levels with loops =====================
+card('until', 'p', 'Reading until a stop value', 'Đọc cho đến giá trị kết thúc',
+     'Sometimes nobody tells you how many values will come: a special last value ends the list. Read one value before the loop and the next one at the end of every round. Or write <code>while True</code> and leave the loop with <code>break</code>.',
+     'Đôi khi không ai cho biết sẽ có bao nhiêu giá trị: một giá trị đặc biệt ở cuối kết thúc danh sách. Hãy đọc một giá trị trước vòng lặp và giá trị tiếp theo ở cuối mỗi vòng. Hoặc viết <code>while True</code> rồi thoát vòng lặp bằng <code>break</code>.',
+     r'''
+words = iter(["tea", "milk", "stop"])  # instead of input()
+word = next(words)
+while word != "stop":
+    print("One", word)
+    word = next(words)
+print("Done")
+''', 'we:Sentinel value | rp:python-while-loop | py:reference/compound_stmts.html#the-while-statement')
+card('readn', 'p', 'Reading one value per line in a loop', 'Đọc mỗi dòng một giá trị trong vòng lặp',
+     'If the first number says how many more will come, read them in a <code>for</code> loop: one <code>input()</code> in every round. Often you can use each value at once and forget it, without a list.',
+     'Nếu số đầu tiên cho biết còn bao nhiêu số nữa, hãy đọc chúng trong vòng lặp <code>for</code>: mỗi vòng một lần <code>input()</code>. Thường thì có thể dùng ngay từng giá trị rồi quên nó đi, không cần danh sách.',
+     r'''
+lines = iter(["3", "red", "blue", "green"])  # for input()
+n = int(next(lines))
+for i in range(n):
+    print(i + 1, next(lines))
+''', 'rp:python-for-loop | rp:python-input-output | py:tutorial/controlflow.html#for-statements')
+card('loopelse', 'p', 'else after a loop', 'else sau vòng lặp',
+     'An <code>else</code> below a loop runs only if the loop was not left with <code>break</code>. That is handy after a search: the <code>else</code> part takes care of “nothing found”.',
+     'Phần <code>else</code> dưới vòng lặp chỉ chạy khi vòng lặp không bị thoát bằng <code>break</code>. Rất tiện sau khi tìm kiếm: phần <code>else</code> lo trường hợp “không tìm thấy gì”.',
+     r'''
+for word in ["sun", "rain", "wind"]:
+    if word == "snow":
+        print("Take the sledge!")
+        break
+else:
+    print("No snow in this list")
+''', 'py:tutorial/controlflow.html#else-clauses-on-loops | rp:python-for-loop')
+card('flag', 'p', 'Remembering yes or no: flags', 'Ghi nhớ có hay không: biến cờ',
+     'A variable that is only <code>True</code> or <code>False</code> is called a flag. Set it before the loop, change it inside when something happens, and look at it after the loop.',
+     'Biến chỉ nhận <code>True</code> hoặc <code>False</code> gọi là biến cờ. Hãy đặt nó trước vòng lặp, đổi nó bên trong khi có điều gì xảy ra, và xem lại nó sau vòng lặp.',
+     r'''
+rain = False
+for day in ["sun", "rain", "sun"]:
+    if day == "rain":
+        rain = True
+print(rain)
+''', 'rp:python-boolean | we:Flag (programming)')
+card('deque', 'p', 'Waiting in line: deque', 'Xếp hàng chờ: deque',
+     'In a queue, new items join at the end and leave at the front. A <code>deque</code> does both at once, however long it is. With a list, <code>pop(0)</code> has to move all the other items.',
+     'Trong hàng đợi, phần tử mới vào ở cuối và ra ở đầu. <code>deque</code> làm cả hai việc ngay lập tức, dù hàng dài bao nhiêu. Với danh sách, <code>pop(0)</code> phải dời mọi phần tử còn lại.',
+     r'''
+from collections import deque
+line = deque(["Ann", "Bo", "Cy"])
+line.append("Di")  # joins at the end
+print(line.popleft())  # leaves at the front
+print(list(line))
+''', 'rp:python-deque | py:library/collections.html#deque-objects | wv:Hàng đợi')
+card('heap', 'p', 'Always the smallest one: heapq', 'Luôn lấy số nhỏ nhất: heapq',
+     'A heap is like a box that always hands out its smallest number. Putting a number in and taking the smallest one out are both quick, even if the box holds a million numbers.',
+     'Heap giống như một chiếc hộp luôn đưa ra số nhỏ nhất của nó. Bỏ một số vào và lấy số nhỏ nhất ra đều rất nhanh, kể cả khi hộp chứa một triệu số.',
+     r'''
+from heapq import heappush, heappop
+box = []
+for x in [7, 2, 9, 4]:
+    heappush(box, x)
+print(heappop(box), heappop(box))
+''', 'py:library/heapq.html | we:Priority queue | wv:Đống (cấu trúc dữ liệu)')
+card('digroot', 'm', 'Digit sums and the number 9', 'Tổng các chữ số và số 9',
+     'A number and its digit sum always leave the same remainder when you divide by 9. That is why a number can be divided by 9 exactly when its digit sum can. If you add up the digits again and again, one single digit is left.',
+     'Một số và tổng các chữ số của nó luôn có cùng số dư khi chia cho 9. Vì vậy một số chia hết cho 9 đúng khi tổng các chữ số chia hết cho 9. Nếu cứ cộng các chữ số nhiều lần thì cuối cùng còn lại một chữ số.',
+     r'''
+for n in [38, 4725]:
+    digit_sum = sum(int(c) for c in str(n))
+    print(n % 9, digit_sum % 9)
+''', 'we:Digital root | mf:divisibility-rules.html | wv:Quy tắc chia hết')
+card('revadd', 'm', 'Turn around and add', 'Đảo ngược rồi cộng',
+     'Add a number to its mirror image, and do that again with the result. Most numbers soon become a palindrome. For 196 nobody has ever found one, although computers have tried millions of steps.',
+     'Cộng một số với số đảo ngược của nó, rồi làm lại với kết quả. Phần lớn các số sớm trở thành số đối xứng. Với 196 thì chưa ai tìm thấy, dù máy tính đã thử hàng triệu bước.',
+     r'''
+print(56 + 65)
+print(57 + 75)
+print(132 + 231)
+''', 'we:Lychrel number | we:Palindromic number')
+card('collatz', 'm', 'Hailstone numbers', 'Những con số hạt mưa đá',
+     'Halve an even number; multiply an odd one by 3 and add 1. The numbers go up and down like a hailstone in a cloud. It seems that they always reach 1, but nobody has been able to prove it yet.',
+     'Số chẵn thì chia đôi; số lẻ thì nhân 3 rồi cộng 1. Các số lên xuống như hạt mưa đá trong đám mây. Có vẻ chúng luôn về đến 1, nhưng đến nay chưa ai chứng minh được.',
+     r'''
+path = [6, 3, 10, 5, 16, 8, 4, 2, 1]
+print(len(path) - 1, "steps")
+print("up to", max(path))
+''', 'we:Collatz conjecture | wv:Giả thuyết Collatz')
+card('kaprekar', 'm', 'The magic number 6174', 'Con số kỳ diệu 6174',
+     'In 1949 the Indian teacher Kaprekar found it: sort the digits of a number with four digits, subtract the smaller number from the bigger one, and repeat. After at most 7 steps you are at 6174. A number like 87 must be written as 0087.',
+     'Năm 1949, thầy giáo Ấn Độ Kaprekar phát hiện ra: sắp xếp các chữ số của một số có bốn chữ số, lấy số lớn trừ số nhỏ, rồi lặp lại. Sau nhiều nhất 7 bước, bạn đến 6174. Số như 87 phải viết là 0087.',
+     r'''
+digits = sorted("0087")
+print(digits)
+print("".join(digits))
+''', 'we:6174 | wv:6174 (số)')
+card('factor', 'm', 'Splitting a number into primes', 'Phân tích ra thừa số nguyên tố',
+     'Every whole number from 2 on is a product of primes, and there is only one way to do it: 60 = 2 · 2 · 3 · 5. Divide by the smallest prime as long as it goes, then try the next one. When you have passed the square root of the rest, the rest is a prime itself.',
+     'Mọi số nguyên từ 2 trở lên đều là tích các số nguyên tố, và chỉ có một cách: 60 = 2 · 2 · 3 · 5. Chia cho số nguyên tố nhỏ nhất chừng nào còn chia hết, rồi thử số tiếp theo. Khi đã vượt qua căn bậc hai của phần còn lại thì chính phần đó là số nguyên tố.',
+     r'''
+from math import prod
+pieces = [2, 2, 3, 5]
+print(prod(pieces))  # the pieces give the number back
+print((2 + 1) * (1 + 1) * (1 + 1))  # its divisors
+''', 'mf:prime-factorization.html | cp:algebra/factorization.html | vn:algo/math/integer-factorization | wv:Phân tích số nguyên')
+card('legendre', 'm', 'How many fives are in a factorial?', 'Có bao nhiêu số 5 trong giai thừa?',
+     'In 1 · 2 · 3 · … · <i>n</i>, every 5th number brings a factor 5, every 25th brings one more, every 125th a third one. So you can count the factors without ever working out the giant product.',
+     'Trong 1 · 2 · 3 · … · <i>n</i>, cứ 5 số thì có một số mang theo thừa số 5, cứ 25 số thì có thêm một thừa số nữa, cứ 125 số thì có thừa số thứ ba. Vì vậy có thể đếm các thừa số mà không cần tính tích khổng lồ.',
+     r'''
+print(30 // 3, "multiples of 3 up to 30")
+print(30 // 9, "of them have a second 3")
+print(30 // 27, "of them has even a third 3")
+''', "cp:algebra/factorial-divisors.html | we:Legendre's formula | mf:numbers/factorial.html")
+card('phi', 'm', 'Numbers without a common divisor', 'Những số không có ước chung',
+     'Two numbers are coprime when only 1 divides both of them, such as 8 and 15. The mathematician Euler found out how to count the numbers up to <i>n</i> that are coprime to <i>n</i>: all you need are its different prime factors.',
+     'Hai số nguyên tố cùng nhau khi chỉ có 1 là ước của cả hai, ví dụ 8 và 15. Nhà toán học Euler đã tìm ra cách đếm các số không quá <i>n</i> nguyên tố cùng nhau với <i>n</i>: chỉ cần biết các thừa số nguyên tố khác nhau của nó.',
+     r'''
+from math import gcd
+for x in [2, 5, 6, 8]:
+    print(x, gcd(x, 9) == 1)
+''', "mf:definitions/coprime.html | cp:algebra/phi-function.html | wv:Số nguyên tố cùng nhau | wv:Hàm phi Euler")
+card('amic', 'm', 'Amicable numbers', 'Số bạn bè',
+     'The smaller divisors of 220 add up to 284, and those of 284 add up to 220. Such pairs are called amicable numbers. More than 2000 years ago people already saw them as a sign of friendship.',
+     'Các ước nhỏ hơn 220 của 220 có tổng là 284, còn các ước nhỏ hơn 284 của 284 có tổng là 220. Những cặp như vậy gọi là số bạn bè. Từ hơn 2000 năm trước, người ta đã coi chúng là dấu hiệu của tình bạn.',
+     r'''
+of_220 = [1, 2, 4, 5, 10, 11, 20, 22, 44, 55, 110]
+of_284 = [1, 2, 4, 71, 142]
+print(sum(of_220), sum(of_284))
+''', 'we:Amicable numbers | wv:Số bạn bè')
+card('primefun', 'm', 'Riddles about prime numbers', 'Những câu đố về số nguyên tố',
+     'Twin primes such as 11 and 13 seem to go on forever, and every even number from 4 on seems to be a sum of two primes. Computers have checked that very far, but nobody has a proof yet.',
+     'Các cặp số nguyên tố sinh đôi như 11 và 13 dường như có mãi, và mọi số chẵn từ 4 trở lên dường như đều là tổng của hai số nguyên tố. Máy tính đã kiểm tra rất xa, nhưng chưa ai chứng minh được.',
+     r'''
+primes = [2, 3, 5, 7, 11, 13]
+for p in primes:
+    if p + 2 in primes:
+        print(p, "and", p + 2)
+''', "we:Twin prime | we:Goldbach's conjecture | wv:Số nguyên tố sinh đôi | wv:Giả thuyết Goldbach")
+card('modlaw', 'm', 'Keeping only the remainder', 'Chỉ giữ lại số dư',
+     'If you only want the remainder at the end, you may take <code>%</code> after every plus and every times. The result stays the same, and the numbers stay small.',
+     'Nếu cuối cùng chỉ cần số dư, bạn có thể lấy <code>%</code> sau mỗi phép cộng và mỗi phép nhân. Kết quả vẫn như cũ, còn các số luôn nhỏ.',
+     r'''
+print(123 * 457 % 10)
+print((123 % 10) * (457 % 10) % 10)
+print((123 + 457) % 10, (123 % 10 + 457 % 10) % 10)
+''', 'mf:numbers/modulo.html | vn:algo/math/modulo | wv:Số học mô đun')
+card('consec', 'm', 'Adding numbers that follow each other', 'Cộng các số liên tiếp',
+     'If you add an odd number of neighbors, the sum is the middle number times how many there are: 4 + 5 + 6 = 3 · 5. So such sums have a lot to do with the odd divisors of a number.',
+     'Nếu cộng một số lẻ các số liên tiếp, tổng bằng số ở giữa nhân với số lượng: 4 + 5 + 6 = 3 · 5. Vì vậy những tổng này liên quan chặt chẽ đến các ước lẻ của một số.',
+     r'''
+print(sum(range(4, 7)))  # 4 + 5 + 6
+print(3 * 5)
+print(sum(range(1, 6)))  # 1 + 2 + 3 + 4 + 5
+print(5 * 3)
+''', 'we:Polite number | mf:algebra/triangular-numbers.html | wv:Số tam giác')
+card('pythag', 'm', 'Right triangles', 'Tam giác vuông',
+     'In a right triangle the squares of the two short sides add up to the square of the long one: a² + b² = c². Sometimes all three sides are whole numbers, as in 3, 4, 5.',
+     'Trong tam giác vuông, tổng bình phương hai cạnh ngắn bằng bình phương cạnh dài: a² + b² = c². Đôi khi cả ba cạnh đều là số nguyên, như 3, 4, 5.',
+     r'''
+print(5 * 5 + 12 * 12 == 13 * 13)
+print(6 * 6 + 7 * 7 == 8 * 8)
+''', 'mf:pythagoras.html | mf:pythagorean_triples.html | wv:Bộ ba số Pythagoras')
+card('pascal', 'm', 'Pascal’s triangle', 'Tam giác Pascal',
+     'Every number is the sum of the two numbers above it, and at both ends stands a 1. The numbers also say how many ways there are to choose some things out of many.',
+     'Mỗi số là tổng của hai số ở phía trên, và hai đầu là số 1. Các số này cũng cho biết có bao nhiêu cách chọn một vài thứ trong nhiều thứ.',
+     r'''
+from math import comb
+print(comb(4, 1), comb(4, 2))  # two neighbors in row 4
+print(comb(5, 2))  # their sum stands below them
+''', "mf:pascals-triangle.html | py:library/math.html#math.comb | wv:Tam giác Pascal")
+card('narciss', 'm', 'Narcissus numbers', 'Số tự mãn',
+     '153 has three digits, and 1³ + 5³ + 3³ = 153. Such a number seems to admire itself, like Narcissus in the old story. Only 88 numbers in the whole world can do that.',
+     '153 có ba chữ số, và 1³ + 5³ + 3³ = 153. Con số này như đang tự ngắm mình, giống chàng Narcissus trong truyện cổ. Trên cả thế giới chỉ có 88 số như vậy.',
+     r'''
+print(3 ** 3, 7 ** 3, 1 ** 3)
+print(27 + 343 + 1)
+''', 'we:Narcissistic number | wv:Số tự mãn')
+card('unknowns', 'm', 'Saving a loop with a little math', 'Bớt một vòng lặp nhờ chút toán',
+     'If you know two of three numbers and their sum, you know the third one, too. Every number that you can calculate does not have to be tried, and that saves a whole loop.',
+     'Nếu biết hai trong ba số và tổng của chúng thì cũng biết số thứ ba. Số nào tính được thì không cần thử, và như vậy bớt được cả một vòng lặp.',
+     r'''
+total = 20
+for x, y in [(3, 5), (10, 4)]:
+    print(x, y, total - x - y)
+''', 'we:Hundred Fowls Problem | mf:algebra/systems-linear-equations.html')
+card('josephus', 'm', 'The circle that gets smaller', 'Vòng tròn nhỏ dần',
+     'People stand in a circle, and every <i>k</i>-th one leaves until one is left: a riddle that is almost 2000 years old. With <code>%</code> you jump straight to the right person instead of counting around the circle.',
+     'Mọi người đứng thành vòng tròn, và cứ đếm đến <i>k</i> thì một người rời đi, cho đến khi còn một người: câu đố này gần 2000 năm tuổi. Nhờ <code>%</code>, bạn nhảy thẳng đến đúng người thay vì đếm vòng quanh.',
+     r'''
+circle = ["Ann", "Bo", "Cy", "Di"]
+place = 2  # Cy
+print(circle[(place + 5) % len(circle)])  # 5 steps on
+''', 'cp:others/josephus_problem.html | we:Josephus problem | wv:Bài toán Josephus')
+card('sim', 'a', 'Simulation: play it step by step', 'Mô phỏng: làm lại từng bước',
+     'Many exam problems tell a story with rules. Keep every important thing in a variable, let the loop do one step of the story per round, and check by hand if the first steps are right. But if there are billions of steps, look for a shortcut.',
+     'Nhiều bài thi kể một câu chuyện có luật lệ. Hãy giữ mỗi điều quan trọng trong một biến, cho mỗi vòng lặp làm một bước của câu chuyện, và kiểm tra bằng tay vài bước đầu. Nhưng nếu có hàng tỉ bước thì hãy tìm đường tắt.',
+     r'''
+water = 100
+for day in range(1, 4):
+    water = water - water // 4
+    print("Day", day, water)
+''', 'us:bronze/simulation | rp:python-while-loop | wv:Mô phỏng')
+card('brute', 'a', 'Trying everything', 'Thử mọi khả năng',
+     'Go through all possible answers and check each one. That is easy to get right, so it is a good first solution. Then count the rounds: up to a few million are fine, more need a better idea.',
+     'Đi qua mọi đáp án có thể và kiểm tra từng cái. Cách này dễ làm đúng, nên là lời giải đầu tiên rất tốt. Sau đó hãy đếm số vòng lặp: vài triệu thì được, nhiều hơn thì cần ý tưởng tốt hơn.',
+     r'''
+for a in range(1, 10):
+    for b in range(a, 10):
+        if a + b == 12 and a * b == 35:
+            print(a, b)
+''', 'us:bronze/intro-complete | we:Brute-force search | rp:nested-loops-python')
+card('loopcycle', 'a', 'Does it run in a circle?', 'Có đang chạy vòng tròn không?',
+     'If each number depends only on the one before, then as soon as a number comes back, everything repeats. So remember the numbers you have seen, and stop at the first one that you already know.',
+     'Nếu mỗi số chỉ phụ thuộc vào số ngay trước nó thì hễ một số quay lại, mọi thứ sẽ lặp lại. Vì vậy hãy nhớ các số đã gặp, và dừng ở số đầu tiên mà bạn đã biết.',
+     r'''
+seen = []
+x = 1
+while x not in seen:
+    seen.append(x)
+    x = x * 3 % 7
+print(seen, "and again", x)
+''', 'we:Cycle detection | cp:others/tortoise_and_hare.html')
+card('blocks', 'a', 'Counting in whole groups', 'Đếm theo từng nhóm',
+     'Don’t count one by one when many things are alike. There are 9 numbers with one digit, 90 with two and 900 with three. Take a whole group in one step, and look closely only at the last one.',
+     'Đừng đếm từng cái một khi có nhiều thứ giống nhau. Có 9 số có một chữ số, 90 số có hai chữ số và 900 số có ba chữ số. Hãy xử lý cả nhóm trong một bước, và chỉ xem kỹ nhóm cuối cùng.',
+     r'''
+print(len(range(10, 100)), "numbers with two digits")
+print(len(range(100, 1000)), "numbers with three digits")
+''', 'we:Champernowne constant | mf:place-value.html | wv:Hệ thập phân')
+card('window', 'a', 'A window that slides along', 'Cửa sổ trượt',
+     'If you look at one stretch of the list after another, don’t add everything up again. When the window moves on, one number comes in at the front and one goes out at the back.',
+     'Khi xem hết đoạn này đến đoạn khác của danh sách, đừng cộng lại tất cả từ đầu. Khi cửa sổ trượt đi, một số vào ở phía trước và một số ra ở phía sau.',
+     r'''
+a = [4, 1, 7, 2, 5]
+total = 4 + 1 + 7
+print(total)
+total = total + 2 - 4  # 2 comes in, 4 goes out
+print(total)
+''', 'us:silver/two-pointers | vn:algo/basic/two-pointers | we:Prefix sum')
+card('ansearch', 'a', 'Searching for the answer itself', 'Tìm kiếm chính đáp án',
+     'If one answer works and then every smaller one works, too, don’t try them all. Test the one in the middle: half of the answers drop out at once. This is called binary search on the answer.',
+     'Nếu một đáp án dùng được thì mọi đáp án nhỏ hơn cũng dùng được, bạn không cần thử hết. Hãy thử số ở giữa: một nửa số đáp án bị loại ngay. Cách này gọi là tìm kiếm nhị phân trên đáp án.',
+     r'''
+low, high = 0, 100  # low works, high does not
+while high - low > 1:
+    middle = (low + high) // 2
+    if middle * middle + middle <= 1000:
+        low = middle
+    else:
+        high = middle
+print(low)
+''', 'us:silver/binary-search | cp:num_methods/binary_search.html | vn:algo/basic/binary-search')
+card('union', 'a', 'Stretches that overlap', 'Những đoạn chồng lên nhau',
+     'Two stretches overlap if the later start is not after the earlier end. If you sort many stretches by their start, you only need to remember how far everything is covered so far.',
+     'Hai đoạn chồng lên nhau nếu điểm đầu muộn hơn không nằm sau điểm cuối sớm hơn. Nếu sắp xếp nhiều đoạn theo điểm đầu, bạn chỉ cần nhớ đến nay đã phủ đến đâu.',
+     r'''
+a, b = 2, 7
+c, d = 5, 9
+print(max(a, c) <= min(b, d))  # do they overlap?
+print(max(b, d) - min(a, c) + 1)  # numbers in both together
+''', 'cp:geometry/length-of-segments-union.html | py:howto/sorting.html | mf:sets/intervals.html')
+card('invpairs', 'a', 'Pairs in the wrong order', 'Những cặp sai thứ tự',
+     'Swapping two neighbors changes only their own order. So every good swap repairs exactly one wrong pair, and the number of wrong pairs says how many swaps you need for sorting.',
+     'Đổi chỗ hai phần tử cạnh nhau chỉ thay đổi thứ tự của chính chúng. Vì vậy mỗi lần đổi chỗ hợp lý sửa đúng một cặp sai, và số cặp sai cho biết cần bao nhiêu lần đổi chỗ để sắp xếp.',
+     r'''
+a = [5, 2, 4]  # wrong pairs: 5-2 and 5-4
+a[0], a[1] = a[1], a[0]
+print(a)  # only 5-4 is left
+a[1], a[2] = a[2], a[1]
+print(a)  # sorted after 2 swaps
+''', 'we:Inversion (discrete mathematics) | vg:sorting | wv:Sắp xếp nổi bọt')
+card('palsub', 'a', 'Palindromes grow from the middle', 'Chuỗi đối xứng lớn dần từ giữa',
+     'Start in the middle and go one step to both sides at once, as long as the two items are equal. The middle can be an item, or the gap between two items.',
+     'Bắt đầu từ giữa và cùng lúc bước sang hai bên, chừng nào hai phần tử còn giống nhau. Điểm giữa có thể là một phần tử, hoặc khoảng trống giữa hai phần tử.',
+     r'''
+s = "xlevelx"
+middle = 3
+for k in range(4):
+    print(s[middle - k:middle + k + 1])
+''', "we:Longest palindromic substring | cp:string/manacher.html")

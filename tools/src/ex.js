@@ -6,7 +6,7 @@
 // Every problem is a row of EX_ROWS (see ex_pack.js). Its unit's part (js/ex-05.js, say) adds the rest when it opens.
 // Progress is kept with the levels', under the key 'x' + the problem's number: 'x077', 'xS01'.
 const XS = EX_ROWS.map(([id, t, u, d, tp], at) => ({ k: 'x' + id, x: true, id, t, u, d, tp: tp.split(' '), at }));
-const XK = {}, XSLUG = {}; // by key, and by the name in the address
+const XK = Object.create(null), XSLUG = Object.create(null); // by key, and by the name in the address
 for (const X of XS) {
   const s = slugOf(X);
   X.slug = XSLUG[s] ? `${s}-${X.id.toLowerCase()}` : s; // a few names appear twice

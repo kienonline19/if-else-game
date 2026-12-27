@@ -3,9 +3,9 @@
 // CodeMirror).
 // The site is index.html + css/style.css + css/img/*.svg + js/*.js, ready for GitHub Pages. The map needs only the scripts
 // index.html lists, all deferred and minified. The other parts load when the game needs them, and in the background
-// once the map is up (see src/boot.js): the level data, the Python interpreter, the code editor (CodeMirror),
-// the lessons of the References tab, the ways to solve each level and the list of practice problems. Each unit of problems
-// is a part of its own, which loads when one of its problems opens.
+// once the map is up (see src/boot.js): the levels of each section of the map and the ways to solve them, the Python interpreter, the
+// code editor (CodeMirror), the lessons of the References tab and the list of practice problems. Each unit of problems is a part of
+// its own, which loads when one of its problems opens.
 // Each file is linked with ?v=<hash of its content>, so a new deploy never mixes old and new files in a browser cache.
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const dir = __dirname, read = p => fs.readFileSync(path.join(dir, p), 'utf8');
@@ -18,25 +18,27 @@ missing(['refs.json'], 'python tools/refs.py');
 const J = x => JSON.stringify(x), hash = s => crypto.createHash('sha256').update(s).digest('hex').slice(0, 10);
 const out = new Map(), url = {}, put = (file, text) => { out.set(file, text); return `${file}?v=${hash(text)}`; };
 
-// The level data, and from it the map's small index: each level's two titles and whether it is a boss.
+// The levels, and from them the map's small index: each level's two titles and whether it is a boss.
 const G = new Function(read('gen.js') + '\nreturn { TESTS, NEWL, ORDER, VI };')();
-const OLD = new Function('fillLevels', read('src/levels.js') + '\nreturn { OLDL, OLD_CODE };')(() => {});
+const OLD = new Function('fillLevels', 'TESTS', 'NEWL', 'VI', read('src/levels.js') + '\nreturn { OLDL, OLD_CODE };')(() => {});
 const IDX = {};
 for (const k of G.ORDER.flat()) {
   const b = /^\d+$/.test(k) ? OLD.OLDL[k - 1] : G.NEWL[k];
   IDX[k] = [b.t, (G.VI[k] && G.VI[k].t) || b.t, b.boss ? 1 : 0];
 }
+// Each section of the map has a script with its levels and one with the ways to solve them, so opening a level stays quick.
+const { SECS, WORLDS } = new Function('ORDER', 'IDX', read('src/worlds.js') + '\nreturn { SECS, WORLDS };')(G.ORDER, IDX);
+const KEYS = SECS.map((_, i) => G.ORDER.filter((_, w) => WORLDS[w].sec === i).flat()), only = (o, i) => J(Object.fromEntries(KEYS[i].filter(k => o[k]).map(k => [k, o[k]])));
 // Answers are stored reversed and in base64, so they do not show up when someone reads or searches the page's files:
 // SOLS, one correct program per level (Run uses it to work out the right answer for an input the player types),
 // and SOLX, the ways to solve each level (see gen.py).
 const enc = s => Buffer.from(s, 'utf8').reverse().toString('base64');
 const sols = JSON.parse(read('sols.json'));
-const solsJs = '// One correct program per level (reversed UTF-8, base64).\nconst SOLS = {\n' +
-  Object.keys(sols).map(k => `  ${J(k)}: ${J(enc(sols[k]))},`).join('\n') + '\n};\n';
-fs.writeFileSync(path.join(dir, 'sols.js'), solsJs);
+const solsJs = i => '// One correct program per level (reversed UTF-8, base64).\nObject.assign(SOLS, {\n' +
+  KEYS[i].map(k => `  ${J(k)}: ${J(enc(sols[k]))},`).join('\n') + '\n});\n';
 const solx = fs.existsSync(path.join(dir, 'solx.json')) ? JSON.parse(read('solx.json')) : {};
-const solxJs = '// The ways to solve each level, slowest first (JSON, reversed UTF-8, base64).\nconst SOLX = {\n' +
-  Object.keys(solx).map(k => `  ${J(k)}: ${J(enc(J(solx[k])))},`).join('\n') + '\n};\n';
+const solxJs = i => '// The ways to solve each level, slowest first (JSON, reversed UTF-8, base64).\nObject.assign(SOLX, {\n' +
+  KEYS[i].filter(k => solx[k]).map(k => `  ${J(k)}: ${J(enc(J(solx[k])))},`).join('\n') + '\n});\n';
 
 // The practice problems: the list, and a part for each unit.
 const EX = require('./ex_pack.js')(JSON.parse(read('ex.json')), JSON.parse(read('ex_meas.json')));
@@ -70,18 +72,19 @@ for (const f of fs.readdirSync(path.join(dir, 'art')).filter(f => f.endsWith('.s
 const SRC = {
   boot: ['src/boot.js'], i18n: ['src/i18n.js'], levels: ['src/worlds.js'], fx: ['src/fx.js'],
   ui: ['src/ui1.js', 'src/ui2.js'], app: ['src/run.js', 'src/ui3.js', 'src/ui4.js', 'src/main.js'],
-  data: ['src/levels.js'], pymini: ['src/py1.js', 'src/py2.js', 'src/py3.js', 'src/py4.js', 'src/py5.js', 'src/py6.js', 'src/py7.js', 'src/py8.js', 'src/py9.js', 'src/py10.js', 'src/pydebug.js', 'src/pyend.js'],
-  codemirror: [], editor: ['src/ac.js', 'src/ac_vi.js', 'src/editor.js', 'src/dbg.js'], refs: ['src/refs.js'], solutions: [],
+  data: ['src/levels.js'], loops: [], pymini: ['src/py1.js', 'src/py2.js', 'src/py3.js', 'src/py4.js', 'src/py5.js', 'src/py6.js', 'src/py7.js', 'src/py8.js', 'src/py9.js', 'src/py10.js', 'src/pydebug.js', 'src/pyend.js'],
+  codemirror: [], editor: ['src/ac.js', 'src/ac_vi.js', 'src/editor.js', 'src/dbg.js'], refs: ['src/refs.js'], solutions: [], solutions2: [],
   ex: ['src/exjudge.js', 'src/i18n_ex.js', 'src/ex.js'], ...Object.fromEntries(EX_PARTS.map(n => [n, []])),
 };
 const FIRST = ['boot', 'i18n', 'levels', 'fx', 'ui', 'app'];
-const DEPS = { editor: ['codemirror'], solutions: ['data'], ...Object.fromEntries(EX_PARTS.map(n => [n, ['ex']])) };
+const DEPS = { editor: ['codemirror'], solutions: ['data'], solutions2: ['loops'], ...Object.fromEntries(EX_PARTS.map(n => [n, ['ex']])) };
 const before = {
   // EX_LEVELS: how many practice problems are easy, medium and hard
   levels: `const ORDER = ${J(G.ORDER)};\nconst IDX = ${J(IDX)};\nconst EX_LEVELS = ${J(EX.levels)};\nconst IMG = ${J(IMG)};\n`,
-  data: `const TESTS = ${J(G.TESTS)};\nconst NEWL = ${J(G.NEWL)};\nconst VI = ${J(G.VI)};\n` + solsJs,
+  data: `const TESTS = ${only(G.TESTS, 0)};\nconst NEWL = ${only(G.NEWL, 0)};\nconst VI = ${only(G.VI, 0)};\n` + solsJs(0),
+  loops: `// The levels about loops (from gen.js; see fillLevels in worlds.js).\nfillLevels(${only(G.TESTS, 1)},\n${only(G.NEWL, 1)},\n${only(G.VI, 1)});\n` + solsJs(1),
   refs: `// The lessons of the References tab, and which exercise gets which (see refs.py).\nconst REFS = ${J(JSON.parse(read('refs.json')))};\n`,
-  solutions: solxJs,
+  solutions: solxJs(0), solutions2: solxJs(1),
   ex: EX.index, ...Object.fromEntries(EX_PARTS.map((n, i) => [n, EX.parts[i]])),
 };
 const plain = name => (before[name] || '') + SRC[name].map(read).join('\n');
@@ -96,7 +99,9 @@ const remify = src => src.split(/(@(?:media|supports|container)[^{]*)/).map((par
 const styles = read('src/style.css').replace(/url\(img\/([\w-]+)\.svg\)/g, (m, n) => `url(${IMG[n][0].slice(4)})`);
 const css = put('css/style.css', esbuild.transformSync(remify(styles), { loader: 'css', minify: true, charset: 'utf8' }).code);
 
-let html = read('src/head.html').split('{problems}').join(EX.levels.reduce((a, b) => a + b)) + read('src/body.html') + '</body>\n</html>\n';
+// Some texts say how many there are: {levels}, {if} and {loops} (the levels of the two sections), and {problems}.
+const COUNT = { levels: KEYS.flat().length, if: KEYS[0].length, loops: KEYS[1].length, problems: EX.levels.reduce((a, b) => a + b) };
+let html = (read('src/head.html') + read('src/body.html') + '</body>\n</html>\n').replace(/\{(levels|if|loops|problems)\}/g, (m, k) => COUNT[k]);
 html = html.replace('<link rel="stylesheet" href="css/style.css">', `<link rel="stylesheet" href="${css}">`)
   .replace('<!-- scripts -->', FIRST.map(n => `<script defer src="${url[n]}"></script>`).join('\n'));
 if (!html.includes('css/style.css?v=') || !html.includes('js/app.js?v=')) throw new Error('index.html does not link the stylesheet and scripts');

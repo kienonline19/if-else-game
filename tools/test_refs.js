@@ -10,7 +10,7 @@ const ORDER = new Function(rd('gen.js') + '; return ORDER;')().flat();
 let bad = 0;
 const fail = msg => { bad++; console.log('FAIL ' + msg); };
 
-const HOSTS = { py: 'docs.python.org', rp: 'realpython.com', mf: 'www.mathsisfun.com', we: 'en.wikipedia.org', wv: 'vi.wikipedia.org', vn: 'wiki.vnoi.info', cp: 'cp-algorithms.com', vg: 'visualgo.net', mw: 'mathworld.wolfram.com' };
+const HOSTS = { py: 'docs.python.org', rp: 'realpython.com', mf: 'www.mathsisfun.com', we: 'en.wikipedia.org', wv: 'vi.wikipedia.org', vn: 'wiki.vnoi.info', cp: 'cp-algorithms.com', vg: 'visualgo.net', mw: 'mathworld.wolfram.com', us: 'usaco.guide' };
 for (const [s, [name, base, lang]] of Object.entries(R.sites)) {
   if (new URL(base).protocol !== 'https:' || new URL(base).host !== HOSTS[s] || !name || !['en', 'vi'].includes(lang)) fail(`site ${s} is odd: ${base}`);
 }

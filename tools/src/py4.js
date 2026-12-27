@@ -427,7 +427,7 @@ function getArgs(fname, a, kw, names, minArgs) {
   if (a.length > names.length) throw err('TypeError', `${fname}() takes at most ${names.length} argument${names.length === 1 ? '' : 's'} (${a.length} given)`);
   const out = a.slice();
   out.length = names.length;
-  for (const k in kw) {
+  if (kw !== EMPTY_KW) for (const k in kw) {
     const i = names.indexOf(k);
     if (i < 0) throw err('TypeError', `${fname}() got an unexpected keyword argument '${k}'`);
     if (out[i] !== undefined) throw err('TypeError', `argument for ${fname}() given by name ('${k}') and position (${i + 1})`);

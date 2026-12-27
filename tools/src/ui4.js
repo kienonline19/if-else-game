@@ -19,7 +19,8 @@ function cancelWait() { waitTok++; document.body.classList.remove('busy'); }
 function prefetchRest() {
   const c = navigator.connection;
   if (c && c.saveData) return;
-  const parts = side === 'list' ? ['ex', 'pymini', 'editor', 'refs', 'data', 'solutions'] : ['data', 'pymini', 'editor', 'refs', 'solutions', 'ex'];
+  const mine = SECS[secNow()], other = SECS.filter(s => s !== mine), levels = [...other.map(s => s.part), mine.more, ...other.map(s => s.more)];
+  const parts = side === 'list' ? ['ex', 'pymini', 'editor', 'refs', mine.part, ...levels] : [mine.part, 'pymini', 'editor', 'refs', ...levels, 'ex'];
   const go = () => parts.reduce((p, n) => p.then(() => need(n)), Promise.resolve()).catch(() => {});
   if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 2500 }); else setTimeout(go, 600);
 }
@@ -247,8 +248,8 @@ const lockSVG = () => `<svg class="lockart" viewBox="0 0 140 150" aria-hidden="t
 // Each level's list of approaches, slowest first: { t, tv: titles; d, dv: explanations (HTML); c: code; o, ov: how the time grows; s: slow | ok | best }.
 function solsOf(L) {
   if (L.x) return exSols(L).list;
-  if (typeof SOLX !== 'undefined' && SOLX[L.k]) { try { return JSON.parse(unpack(SOLX[L.k])); } catch (e) { /* fall through */ } }
-  return typeof SOLS !== 'undefined' && SOLS[L.k] ? [{ t: 'One way to solve it', tv: 'Một cách giải', d: '', dv: '', c: unpack(SOLS[L.k]), o: '', s: 'best' }] : [];
+  if (SOLX[L.k]) { try { return JSON.parse(unpack(SOLX[L.k])); } catch (e) { /* fall through */ } }
+  return SOLS[L.k] ? [{ t: 'One way to solve it', tv: 'Một cách giải', d: '', dv: '', c: unpack(SOLS[L.k]), o: '', s: 'best' }] : [];
 }
 let solsTok = 0;
 async function renderSols() {
@@ -260,9 +261,9 @@ async function renderSols() {
     box.innerHTML = head() + `<div class="lockcard">${lockSVG()}<div><p><b>${t('solsLocked')}</b></p><p class="note">${t('solsLockedText')}</p></div></div>`;
     return;
   }
-  if (typeof SOLX === 'undefined') {
+  if (!SOLX[L.k]) {
     box.innerHTML = head() + `<p class="note">${t('loading')}</p>`;
-    try { await need('solutions'); } catch (e) { if (tok === solsTok) box.innerHTML = head() + `<p class="note">${t('loadFail')}</p>`; return; }
+    try { await need(SECS[L.sec].more); } catch (e) { if (tok === solsTok) box.innerHTML = head() + `<p class="note">${t('loadFail')}</p>`; return; }
     if (tok !== solsTok || cur !== L || pane !== 'sols') return;
   }
   const list = solsOf(L), vi = LANG === 'vi';
@@ -344,22 +345,19 @@ function renderSide() {
 // so the level goes after the #. The map is the plain address, and #/worlds/sprout-meadow (or #/worlds/1) an island.
 // #/problems is the list of practice problems, with its filters behind it (#/problems?topic=matrix&level=hard), and
 // #/problems/first-integers a problem, with the same tabs. #/problems/001 works too.
-const slugOf = L => L.t.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-const SLUG = {};
-LEVELS.forEach(L => { SLUG[slugOf(L)] = L; });
 const WSLUG = WORLDS.map(W => slugOf({ t: W.name })), worldURL = w => `#/worlds/${WSLUG[w]}`;
 const TAB_PATH = { desc: '', refs: '/references', sols: '/solutions', subs: '/submissions' };
-const pageTitle = () => S.view === 'level' && cur ? `${cur.x ? `${cur.id}. ` : ''}${lt(cur, 't')} · If-Else Quest` : S.view === 'list' ? `${t('problems')} · If-Else Quest`
-  : S.view === 'world' ? `${wname(WORLDS[S.w])} · If-Else Quest` : 'If-Else Quest';
+const pageTitle = () => (S.view === 'level' && cur ? `${cur.x ? `${cur.id}. ` : ''}${lt(cur, 't')} · ` : S.view === 'list' ? `${t('problems')} · `
+  : S.view === 'world' ? `${wname(WORLDS[S.w])} · ` : '') + t('brand');
 // Make the address match the screen: 'push' adds a page to the browser's history, 'replace' rewrites this one.
 function setURL(nav) {
   document.title = pageTitle();
-  if (nav === 'none') return;
   const h = S.view === 'level' && cur ? (cur.x ? `#/problems/${cur.slug}` : `#/levels/${slugOf(cur)}`) + (TAB_PATH[pane] || '') : S.view === 'list' ? '#/problems' + xQuery(XF)
     : S.view === 'world' ? worldURL(S.w) : '';
-  if (h === (location.hash === '#/' ? '' : location.hash)) return;
-  try { history[nav === 'replace' ? 'replaceState' : 'pushState'](null, '', h || location.pathname + location.search); }
-  catch (e) { /* a sandboxed frame may not allow it */ }
+  try {
+    if (nav !== 'none' && h !== (location.hash === '#/' ? '' : location.hash)) history[nav === 'replace' ? 'replaceState' : 'pushState'](null, '', h || location.pathname + location.search);
+    history.scrollRestoration = S.view === 'map' ? 'manual' : 'auto'; // on the way Back, the map itself goes to where the player is
+  } catch (e) { /* a sandboxed frame may not allow it */ }
 }
 // What an address asks for: { L, tab }, a level; { w }, an island; { x: true, key, tab }, a problem; { x: true, key: '', query }, the list of
 // problems; or null.

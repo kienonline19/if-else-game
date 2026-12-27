@@ -8,13 +8,15 @@ from math import isqrt
 P = {}
 
 
-def prob(key, t, tag, story, task, inp, out, lim, hints, code, sol, samples, hidden, bugs=(), boss=False):
-    """Register a new level. Decorate its why(*numbers) -> (answer, explanation) function."""
+def prob(key, t, tag, story, task, inp, out, lim, hints, code, sol, samples, hidden, bugs=(), boss=False, lines=False):
+    """Register a new level. Decorate its why(*numbers) -> (answer, explanation) function.
+    An input is text. Its numbers go on lines of their own, unless the text has line breaks: '3\\n5 1 4' is a line with
+    3 and a line with a list. lines: the answer is a shape, so its lines count, too (elsewhere, any space will do)."""
     def reg(fn):
         assert key not in P, f'duplicate key {key}'
         P[key] = dict(key=key, new=True, t=t, tag=tag, story=story, task=task, inp=inp, out=out, lim=lim,
                       hints=hints, code=code, sol=sol.strip('\n') + '\n', samples=samples, hidden=hidden,
-                      bugs=bugs, boss=boss, why=fn)
+                      bugs=bugs, boss=boss, lines=lines, why=fn)
         return fn
     return reg
 
@@ -59,6 +61,34 @@ def chain(xs, sep=' → ', keep=3):
     if len(xs) <= keep + 2:
         return sep.join(xs)
     return sep.join(xs[:keep]) + sep + '…' + sep + xs[-1]
+
+
+def plus(xs, keep=6):
+    """'5 + 3 − 2' for the numbers of a list. A long list is cut in the middle: '5 + 3 − 2 + … + 7'."""
+    parts = [f'− {-x}' if x < 0 else f'+ {x}' for x in xs]
+    if len(parts) > keep + 1:
+        parts = parts[:keep - 1] + ['+ …'] + parts[-1:]
+    first = parts[0].replace(' ', '') if xs[0] < 0 else parts[0][2:]
+    return ' '.join([first] + parts[1:])
+
+
+def seq(xs, keep=8):
+    """The numbers of a list with commas: '4, 7, 1, …, 9' if it is long."""
+    return chain(xs, ', ', keep)
+
+
+def decimal(a, b, about='about', more='a bit more than'):
+    """a ÷ b for people to read: '6', '2.75' or 'about 16.67'."""
+    if a % b == 0:
+        return str(a // b)
+    if abs(a) >= 10 ** 14:
+        return f'{more} {a // b}'
+    return f'{"" if a * 100 % b == 0 else about + " "}{round(a / b, 2)}'
+
+
+def power(p, k):
+    """'2⁵' for 2 and 5, and just '2' for 2 and 1."""
+    return str(p) + (''.join('⁰¹²³⁴⁵⁶⁷⁸⁹'[int(c)] for c in str(k)) if k > 1 else '')
 
 
 def leap(y):

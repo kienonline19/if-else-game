@@ -233,7 +233,7 @@ test('list: open a row, Back and Forward, keyboard', {}, async (P, U) => {
   await P.click('#mapLink');
   await P.until("S.view === 'map'");
   eq(await P.eval("[$('#mapView').hidden, $('#listView').hidden, $('#levelView').hidden, $('#mapLink').getAttribute('aria-current'), $('#listLink').getAttribute('aria-current')]"), [false, true, true, 'true', null], 'the levels');
-  has(await P.eval("$('#starCount').innerText"), /^\d+ \/ 390$/, 'the header counts stars again');
+  has(await P.eval("$('#starCount').innerText"), /^\d+ \/ 702$/, 'the header counts stars again');
   await P.click('[data-isle=hall]');
   await P.until(LIST);
   eq(await P.eval('location.hash'), '#/problems?topic=matrix', 'the island of the practice problems leads there, too');
@@ -273,7 +273,7 @@ for (let part = 0; part < 4; part++) test(`all pages ${part + 1}/4`, {}, async (
       if ($$('.exc', box).length !== 3) say('examples ' + $$('.exc', box).length);
       if (!cats.length || X.big && !X.big.plain && !box.querySelector('.xcat.long')) say('edge cases');
       if (X.math) { seen.formulas++; if (!box.querySelector('.xmath math') || box.querySelector('.xmath').scrollWidth < 40) say('no formula'); }
-      if (box.querySelector('h1').textContent !== X.id + '. ' + X.t || document.title !== X.id + '. ' + X.t + ' · If-Else Quest') say('title');
+      if (box.querySelector('h1').textContent !== X.id + '. ' + X.t || document.title !== X.id + '. ' + X.t + (lang === 'vi' ? ' · Luyện thi Tin học' : ' · Informatics Exam Practice')) say('title');
       if (!isStarter(X, X.code) || !isStarter(X, X.vi.code) || edText() !== (lang === 'vi' ? X.vi.code : X.code)) say('starter code');
       if (box.scrollWidth > box.clientWidth + 1) say('too wide');
       for (const m of refsBad(X, lang)) say(m);
@@ -284,13 +284,13 @@ for (let part = 0; part < 4; part++) test(`all pages ${part + 1}/4`, {}, async (
   return J(r.seen).replace(/["{}]/g, '');
 });
 
-test('all pages: the levels', {}, async (P, U) => {
+for (const s of [0, 1]) test(`all pages: the levels ${s + 1}/2`, {}, async (P, U) => {
   await open(P, U, '#/levels/1');
-  await P.eval("await need('refs'); 1");
+  await P.eval(`await needAll('refs', SECS[${s}].part); 1`);
   await P.eval(REFS_BAD);
   const r = await P.eval(`{ const bad = [], seen = {};
     for (const L of LEVELS) S.unlocked.push(L.k);
-    for (const L of LEVELS) for (const lang of ['en', 'vi']) {
+    for (const L of inSec(${s})) for (const lang of ['en', 'vi']) {
       LANG = S.lang = lang;
       openLevel(L.id, false, 'none');
       const box = $('#prob'), text = box.innerText, say = m => bad.push(L.k + ' ' + lang + ': ' + m), kinds = new Set(L.tests.map(tc => tc.c)), zero = L.tests.find(tc => tc.c === 'zero');
@@ -300,6 +300,8 @@ test('all pages: the levels', {}, async (P, U) => {
       if (/31/.test(box.querySelector('.io').innerText) !== kinds.has('big')) say('giant numbers');
       if (zero && !(lang === 'en' ? 'if ' + zero.v + ' is 0' : zero.v + ' bằng 0').split(' ').every(w => box.querySelector('.io').innerText.includes(w))) say('division by zero');
       if (L.tests.some(tc => !testNote(tc) && !tc.s || !tc.e && !testWhy(tc))) say('a test without a note or a reason');
+      if (document.title !== lt(L, 't') + (lang === 'vi' ? ' · Luyện thi Tin học' : ' · Informatics Exam Practice')) say('title');
+      if (isRow(L) !== /list\\(map\\(int/.test(text)) say('a row of numbers');
       if (box.scrollWidth > box.clientWidth + 1) say('too wide');
       for (const m of refsBad(L, lang)) say(m);
       if (lang === 'en') for (const tc of L.tests) seen[tc.c || 'own'] = (seen[tc.c || 'own'] || 0) + 1;
@@ -712,7 +714,7 @@ test('languages, titles and tabs', {}, async (P, U) => {
   await P.until("S.view === 'map'");
   await P.eval('openLevel(1)');
   await P.until(READY);
-  eq([...await names(), await P.eval('document.title')], ['Puzzle', 'Next level', 'Sign Spotter · If-Else Quest'], 'a level');
+  eq([...await names(), await P.eval('document.title')], ['Puzzle', 'Next level', 'Sign Spotter · Informatics Exam Practice'], 'a level');
 });
 test('settings: counts, start over, undo; storage full', {}, async (P, U) => {
   await open(P, U, '#/problems', { solved: { 1: 3, x001: 1, x129: 1 }, code: { x129: 'print(1)' } });
@@ -766,7 +768,7 @@ test('addresses and coming back', {}, async (P, U) => {
 });
 test('the levels still work', {}, async (P, U) => {
   await open(P, U, '#/levels/1');
-  eq(await P.eval("[cur.id, $('#mapLink').getAttribute('aria-current'), $('#starCount').innerText]"), [1, 'true', '0 / 390'], 'level 1');
+  eq(await P.eval("[cur.id, $('#mapLink').getAttribute('aria-current'), $('#starCount').innerText]"), [1, 'true', '0 / 702'], 'level 1');
   await code(P, 'print("x")\n');
   has((await submit(P)).text, /wrong answer/, 'wrong');
   await code(P, await P.eval('unpack(SOLS[cur.k])'));
@@ -781,8 +783,77 @@ test('the levels still work', {}, async (P, U) => {
   ok(await P.eval("!$('#sols .xtable')"), 'the level’s own solutions');
   await P.click('#homeBtn');
   await P.until("S.view === 'map'");
-  eq(await P.eval("$('#starCount').innerText"), '2 / 390', 'stars');
-  has(await P.eval("$('#exCardText').innerText"), /752/, 'the card about the problems');
+  eq(await P.eval("$('#starCount').innerText"), '2 / 702', 'stars');
+});
+// A player with these many levels solved in each of the two sections of the map.
+const played = (a, b, view = '#/') => async (P, U) => {
+  await open(P, U, '#/');
+  await P.eval(`SECS.forEach((s, i) => { for (const L of inSec(i).slice(0, [${a}, ${b}][i])) { S.solved[L.k] = 3; if (!isLast(L.id)) unlock(L.id + 1); } }); save(true)`);
+  await open(P, U, view);
+};
+test('levels about loops: rows in the answer, rows in the input', { motion: false }, async (P, U) => {
+  await played(0, 17)(P, U);
+  await go(P, '#/levels/star-flag', '144');
+  await code(P, 'n = int(input())\nprint(*["*" * i for i in list(range(1, n)) + list(range(n, 0, -1))])\n');
+  let r = await submit(P);
+  eq(r.view, 'test', 'all stars on one line');
+  has(r.text, /The values are right, but not the lines[\s\S]*5 lines, and yours has 1/, 'and is told why');
+  has((await run(P)).note, /values are right, but not the lines/, 'on Run, too');
+  await code(P, 'n = int(input())\nfor i in list(range(1, n)) + list(range(n, 0, -1)):\n    print("*" * i, end="  \\n")\nprint()\n');
+  eq((await submit(P)).view, 'pass', 'spaces at the end of a line, and an empty line at the end of all, do not matter');
+  await P.eval('closeModal(true)');
+  // a row of numbers
+  await go(P, '#/levels/147', '147');
+  has(await P.eval("$('#prob').innerText"), /If a line is missing or something in the input is not a whole number[\s\S]*list\(map\(int, input\(\)\.split\(\)\)\)/, 'the task tells about wrong input');
+  await code(P, 'n = int(input())\na = int(input())\nprint(a)\n');
+  has((await submit(P)).text, /ValueError[\s\S]*A line with several numbers must be cut into pieces first/, 'a tip for int() of a whole row');
+  await code(P, 'n = int(input())\na = []\nfor p in input().split():\n    if p.lstrip("+-").isdigit():\n        a.append(int(p))\nprint(sum(1 for x in a if x * len(a) > sum(a)))\n');
+  r = await submit(P);
+  eq(await P.eval("[...new Set(results.map((x, k) => x && !x.ok ? cur.tests[k].c || 'own' : '').filter(Boolean))]"), ['bad'], 'a program that leaves out what is not a number');
+  has(r.text, /An error[\s\S]*also the row/, 'and is told why');
+  await code(P, await P.eval('unpack(SOLS[cur.k])'));
+  await change(P, '#stdin', '4\n1 2 3 10', 'input');
+  r = await run(P);
+  eq([r.exp.trim(), r.cases[0]], ['1', true], 'the right answer for an input of my own');
+  eq((await submit(P)).view, 'pass', 'accepted');
+});
+test('sections: from Level 130 to the loops, two champion codes, the passwords', { motion: false }, async (P, U) => {
+  await played(129, 0, '#/levels/130')(P, U);
+  const win = async () => { await P.until("!$('#modal').hidden && $('#mcard .pw').textContent.length > 8", 9000); return P.eval("$('#mcard').innerText"); };
+  const book = async () => { await P.click('#bookBtn'); await P.until("!$('#modal').hidden"); const s = await P.eval("$$('#mcard details').forEach(d => { d.open = true; }); $('#mcard').innerText"); await P.key('Escape', 27); return s; };
+  await code(P, await P.eval('unpack(SOLS[cur.k])'));
+  eq((await submit(P)).view, 'pass', 'Level 130');
+  let s = await win();
+  has(s, /You beat the Sequence Oracle![\s\S]*Champion code[\s\S]*If-Else Champion[\s\S]*all 130 puzzles of “If-else”[\s\S]*390[\s\S]*On to Loops: Level 131/i, 'the end of the first section');
+  eq(await P.eval("$('#mcard .pw').textContent === PW.champ && PW.champ !== PW.champ2"), true, 'its champion code');
+  await P.click('#mcard .wNext');
+  await P.until(READY + ' && cur.id === 131');
+  eq(await P.eval('[cur.t, S.sec, location.hash]'), ['Ticket Roll', 1, '#/levels/ticket-roll'], 'the first level about loops');
+  s = await book();
+  has(s, /Gate 130 [\s\S]*Champion code · If-Else Champion\s+[A-Z]+-[\s\S]*Gate 132 [^\n]*not won yet[\s\S]*Champion code · Loop Champion\s+not won yet/, 'the passwords');
+  ok(!/Gate 1 |Gate 131 /.test(s), 'the first levels of the sections need none');
+  await P.eval("openLevel(132)");
+  await P.until("!$('#modal').hidden");
+  await P.eval("{ const i = $('.gForm input'); i.value = PW.champ; i.form.requestSubmit(); }");
+  has(await P.eval("$('.gMsg').textContent"), /champion code/, 'a champion code opens no gate');
+  await P.key('Escape', 27);
+  // the last level of all, with one level of its section left out
+  await P.eval("inSec(1).forEach(L => { if (L.id < 234 && L.id !== 200) S.solved[L.k] = 1; if (L.id > 131) unlock(L.id); }); save(true)");
+  await go(P, '#/levels/234', '234');
+  await code(P, await P.eval('unpack(SOLS[cur.k])'));
+  eq((await submit(P)).view, 'pass', 'Level 234');
+  s = await win();
+  has(s, /You opened the Olympiad Gate![\s\S]*Champion code[\s\S]*1 more level to solve before you win the title Loop Champion/i, 'the end of the second section');
+  eq(await P.eval("[$('#mcard .pw').textContent === PW.champ2, $('#mcard .wNext').hidden]"), [true, true], 'its champion code; there is no next level');
+  await P.eval('closeModal(true)');
+  await go(P, '#/levels/200', '200');
+  await code(P, await P.eval('unpack(SOLS[cur.k])'));
+  eq((await submit(P)).view, 'pass', 'the level left out');
+  await win();
+  await P.eval('closeModal(true)');
+  has(await book(), /If-Else Champion[\s\S]*Loop Champion[\s\S]*all 104 puzzles of “Loops”/, 'champion of both');
+  await open(P, U, '#/');
+  has(await P.eval("$('#hero').innerText"), /You solved every puzzle![\s\S]*Replay Level 1\s[\s\S]*130\/130[\s\S]*Replay Level 131[\s\S]*104\/104/, 'the card on the map');
 });
 test('levels: wrong input, odd spellings, division by zero, giant numbers', { motion: false }, async (P, U) => {
   await open(P, U, '#/levels/8', { unlocked: ['1', '3'] });
@@ -830,17 +901,17 @@ test('header links and Escape', {}, async (P, U) => {
 });
 
 // ---------- the map, its islands and the look ----------
-const ISLES = ['sprout-meadow', 'divisor-desert', 'arithmetic-archipelago', 'geometric-galaxy', 'logic-castle'];
+const ISLES = ['sprout-meadow', 'divisor-desert', 'arithmetic-archipelago', 'geometric-galaxy', 'logic-castle', 'carousel-park', 'windmill-valley', 'prime-volcano', 'olympiad-peak'];
 test('map: the card, the islands, their pages, Back', {}, async (P, U) => {
   await open(P, U, '#/', { solved: { 1: 3, x001: 1 }, unlocked: ['1', 'a1'] });
   const card = () => P.eval("$('#mapView').classList.contains('hello')"), view = () => P.eval('[S.view, location.hash, document.title]');
-  const next = await P.eval('[nextLevel(), LV(nextLevel()).t]');
+  const next = await P.eval('[nextLevel(0), LV(nextLevel(0)).t]');
   eq(await card(), true, 'the card is in front of the map');
-  has(await P.eval("$('#hero').innerText"), /1 of 130 solved[\s\S]*Continue: Level 2[\s\S]*Practice problems[\s\S]*752/, 'what it says');
-  eq(await P.eval("$$('#hero img').map(i => [i.complete, i.naturalWidth > 0])"), [[true, true], [true, true]], 'its pictures');
+  has(await P.eval("$('#hero').innerText"), /You have solved 1 of 234 puzzles[\s\S]*If-else[\s\S]*130 puzzles on 5 islands[\s\S]*Continue: Level 2[\s\S]*1\/130[\s\S]*Loops[\s\S]*104 puzzles on 4 islands[\s\S]*Start Level 131[\s\S]*0\/104[\s\S]*Practice problems[\s\S]*1\/752/, 'what it says');
+  eq(await P.eval("$$('#hero img').map(i => [i.complete, i.naturalWidth > 0])"), [[true, true], [true, true], [true, true]], 'its pictures');
   await P.click('#tourBtn');
   eq([await card(), await P.eval("document.activeElement.dataset.isle")], [false, 'meadow'], 'put away; the keyboard goes on at the island');
-  eq(await P.eval("[$('.hq').offsetWidth > 0, $('.hx').offsetWidth]"), [true, 0], 'the part about the levels stays');
+  eq(await P.eval("[$$('.go2').map(b => b.offsetWidth > 0), $$('#hero .gl').map(e => e.innerText)]"), [[true, true, false], ['If-else: Level 2', 'Loops: Level 131']], 'the buttons of the two sections stay');
   for (const how of ['a click on the water', 'Escape']) {
     await open(P, U, '#/');
     eq(await card(), true, 'the site opens with the card again');
@@ -849,14 +920,15 @@ test('map: the card, the islands, their pages, Back', {}, async (P, U) => {
   }
   // the islands: links with their names, how many levels are solved, and a lock where nobody has been
   eq(await P.eval("$$('.isle').map(a => [a.dataset.isle, a.getAttribute('href'), a.classList.contains('shut'), a.classList.contains('cur')])"),
-    [['meadow', 0], ['desert', 1], ['sea', 2], ['space', 3], ['castle', 4]].map(([k, w]) => [k, '#/worlds/' + ISLES[w], w > 0, w === 0]).concat([['hall', '#/problems', false, false]]), 'the islands');
-  eq(await P.eval("[$$('.isle .pc').map(x => x.textContent), $$('.isle .yah').filter(x => x.textContent).length, $$('.isle .me svg').length]"), [['1/26', '1/752'], 1, 1], 'their numbers, and one place where you are');
+    ['meadow', 'desert', 'sea', 'space', 'castle', 'park', 'mill', 'volcano', 'peak'].map((k, w) => [k, '#/worlds/' + ISLES[w], w !== 0 && w !== 5, w === 0]).concat([['hall', '#/problems', false, false]]), 'the islands');
+  eq(await P.eval("$$('.rname').map(h => [...h.children].map(e => e.textContent))"), [['If-else', 'Levels 1–130'], ['Loops', 'Levels 131–234']], 'the two sections');
+  eq(await P.eval("[$$('.isle .pc').map(x => x.textContent), $$('.isle .yah').filter(x => x.textContent).length, $$('.isle .me svg').length]"), [['1/26', '0/26', '1/752'], 1, 1], 'their numbers, and one place where you are');
   has(await P.eval("$('[data-isle=meadow]').getAttribute('aria-label')"), /Sprout Meadow.*You are here/, 'for screen readers');
-  eq(await P.eval("{ const s = $('#sea').getBoundingClientRect(); [$$('#way path').length, $$('#way path.on').length, $$('.isle').every(a => { const r = a.getBoundingClientRect(); return r.left >= s.left - 9 && r.right <= s.right + 9 && r.top >= s.top - 9 && r.bottom <= s.bottom + 9; })] }"), [5, 1, true], 'the routes, and all islands on the map');
+  eq(await P.eval("{ const s = $('#sea').getBoundingClientRect(); [$$('#way path').length, $$('#way path.on').length, $$('.isle').every(a => { const r = a.getBoundingClientRect(); return r.left >= s.left - 9 && r.right <= s.right + 9 && r.top >= s.top - 9 && r.bottom <= s.bottom + 9; }), $$('.isle').every(a => { const r = a.getBoundingClientRect(), s = a.closest('.reg').getBoundingClientRect(); return r.top >= s.top - 9 && r.bottom <= s.bottom + 9; })] }"), [9, 2, true, true], 'the routes, and all islands on the map, each in its section');
   // an island
   await P.click('[data-isle=meadow]');
   await P.until("S.view === 'world'");
-  eq(await view(), ['world', '#/worlds/sprout-meadow', 'Sprout Meadow · If-Else Quest'], 'its page');
+  eq(await view(), ['world', '#/worlds/sprout-meadow', 'Sprout Meadow · Informatics Exam Practice'], 'its page');
   eq(await P.eval("[$$('.stone').map(b => +b.dataset.id), ['done', 'open', 'locked'].map(c => $$('.stone.' + c).length), $('.stone.cur').dataset.id, $('.wpic').classList.contains('shut'), !!$('.wshut')]"), [Array.from({ length: 26 }, (_, i) => i + 1), [1, 1, 24], '2', false, false], 'its levels');
   await P.click('.stone[data-id="2"]');
   await P.until(READY);
@@ -875,21 +947,29 @@ test('map: the card, the islands, their pages, Back', {}, async (P, U) => {
   await P.click('[data-isle=desert]');
   await P.until("S.view === 'world' && S.w === 1");
   has(await P.eval("$('.wshut').innerText"), /No one has reached this island yet\. Solve Level 26/, 'an island nobody has reached');
-  for (let w = 2; w < 5; w++) { await P.click('.wprog a:last-child'); await P.until(`S.view === 'world' && S.w === ${w}`); eq((await view())[1], '#/worlds/' + ISLES[w], 'the next island'); }
+  for (let w = 2; w < 9; w++) { await P.click('.wprog a:last-child'); await P.until(`S.view === 'world' && S.w === ${w}`); eq((await view())[1], '#/worlds/' + ISLES[w], 'the next island'); }
   eq(await P.eval("$$('.wprog p:first-of-type > *').map(e => e.tagName)"), ['A', 'SPAN'], 'there is none after the last one');
   await P.send('Page.reload');
   await sleep(100);
   await P.until("S.view === 'world' && !!$('.stone')");
-  eq((await view())[1], '#/worlds/logic-castle', 'the same island after a reload');
+  eq((await view())[1], '#/worlds/olympiad-peak', 'the same island after a reload');
   await P.click('.tomap');
   await P.until("S.view === 'map'");
-  await P.click('#continueBtn');
+  eq(await P.eval("[scrollY, $('.isle.cur').dataset.isle]"), [0, 'meadow'], 'the first section');
+  await P.click('#hero [data-go="0"]');
   await P.until(READY);
   eq(await P.eval('[cur.id, cur.t]'), next, 'Continue');
+  await P.eval('history.back()');
+  await P.until("S.view === 'map'");
+  await P.click('#hero [data-go="1"]');
+  await P.until(READY);
+  eq(await P.eval('[cur.id, cur.t]'), [131, 'Ticket Roll'], 'the loops are open from the start');
+  await P.eval('history.back()');
+  await P.until("S.view === 'map' && $('.isle.cur').dataset.isle === 'park' && Math.abs($('.reg:last-child').getBoundingClientRect().top) < 3", 5000); // the map shows the section the player is in
   // addresses
   for (const [hash, want] of [['#/worlds/3', '#/worlds/arithmetic-archipelago'], ['#/worlds/Divisor-Desert', '#/worlds/divisor-desert']]) { await open(P, U, hash); await P.until("S.view === 'world'"); eq((await view())[1], want, hash); }
   await sleep(400);
-  await open(P, U, '#/worlds/9');
+  await open(P, U, '#/worlds/10');
   eq((await view()).slice(0, 2), ['world', '#/worlds/divisor-desert'], 'no such island: the site opens where it was left');
 });
 test('map: gates and passwords', {}, async (P, U) => {
@@ -898,6 +978,7 @@ test('map: gates and passwords', {}, async (P, U) => {
   await P.until("!$('#modal').hidden");
   has(await P.eval("$('#mcard').innerText"), /Gate 2 is locked/, 'the gate');
   ok(await P.eval("{ const c = $('.lockart .case').getBoundingClientRect(); c.height > c.width * .6 }"), 'the padlock is drawn as it should be');
+  await P.until("document.activeElement.matches('.gForm input')");
   await P.type('nonsense');
   await P.key('Enter', 13);
   await P.until("$('.gMsg').classList.contains('bad')");
@@ -996,7 +1077,7 @@ test('phone: the menu, and the islands under each other', { w: 390, h: 800, mob:
 // ---------- sizes: nothing sticks out, nothing covers anything ----------
 const FITS = `{ const W = document.documentElement.clientWidth, out = [];
   if (document.documentElement.scrollWidth > W) out.push('page ' + document.documentElement.scrollWidth);
-  for (const [s, kids] of [['.top', '.brand .bot, .pill svg, .pill b, .mbtn, .menu svg.o'], ['.top.open .menu', '.hnav a, .ib'], ['#isles', '.plate, .yah'], ['.ed-bar', ':scope > *'], ...['.hero .acts', '.prog', '.stone', '.wside', '.nbox', '.wprog p', '.hbar', '.ttl', '.xgroup h2', '.tabs', '#ltabs', '#dtabs'].map(s => [s, ':scope > *']), ['.xbar', ':scope > *'], ['.xfound', ':scope > *'], ['.xlv', ':scope > *'], ['.sechead', ':scope > *'], ['.xcat summary', ':scope > *'], ['#dots', ':scope > *'], ['.ref h3', ':scope > *'], ['.ref', ':scope > *']]) for (const box of $$(s)) {
+  for (const [s, kids] of [['.top', '.brand .bot, .pill svg, .pill b, .mbtn, .menu svg.o'], ['.top.open .menu', '.hnav a, .ib'], ['#isles', '.plate, .yah, .rname span, .rname small'], ['.ed-bar', ':scope > *'], ...['.hways', '.hw', '.hend', '.go2', '.rname', '.stone', '.wside', '.nbox', '.wprog p', '.hbar', '.ttl', '.xgroup h2', '.tabs', '#ltabs', '#dtabs'].map(s => [s, ':scope > *']), ['.xbar', ':scope > *'], ['.xfound', ':scope > *'], ['.xlv', ':scope > *'], ['.sechead', ':scope > *'], ['.xcat summary', ':scope > *'], ['#dots', ':scope > *'], ['.ref h3', ':scope > *'], ['.ref', ':scope > *']]) for (const box of $$(s)) {
     const b = box.getBoundingClientRect(), name = e => e.id || e.className || e.tagName;
     if (!b.width) continue;
     const list = [...box.querySelectorAll(kids)].map(e => [e, e.getBoundingClientRect()]).filter(([e, r]) => r.width > 1);
@@ -1052,7 +1133,7 @@ async function clash(P, what, most = 8) {
   for (let i = 0; ; i++) {
     eq(await P.eval(CLASH), [], what + (i ? `, screen ${i + 1}` : ''));
     if (i === most || !await P.eval("{ const p = $('#pbody'), e = !$('#levelView').hidden && p.scrollHeight > p.clientHeight + 4 && getComputedStyle(p).overflowY !== 'visible' ? p : document.scrollingElement, t = e.scrollTop; e.scrollTop = t + e.clientHeight * .85; e.scrollTop > t + 4 }")) break;
-    await sleep(20);
+    await P.eval('await new Promise(f => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(f, 20)))); 1'); // an editor that comes into view places its line numbers first
   }
   await P.eval("$('#pbody').scrollTop = 0; document.scrollingElement.scrollTop = 0; 1");
 }
@@ -1102,6 +1183,16 @@ for (const [w, lang, size] of [[320, 'en', 15], [320, 'en', 20], [360, 'vi', 15]
   for (let i = 0; i < 3; i++) { await P.key('ArrowRight', 39); await sleep(40); }
   await fits('the debugger');
   await P.eval('dbgEnd()');
+  await P.eval("S.unlocked.push('f18', 'i26')"); // a level about rows, and one with 1000 numbers on a line
+  await go(P, '#/levels/148', '148');
+  await fits('a level about rows');
+  await code(P, 'h = int(input())\nw = int(input())\nprint("#" * h * w)');
+  await submit(P);
+  await fits('a level about rows, wrong answer');
+  await go(P, '#/levels/234', '234');
+  await fits('the last level');
+  await P.eval("$$('#dots .dot')[cur.tests.findIndex(tc => tc.i.length > 2000)].click()");
+  await fits('the last level, a long line');
   for (const id of ['#bookBtn', '#helpBtn', '#setBtn']) { await P.eval(`$('${id}').click()`); await P.until("!$('#modal').hidden"); await fits(id, 0); await P.eval('closeModal(true)'); }
   await P.eval('showMap()');
   await fits('the map');
@@ -1109,7 +1200,9 @@ for (const [w, lang, size] of [[320, 'en', 15], [320, 'en', 20], [360, 'vi', 15]
   await fits('the map with the card', 3);
   await P.eval('endGreet()');
   await fits('the map with three islands');
-  for (const i of [0, 1, 4]) { await P.eval(`showWorld(${i})`); await fits('island ' + (i + 1)); }
+  await P.eval('for (const L of inSec(1).slice(0, 30)) { S.solved[L.k] = 3; unlock(L.id + 1); } S.sec = 1; showMap(true)');
+  await fits('the map with the loops');
+  for (const i of [0, 1, 4, 5, 8]) { await P.eval(`showWorld(${i})`); await fits('island ' + (i + 1)); }
   if (w < 700) { await P.click('#menuBtn'); await fits('the menu', 0); }
 });
 const S_HAS_SOLS = ['021', '139', '455'];
@@ -1159,6 +1252,7 @@ for (const theme of ['dark', 'light']) test(`text: easy to read, ${theme}`, { mo
   await P.eval('greet = true; renderMap()'); await weak('the card on the map');
   await P.eval('showWorld(0)'); await weak('island');
   await P.eval('showWorld(3)'); await weak('an island nobody has reached');
+  await go(P, '#/levels/131', '131'); await code(P, 'print(1)\n'); await submit(P); await weak('a level about loops'); await P.eval('showMap(true)'); await weak('the second section');
   for (const id of ['#bookBtn', '#helpBtn', '#setBtn']) { await P.click(id); await P.until("!$('#modal').hidden"); await weak(id); await P.eval('closeModal(true)'); }
   ok(!bad.length, bad.length + ' texts are hard to read: ' + bad.join(' | '));
 });

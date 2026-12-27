@@ -3,21 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>If-Else Quest</title>
-<meta name="description" content="130 Python puzzles about if-else for young coders, and 752 practice problems by topic and difficulty: write a program, run it on test cases and submit it to the judge. Every solution comes with its running time and complexity. In English and Vietnamese.">
-<meta name="claude:search" content="A kids' coding game with 130 Python puzzles about if-else logic, divisibility and arithmetic and geometric progressions, in five worlds with a robot guide. Players write programs that read standard input, run them on test cases that show the expected output next to theirs, and submit them against hidden tests, like a youth programming contest; the judge explains every failed test, and each solved level gives the password for the next. Beside the levels there are 752 practice problems (exercises on sums, arrays, matrices, strings, recursion, linked lists, dates, geometry and text files) by topic and difficulty, with search and filters, edge cases such as negative numbers and invalid text, and solutions with their complexity and measured running times. Every level and problem has its own link. Dark and light themes, a font size setting, and English or Vietnamese; similar to LeetCode and OverTheWire Bandit.">
+<title>Informatics Exam Practice</title>
+<meta name="description" content="Get ready for an informatics exam in Python: 130 puzzles about if-else, 104 about for and while loops, and 752 practice problems by topic and difficulty. Write a program, run it on test cases and submit it to the judge. Every solution comes with its running time and complexity. In English and Vietnamese.">
+<meta name="claude:search" content="Informatics exam practice for young coders: a game with 234 Python puzzles on a map of nine islands, with a robot guide. 130 of them are about if-else logic, divisibility and arithmetic and geometric progressions, and 104 about for and while loops: counting, sums, digits, divisors, prime numbers, lists of numbers and problems like those of a real exam. Players write programs that read standard input, run them on test cases that show the expected output next to theirs, and submit them against hidden tests, like a youth programming contest; the judge explains every failed test, and each solved level gives the password for the next. Beside the levels there are 752 practice problems (exercises on sums, arrays, matrices, strings, recursion, linked lists, dates, geometry and text files) by topic and difficulty, with search and filters, edge cases such as negative numbers and invalid text, and solutions with their complexity and measured running times. Every level and problem has its own link. Dark and light themes, a font size setting, and English or Vietnamese; similar to LeetCode and OverTheWire Bandit. Formerly called If-Else Quest.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Cpath%20d='M50%2022V11'%20stroke='%231f2140'%20stroke-width='6'/%3E%3Ccircle%20cx='50'%20cy='10'%20r='8'%20fill='%23ff5d73'%20stroke='%231f2140'%20stroke-width='4'/%3E%3Crect%20x='7'%20y='22'%20width='86'%20height='70'%20rx='24'%20fill='%23fffaf0'%20stroke='%231f2140'%20stroke-width='6'/%3E%3Crect%20x='19'%20y='34'%20width='62'%20height='46'%20rx='14'%20fill='%231f2140'/%3E%3Cellipse%20cx='37'%20cy='52'%20rx='7.5'%20ry='8.5'%20fill='%237fe8ff'/%3E%3Cellipse%20cx='63'%20cy='52'%20rx='7.5'%20ry='8.5'%20fill='%237fe8ff'/%3E%3Cpath%20d='M41%2066q9%207%2018%200'%20fill='none'%20stroke='%237fe8ff'%20stroke-width='5'%20stroke-linecap='round'/%3E%3C/svg%3E">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#222222">
-<link rel="stylesheet" href="css/style.css?v=925dd0f989">
+<link rel="stylesheet" href="css/style.css?v=4e20d2a240">
 <!-- the theme and the font size of the last visit, before anything is drawn -->
 <script>try{const s=JSON.parse(localStorage.getItem('ifelse-quest-v2')),h=document.documentElement;h.dataset.theme=s.look===2&&s.theme==='dark'?'dark':'light';if(s.size>11&&s.size<21&&s.size!==15)h.style.fontSize=+(s.size/.15).toFixed(4)+'%'}catch(e){}</script>
-<script defer src="js/boot.js?v=921c881707"></script>
-<script defer src="js/i18n.js?v=8f33923c0a"></script>
-<script defer src="js/levels.js?v=a3f80f9922"></script>
+<script defer src="js/boot.js?v=bcd938a5e2"></script>
+<script defer src="js/i18n.js?v=58c3557913"></script>
+<script defer src="js/levels.js?v=1f9d0fd93f"></script>
 <script defer src="js/fx.js?v=bf767d280e"></script>
-<script defer src="js/ui.js?v=e8957fcab9"></script>
-<script defer src="js/app.js?v=097826bf40"></script>
+<script defer src="js/ui.js?v=9604ed27fd"></script>
+<script defer src="js/app.js?v=fa8b0dcaf9"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -74,11 +74,15 @@
   <symbol id="w-sea" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2.5a2.8 2.8 0 0 0-1.3 5.3v2H7.5v2.4h3.2v6.6c-2.5-.5-4.5-2.2-5-4.6l1.7.5-2.6-4L2.2 15l1.6-.4c.6 4.2 4 7.1 8.2 7.1s7.6-2.9 8.2-7.1l1.6.4-2.6-4.3-2.6 4 1.7-.5c-.5 2.4-2.5 4.1-5 4.6v-6.6h3.2V9.8h-3.2v-2A2.8 2.8 0 0 0 12 2.5zm0 1.9a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8z"/></symbol>
   <symbol id="w-space" viewBox="0 0 24 24"><path d="M12 6a6 6 0 0 1 5.9 4.9c2.3-1.6 3.5-3.1 3.1-3.9-.3-.5-1.3-.5-2.7-.2l-.9-1.4c2.5-.7 4.6-.6 5.3.6 1.2 2.1-2.1 5.6-7.6 8.7S3.7 19 2.5 17c-.7-1.3.3-3.2 2.5-5.3l.9 1.4c-1.3 1.3-2 2.3-1.7 2.8.4.8 2.3.6 4.9-.4A6 6 0 0 1 12 6zm4.6 9.9A6 6 0 0 1 8 16.5c2.4-.5 5.2-1.6 8-3.2l1.9-1.1a6 6 0 0 1-1.3 3.7z"/></symbol>
   <symbol id="w-castle" viewBox="0 0 24 24"><path d="M3 21.5V8.8h1V3.5h2.7v2h1.9v-2h2.3v2h2.2v-2h2.3v2h1.9v-2H20v5.3h1v12.7h-6.3v-4a2.7 2.7 0 0 0-5.4 0v4z"/></symbol>
+  <symbol id="w-park" viewBox="0 0 24 24"><path d="M12 2.05a7.95 7.95 0 1 0 0 15.9 7.95 7.95 0 0 0 0-15.9zm0 1.3a6.65 6.65 0 1 1 0 13.3 6.65 6.65 0 0 1 0-13.3zM18.84 11.23a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2zM5.16 11.23a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2zM5.16 5.57a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2zM9.17 1.56a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2zM14.83 1.56a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2zM18.84 5.57a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2zM11 9.4L5.9 21H4.5v1.6h15V21h-1.4L13 9.4zm1 3.6l3.5 8h-7z"/></symbol>
+  <symbol id="w-mill" viewBox="0 0 24 24"><path d="M13.1 7.33L18.4 2.02l2.16 2.16-4.6 4.6-1.38-1.38-.71.7zM13.87 10.3l5.31 5.3-2.16 2.16-4.6-4.6 1.38-1.38-.7-.71zM10.9 11.07L5.6 16.38l-2.16-2.16 4.6-4.6L9.42 11l.71-.7zM10.13 8.1l-5.31-5.3L6.98.64l4.6 4.6-1.38 1.38.7.71zM12 14.9l3.6 3.6.7 4.2h-3v-2.9h-2.6v2.9h-3l.7-4.2z"/></symbol>
+  <symbol id="w-volcano" viewBox="0 0 24 24"><path d="M8.3 11.2L1.8 22.4h20.4l-6.5-11.2-1.4 3.4-2-1.9-1.7 3.9-1.2-3.2zM11 1.6h2v6.9h-2zM6.6 4.6l1.7-1.1 2.3 4.4-1.4.9zM17.4 4.6l-1.7-1.1-2.3 4.4 1.4.9z"/></symbol>
+  <symbol id="w-peak" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M1.3 22.2L11.2 8.6V1.4h1.4l5.6 2.4-5.6 2.4v2.4l10.1 13.6zM11.9 10.9l-3.2 4.4 1.6 1.3 1.6-1.6 1.6 1.6 1.7-1.3z"/></symbol>
   <symbol id="w-hall" viewBox="0 0 24 24"><path d="M1.5 3.5C4.8 4.6 8.3 5.1 12 5.1s7.2-.5 10.5-1.6v3c-.9.4-1.9.7-3 .9v3h2v2.4h-2v8.7h-2.7v-8.7H7.2v8.7H4.5v-8.7h-2v-2.4h2v-3c-1.1-.2-2.1-.5-3-.9zm5.7 4.4v2.5h3.5V8.1c-1.2 0-2.4-.1-3.5-.2zm6.1.2v2.3h3.5V7.9c-1.1.1-2.3.2-3.5.2z"/></symbol>
 </svg>
 <header class="top dk" id="top">
-  <button class="brand" id="homeBtn" data-ta="aria-label:brandAria"><span id="brandBot"></span><b>If-Else Quest</b></button>
-  <span class="pill" id="pill"><svg class="i"><use href="#i-star"/></svg><b id="starCount">0 / 390</b><span id="pillText"></span></span>
+  <button class="brand" id="homeBtn" data-ta="aria-label:brandAria"><span id="brandBot"></span><b data-t="brand">Informatics Exam Practice</b></button>
+  <span class="pill" id="pill"><svg class="i"><use href="#i-star"/></svg><b id="starCount">0 / 702</b><span id="pillText"></span></span>
   <button class="mbtn" id="menuBtn" aria-expanded="false" aria-controls="menu" data-ta="aria-label:menu"><i></i><i></i><i></i></button>
   <div class="menu" id="menu">
     <nav class="hnav" data-ta="aria-label:navAria">
@@ -96,29 +100,38 @@
 </header>
 <div class="sky" id="sky" aria-hidden="true"><i></i><i></i><i></i></div>
 <main>
-  <!-- home: the map of the islands, and in front of it a card with the two ways to go. src/ui1.js fills them in -->
+  <!-- home: the map of the islands, and in front of it a card with the ways to go. src/ui1.js fills them in -->
   <section id="mapView">
-    <section class="hero dk" id="hero" aria-labelledby="bannerTitle">
-      <div class="hq">
-        <h1 id="bannerTitle">Start the quest</h1>
-        <div class="hpic" id="heroPic"></div>
-        <p id="bannerText">130 coding puzzles wait across five worlds. Write a Python program, pass every test, and you win the password that opens the next level.</p>
-        <div class="prog"><span id="progText">0 of 130 solved</span><div class="bar"><i id="progBar" style="width:0%"></i></div></div>
-        <div class="acts">
-          <button class="btn dark" id="continueBtn"><svg class="i"><use href="#i-play"/></svg><span id="continueText">Start Level 1</span></button>
-          <button class="ulink" id="pwBtn" data-t="havePw">I have a password</button>
+    <div class="front"><section class="hero dk" id="hero" aria-labelledby="bannerTitle">
+      <div class="htop">
+        <h1 id="bannerTitle">Hi, I’m Bit! Ready for a quest?</h1>
+        <p id="bannerText">234 coding puzzles and 752 practice problems get you ready for an informatics exam. Write a Python program, pass every test, and win the password that opens the next level.</p>
+      </div>
+      <div class="hways">
+        <div class="hw" id="way0">
+          <h2>If-else</h2>
+          <div class="hpic"></div>
+          <p>130 puzzles on 5 islands: decisions with if, elif and else, remainders and number patterns.</p>
+          <button class="btn dark go2" data-go="0"><svg class="i"><use href="#i-play"/></svg><span class="gt">Start Level 1</span><span class="gl"><span class="gs"></span><span class="gn"></span></span><b></b><i class="pb"></i></button>
+        </div>
+        <div class="hw" id="way1">
+          <h2>Loops</h2>
+          <div class="hpic"></div>
+          <p>104 puzzles on 4 islands: for and while, sums, digits, primes, and problems like those of a real exam.</p>
+          <button class="btn dark go2" data-go="1"><svg class="i"><use href="#i-play"/></svg><span class="gt">Start Level 131</span><span class="gl"><span class="gs"></span><span class="gn"></span></span><b></b><i class="pb"></i></button>
+        </div>
+        <div class="hw" id="wayX">
+          <h2 data-t="exCardTitle">Practice problems</h2>
+          <div class="hpic"></div>
+          <p></p>
+          <a class="btn dark go2" id="exGo" href="#/problems"><svg class="i"><use href="#i-code"/></svg><span class="gt" data-t="exCardGo">See the problems</span><b></b><i class="pb"></i></a>
         </div>
       </div>
-      <div class="hx">
-        <h2 data-t="exCardTitle">Practice problems</h2>
-        <div class="hpic" id="exPic"></div>
-        <p id="exCardText"></p>
-        <div class="acts">
-          <a class="btn pale" id="exGo" href="#/problems"><svg class="i"><use href="#i-code"/></svg><span data-t="exCardGo">See the problems</span></a>
-          <button class="ulink" id="tourBtn" data-t="tour">Look around the map</button>
-        </div>
+      <div class="hend">
+        <button class="ulink" id="pwBtn" data-t="havePw">I have a password</button>
+        <button class="ulink" id="tourBtn" data-t="tour">Look around the map</button>
       </div>
-    </section>
+    </section></div>
     <div class="sea" id="sea"><svg class="way" id="way" aria-hidden="true"></svg><nav id="isles" data-ta="aria-label:islesAria"></nav></div>
     <button class="skybtn" id="skyBtn"><svg class="i"><use href="#i-cloud"/></svg></button>
   </section>

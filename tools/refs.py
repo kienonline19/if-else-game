@@ -1,5 +1,5 @@
 # The References tab: short lessons with links to reliable pages, and which of them belong to which exercise.
-#   python refs.py           run every example, match the lessons to the 130 levels and the practice problems, write refs.json
+#   python refs.py           run every example, match the lessons to the 234 levels and the practice problems, write refs.json
 #   python refs.py --show    print which lessons every level and problem gets
 #   python refs.py --links   ask every linked page whether it (and the section) still exists; needs the internet
 # The lessons are in ref_cards.py. Problems get theirs by the rules below, levels by hand.
@@ -181,14 +181,14 @@ def check_links():
                 if p.get('missing') or p.get('invalid'):
                     bad.append(f'{site} has no article {p["title"]!r}')
 
-    def pages(site):
+    def pages(site, part=0, parts=1):
         'Every page once. In the Python documentation the section must be there, elsewhere the title must fit.'
         at, by = Site(site), {}
         for (s, p), title in links.items():
             if s == site:
                 page, _, anchor = p.partition('#')
                 by.setdefault(page, []).append((anchor, title))
-        for page, want in by.items():
+        for page, want in list(by.items())[part::parts]:
             url = SITES[site][1] + page
             try:
                 status, moved, body = at.get(url)
@@ -209,16 +209,17 @@ def check_links():
                     bad.append(f'{url} is called {head!r}, not {title!r}')
             time.sleep(.1)
 
-    def timed(fn, site):
+    def timed(fn, *args):
         t = time.time()
-        fn(site)
-        took[site] = time.time() - t
+        fn(*args)
+        took[args[0]] = max(took.get(args[0], 0), time.time() - t)
 
     # Real Python answers programs with a security check, so its pages can only be looked at by hand.
     byhand = sum(s == 'rp' for s, _ in links)
-    jobs = [(wiki, 'we'), (wiki, 'wv')] + [(pages, s) for s in SITES if s not in ('we', 'wv', 'rp')]
+    # Math is Fun has the most pages and answers slowly, so three connections share them.
+    jobs = [(wiki, 'we'), (wiki, 'wv')] + [(pages, s) for s in SITES if s not in ('we', 'wv', 'rp', 'mf')] + [(pages, 'mf', i, 3) for i in range(3)]
     with concurrent.futures.ThreadPoolExecutor(len(jobs)) as pool:
-        for f in [pool.submit(timed, fn, s) for fn, s in jobs]:
+        for f in [pool.submit(timed, *job) for job in jobs]:
             f.result()
     for b in bad:
         print('!', b)

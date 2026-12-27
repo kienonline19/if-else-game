@@ -10,7 +10,7 @@ W = {}
 RANK = {'slow': 0, 'ok': 1, 'best': 2}
 # Words allowed in a big O: math stays as it is, and these few get a Vietnamese twin (the field ov).
 O_VI = {'digits': 'số chữ số', 'floors': 'số tầng', 'steps': 'số bước', 'weeks': 'số tuần'}
-O_KEEP = {'log', 'km'}
+O_KEEP = {'log', 'km', 'min'}
 
 
 def ways(key, *items):

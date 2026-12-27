@@ -237,6 +237,20 @@ const sheet = (x, z, w, h, c, o) => F([[x - w / 2, 0, z], [x + w / 2, 0, z], [x 
 const wobble = (R, seed, k = .12) => { const n = noise(seed); return a => 1 + k * n(cos(a) * 1.7 + 5, sin(a) * 1.7 + 5) + k * .5 * n(cos(a) * 4 + 9, sin(a) * 4 + 9); };
 const path2 = (pts, w) => (x, y) => { for (let i = 0; i + 1 < pts.length; i++) { const [a, b] = [pts[i], pts[i + 1]], dx = b[0] - a[0], dy = b[1] - a[1], t = clamp(((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy)); if (hypot(x - a[0] - dx * t, y - a[1] - dy * t) < w) return true; } return false; };
 
+// Water, or lava, that falls over the rim in strands. at: where it reaches the rim; w: half its width; rim: the rim's radius at an angle.
+function falls(R, places, w, colors, rim, glow = .1) {
+  const out = [];
+  for (const [x, y] of places) {
+    const a = atan2(y, x), r = rim(a), s = [-sin(a), cos(a), 0], at = (k, z, u) => add([cos(a) * r * k, sin(a) * r * k, z], mul(s, u)), m = round(w * 11), o = { two: true, glow };
+    for (let i = 0; i < m; i++) {
+      const u = (i / m - .5) * 2 * w, v = ((i + 1) / m - .5) * 2 * w, l = 1.5 + R() * 1.3 - abs(i + .5 - m / 2) * .22, c = one(R, colors), line = [[.95, .1], [1.02, .04], [1.055, -.3], [1.075, -l * .5], [1.085, -l]];
+      line.slice(1).forEach(([k, z], j) => { const [k0, z0] = line[j], f0 = 1 - j * .05, f1 = 1 - (j + 1) * .05; out.push(F([at(k0, z0, u * f0), at(k, z, u * f1), at(k, z, v * f1), at(k0, z0, v * f0)], c, o)); });
+      out.push(F([at(1.085, -l, u * .8), at(1.09, -l - .3 - R() * .4, (u + v) * .4), at(1.085, -l, v * .8)], c, o));
+    }
+  }
+  return out;
+}
+
 // ===================== The islands =====================
 const ISLES = {
   // Sprout Meadow: hills, woods, a cottage, a pond, and a giant sprout
@@ -348,6 +362,135 @@ const ISLES = {
     f.push(...put([...box(1.3, .62, 1.4, STONE), ...[-.45, 0, .45].flatMap(x => put(box(.26, .62, .2, STONE), [x, 0, 1.4])), F([[-.3, -.322, 0], [.3, -.322, 0], ...door.reverse().map(([x, z]) => [x, -.322, z])], '#5a3a26'), ...[-.1, .1].map(x => F([[x - .015, -.334, 0], [x + .015, -.334, 0], [x + .015, -.334, .86], [x - .015, -.334, .86]], '#38230f'))], [0, -1.15, base - .02]));
     for (const [x, y, h] of [[-3.7, -.6, 1.25], [-4.0, .5, 1.45], [-3.4, 2.7, 1.5], [3.8, .2, 1.4], [3.7, 2.4, 1.6], [2.9, -2.4, 1.15], [3.55, -1.6, 1.3], [-.4, 3.8, 1.4]]) f.push(...put(pine(R, h, one(R, ['#2f7f58', '#2a714e', '#378c63'])), [x, y, high(x, y) - .06]));
     for (const [x, y, s] of [[-2.4, -2.9, .3], [-2.9, -2.5, .18], [1.4, -3.5, .26], [-4.2, -.9, .2]]) f.push(...put(rock(R, s, '#939aa6'), [x, y, high(x, y)]));
+    return f;
+  },
+  // Carousel Park: a big wheel with coloured cabins, a carousel, a ticket booth and balloons
+  park() {
+    const R = rng(88), n = noise(41), wob = wobble(R, 27, .12), road = path2([[-.1, -5], [0, -3.4], [.35, -2.2], [.1, -.6]], .42);
+    const paved = (x, y) => hypot((x + 1.95) / 1.7, (y + .75) / 1.5) < 1 || hypot((x - 1.45) / 2.0, (y - .75) / 1.0) < 1, high = (x, y) => .16 + .3 * n(x * .6 + 2, y * .6 + 3) * (paved(x, y) || road(x, y) ? .12 : 1);
+    const g = ground(R, { rim: a => 4.7 * wob(a), high, paint: (x, y) => paved(x, y) || road(x, y) ? one(R, ['#f3dcae', '#ebcf9b', '#f8e6bf', '#efd5a4']) : one(R, ['#83cc55', '#92d862', '#76c04b', '#a0e06e', '#7fc851']) });
+    const f = [...g.top, ...under(R, g.edge, { deep: 4.5, bands: [['#a9744a', '#99683f', '#b78155'], ['#8f6a58', '#80604f', '#9d7664'], ['#75606a', '#69555f', '#826c76'], ['#5c4f60', '#514556', '#685a6b']] })];
+    // the big wheel: two rims, spokes, eight cabins that hang from it, and its legs
+    const r = 2.1, hub = 2.72, m = 16, wheel = [], at = (i, y, k = r) => [k * cos(i / m * TAU + .2), y, hub + k * sin(i / m * TAU + .2)], cab = ['#ef5350', '#ffca3a', '#35b1ea', '#8a6fe0', '#ff8f3f', '#4cc27a', '#f26fb0', '#f7f5ee'];
+    for (let i = 0; i < m; i++) {
+      for (const y of [-.2, .2]) wheel.push(...tube(at(i, y), at(i + 1, y), .055, .055, 4, i % 2 ? '#ffffff' : '#ff6f7f'));
+      if (i % 2 === 0) wheel.push(...tube([0, -.16, hub], at(i, -.2), .032, .032, 4, '#dfe7f5'), ...tube(at(i, -.2), at(i, .2), .035, .035, 4, '#b9c5dc'));
+    }
+    for (let i = 0; i < 8; i++) { const [x, , z] = at(i * 2, 0), c = cab[i]; wheel.push(...put([...lathe(8, [[.15, -.62], [.24, -.5], [.24, -.3]], c), ...lathe(8, [[.2, -.3], [.2, -.12]], '#dff3fb', { glow: .08 }), ...lathe(8, [[.29, -.12], [0, .05]], shade(c, .82))], [x, 0, z])); }
+    for (const y of [-.42, .42]) for (const x of [-1.05, 1.05]) wheel.push(...tube([x, y * 1.5, 0], [0, y, hub], .085, .06, 5, '#4a6fa8'));
+    wheel.push(...tube([0, -.52, hub], [0, .52, hub], .17, .17, 8, '#ffcf4a'), ...put(box(2.7, 1.5, .14, '#7f8db0', '#a9b5cf'), [0, 0, 0]));
+    f.push(...put(wheel, [1.5, .95, high(1.5, .95) - .04], -.2));
+    // the carousel: a striped roof over seven horses
+    const ride = [...lathe(14, [[1.24, 0], [1.24, .16]], '#d8485a', { cap: '#f9e4b7' }), ...lathe(8, [[.26, .16], [.26, 1.3]], '#ffd35c')];
+    for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + .25, x = .93 * cos(a), y = .93 * sin(a), z = i % 2 ? .52 : .66; ride.push(...tube([x, y, .16], [x, y, 1.3], .028, .028, 4, '#ffcf4a'), ...put([...put(blob(.15, cab[i], { R, detail: 0, jit: .04, sq: [1.7, .8, .95] }), [0, 0, 0]), ...put(blob(.1, cab[i], { R, detail: 0, jit: .04, sq: [1, .8, 1.5] }), [.24, 0, .16])], [x, y, z], a + PI / 2)); }
+    for (let i = 0; i < 14; i++) { const a = i / 14 * TAU, b = (i + 1) / 14 * TAU, q = (k, t, z) => [k * cos(t), k * sin(t), z], c = i % 2 ? '#fff6e6' : '#f0596b'; ride.push(F([q(1.42, a, 1.3), q(1.42, b, 1.3), q(.62, b, 1.86), q(.62, a, 1.86)], c), F([q(.62, a, 1.86), q(.62, b, 1.86), [0, 0, 2.34]], c), F([q(1.42, a, 1.3), q(1.43, (a + b) / 2, 1.06), q(1.42, b, 1.3)], i % 2 ? '#f0596b' : '#ffd35c', { two: true }), F([q(1.42, b, 1.3), q(1.42, a, 1.3), q(.2, a, 1.34), q(.2, b, 1.34)], '#c9a57a')); }
+    ride.push(...put(blob(.13, '#ffcf4a', { R, detail: 0, jit: 0, glow: .15 }), [0, 0, 2.42]));
+    f.push(...put(ride, [-1.95, -.75, high(-1.95, -.75) - .02]));
+    // the ticket booth, under an awning with stripes
+    const booth = [...box(.82, .6, .86, '#58b7e6'), ...[sheet(0, .42, .5, .3, '#28476b'), sheet(0, .34, .62, .08, '#ffffff')].map(s => ({ ...s, p: s.p.map(p => [p[0], -.312, p[2]]) })), ...put(gable(.96, .74, .3, '#f0596b', '#ffe9c9'), [0, 0, .86]), ...[0, 1, 2, 3, 4].map(i => F([[-.45 + i * .18, -.31, .86], [-.27 + i * .18, -.31, .86], [-.27 + i * .18, -.62, .7], [-.45 + i * .18, -.62, .7]], i % 2 ? '#fff6e6' : '#f0596b', { two: true }))];
+    f.push(...put(booth, [1.55, -2.0, high(1.55, -2.0) - .02], -.25));
+    // balloons on a stand
+    const [bx, by] = [2.95, -1.35], bz = high(bx, by);
+    f.push(...put(lathe(6, [[.16, 0], [.16, .3]], '#7f8db0'), [bx, by, bz]));
+    for (const [dx, dy, z, c] of [[0, 0, 2.05, '#ff5d73'], [-.36, .05, 1.72, '#ffd23f'], [.36, .1, 1.78, '#3fb8e8'], [.1, -.28, 1.5, '#8bd450'], [-.18, .3, 2.0, '#b388eb']]) f.push(...tube([bx, by, bz + .3], [bx + dx, by + dy, bz + z - .2], .012, .012, 3, '#eef3f7'), ...put(blob(.23, c, { R, jit: 0, sq: [1, 1, 1.16], glow: .06 }), [bx + dx, by + dy, bz + z]));
+    // lamps along the path
+    for (const [x, y] of [[-.72, -3.1], [.78, -3.0]]) f.push(...put([...tube([0, 0, 0], [0, 0, .95], .04, .035, 5, '#4a5a78'), ...put(blob(.13, '#ffe9a0', { R, detail: 0, jit: 0, glow: .5 }), [0, 0, 1.03])], [x, y, high(x, y) - .02]));
+    for (const [x, y, h] of [[-3.5, 1.5, 1.7], [-2.5, 2.4, 1.9], [-1.2, 2.9, 1.7], [-.4, 2.2, 1.35], [3.8, 1.2, 1.4], [2.6, 3.0, 1.6], [-4.0, -.3, 1.15]]) f.push(...put(tree(R, h, one(R, ['#5fb83f', '#7bcb4a', '#4fa83c'])), [x, y, high(x, y) - .05]));
+    for (const [x, y, s, c] of [[-3.4, -2.1, .26, '#5fb03f'], [-1.6, -3.3, .24, '#74c24c'], [2.6, -2.9, .26, '#5fb03f'], [3.9, -.4, .24, '#74c24c'], [.2, 3.6, .24, '#5fb03f']]) f.push(...put(bush(R, s, c), [x, y, high(x, y)]));
+    for (const [x, y, c] of [[-2.7, -2.75, '#ff7aa8'], [-2.45, -3.0, '#ffd23f'], [-3.0, -2.6, '#ffffff'], [2.0, -3.3, '#ff7aa8'], [2.3, -3.2, '#ffd23f'], [3.5, -1.9, '#ffffff'], [3.7, -1.6, '#ff7aa8']]) f.push(...put(blob(.11, c, { R, detail: 0, jit: .1, sq: [1, 1, .8] }), [x, y, high(x, y) + .08]));
+    return f;
+  },
+  // Windmill Valley: three windmills over fields of wheat and lavender, a barn, haystacks and a stream
+  mill() {
+    const R = rng(95), n = noise(52), wob = wobble(R, 31, .13), river = path2([[-2.0, 5], [-1.9, 2.6], [-2.5, 1.0], [-1.7, -.6], [-2.1, -2.2], [-2.3, -5]], .36), road = path2([[1.0, -5], [.8, -3.4], [.2, -1.9], [.1, -.4]], .32);
+    const high = (x, y) => river(x, y) ? .03 : .17 + .34 * max(0, n(x * .5 + 1, y * .5 + 2)) * (y > -1 ? 1.2 : .2) + .5 * Math.exp(-((x - .1) ** 2 + (y - 1.0) ** 2) / 1.6);
+    const g = ground(R, { rim: a => 4.75 * wob(a), high, step: .55, paint: (x, y) => river(x, y) ? one(R, ['#4fbfe2', '#3fb0d8', '#66cdea']) : road(x, y) ? one(R, ['#dcbf8a', '#d2b37c', '#e6cb99']) : one(R, ['#8fcb52', '#9dd65f', '#82bf48', '#a9de6c', '#8ac64e']) });
+    const f = [...g.top, ...under(R, g.edge, { deep: 4.6, bands: [['#9a7343', '#8b663a', '#a87f4e'], ['#84705c', '#776451', '#917d69'], ['#6f6a68', '#635e5d', '#7c7775'], ['#565660', '#4b4b55', '#61616b']] })];
+    // rows of crops: wheat in front on the right, lavender on the left
+    const row = (x, y, l, c, h = .2) => { for (let i = 0, k = round(l / .42); i < k; i++) { const u = x + (i + .5) * l / k; f.push(...put(box(l / k * .94, .2, h * (.85 + R() * .3), shade(c, .93), c), [u, y + (R() - .5) * .03, high(u, y) - .03])); } };
+    for (let j = 0; j < 6; j++) row(1.45 + j * .05, -2.55 + j * .36, 2.35 - abs(j - 2.6) * .16, j % 2 ? '#f0c440' : '#f7d25a', .27);
+    for (let j = 0; j < 4; j++) row(-3.75 + j * .02, -1.45 + j * .34, 1.15 + (j < 3 ? .1 : 0), j % 2 ? '#a184dc' : '#8f6fd0', .2);
+    // a windmill: a white tower, a cap and four sails with their frames
+    const mill = (turn, cap) => {
+      const o = [...lathe(8, [[.9, 0, '#a59a8d'], [.84, .3], [.68, 1.25, '#efe4cf'], [.52, 2.25]], '#fbf3e2'), ...put(lathe(8, [[.62, 0], [.58, .22], [.34, .52], [0, .66]], cap), [0, 0, 2.22])], ax = [0, -.74, 2.5];
+      o.push(...[sheet(0, 0, .34, .62, '#7a4c30'), sheet(0, 1.05, .2, .26, '#5a88a6')].map((s, i) => ({ ...s, p: s.p.map(p => [p[0], -(i ? .7 : .85) - .005 + p[2] * .06, p[2]]) })));
+      o.push(...tube([0, -.4, 2.5], ax, .09, .09, 6, '#6b4a33'), ...put(blob(.13, '#6b4a33', { R, detail: 0, jit: 0 }), ax));
+      for (let i = 0; i < 4; i++) {
+        const a = turn + i * PI / 2, d = [cos(a), 0, sin(a)], s = [-sin(a), 0, cos(a)], p = (u, v, y = 0) => add(add(add(ax, mul(d, u)), mul(s, v)), [0, y, 0]);
+        o.push(...tube(p(0, 0), p(1.95, 0), .045, .03, 4, '#7a5337'), F([p(.38, .03, -.02), p(1.9, .03, -.02), p(1.9, .46, .05), p(.38, .4, .05)], '#fffaf0', { two: true, glow: .05 }));
+        for (const u of [.38, .88, 1.38, 1.88]) o.push(F([p(u, .03, -.045), p(u + .05, .03, -.045), p(u + .05, .46, .02), p(u, .46, .02)], '#9a6f4c', { two: true }));
+        o.push(F([p(.38, .42, .02), p(1.92, .45, .02), p(1.92, .5, .02), p(.38, .46, .02)], '#9a6f4c', { two: true }));
+      }
+      return o;
+    };
+    f.push(...put(mill(.42, '#c4573a'), [.1, 1.0, high(.1, 1.0) - .12], -.12, 1.16), ...put(mill(.95, '#4d7fb0'), [2.95, 2.0, high(2.95, 2.0) - .06], -.2, .68), ...put(mill(.1, '#d79a3a'), [-3.05, 2.25, high(-3.05, 2.25) - .06], .1, .56));
+    // the barn, haystacks, and a fence along the road
+    const barn = [...box(1.2, .9, .62, '#c8473b'), ...put(gable(1.32, 1.06, .56, '#6d5145', '#c8473b'), [0, 0, .62]), ...[sheet(0, 0, .4, .5, '#f4ead6'), sheet(-.4, .2, .18, .2, '#f4ead6'), sheet(.4, .2, .18, .2, '#f4ead6')].map(s => ({ ...s, p: s.p.map(p => [p[0], -.46, p[2]]) }))];
+    f.push(...put(barn, [-.75, -1.45, high(-.75, -1.45) - .03], .28));
+    for (const [x, y, s] of [[1.05, -.55, 1], [-.95, -2.75, .85], [3.75, -.2, .9], [-3.3, .55, .8]]) f.push(...put(lathe(9, [[.33, 0], [.37, .2], [.25, .48], [0, .68]], '#ecc451'), [x, y, high(x, y) - .02], 0, s));
+    for (let i = 0; i < 6; i++) { const x = 1.42 - i * .1, y = -3.6 + i * .32; f.push(...put(box(.07, .07, .34, '#fbf6ea'), [x, y, high(x, y) - .03])); if (i < 5) for (const z of [.14, .26]) f.push(...tube([x, y, high(x, y) + z], [x - .1, y + .32, high(x - .1, y + .32) + z], .022, .022, 4, '#fbf6ea')); }
+    for (const [x, y, h] of [[1.55, 2.9, 1.5], [2.0, 2.35, 1.2], [-1.0, 3.3, 1.5], [-1.15, 2.35, 1.2], [4.0, 1.0, 1.3], [-4.1, .2, 1.1], [-3.9, 1.3, 1.25]]) f.push(...put(tree(R, h, one(R, ['#6bb23f', '#7fc24a', '#5aa038'])), [x, y, high(x, y) - .05]));
+    for (const [x, y, s] of [[-1.35, .55, .16], [-1.5, -2.4, .2], [2.6, -3.1, .22], [-3.4, -2.2, .24]]) f.push(...put(rock(R, s, '#a7a39a'), [x, y, high(x, y)]));
+    f.push(...falls(R, [[-2.35, -4.02]], .34, ['#d4f6f8', '#b4edf2', '#eefcfd', '#a2e6ee'], a => 4.75 * wob(a)));
+    return f;
+  },
+  // Prime Volcano: a mountain of dark rock with a lake of lava, that runs down to the rim and over it, and a jungle at its foot
+  volcano() {
+    const R = rng(104), n = noise(63), wob = wobble(R, 36, .14), flow = path2([[.35, -1.2], [.1, -2.3], [.65, -3.3], [.5, -5]], .34), side = path2([[-2.1, -.2], [-2.9, -.9], [-3.4, -1.6]], .26);
+    const high = (x, y) => flow(x, y) || side(x, y) ? .1 : .2 + .22 * n(x * .7, y * .7 + 5) + .35 * clamp((3.1 - hypot(x, y - .8)) / 1.2);
+    const LAVA = ['#ff8a2b', '#ffa53a', '#ff6f22', '#ffc04d'], hot = f => LAVA.includes(f.c) ? { ...f, glow: .42 } : f;
+    const g = ground(R, { rim: a => 4.7 * wob(a), high, step: .52, paint: (x, y) => flow(x, y) || side(x, y) ? one(R, LAVA) : hypot(x, y - .8) < 3.15 + .5 * n(x, y) ? one(R, ['#6a5058', '#5d454f', '#775b62', '#54404a']) : one(R, ['#5d9e47', '#6bad50', '#528f40', '#7aba5a']) });
+    const f = [...g.top.map(hot), ...under(R, g.edge, { deep: 4.8, tips: 4, rough: .32, bands: [['#6b4a4d', '#5e4045', '#785558'], ['#574049', '#4b3640', '#634a53'], ['#463441', '#3b2b38', '#523e4b'], ['#36293a', '#2d2231', '#413243']] })];
+    // the mountain: rows of points around it, higher and higher, with streams of lava between some of them
+    const N = 20, prof = [[3.0, -.1], [2.35, .72], [1.78, 1.5], [1.32, 2.3], [.98, 2.95], [.8, 3.12], [.62, 2.86]], P = prof.map(([r, z], i) => Array.from({ length: N }, (_, j) => { const a = (j + (i % 2) / 2) / N * TAU, k = r * (1 + (i < 5 ? .16 : .06) * (R() - .5)); return [k * cos(a), k * sin(a) * .94, z + (i && i < 5 ? .26 : .1) * (R() - .5)]; }));
+    const stream = (i, j) => { const k = j % N; return i > 4 ? 0 : k === 14 || k === 15 && i < 3 || k === 13 && i > 2 || k === 11 && i < 2 || k === 12 && i > 1 && i < 4 || k === 18 && i > 1; };
+    for (let i = 0; i + 1 < prof.length; i++) for (let j = 0; j < N; j++) {
+      const a = P[i][j], b = P[i][(j + 1) % N], o = i % 2, c = P[i + 1][(j + o) % N], d = P[i + 1][(j + o + N - 1) % N], col = () => i > 4 ? one(R, ['#a5483a', '#b9553c', '#8f3d38']) : i === 4 ? one(R, ['#7d5a5c', '#8a6564', '#705056']) : one(R, ['#6b525d', '#5e4652', '#785d67', '#54404c']);
+      for (const [t, k] of [[[a, b, c], j], [[d, a, c], j]]) f.push(put([hot(F(t, stream(i, k) ? one(R, LAVA) : col()))], [.05, .85, high(0, .8) - .35])[0]);
+    }
+    f.push(...put([F(ring(12, .72, 0), '#ffb13d', { glow: .75 }), ...put([F(ring(7, .36, .02), '#ffe27a', { glow: .9 })], [.05, .02, 0])], [.05, .85, high(0, .8) + 2.62]));
+    // smoke, and sparks that fly out
+    for (const [x, y, z, r, c] of [[.1, .9, 4.0, .34, '#c9bfc4'], [-.2, 1.0, 4.5, .46, '#d8d0d4'], [.4, 1.05, 4.72, .4, '#e4dee1'], [.1, 1.1, 5.25, .52, '#efebed']]) f.push(...put(blob(r, c, { R, jit: .14, sq: [1.15, 1, .9], glow: .05 }), [x, y, z]));
+    for (const [x, z, r] of [[-1.0, 4.1, .1], [1.05, 4.0, .12], [.95, 4.6, .07], [-.75, 4.75, .07], [-1.35, 3.55, .07]]) f.push(...put(blob(r, '#ffb13d', { R, detail: 0, jit: .1, glow: .6 }), [x, .7, z]));
+    for (const [x, y, h] of [[-3.1, 1.9, 1.6], [-3.75, 1.0, 1.35], [3.4, 1.4, 1.65], [3.85, .3, 1.3], [2.9, -2.1, 1.45], [2.2, -2.9, 1.15], [-1.7, -2.75, 1.5], [-2.35, -2.5, 1.2], [-2.3, 3.0, 1.4], [2.4, 3.0, 1.5]]) f.push(...put(palm(R, h), [x, y, high(x, y) - .06]));
+    for (const [x, y, s] of [[-1.05, -3.2, .26], [1.6, -3.0, .24], [3.45, -1.2, .28], [-3.9, -.1, .26], [1.55, 3.6, .26], [-1.2, 3.7, .26]]) f.push(...put(bush(R, s, one(R, ['#4f9440', '#62a84c'])), [x, y, high(x, y)]));
+    const many = (x, y, list) => { for (const [dx, dy, r, h, c, a, d] of list) f.push(...put(lean(gem(R, r, h, c), a, d), [x + dx, y + dy, high(x + dx, y + dy) - .1])); };
+    many(1.9, -1.75, [[0, 0, .24, 1.05, '#ff6b5a', .12, 0], [.3, .1, .17, .7, '#ff9470', .4, .3], [-.27, .05, .16, .62, '#ff5148', -.35, 0]]);
+    many(-1.05, -2.1, [[0, 0, .17, .66, '#ffb84d', .1, 2], [.22, -.05, .12, .42, '#ffd070', .4, 0]]);
+    for (const [x, y, s] of [[-.6, -3.6, .24], [1.35, -2.35, .18], [-3.1, -2.3, .26], [3.2, -2.7, .2]]) f.push(...put(rock(R, s, '#5b4852'), [x, y, high(x, y)]));
+    f.push(...falls(R, [[.55, -4.4]], .36, ['#ff8a2b', '#ffb347', '#ff6f22', '#ffd070'], a => 4.7 * wob(a), .42));
+    return f;
+  },
+  // Olympiad Peak: a snowy mountain with a flag on its top, a cabin, pines under snow, and a podium with a golden cup
+  peak() {
+    const R = rng(113), n = noise(71), wob = wobble(R, 44, .12), road = path2([[1.0, -5], [.9, -3.5], [.6, -2.6]], .36), ice = (x, y) => hypot((x - 2.95) / .95, (y + .75) / .62) < 1;
+    const high = (x, y) => ice(x, y) ? .06 : .2 + .24 * n(x * .6 + 4, y * .6);
+    const SNOW = ['#f2f7fc', '#e6eef7', '#fbfdff', '#dce8f4'], ROCK = ['#76859f', '#68778f', '#8593ad', '#5d6b84'];
+    const g = ground(R, { rim: a => 4.65 * wob(a), high, paint: (x, y) => ice(x, y) ? one(R, ['#a9dcf2', '#bfe7f7', '#95d0ec']) : road(x, y) ? one(R, ['#cdd6e4', '#c0cadb', '#d8e0ec']) : one(R, SNOW) });
+    const f = [...g.top, ...under(R, g.edge, { deep: 4.7, rough: .26, bands: [['#b8d3ea', '#a6c5e0', '#c9e0f2'], ['#8fa9c6', '#829cba', '#9db7d2'], ['#6b83a4', '#5f7696', '#7891b2'], ['#4c6080', '#425573', '#576c8d']] })];
+    // a mountain: rows of points around it; snow lies on what is high, and further down only here and there
+    const mount = (x, y, r, h, snow, N = 13) => {
+      const prof = [[1, 0], [.76, .2], [.53, .43], [.33, .66], [.15, .86]], P = prof.map(([k, z], i) => Array.from({ length: N }, (_, j) => { const a = (j + (i % 2) / 2) / N * TAU, q = r * k * (1 + .3 * (R() - .5)); return [q * cos(a), q * sin(a), z * h + (i ? h * .07 * (R() - .5) : -.1)]; })), top = [0, 0, h], out = [];
+      const col = t => { const c = centre(t), u = normal(t); return c[2] / h + (u[0] < 0 ? .07 : -.07) + (R() - .5) * .16 > snow ? one(R, SNOW) : one(R, ROCK); };
+      for (let i = 0; i + 1 < P.length; i++) for (let j = 0; j < N; j++) { const a = P[i][j], b = P[i][(j + 1) % N], o = i % 2, c = P[i + 1][(j + o) % N], d = P[i + 1][(j + o + N - 1) % N]; for (const t of [[a, b, c], [d, a, c]]) out.push(F(t, col(t))); }
+      const L = P[P.length - 1]; for (let j = 0; j < N; j++) { const t = [L[j], L[(j + 1) % N], top]; out.push(F(t, one(R, SNOW))); }
+      return put(out, [x, y, .15]);
+    };
+    f.push(...mount(-.35, 1.0, 2.75, 4.5, .56, 15), ...mount(2.2, 1.75, 1.85, 2.75, .58), ...mount(-2.95, 1.7, 1.6, 2.2, .55, 11));
+    f.push(...put([...tube([0, 0, -.2], [0, 0, .95], .04, .03, 5, '#7a5337'), F([[0, 0, .92], [0, 0, .42], [.86, .05, .66]], '#ef4444', { two: true, glow: .06 })], [-.35, 1.0, 4.6]));
+    // the podium, with the cup on its highest step
+    const step = (x, h, c, k) => [...put(box(.62, .62, h, shade('#f7f9fc', .95), c), [x, 0, 0]), { ...sheet(x, h * .5 - .12, .1, .24, k), p: sheet(x, h * .5 - .12, .12, .24, k).p.map(p => [p[0], -.318, p[2]]) }];
+    const cup = [...lathe(8, [[.17, 0], [.17, .06], [.05, .1], [.05, .22], [.15, .3], [.21, .42], [.23, .62]], '#ffcf4a', { glow: .16, cap: '#d99a1f' }), ...[-1, 1].flatMap(k => tube([k * .2, 0, .56], [k * .34, 0, .48], .03, .03, 4, '#ffcf4a').concat(tube([k * .34, 0, .48], [k * .14, 0, .34], .03, .03, 4, '#ffcf4a')))];
+    f.push(...put([...step(-.62, .46, '#cfd8e6', '#8a97ad'), ...step(0, .74, '#ffe08a', '#e0a92e'), ...step(.62, .32, '#e9b98c', '#b87a45'), ...put(cup, [0, 0, .74], 0, 1.2)], [.55, -1.95, high(.55, -1.95) - .02], -.12));
+    // the cabin, with snow on its roof and light in its window
+    const hut = [...box(1.15, .9, .62, '#9a6a45'), ...put(gable(1.4, 1.16, .6, '#f4f8fd', '#8a5c3b'), [0, 0, .62]), ...put(box(.18, .18, .5, '#7c8796'), [.34, .2, .85]), ...[sheet(.02, 0, .26, .46, '#5b3a2a'), sheet(-.36, .22, .2, .2, '#ffe08a', { glow: .4 }), sheet(.38, .22, .2, .2, '#ffe08a', { glow: .4 })].map(s => ({ ...s, p: s.p.map(p => [p[0], -.46, p[2]]) }))];
+    f.push(...put(hut, [-2.1, -1.35, high(-2.1, -1.35) - .03], .3));
+    const fir = h => [...lathe(5, [[.055 * h, 0], [.045 * h, .22 * h]], WOOD), ...[[.27, .15, .55], [.22, .38, .77], [.155, .6, 1]].flatMap(([r, a, b], i) => { const a0 = R() * 6; return [...lathe(7, [[r * h, a * h], [r * h * .5, (a + (b - a) * .5) * h], [0, b * h]], shade('#2f7d62', 1 + i * .12), { a0 }).map((s, k) => k >= 7 && k < 14 ? { ...s, c: '#eef5fb' } : s)]; })];
+    for (const [x, y, h] of [[-3.75, .1, 1.5], [-3.4, -.75, 1.2], [-3.1, -2.05, 1.35], [-2.2, -3.2, 1.0], [2.0, -2.75, 1.35], [2.65, -2.2, 1.6], [3.75, .3, 1.5], [3.4, 1.0, 1.2], [-1.45, -.75, 1.15], [1.75, -.45, 1.3]]) f.push(...put(fir(h), [x, y, high(x, y) - .05]));
+    for (const [x, y, s] of [[-2.6, -2.75, .24], [1.55, -3.3, .2], [3.8, -1.6, .24], [-4.05, -.9, .2]]) f.push(...put(rock(R, s, '#8794ab'), [x, y, high(x, y)]));
+    // a snowman beside the podium, and icicles under the rim
+    f.push(...put([...put(blob(.27, '#ffffff', { R, jit: .03 }), [0, 0, .22]), ...put(blob(.18, '#ffffff', { R, jit: .03 }), [0, 0, .6]), ...tube([0, -.16, .6], [0, -.36, .58], .035, .005, 4, '#ff8a2b'), ...lathe(8, [[.2, .7], [.2, .74]], '#2f3a4f'), ...lathe(8, [[.13, .74], [.13, .96]], '#2f3a4f')], [-.98, -1.85, high(-.98, -1.85)], .1));
+    for (let i = 0; i < 26; i++) { const e = g.edge[floor(i / 26 * g.edge.length)], l = .35 + R() * .6; if (e[1] < 1.6) f.push(...put(lathe(4, [[.001, -l], [.075, -.3]], '#d9eefb', { a0: R() }), [e[0] * .985, e[1] * .985, .02])); }
     return f;
   },
   // The practice problems: a training hall with three roofs, a gate, cherry trees and a pond

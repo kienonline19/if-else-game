@@ -4,12 +4,14 @@ gen.py works out the right answers and the explanations, as for the other tests.
 right program with an error, which int(input()), // and % do by themselves. The kinds of tests:
    odd    the numbers of the first example, written like +05 or 007, with spaces around them
    bad    text or a decimal number where a whole number should be
-   miss   nothing at all, or no last number
+   miss   nothing at all, or no last number (no last line, where a line holds a list)
    zero   the number that the level divides by is 0 (v is its name in the texts)
    big    numbers with up to 31 digits. They go beyond 64 bits, and a float loses their last digits
 A level about something small, such as a month, a die or a chessboard, has no giant numbers, and neither has one where a loop
 up to the limit is a fair way to solve it.
 """
+from itertools import islice
+
 T, E, P = 10 ** 29, 10 ** 30, 2 ** 100  # 30, 31 and 31 digits
 
 # Giant inputs. Where a loop is a fair way to solve the level, these inputs keep it short.
@@ -45,12 +47,34 @@ BIG = {
     'e13': [[5, 1, 4, 2 * E, E, E + 1]], 'e15': [[E]], '28': [[0, 2, 2 * E, 1]],
     'e18': [[2 * T, 7 * T, 6 * T, 9 * T, 5 * T, T, 4 * T, 3 * T, 8 * T], [2 * T, 7 * T, 6 * T, 9 * T, 5 * T, T, 4 * T, 3 * T, 8 * T + 1]],
     '29': [[E]], 'e20': [[T, 3 * T, 5 * T], [T, 3 * T, 9 * T]], '30': [[T, 3 * T, 5 * T, 7 * T], [T, 3 * T, 9 * T, 27 * T]],
+    # world 6 (a list inside is a line with a list)
+    'f4': [[3, E, 1, -(E - 7)]], 'f8': [[3, E, E + 1, E]], 'f9': [[3, E + 5, E, 1]], 'f10': [[4, E, E + 1, E + 1, E + 2]],
+    'f12': [[4, E, E + 2, E + 4, E + 1]], 'f17': [[4, [E, E + 1, E + 3, E + 4]]], 'f20': [[4, [E, E + 2, E + 2, E + 1]]],
+    'f22': [[5, [E, E + 1, E, E + 3, E + 2]]], 'f24': [[3, [E, -(E + 5), 3]]], 'f25': [[4, 2 * E + 3, [E, E + 1, E + 2, E + 3]]],
+    'f26': [[4, 2, [E, -E, E + 1, E + 2]]],
+    # world 7
+    'g1': [[E, E + 1, E + 3, 0]], 'g2': [[E + 1, E, E + 2, E + 1]], 'g3': [[5 * T, 4, [3 * T, T, 2 * T, T]]],
+    'g4': [[E, 3 * T, 2 * T], [E + 1, 3 * T, 2 * T]], 'g5': [[E, 3], [E, 2]], 'g6': [[E + 7]], 'g7': [[E + 2]], 'g9': [[P], [E]],
+    'g10': [[E - 1]], 'g11': [[E + 5, 0], [123456789012345678901234567890, 1]], 'g12': [[2 * 10 ** 22 - 1]], 'g13': [[E + 2]],
+    'g14': [[P], [E]], 'g15': [[E], [E + 1]], 'g16': [[P], [P - 1]], 'g20': [[E], [E + 1]], 'g21': [[E + 1], [E + 2]],
+    'g24': [[E]], 'g25': [[123456789012345678901234567890]], 'g26': [[E]],
+    # world 8 (1454489111232772683678306641953 is a Fibonacci number)
+    'h3': [[10 * T, 4 * T], [E, E + 1]], 'h6': [[2 * T, 3 * T, 5 * T]], 'h8': [[E]], 'h10': [[3, [6 * T, 9 * T, 3 * T]]],
+    'h14': [[1454489111232772683678306641953], [1454489111232772683678306641954]], 'h24': [[E + 3, P, E + 7]],
+    # world 9 (1927890457142960697580636236639 is a narcissus number)
+    'i1': [[5, [E, E + 1, E + 2, E + 1, E + 5]]], 'i2': [[4, [E + 2, E, E + 7, E + 1]]], 'i4': [[4, [E, 1, E + 1, 0]]],
+    'i5': [[3, [-E, -(E + 1), T]]], 'i6': [[4, [E + 9, E, E + 5, E + 12]]],
+    'i8': [[1927890457142960697580636236638, 1927890457142960697580636236640]], 'i9': [[E, 3, [T, 4 * T, 9 * T]]],
+    'i10': [[4, [1, E, 2, E + 1]]], 'i12': [[5, E]], 'i13': [[4, [E + 3, E + 1, E + 2, E]]],
+    'i14': [[3, [E, 5], [E + 2, 4], [E + 4, 1]]], 'i15': [[5, [-1, E, -5, E, -E]]], 'i17': [[3, [E, E + 10, E + 4]]],
+    'i18': [[5, [E, E + 1, E + 1, E, E + 2]]], 'i19': [[4, 2 * E, [E, E - 1, E, E]]], 'i21': [[2, 3, [E, E + 1]]],
+    'i22': [[3, [E, 5, E]]], 'i23': [[E]], 'i24': [[3, [E, 1, E + 1]]], 'i26': [[3, E, [E - 1, 1, E]]],
 }
 # The place and the name of a number that every good way to solve the level divides by.
 ZERO = {
     '3': (1, 'b'), '8': (1, 'k'), '9': (1, 'k'), 'b7': (1, 'p'), '10': (2, 'b'), 'b8': (0, 'k'), 'b9': (0, 's'), 'b19': (1, 'k'),
     'b20': (1, 'p'), 'c2': (1, 'd'), 'c5': (1, 'd'), 'c10': (1, 'k'), 'c19': (0, 'n'), 'd2': (0, 'a'), 'd10': (1, 'q'),
-    '25': (0, 'n'), 'e7': (2, 'a'), '26': (2, 'k'), '27': (1, 'k'),
+    '25': (0, 'n'), 'e7': (2, 'a'), '26': (2, 'k'), '27': (1, 'k'), 'g19': (1, 'k'), 'h24': (2, 'm'), 'i26': (1, 'k'),
 }
 TEXT = ['abc', 'ten', '12a', '3+4', '-', '1,000', '7x', 'one']  # int() reads none of these
 NOTES = {
@@ -59,6 +83,7 @@ NOTES = {
     'dec': ('A decimal number instead of a whole one', 'Số thập phân thay cho số nguyên'),
     'none': ('No input at all', 'Không có đầu vào nào'),
     'miss': ('The last number is missing', 'Thiếu số cuối cùng'),
+    'line': ('The last line is missing', 'Thiếu dòng cuối cùng'),
     'zero': ('Division by zero', 'Chia cho 0'),
     'big': ('Giant numbers', 'Số khổng lồ'),
 }
@@ -71,21 +96,33 @@ def odd(words):
 
 def extra(key, first, nth):
     """More tests for a level: first is the input of its first example, nth its place in the game."""
-    words = first.split()
+    rows = [line.split() for line in first.strip().split('\n')]
+    words, lists = sum(rows, []), max(map(len, rows)) > 1
 
-    def test(kind, note, new, **more):
+    def lay(new):
+        """These words in lines like those of the first example: each number on its own line, or a list on one line."""
+        if not lists:
+            return ''.join(w + '\n' for w in new)
+        left = iter(new)
+        return ''.join(' '.join(islice(left, len(r))) + '\n' for r in rows)
+
+    def test(kind, note, text, **more):
         en, vi = NOTES[note]
-        return dict(i='\n'.join(new) + '\n' if new else '', c=kind, n=en, nv=vi, **more)
-    out = [test('odd', 'odd', odd(words)),
-           test('bad', 'bad', [TEXT[nth % len(TEXT)]] + words[1:], e=1),
-           test('bad', 'dec', words[:-1] + ['2.5'], e=1),
-           test('miss', 'none', [], e=1)]
-    if len(words) > 1:
-        out.append(test('miss', 'miss', words[:-1], e=1))
+        return dict(i=text, c=kind, n=en, nv=vi, **more)
+    out = [test('odd', 'odd', lay(odd(words))),
+           test('bad', 'bad', lay([TEXT[nth % len(TEXT)]] + words[1:]), e=1),
+           test('bad', 'dec', lay(words[:-1] + ['2.5']), e=1),
+           test('miss', 'none', '', e=1)]
+    if lists and len(rows) > 1:
+        out.append(test('miss', 'line', ''.join(' '.join(r) + '\n' for r in rows[:-1]), e=1))
+    elif len(words) > 1:
+        out.append(test('miss', 'miss', lay(words[:-1]), e=1))
     if key in ZERO:
         at, name = ZERO[key]
-        out.append(test('zero', 'zero', words[:at] + ['0'] + words[at + 1:], e=1, v=name))
-    for nums in BIG.get(key, []):
-        assert len(nums) == len(words) and max(len(str(abs(x))) for x in nums) <= 31, (key, nums)
-        out.append(test('big', 'big', [str(x) for x in nums]))
+        out.append(test('zero', 'zero', lay(words[:at] + ['0'] + words[at + 1:]), e=1, v=name))
+    for nums in BIG.get(key, []):  # a list inside is a line with a list
+        flat = [x for r in nums for x in (r if isinstance(r, list) else [r])]
+        assert max(len(str(abs(x))) for x in flat) <= 31, (key, nums)
+        assert len(flat) == len(words) or words[0] == str(len(words) - 1) and nums[0] in (len(flat) - 1, [len(flat) - 1]) or lists, (key, nums)
+        out.append(test('big', 'big', ''.join(' '.join(map(str, r if isinstance(r, list) else [r])) + '\n' for r in nums)))
     return out

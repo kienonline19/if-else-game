@@ -29,11 +29,13 @@ function need(name) {
 }
 const needAll = (...names) => Promise.all(names.map(need));
 // A link to a level or a practice problem, or a player who left the game on one, opens it right away: fetch what it needs.
+// EARLY is such a level: its key, its number or the last word of its address. worlds.js, which has the list, fetches its texts.
+let EARLY = '';
 try {
-  const at = /^#\/(levels|problems)(\/[^?])?/.exec(location.hash);
-  const s = at ? { view: at[2] ? 'level' : 'list', x: at[1] === 'problems' } : JSON.parse(localStorage.getItem(STORE) || 'null');
+  const at = /^#\/(levels|problems)(?:\/([^/?]+))?/.exec(location.hash);
+  const s = at ? { view: at[2] ? 'level' : 'list', cur: at[2], x: at[1] === 'problems' } : JSON.parse(localStorage.getItem(STORE) || 'null');
   if (s && (s.view === 'level' || s.view === 'list')) {
-    const x = at ? s.x : s.view === 'list' || /^x/.test(s.cur);
-    [x ? 'ex' : 'data', ...(s.view === 'level' ? ['pymini', 'editor'] : [])].forEach(prefetch);
+    if (at ? s.x : s.view === 'list' || /^x/.test(s.cur)) prefetch('ex'); else if (s.cur) EARLY = String(s.cur).toLowerCase();
+    if (s.view === 'level') ['pymini', 'editor'].forEach(prefetch);
   }
 } catch (e) { /* storage may be blocked */ }

@@ -1,7 +1,7 @@
 {
   "name": "if-else-quest-tools",
   "private": true,
-  "description": "Builds If-Else Quest. esbuild bundles the CodeMirror code editor and minifies the site's scripts.",
+  "description": "Builds Informatics Exam Practice. esbuild bundles the CodeMirror code editor and minifies the site's scripts.",
   "scripts": {
     "gen": "python gen.py && python ex_gen.py && python refs.py",
     "art": "node art.js",

@@ -497,6 +497,7 @@ function complexNew(a, kw) {
   return new PyComplex(r.re - i.im, r.im + i.re);
 }
 function strNew(a, kw) {
+  if (a.length === 1 && !kw) return pyStr(a[0]); // str(n), by far the most common call
   const [obj, enc, errs] = getArgs('str', a, kw || EMPTY_KW, ['object', 'encoding', 'errors']);
   if (obj === undefined) return '';
   if (enc !== undefined || errs !== undefined) {

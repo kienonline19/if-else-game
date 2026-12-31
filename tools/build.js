@@ -1,7 +1,7 @@
 // Build the game as a static site: node tools/build.js [site folder]   (default: the repo root, one folder up)
 // First run python tools/gen.py, python tools/ex_gen.py and python tools/refs.py, and once npm ci in tools/ (esbuild and
 // CodeMirror).
-// The site is index.html + css/style.css + css/img/*.svg + js/*.js, ready for GitHub Pages. The map needs only the scripts
+// The site is index.html + css/style.css + css/img/*.webp + js/*.js, ready for GitHub Pages. The map needs only the scripts
 // index.html lists, all deferred and minified. The other parts load when the game needs them, and in the background
 // once the map is up (see src/boot.js): the levels of each section of the map and the ways to solve them, the Python interpreter, the
 // code editor (CodeMirror), the lessons of the References tab and the list of practice problems. Each unit of problems is a part of
@@ -61,11 +61,13 @@ const cmJs = '/*\n * The code editor: CodeMirror 6 (https://codemirror.net), bun
   [...lic].map(([text, ps]) => ` * ${ps.join(', ')}\n *\n` + text.split('\n').map(l => ` * ${l}`.trimEnd()).join('\n')).join('\n *\n') +
   '\n */\n' + cm.outputFiles[0].text;
 
-// The pictures (art.js draws them): the address, width and height of each. The sea is the background of every page, in style.css.
-const IMG = {};
-for (const f of fs.readdirSync(path.join(dir, 'art')).filter(f => f.endsWith('.svg')).sort()) {
-  const svg = read('art/' + f), [, w, h] = /width="(\d+)" height="(\d+)"/.exec(svg);
-  IMG[f.slice(0, -4)] = [put('css/img/' + f, svg), +w, +h];
+// The pictures: bitmaps that art.js makes, <name>-<width>.webp. The pages show the islands (IMG: the width and height of each drawing,
+// then its bitmaps, the small one first); the sea and the clouds are in style.css.
+const IMG = {}, PIC = {};
+for (const f of fs.readdirSync(path.join(dir, 'art')).filter(f => f.endsWith('.webp')).sort()) PIC[f] = put('css/img/' + f, fs.readFileSync(path.join(dir, 'art', f)));
+for (const f of Object.keys(PIC)) {
+  const [, name, W] = /^(.+)-(\d+)\.webp$/.exec(f), key = /^isle-(.+)/.exec(name);
+  if (key) (IMG[key[1]] = IMG[key[1]] || /width="(\d+)" height="(\d+)"/.exec(read(`art/${name}.svg`)).slice(1).map(Number)).push([PIC[f], +W]);
 }
 
 // Every script, in the order it runs. The first group is what index.html lists; the rest load later.
@@ -77,6 +79,12 @@ const SRC = {
   ex: ['src/exjudge.js', 'src/i18n_ex.js', 'src/ex.js'], ...Object.fromEntries(EX_PARTS.map(n => [n, []])),
 };
 const FIRST = ['boot', 'i18n', 'levels', 'fx', 'ui', 'app'];
+// The scripts share one scope, but for pymini: a function with the name of another one would take its place without a word.
+const whose = {};
+for (const f of Object.keys(SRC).filter(n => n !== 'pymini').flatMap(n => SRC[n])) for (const [, n] of read(f).matchAll(/^(?:async )?function\*? (\w+)/gm)) {
+  if (Object.hasOwn(whose, n)) throw new Error(`the function ${n} is in ${whose[n]} and in ${f}`);
+  whose[n] = f;
+}
 const DEPS = { editor: ['codemirror'], solutions: ['data'], solutions2: ['loops'], ...Object.fromEntries(EX_PARTS.map(n => [n, ['ex']])) };
 const before = {
   // EX_LEVELS: how many practice problems are easy, medium and hard
@@ -96,7 +104,7 @@ for (const name of FIRST) url[name] = put(`js/${name}.js`, minJS(plain(name), na
 // the page's root font size, scales the whole page. Hairlines (2px or less) and media queries stay in px.
 const remify = src => src.split(/(@(?:media|supports|container)[^{]*)/).map((part, i) => i % 2 ? part :
   part.replace(/(-?(?:\d+\.?\d*|\.\d+))px\b/g, (m, n) => Math.abs(+n) <= 2 ? m : `${+(n / 16).toFixed(4)}rem`)).join('');
-const styles = read('src/style.css').replace(/url\(img\/([\w-]+)\.svg\)/g, (m, n) => `url(${IMG[n][0].slice(4)})`);
+const styles = read('src/style.css').replace(/url\(img\/([\w.-]+)\)/g, (m, f) => { if (!PIC[f]) throw new Error(`no picture tools/art/${f}`); return `url(${PIC[f].slice(4)})`; });
 const css = put('css/style.css', esbuild.transformSync(remify(styles), { loader: 'css', minify: true, charset: 'utf8' }).code);
 
 // Some texts say how many there are: {levels}, {if} and {loops} (the levels of the two sections), and {problems}.
@@ -110,7 +118,7 @@ const site = path.resolve(process.argv[2] || path.join(dir, '..'));
 for (const sub of ['css', 'css/img', 'js']) {
   fs.mkdirSync(path.join(site, sub), { recursive: true });
   // Take away what an older build made and this one does not.
-  for (const f of fs.readdirSync(path.join(site, sub))) if (/\.(js|css|svg)$/.test(f) && !out.has(`${sub}/${f}`)) fs.unlinkSync(path.join(site, sub, f));
+  for (const f of fs.readdirSync(path.join(site, sub))) if (/\.(js|css|svg|webp)$/.test(f) && !out.has(`${sub}/${f}`)) fs.unlinkSync(path.join(site, sub, f));
 }
 for (const [file, text] of out) fs.writeFileSync(path.join(site, file), text);
 fs.writeFileSync(path.join(site, 'index.html'), html);
@@ -123,7 +131,7 @@ const gz = s => zlib.gzipSync(s, { level: 9 }).length;
 const first = [html, out.get('css/style.css'), ...FIRST.map(n => out.get(`js/${n}.js`))];
 console.log(`wrote ${site}: index.html + ${out.size} files`);
 console.log(`first screen: ${kb(first.reduce((a, s) => a + Buffer.byteLength(s), 0))}, ${kb(first.reduce((a, s) => a + gz(s), 0))} gzipped`);
-for (const n of Object.keys(IMG)) { const s = out.get(`css/img/${n}.svg`); console.log(`  picture: ${n.padEnd(12)} ${kb(Buffer.byteLength(s)).padStart(9)}, ${kb(gz(s)).padStart(8)} gzipped`); }
+console.log(`pictures: ${kb([...out].filter(([f]) => f.endsWith('.webp')).reduce((a, [, s]) => a + s.length, 0))} in ${Object.keys(PIC).length} files`);
 for (const name of Object.keys(SRC).filter(n => !FIRST.includes(n))) {
   const s = out.get(`js/${name}.js`);
   console.log(`  later: ${name.padEnd(10)} ${kb(Buffer.byteLength(s)).padStart(9)}, ${kb(gz(s)).padStart(8)} gzipped`);

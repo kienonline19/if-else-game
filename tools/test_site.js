@@ -1,106 +1,9 @@
-// Check the built site in a real browser: node test_site.js [part of a test's name]
+// Check the built site in a real browser: node test_site.js [parts of the tests' names]
 // It serves the repo's root on a port of its own and opens it in Chrome or Edge, without a window. There it does what a
 // player does: it clicks, types, goes Back, changes the language, leaves a page while a program runs, and so on. Every page
-// starts with empty storage, and an error on a page, or a file that is not there, fails its test. Build the site first; this takes about three minutes.
-const { spawn } = require('child_process'), fs = require('fs'), http = require('http'), os = require('os'), path = require('path');
-const ROOT = path.join(__dirname, '..'), only = process.argv[2] || '';
-const sleep = ms => new Promise(r => setTimeout(r, ms)), J = JSON.stringify;
-
-// ---------- the site and the browser ----------
-function serve() {
-  const TYPE = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml' };
-  return new Promise(ok => {
-    const s = http.createServer((q, r) => {
-      const f = path.join(ROOT, decodeURIComponent(new URL(q.url, 'http://x').pathname).replace(/\/$/, '/index.html'));
-      fs.readFile(f, (e, d) => {
-        r.writeHead(e ? 404 : 200, { 'content-type': (TYPE[f.split('.').pop()] || 'text/plain') + '; charset=utf-8' });
-        r.end(e ? 'not found' : d);
-      });
-    });
-    s.listen(0, '127.0.0.1', 1000, () => ok({ url: `http://127.0.0.1:${s.address().port}/`, close() { s.closeAllConnections(); s.close(); } }));
-  });
-}
-// The browser is driven over its DevTools protocol, with a profile of its own that never holds anything.
-async function launch() {
-  const places = [process.env.CHROME, process.env.ProgramFiles + '/Google/Chrome/Application/chrome.exe', process.env['ProgramFiles(x86)'] + '/Microsoft/Edge/Application/msedge.exe',
-    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'];
-  const exe = places.find(p => p && fs.existsSync(p));
-  if (!exe) throw new Error('no Chrome or Edge found: put its path in the environment variable CHROME');
-  const p = spawn(exe, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${path.join(os.tmpdir(), 'ifelse-quest-check')}`, '--no-first-run',
-    '--no-default-browser-check', '--disable-extensions', '--disable-sync', '--disable-background-networking', '--disable-component-update', '--mute-audio',
-    '--disable-gpu', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
-  const port = await new Promise((ok, no) => {
-    let s = '';
-    p.stderr.on('data', d => { s += d; const m = /ws:\/\/127\.0\.0\.1:(\d+)\//.exec(s); if (m) ok(m[1]); });
-    p.on('exit', () => no(new Error('the browser closed (is another check running?): ' + s)));
-    setTimeout(() => no(new Error('the browser does not answer: ' + s)), 20000);
-  });
-  const top = await connect((await (await fetch(`http://127.0.0.1:${port}/json/version`)).json()).webSocketDebuggerUrl, true);
-  return {
-    async page(w, h, mobile) { // in a context of its own: nothing is shared with the other pages
-      const { browserContextId } = await top.send('Target.createBrowserContext');
-      const { targetId } = await top.send('Target.createTarget', { url: 'about:blank', browserContextId });
-      const P = await connect(`ws://127.0.0.1:${port}/devtools/page/${targetId}`);
-      P.close = async () => { P.ws.close(); await top.send('Target.disposeBrowserContext', { browserContextId }).catch(() => {}); }; // or it goes on running
-      await P.size(w, h, mobile);
-      return P;
-    },
-    async close() { await Promise.race([top.send('Browser.close').catch(() => {}), sleep(1500)]); top.ws.close(); },
-  };
-}
-async function connect(url, bare) {
-  const ws = new WebSocket(url), wait = new Map(), errors = [];
-  let id = 0;
-  await new Promise((ok, no) => { ws.onopen = ok; ws.onerror = no; });
-  ws.onmessage = e => {
-    const m = JSON.parse(e.data);
-    if (m.id) { const w = wait.get(m.id); wait.delete(m.id); if (m.error) w.no(new Error(m.error.message)); else w.ok(m.result); }
-    else if (m.method === 'Runtime.exceptionThrown') errors.push('exception: ' + (m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text));
-    else if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') errors.push('console: ' + m.params.args.map(a => a.value ?? a.description).join(' '));
-    else if (m.method === 'Log.entryAdded' && m.params.entry.source === 'network' && m.params.entry.level === 'error' && !/BLOCKED_BY_CLIENT/.test(m.params.entry.text)) errors.push(`not loaded: ${m.params.entry.url} ${m.params.entry.text}`); // (blocked: by a test)
-  };
-  const send = (method, params = {}) => new Promise((ok, no) => { wait.set(++id, { ok, no }); ws.send(J({ id, method, params })); });
-  if (!bare) { await send('Runtime.enable'); await send('Page.enable'); await send('Log.enable'); }
-  const P = {
-    ws, send, errors,
-    async size(width, height, mobile = false) {
-      P.w = width; P.h = height;
-      await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile });
-      await send('Emulation.setTouchEmulationEnabled', { enabled: mobile });
-    },
-    async eval(expr) {
-      const r = await send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true, replMode: true });
-      if (r.exceptionDetails) throw new Error((r.exceptionDetails.exception?.description || r.exceptionDetails.text) + '\n  in ' + expr.slice(0, 300));
-      return r.result.value;
-    },
-    async until(expr, ms = 30000) {
-      for (const t0 = Date.now(); ; await sleep(40)) {
-        let v = null, err = null;
-        try { v = await P.eval(expr); } catch (e) { err = e; } // the page may still be loading
-        if (v) return v;
-        if (Date.now() - t0 > ms) throw err || new Error('waited too long for: ' + expr);
-      }
-    },
-    async nav(u) { await send('Page.navigate', { url: u }); await sleep(60); await P.until("document.readyState === 'complete' && typeof S !== 'undefined' && !!S"); },
-    async click(sel) { // a real click in the middle of an element, once it stands still (the page may be scrolling)
-      // The bar at the left opens under the pointer and covers what is next to it: go away from it first, as a player would.
-      if (await P.eval(`{ const e = document.querySelector(${J(sel)}), top = document.querySelector('#top'); !!e && !top.contains(e) && top.matches(':hover') }`)) {
-        await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: P.w - 2, y: P.h - 2 });
-        await P.until("!document.querySelector('#top').matches(':hover') && document.querySelector('#top').getAnimations().length === 0", 3000);
-      }
-      const b = await P.eval(`await (async () => { const e = document.querySelector(${J(sel)}); if (!e) return null; e.scrollIntoView({ block: 'nearest' }); const bar = e.closest('.top');
-        for (let i = 0, old = [], r; ; i++) { r = e.getBoundingClientRect(); if (i > 90 || r.x === old[0] && r.y === old[1]) return [Math.min(r.x + r.width / 2, bar ? bar.getBoundingClientRect().right - 16 : 1e9), r.y + r.height / 2, r.width];
-          old = [r.x, r.y]; await new Promise(f => setTimeout(f, 30)); } })()`);
-      if (!b || !b[2]) throw new Error((b ? 'nothing to see of ' : 'no element ') + sel);
-      for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x: b[0], y: b[1], button: type === 'mouseMoved' ? 'none' : 'left', clickCount: 1 });
-    },
-    type: text => send('Input.insertText', { text }),
-    async key(key, vk, modifiers = 0) { // 2: Ctrl, 8: Shift
-      for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', { type, key, code: key, modifiers, windowsVirtualKeyCode: vk, ...(type === 'keyDown' && key === 'Enter' && !modifiers ? { text: '\r' } : {}) });
-    },
-  };
-  return P;
-}
+// starts with empty storage, and an error on a page, or a file that is not there, fails its test. Build the site first; this takes about a minute.
+const fs = require('fs'), os = require('os'), path = require('path'), { serve, launch, sleep } = require('./browser.js');
+const ROOT = path.join(__dirname, '..'), only = process.argv.slice(2), J = JSON.stringify;
 
 // ---------- what the tests have in common ----------
 const TESTS = [];
@@ -172,7 +75,7 @@ test('list: groups, counts, filters, addresses', {}, async (P, U) => {
   await P.type('sum matrix');
   const found = await P.eval("$$('.xrow').map(r => r.textContent)");
   ok(found.length > 1 && found.length < 100 && found.every(s => /sum/i.test(s) && /matri/i.test(s)), 'two words: ' + found.slice(0, 5));
-  eq(await hash(), '#/problems?q=sum+matrix', 'the search is in the address');
+  await P.until("location.hash === '#/problems?q=sum+matrix'", 2000); // the search is in the address, after a short pause
   await P.send('Page.reload');
   await sleep(100);
   await P.until(LIST + " && $$('.xrow').length > 0");
@@ -317,7 +220,7 @@ test('references: the tab, its address, Copy, languages, keyboard', {}, async (P
   await P.click('#tab-refs');
   await P.until("$$('#refs .ref').length > 3");
   eq(await P.eval("[pane, location.hash, $('#refs').hidden, $('#prob').hidden, $('#tab-refs').getAttribute('aria-selected')]"), ['refs', '#/problems/primality/references', false, true, 'true'], 'the tab');
-  has(await P.eval("$('#refs').innerText"), /References[\s\S]*Prime numbers[\s\S]*It prints[\s\S]*Read more[\s\S]*Real Python[\s\S]*Always useful[\s\S]*The Python Tutorial/, 'lessons and links');
+  has(await P.eval("$('#refs').textContent"), /References[\s\S]*Prime numbers[\s\S]*It prints[\s\S]*Read more[\s\S]*Real Python[\s\S]*Always useful[\s\S]*The Python Tutorial/, 'lessons and links');
   ok(await P.eval("$$('#refs a').some(a => a.href.startsWith('https://docs.python.org/3/')) && $$('#refs a').some(a => a.href.startsWith('https://realpython.com/'))"), 'the Python documentation and Real Python');
   await P.eval("navigator.clipboard.writeText = s => { window.copied = s; return Promise.resolve(); }; 1");
   await P.click('#refs .ref:nth-of-type(2) [data-act=copy]');
@@ -325,7 +228,7 @@ test('references: the tab, its address, Copy, languages, keyboard', {}, async (P
   eq(await P.eval('window.copied.trim() === refsOf(cur)[1][3].trim()'), true, 'Copy');
   await P.click('#langBtn');
   await sleep(300);
-  has(await P.eval("$('#refs').innerText"), /Tài liệu tham khảo[\s\S]*Số nguyên tố[\s\S]*Kết quả in ra[\s\S]*Đọc thêm[\s\S]*Lúc nào cũng hữu ích/, 'Vietnamese');
+  has(await P.eval("$('#refs').textContent"), /Tài liệu tham khảo[\s\S]*Số nguyên tố[\s\S]*Kết quả in ra[\s\S]*Đọc thêm[\s\S]*Lúc nào cũng hữu ích/, 'Vietnamese');
   eq(await P.eval("[pane, $('#refs .rlinks a').hreflang, $$('#refs a').some(a => a.hreflang === 'en')]"), ['refs', 'vi', true], 'pages in Vietnamese come first');
   await P.eval("$('#tab-refs').focus()");
   await P.key('ArrowRight', 39);
@@ -344,7 +247,7 @@ test('references: the part does not load, then it does', {}, async (P, U) => {
   await P.send('Network.setBlockedURLs', { urls: ['*refs.js*'] });
   await open(P, U, '#/problems/129');
   await P.click('#tab-refs');
-  await P.until("/did not load/.test($('#refs').innerText)", 9000);
+  await P.until("/did not load/.test($('#refs').textContent)", 9000);
   await P.send('Network.setBlockedURLs', { urls: [] });
   await P.click('#tab-desc');
   await P.click('#tab-refs');
@@ -668,15 +571,25 @@ test('dividers: follow the pointer, keys, double-click, limits, a dock that was 
   }
   is = await sizes();
   eq([is.x, is.y], [44, 36], 'double-click');
+  const part = (await sizes()).dock / await P.eval("$('#rcol').offsetHeight") * 100;
   await P.eval("$('#splitY').focus()");
   await P.key('ArrowUp', 38);
   await P.key('ArrowUp', 38);
   await P.key('ArrowDown', 40);
-  eq([(await sizes()).y, await P.eval("$('#splitY').getAttribute('aria-valuenow')")], [38, '38'], 'arrow keys');
+  is = await sizes();
+  ok(Math.abs(is.y - part - 2) < .2 && await P.eval("$('#splitY').getAttribute('aria-valuenow')") === String(Math.round(is.y)), `arrow keys: from ${part} to ${is.y}`);
   await P.key('End', 35);
   ok((await sizes()).code >= 72, 'End');
   await P.key('Enter', 13);
   eq((await sizes()).y, 36, 'Enter');
+  // in a low window, such as a school laptop's, a failed test fits in the dock: its input, both answers and what is wrong
+  for (const h of [640, 768]) {
+    await P.size(1366, h);
+    await go(P, '#/levels/1', '1');
+    await code(P, 'n = int(input())\nprint(n)\n');
+    await submit(P);
+    ok(await P.eval("{ const d = $('#dockJudge').closest('.dbody').getBoundingClientRect(), r = $('#verdict .diff').getBoundingClientRect(), q = $('#verdict .diag').getBoundingClientRect(); r.top >= d.top && r.bottom <= d.bottom && q.top + 24 <= d.bottom }"), `a failed test in a window ${h} px high`);
+  }
   await P.size(390, 760, true);
   eq(await P.eval("$$('.split').map(e => e.offsetHeight)"), [0, 0], 'no dividers on a phone');
 });
@@ -888,6 +801,17 @@ test('levels: wrong input, odd spellings, division by zero, giant numbers', { mo
 test('header links and Escape', {}, async (P, U) => {
   await open(P, U, '#/problems');
   eq(await P.eval("$$('.hnav a').map(a => a.getAttribute('href'))"), ['#/', '#/problems'], 'links');
+  const names = () => P.eval("$$('.hnav a, .ib').filter(e => e.checkVisibility()).map(e => { const r = e.getBoundingClientRect(); return e.innerText.trim().replace(/\\s+/g, ' ') + (r.top < 0 || r.bottom > innerHeight || e.scrollWidth > e.clientWidth ? ' does not fit' : ''); })");
+  for (const [w, h] of [[1360, 820], [1366, 620], [1000, 560]]) {
+    await P.size(w, h);
+    eq(await names(), ['Map', 'Problems', 'Passwords', 'Help', 'ENVI', 'Dark theme', 'Sound is on', 'Settings'], `the bar at the left, ${w} × ${h}`);
+    ok(await P.eval("{ const r = $('#pill').getBoundingClientRect(); r.height > 30 && r.bottom <= innerHeight }"), 'and how many are solved, below');
+  }
+  await P.size(1360, 820);
+  await P.eval("setLang('vi')");
+  eq(await names(), ['Bản đồ', 'Bài tập', 'Mật khẩu', 'Trợ giúp', 'ENVI', 'Nền tối', 'Tiếng: bật', 'Cài đặt'], 'in Vietnamese');
+  await P.eval("setLang('en')");
+  eq(await P.eval("$$('.hnav [aria-current]').map(a => a.id)"), ['listLink'], 'the page that is open is marked');
   for (const id of ['#bookBtn', '#helpBtn', '#setBtn']) {
     await P.click(id);
     await P.until("!$('#modal').hidden");
@@ -897,7 +821,13 @@ test('header links and Escape', {}, async (P, U) => {
   }
   await P.click('#helpBtn');
   await P.until("!$('#modal').hidden");
-  has(await P.eval("$('#mcard').innerText"), /752 more Python exercises/, 'Help tells about the problems');
+  eq(await P.eval("$$('.hsteps b').filter(b => /^\\d\\./.test(b.textContent)).map(b => b.textContent)"), ['1. Pick a level', '2. Write a program', '3. Run, then Submit', '4. Win the password'], 'Help: four steps');
+  ok(!/752/.test(await P.eval("$('#mcard').innerText")), 'and topics, all folded');
+  await P.eval("[...$$('#mcard summary')].find(e => /Practice problems/.test(e.textContent)).id = 'hx'");
+  await P.click('#hx');
+  has(await P.eval("$('#mcard').innerText"), /752 more Python exercises/, 'a click unfolds one');
+  await P.click('#mcard .btn.go');
+  await P.until("$('#modal').hidden");
 });
 
 // ---------- the map, its islands and the look ----------
@@ -911,9 +841,15 @@ test('map: the card, the islands, their pages, Back', {}, async (P, U) => {
   eq(await P.eval("$$('#hero img').map(i => [i.complete, i.naturalWidth > 0])"), [[true, true], [true, true], [true, true]], 'its pictures');
   await P.click('#tourBtn');
   eq([await card(), await P.eval("document.activeElement.dataset.isle")], [false, 'meadow'], 'put away; the keyboard goes on at the island');
-  eq(await P.eval("[$$('.go2').map(b => b.offsetWidth > 0), $$('#hero .gl').map(e => e.innerText)]"), [[true, true, false], ['If-else: Level 2', 'Loops: Level 131']], 'the buttons of the two sections stay');
+  eq(await P.eval("[$$('.go2').map(b => b.offsetWidth > 0), $$('#hero .gl').map(e => e.innerText)]"), [[true, true, true], ['If-else: Level 2', 'Loops: Level 131', 'Practice problems']], 'its three buttons stay');
+  // the orange button: Level 1 for a new player, then the way the player took last
+  for (const [st, n, what] of [[{}, 0, 'a new player'], [{ solved: { 1: 3 }, sec: 1, cur: await P.eval('LV(SECS[1].first).k') }, 1, 'after a level about loops'], [{ solved: { 1: 3 }, sec: 1, cur: 'x001' }, 2, 'after a problem'],
+    [{ solved: await P.eval("Object.fromEntries(inSec(0).map(L => [L.k, 3]))"), sec: 0, cur: '1' }, 1, 'all of the first section is solved']]) {
+    await open(P, U, '#/', st);
+    eq(await P.eval("$$('.go2').map(b => b.classList.contains('next'))"), [0, 1, 2].map(i => i === n), 'the orange button: ' + what);
+  }
   for (const how of ['a click on the water', 'Escape']) {
-    await open(P, U, '#/');
+    await open(P, U, '#/', { solved: { 1: 3, x001: 1 }, unlocked: ['1', 'a1'] });
     eq(await card(), true, 'the site opens with the card again');
     if (how === 'Escape') await P.key('Escape', 27); else for (const type of ['mousePressed', 'mouseReleased']) await P.send('Input.dispatchMouseEvent', { type, x: P.w - 60, y: 20, button: 'left', clickCount: 1 });
     eq(await card(), false, how + ' puts it away');
@@ -947,8 +883,9 @@ test('map: the card, the islands, their pages, Back', {}, async (P, U) => {
   await P.click('[data-isle=desert]');
   await P.until("S.view === 'world' && S.w === 1");
   has(await P.eval("$('.wshut').innerText"), /No one has reached this island yet\. Solve Level 26/, 'an island nobody has reached');
-  for (let w = 2; w < 9; w++) { await P.click('.wprog a:last-child'); await P.until(`S.view === 'world' && S.w === ${w}`); eq((await view())[1], '#/worlds/' + ISLES[w], 'the next island'); }
-  eq(await P.eval("$$('.wprog p:first-of-type > *').map(e => e.tagName)"), ['A', 'SPAN'], 'there is none after the last one');
+  eq(await P.eval("$$('.wgo').map(a => a.innerText.trim())"), ['Sprout Meadow', 'Arithmetic Archipelago'], 'the islands before and after it');
+  for (let w = 2; w < 9; w++) { await P.click('.wgo.next'); await P.until(`S.view === 'world' && S.w === ${w}`); eq((await view())[1], '#/worlds/' + ISLES[w], 'the next island'); }
+  eq(await P.eval("$$('.wgo').map(a => a.innerText.trim())"), ['Prime Volcano'], 'there is none after the last one');
   await P.send('Page.reload');
   await sleep(100);
   await P.until("S.view === 'world' && !!$('.stone')");
@@ -976,18 +913,29 @@ test('map: gates and passwords', {}, async (P, U) => {
   await open(P, U, '#/worlds/1', { solved: { 1: 3 } });
   await P.click('.stone.key');
   await P.until("!$('#modal').hidden");
-  has(await P.eval("$('#mcard').innerText"), /Gate 2 is locked/, 'the gate');
+  has(await P.eval("$('#mcard').innerText"), /Gate 2 is locked[\s\S]*You won the password of this gate by solving Level 1[\s\S]*Use my password [A-Z]+-[A-Z]+-\d\d[\s\S]*Or type it in/, 'a gate whose password is won');
+  await P.until("document.activeElement.matches('.gUse')");
+  await P.key('Enter', 13);
+  await P.until("!!$('.gGo .btn')");
+  eq(await P.eval("[isOpen(2), S.unlocked.length, !!$('.gMine')]"), [true, 3, false], 'one key, or one click, opens it');
+  await P.click('.gGo .btn');
+  await P.until(READY + ' && cur.id === 2');
+  // a gate whose password is not won yet
+  await P.eval("showWorld(0); gate(3)");
+  await P.until("!$('#modal').hidden");
+  has(await P.eval("$('#mcard').innerText"), /Gate 3 is locked/, 'the gate');
+  ok(await P.eval("$('.gMine').hidden && !/[A-Z]+-[A-Z]+-\\d\\d/.test($('#mcard').innerText.replace(/WORD-WORD-00/g, ''))"), 'it does not tell the password');
   ok(await P.eval("{ const c = $('.lockart .case').getBoundingClientRect(); c.height > c.width * .6 }"), 'the padlock is drawn as it should be');
   await P.until("document.activeElement.matches('.gForm input')");
   await P.type('nonsense');
   await P.key('Enter', 13);
   await P.until("$('.gMsg').classList.contains('bad')");
-  await P.eval("{ const i = $('.gForm input'); i.value = PW[LV(2).k].toLowerCase(); i.form.requestSubmit(); }");
+  await P.eval("{ const i = $('.gForm input'); i.value = PW[LV(3).k].toLowerCase(); i.form.requestSubmit(); }");
   await P.until("!!$('.gGo .btn')");
-  eq(await P.eval("[isOpen(2), $('.stone[data-id=\"2\"]').classList.contains('open')]"), [true, true], 'the right password opens it');
+  eq(await P.eval("[isOpen(3), $('.stone[data-id=\"3\"]').classList.contains('open')]"), [true, true], 'the right password opens it');
   await P.key('Escape', 27);
   await P.until("$('#modal').hidden");
-  eq(await P.eval("$('.stone[data-id=\"2\"]').classList.contains('fresh')"), true, 'and the level lights up');
+  eq(await P.eval("$('.stone[data-id=\"3\"]').classList.contains('fresh')"), true, 'and the level lights up');
   // the address of a locked level: its gate, in front of its island
   await P.send('Page.navigate', { url: 'about:blank' });
   await sleep(30);
@@ -1029,7 +977,7 @@ test('look: day for everybody once, then as chosen; clouds; font size', {}, asyn
   await P.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 900, y: 700 });
   await open(P, U, '#/');
   eq(await P.eval("[S.theme, document.documentElement.dataset.theme, document.documentElement.style.fontSize]"), ['dark', 'dark', '120%'], 'dark stays');
-  eq(await P.eval("$('#top').offsetWidth === parseFloat(getComputedStyle(document.body).paddingLeft)"), true, 'the bar is as wide as the room it has');
+  ok(await P.eval("Math.abs($('#top').getBoundingClientRect().width - parseFloat(getComputedStyle(document.body).paddingLeft)) < .5"), 'the bar is as wide as the room it has');
   const clouds = () => P.eval("[$$('.sky i').filter(i => i.checkVisibility()).length, $('#skyBtn').title]");
   await P.key('Escape', 27);
   eq(await clouds(), [3, 'Hide the clouds'], 'clouds');
@@ -1043,7 +991,7 @@ test('look: day for everybody once, then as chosen; clouds; font size', {}, asyn
   await P.eval("$$('#mcard .segb').find(b => /Light/.test(b.textContent)).click()");
   eq(await P.eval("[S.theme, $('#thmBtn span').textContent]"), ['light', 'Dark theme'], 'the theme in Settings');
   // every picture the stylesheet or a page asks for is there
-  eq(await P.eval("await Promise.all([...new Set([...Object.values(IMG).map(x => x[0]), ...[...document.styleSheets].flatMap(s => [...s.cssRules]).map(r => r.cssText).join().match(/img\\/[^\"')]+/g).map(x => 'css/' + x)])].map(async u => [u, (await fetch(u)).status])).then(l => [l.length >= 9, l.filter(x => x[1] !== 200)])"), [true, []], 'the pictures');
+  eq(await P.eval("await Promise.all([...new Set([...Object.values(IMG).flatMap(x => x.slice(2).map(y => y[0])), ...[...document.styleSheets].flatMap(s => [...s.cssRules]).map(r => r.cssText).join().match(/img\\/[^\"')]+/g).map(x => 'css/' + x)])].map(async u => [u, (await fetch(u)).status])).then(l => [l.length >= 24, l.filter(x => x[1] !== 200)])"), [true, []], 'the pictures');
 });
 test('phone: the menu, and the islands under each other', { w: 390, h: 800, mob: true }, async (P, U) => {
   await open(P, U, '#/');
@@ -1051,7 +999,8 @@ test('phone: the menu, and the islands under each other', { w: 390, h: 800, mob:
   eq(await menu(), [false, 'false', false], 'shut');
   await P.click('#menuBtn');
   eq(await menu(), [true, 'true', true], 'open');
-  eq(await P.eval("$$('#menu a, #menu button').map(e => e.innerText.trim().replace(/\\s+/g, ' '))"), ['Map', 'Problems', 'Passwords', 'Help', 'ENVI', 'Dark theme', 'Sound is on', 'Settings'], 'what is in it');
+  eq(await P.eval("$$('#menu a, #menu button').map(e => e.innerText.trim().replace(/\\s+/g, ' '))"), ['Passwords', 'Help', 'ENVI', 'Dark theme', 'Sound is on', 'Settings'], 'what is in it');
+  eq(await P.eval("$$('.hnav a').map(e => [e.innerText.trim(), e.checkVisibility()])"), [['Map', true], ['Problems', true]], 'the map and the problems are always there');
   await P.click('#thmBtn');
   eq([await P.eval('S.theme'), (await menu())[0]], ['dark', true], 'the theme changes, the menu stays');
   await P.key('Escape', 27);
@@ -1065,7 +1014,6 @@ test('phone: the menu, and the islands under each other', { w: 390, h: 800, mob:
   await P.until("!$('#modal').hidden");
   eq((await menu())[0], false, 'and behind a dialog');
   await P.eval('closeModal(true)');
-  await P.click('#menuBtn');
   await P.click('#mapLink');
   await P.until("S.view === 'map'");
   ok(await P.eval("{ const r = $$('.isle').map(a => a.getBoundingClientRect()); r.every((b, i) => !i || b.top >= r[i - 1].bottom - 1) }"), 'the islands stand under each other');
@@ -1074,10 +1022,131 @@ test('phone: the menu, and the islands under each other', { w: 390, h: 800, mob:
   eq(await P.eval('S.w'), 3, 'an island');
 });
 
+test('an island page goes on with the next level', {}, async (P, U) => {
+  const go1 = () => P.eval("[$('.wbub .btn').innerText.trim(), $('.wbub .btn use').getAttribute('href')]");
+  await open(P, U, '#/worlds/1');
+  eq(await go1(), ['Start: 1. Sign Spotter', '#i-play'], 'a new player');
+  await open(P, U, '#/worlds/1', { solved: { 1: 3 }, unlocked: ['1', 'a1'] });
+  eq(await go1(), ['Continue: 2. Ticket Price', '#i-play'], 'one level solved');
+  await P.click('.wbub .btn');
+  await P.until(READY);
+  eq(await P.eval('cur.id'), 2, 'it opens');
+  await P.eval("S.solved[LV(2).k] = 3; showWorld(1)");
+  eq(await go1(), ['Open Gate 3', '#i-key'], 'the same button on an island that is still shut: the gate of the next level');
+  await P.click('.wbub .btn');
+  await P.until("!$('#modal').hidden");
+  has(await P.eval("$('#mcard').innerText"), /Gate 3 is locked/, 'that gate');
+  await P.key('Escape', 27);
+  await P.eval('for (const L of inSec(0)) { S.solved[L.k] = 3; unlock(L.id); } showWorld(4)');
+  eq(await go1(), ['Start: 131. Ticket Roll', '#i-play'], 'a section is finished: on to the other one');
+  await P.eval('for (const L of LEVELS) { S.solved[L.k] = 3; unlock(L.id); } showWorld(8)');
+  eq(await P.eval("[!!$('.wbub .btn'), $('.wbub').innerText.length > 5]"), [false, true], 'everything is solved: nothing to go on with');
+});
+// The next puzzle is written into the hidden level page ahead (rehearse in ui4.js). Nothing of it may stay, or get into a real one.
+test('the next puzzle is drawn ahead, out of sight', {}, async (P, U) => {
+  const watch = "window.__n = 0; new MutationObserver(l => { window.__n += l.reduce((a, m) => a + m.addedNodes.length, 0); }).observe($('#prob'), { childList: true }); 1";
+  for (const [hash, x, want] of [['#/', false, 8], ['#/problems', true, 10]]) {
+    await open(P, U, hash);
+    await P.eval(watch);
+    await P.until(`rehearsed[${x}] && __n >= ${want}`, 15000);
+    await sleep(500);
+    eq(await P.eval("[$('#prob').children.length, $('#levelView').hidden]"), [0, true], 'nothing is left of it: ' + hash);
+  }
+  // a level opens in the middle of it
+  await open(P, U, '#/');
+  await P.eval(watch);
+  await P.until('__n >= 2', 15000);
+  await P.eval('openLevel(1)');
+  await P.until(READY);
+  const text = await P.eval("$('#prob').innerHTML"), n = await P.eval('__n');
+  await sleep(900);
+  eq(await P.eval("[$('#prob').innerHTML === " + J(text) + ", __n]"), [true, n], 'the level that opened stays as it is');
+  has(await P.eval("$('#prob').innerText"), /Sign Spotter[\s\S]*Your task[\s\S]*Examples[\s\S]*Stuck\?/, 'all of it is there');
+});
+test('level page: the way back, the hint button, the count of the result', {}, async (P, U) => {
+  await open(P, U, '#/levels/3', { solved: { 1: 3, a1: 3 }, unlocked: ['1', 'a1', 'a2'] });
+  const id = await P.eval('cur.id');
+  eq(await P.eval("[$('#allLink').getAttribute('href'), $('#allLink').title, $('#prob a.chip').innerText.trim()]"), ['#/worlds/sprout-meadow', 'All levels of Sprout Meadow', 'Sprout Meadow'], 'back to the island, twice');
+  // the hint button shows the first hint, and later only goes to the hints
+  const hints = () => P.eval("[$$('#hints .hint').length, S.hint[cur.k] || 0]");
+  eq(await hints(), [0, 0], 'no hint yet');
+  await P.click('#prob [data-act=hints]');
+  await P.until("{ const r = $('#stuck').getBoundingClientRect(), b = $('#pbody').getBoundingClientRect(); r.top >= b.top - 2 && r.bottom < b.bottom }", 4000);
+  eq(await hints(), [1, 1], 'the first hint');
+  await P.eval("$('#pbody').scrollTop = 0");
+  await P.click('#prob [data-act=hints]');
+  await P.until("$('#pbody').scrollTop > 20", 4000);
+  eq(await hints(), [1, 1], 'still one: the others are a click away, below');
+  await P.click('#prob [data-act=hint]');
+  eq(await hints(), [2, 2], 'the second one');
+  // the result: how many tests are right, next to the title
+  const count = () => P.eval("$('#judgeCount').innerText");
+  eq(await count(), '', 'nothing before the first try');
+  await code(P, 'print(1)\n');
+  let r = await submit(P);
+  eq(await count(), `${r.ok} / ${r.n} tests right`, 'after a wrong try');
+  await P.click('#langBtn');
+  await sleep(150);
+  eq(await count(), `Đúng ${r.ok}/${r.n} test`, 'in Vietnamese');
+  await P.click('#langBtn');
+  await sleep(150);
+  await code(P, await P.eval('unpack(SOLS[cur.k])'));
+  r = await submit(P);
+  eq([r.view, r.title, await count()], ['pass', `All ${r.n} tests passed!`, ''], 'after the right one the title says it');
+  await P.eval('closeModal(true)');
+  await P.click('#allLink');
+  await P.until("S.view === 'world' && S.w === 0");
+  // a problem: back to the list, with the same filters and the same place
+  await open(P, U, '#/problems?q=matrix');
+  await P.eval("$$('.xrow')[25].scrollIntoView({ block: 'center' }); 1");
+  await sleep(120);
+  const y = await P.eval('scrollY'), row = await P.eval("$$('.xrow')[25].dataset.x");
+  await P.click(`.xrow[data-x="${row}"]`);
+  await P.until(READY);
+  eq(await P.eval("[$('#allLink').getAttribute('href'), $('#allLink').title]"), ['#/problems?q=matrix', 'All problems'], 'its link');
+  await P.click('#allLink');
+  await P.until(LIST);
+  await sleep(200);
+  eq(await P.eval('[location.hash, XF.q]'), ['#/problems?q=matrix', 'matrix'], 'the list as it was');
+  ok(Math.abs(await P.eval('scrollY') - y) < 60, 'and where it was');
+  return `level ${id}`;
+});
+test('phone: buttons at the bottom go to the puzzle, the code and the tests', { w: 390, h: 800, mob: true, motion: false }, async (P, U) => {
+  await open(P, U, '#/levels/1');
+  const on = () => P.eval("$$('#jump button').filter(b => b.classList.contains('on')).map(b => b.innerText.trim())"), seen = sel => P.eval(`{ const r = $('${sel}').getBoundingClientRect(), top = $('#top').getBoundingClientRect().bottom, end = $('#jump').getBoundingClientRect().top; r.top >= top - 1 && r.top < (top + end) / 2 }`);
+  eq(await on(), ['Puzzle'], 'the page opens at the puzzle');
+  for (const [name, sel] of [['Code', '.ed-card'], ['Test', '#dock'], ['Puzzle', '#lpane']]) {
+    await P.click(`#jump [data-jump="${sel}"]`);
+    await P.until(`$('#jump .on').innerText.trim() === '${name}'`, 3000);
+    ok(await seen(sel), name + ' is on the screen');
+    eq([await on(), await P.eval("$$('#jump [aria-current]').length")], [[name], 1], name + ' is marked');
+  }
+  // Run and Submit bring their results into view, clear of the buttons; also when the editor scrolls to a line with an error
+  const whole = "{ const r = $('#dock').getBoundingClientRect(), top = $('#top').getBoundingClientRect().bottom, end = $('#jump').getBoundingClientRect().top; r.top >= top - 1 && (r.bottom <= end + 1 || r.top <= top + 12) }";
+  for (const src of ['print(1)\n', 'n = int(input())\nprint(m)\n', 'print(1\n']) for (const [what, f] of [['Run', run], ['Submit', submit]]) {
+    await code(P, src);
+    await P.click('#jump [data-jump=".ed-card"]');
+    await f(P);
+    await P.until(whole, 3000).catch(() => { throw new Error(what + ' of ' + J(src) + ': its result is not on the screen'); });
+    await sleep(120);
+    ok(await P.eval(whole), what + ' of ' + J(src) + ': it stays there');
+  }
+  await code(P, 'n = int(input())\nprint(n)\n');
+  await P.click('#dbgBtn');
+  await P.until("document.body.classList.contains('dbg')", 9000);
+  eq(await P.eval("$('#jump').checkVisibility()"), false, 'the debugger has its own buttons there');
+  await P.eval('dbgEnd()');
+  eq(await P.eval("$('#jump').checkVisibility()"), true, 'they come back');
+  await go(P, '#/problems/012', '012');
+  eq(await P.eval("$$('#jump button').map(b => b.innerText.trim())"), ['Description', 'Code', 'Test'], 'their names at a problem');
+  await P.size(1360, 820);
+  eq(await P.eval("$('#jump').checkVisibility()"), false, 'a big window needs none');
+});
+
 // ---------- sizes: nothing sticks out, nothing covers anything ----------
 const FITS = `{ const W = document.documentElement.clientWidth, out = [];
   if (document.documentElement.scrollWidth > W) out.push('page ' + document.documentElement.scrollWidth);
-  for (const [s, kids] of [['.top', '.brand .bot, .pill svg, .pill b, .mbtn, .menu svg.o'], ['.top.open .menu', '.hnav a, .ib'], ['#isles', '.plate, .yah, .rname span, .rname small'], ['.ed-bar', ':scope > *'], ...['.hways', '.hw', '.hend', '.go2', '.rname', '.stone', '.wside', '.nbox', '.wprog p', '.hbar', '.ttl', '.xgroup h2', '.tabs', '#ltabs', '#dtabs'].map(s => [s, ':scope > *']), ['.xbar', ':scope > *'], ['.xfound', ':scope > *'], ['.xlv', ':scope > *'], ['.sechead', ':scope > *'], ['.xcat summary', ':scope > *'], ['#dots', ':scope > *'], ['.ref h3', ':scope > *'], ['.ref', ':scope > *']]) for (const box of $$(s)) {
+  for (const [s, kids] of [['.top', '.brand .bot, .brand b, .hnav a, .pill svg, .pill b, .mbtn, .menu svg.o'], ['.menu', '.ib'], ['.hnav', 'span'], ['.jump', 'button, span'], ['.wbub', ':scope > *'], ['.tomap', ':scope > *'], ['.chips', ':scope > *'], ['.jhead', ':scope > *'], ['#isles', '.plate, .yah, .rname span, .rname small'], ['.ed-bar', ':scope > *'], ...['.hways', '.hw', '.hend', '.go2', '.rname', '.stone', '.wside', '.nbox', '.wprog p', '.wgo', '.hbar', '.ttl', '.xgroup h2', '.tabs', '#ltabs', '#dtabs'].map(s => [s, ':scope > *']), ['.xbar', ':scope > *'], ['.xfound', ':scope > *'], ['.xlv', ':scope > *'], ['.sechead', ':scope > *'], ['.xcat summary', ':scope > *'], ['#dots', ':scope > *'], ['.ref h3', ':scope > *'], ['.ref', ':scope > *']]) for (const box of $$(s)) {
     const b = box.getBoundingClientRect(), name = e => e.id || e.className || e.tagName;
     if (!b.width) continue;
     const list = [...box.querySelectorAll(kids)].map(e => [e, e.getBoundingClientRect()]).filter(([e, r]) => r.width > 1);
@@ -1152,6 +1221,7 @@ for (const [w, lang, size] of [[320, 'en', 15], [320, 'en', 20], [360, 'vi', 15]
     if (w >= 1000) ok(await P.eval('document.scrollingElement.scrollHeight <= innerHeight'), id + ': the references scroll in their pane, not the page');
   }
   await go(P, '#/problems/074', '074'); // a long formula
+  await P.eval('await new Promise(f => requestAnimationFrame(() => requestAnimationFrame(f))); 1'); // it is fitted right before it is drawn
   if (w >= 360 && size === 15) ok(await P.eval("$$('.xmath math').every(m => m.scrollWidth <= m.clientWidth + 1)"), 'the formula fits its card');
   if (w < 700) { // the page scrolls under the header: what scrolls into view must not be behind it
     await P.eval("$('.ed-card').scrollIntoView(); 1");
@@ -1176,6 +1246,10 @@ for (const [w, lang, size] of [[320, 'en', 15], [320, 'en', 20], [360, 'vi', 15]
   await code(P, 'try:\n    n = int(input())\nexcept ValueError:\n    n = 1\nprint("POSITIVE" if n > 0 else "NEGATIVE" if n < 0 else "ZERO")');
   await submit(P);
   await fits('a level, wrong input');
+  // Bit says something else each time: none of it runs into the count of right tests
+  eq(await P.eval(`{ const box = e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); };
+    t('soClose').map((s, i) => { setJudgeTitle(() => t('soClose')[i]); const a = box($('#judgeTitle')), b = box($('#judgeCount'));
+      return !b.width || a.right > b.left - 4 && a.bottom > b.top + 1 && b.bottom > a.top + 1 || Math.max(a.right, b.right) > innerWidth ? s : ''; }).filter(Boolean) }`), [], 'the count beside every sentence');
   await P.eval("$$('#dots .dot')[cur.tests.findIndex(tc => tc.c === 'big')].click()");
   await fits('a level, giant numbers');
   await P.click('#dbgBtn');
@@ -1193,7 +1267,7 @@ for (const [w, lang, size] of [[320, 'en', 15], [320, 'en', 20], [360, 'vi', 15]
   await fits('the last level');
   await P.eval("$$('#dots .dot')[cur.tests.findIndex(tc => tc.i.length > 2000)].click()");
   await fits('the last level, a long line');
-  for (const id of ['#bookBtn', '#helpBtn', '#setBtn']) { await P.eval(`$('${id}').click()`); await P.until("!$('#modal').hidden"); await fits(id, 0); await P.eval('closeModal(true)'); }
+  for (const id of ['#bookBtn', '#helpBtn', '#setBtn']) { await P.eval(`$('${id}').click()`); await P.until("!$('#modal').hidden"); await fits(id, 0); await P.eval("$$('#mcard details').forEach(d => d.open = true)"); await fits(id + ', unfolded', 0); await P.eval('closeModal(true)'); }
   await P.eval('showMap()');
   await fits('the map');
   await P.eval('S.unlocked.push(...LEVELS.slice(0, 60).map(L => L.k)); for (const L of LEVELS.slice(0, 29)) S.solved[L.k] = 3; greet = true; showMap()'); // three islands are open
@@ -1253,14 +1327,14 @@ for (const theme of ['dark', 'light']) test(`text: easy to read, ${theme}`, { mo
   await P.eval('showWorld(0)'); await weak('island');
   await P.eval('showWorld(3)'); await weak('an island nobody has reached');
   await go(P, '#/levels/131', '131'); await code(P, 'print(1)\n'); await submit(P); await weak('a level about loops'); await P.eval('showMap(true)'); await weak('the second section');
-  for (const id of ['#bookBtn', '#helpBtn', '#setBtn']) { await P.click(id); await P.until("!$('#modal').hidden"); await weak(id); await P.eval('closeModal(true)'); }
+  for (const id of ['#bookBtn', '#helpBtn', '#setBtn']) { await P.click(id); await P.until("!$('#modal').hidden"); await P.eval("$$('#mcard details').forEach(d => d.open = true)"); await weak(id); await P.eval('closeModal(true)'); }
   ok(!bad.length, bad.length + ' texts are hard to read: ' + bad.join(' | '));
 });
 
 // ---------- run them ----------
 (async () => {
   const t0 = Date.now(), web = await serve(), b = await launch(), long = x => /right answers|addresses|all pages|accepted|second/.test(x.name) ? 0 : 1;
-  const todo = TESTS.filter(x => x.name.includes(only)).sort((x, y) => long(x) - long(y)), n = todo.length; // the long ones first
+  const todo = TESTS.filter(x => !only.length || only.some(s => x.name.includes(s))).sort((x, y) => long(x) - long(y)), n = todo.length; // the long ones first
   let failed = 0;
   const worker = async () => {
     for (let x; (x = todo.shift());) {

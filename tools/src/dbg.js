@@ -34,7 +34,7 @@ function dbgStart() {
   dbgShowUI(true);
   dbgDraw(true);
   // one column (a phone): the buttons are at the bottom of the screen now; bring the step and the code into view
-  if (matchMedia('(max-width:899px),(max-height:559px)').matches) {
+  if (ONE_COLUMN.matches) {
     requestAnimationFrame(() => $('#dbgMsg').scrollIntoView({ block: 'start', behavior: FX.reduce ? 'auto' : 'smooth' }));
   }
   Sound.run();
@@ -248,7 +248,7 @@ function dbgVars(vars, old, fid, lv = 0, path = '') {
     const kids = v.c && v.c.length;
     const before = ch === ' chg' && pv.r.length + v.r.length < 46 && !pv.c && !v.c ? `<s>${highlight(pv.r)}</s> → ` : '';
     h += `<div class="vrow${ch}${DBG_DIM.has(v.t) ? ' fn' : ''}" style="--lv:${lv}"><span class="vname">` +
-      (kids ? `<button class="vx" data-vx="${esc(key)}" aria-expanded="${open}" aria-label="${esc(t(open ? 'dbgHide' : 'dbgShow', name))}">▸</button>` : '<span class="vx"></span>') +
+      (kids ? `<button class="vx" data-vx="${esc(key)}" aria-expanded="${open}" aria-label="${esc(t(open ? 'dbgHide' : 'dbgShow', name))}">${wIcon('i-play')}</button>` : '<span class="vx"></span>') +
       `<span class="vn">${esc(name)}</span></span><span class="vv">${before}${highlight(v.r)}</span>` +
       `<span class="vt">${esc(v.t)}${v.n !== undefined ? ` · ${v.n}` : ''}</span></div>`;
     if (kids && open) h += dbgVars(v.c, ch === ' chg' && pv.c ? pv.c : null, fid, lv + 1, path + '/' + name);

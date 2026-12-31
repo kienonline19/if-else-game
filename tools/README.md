@@ -34,7 +34,7 @@ It then writes `gen.js`, `sols.json` and `solx.json`. `python tools/gen.py --par
 
 `refs.py` runs the examples of the References tab, chooses the lessons of every exercise and writes `refs.json` (see [References](#references)). It needs `ex.json`.
 
-`build.js` writes `index.html`, `css/style.css`, `css/img/*.svg` and `js/*.js` into the repo root, each linked with `?v=<hash>`, so browsers load new files right after a deploy. It bundles the CodeMirror editor with esbuild (with the packages' licenses on top of `js/codemirror.js`) and minifies every script. Pass a folder to build somewhere else: `node tools/build.js some/folder`. It prints the size of what the first screen loads, of each picture and of each part loaded later.
+`build.js` writes `index.html`, `css/style.css`, `css/img/*.webp` and `js/*.js` into the repo root, each linked with `?v=<hash>`, so browsers load new files right after a deploy. It bundles the CodeMirror editor with esbuild (with the packages' licenses on top of `js/codemirror.js`) and minifies every script. Pass a folder to build somewhere else: `node tools/build.js some/folder`. It prints the size of what the first screen loads, of the pictures and of each part loaded later. The scripts share one scope, so it stops when two of them have a function of the same name.
 
 ## How the page loads
 
@@ -50,7 +50,7 @@ Only the first screen's scripts are in `index.html`: `boot.js`, `i18n.js`, `leve
 | `ex.js` | when the list of problems opens | the list, the problem page, and how answers are compared |
 | `ex-01.js` … `ex-14.js` | when a problem of that unit opens | the unit's texts, formulas, tests, solutions and measurements |
 
-Until the editor arrives, the level shows the code as highlighted text. The page uses the system's own fonts (the UI font, a condensed one for the islands' name plates, and Menlo or Consolas for code), so no font is downloaded and nothing reflows. The pictures of the map are SVG files of 1 to 65 KB (about 145 KB together, compressed); those of the second section load when the player comes near them.
+Until the editor arrives, the level shows the code as highlighted text. The page uses the system's own fonts (the UI font, a condensed one for the islands' name plates, and Menlo or Consolas for code), so no font is downloaded and nothing reflows. The pictures of the map are WebP files of 12 to 47 KB (about 650 KB for all 24, but a browser takes only one size of each); those of the second section load when the player comes near them.
 
 ## The interpreter
 
@@ -106,7 +106,7 @@ Enter works as it does in VS Code with its Python add-ons. `enterPlan` in `src/a
 
 The table at the top of `test_enter.js` has an example of every case.
 
-The panes are resized with two dividers (`initSplit` in `src/ui4.js`). Each one sets one CSS variable, once for each picture of the screen, and `style.css` keeps the panes within their limits. The size is always a whole number of the screen's pixels, and what scrolls is as wide as its pane with or without a scrollbar, so nothing in the panes trembles or jumps on the way. The dock can be dragged down to its tabs. Run, Submit, Debug or a click on a tab opens it again.
+The panes are resized with two dividers (`initSplit` in `src/ui4.js`). Each one sets one CSS variable, once for each picture of the screen, and `style.css` keeps the panes within their limits. The size is always a whole number of the screen's pixels, and what scrolls is as wide as its pane with or without a scrollbar, so nothing in the panes trembles or jumps on the way. The dock can be dragged down to its tabs. Run, Submit, Debug or a click on a tab opens it again. In a low window, such as a school laptop's, the dock starts with a bigger part of the height, so that a failed test fits in it.
 
 ## Tests of the levels
 
@@ -167,9 +167,10 @@ Every level and every problem has a References tab: three to six short lessons, 
 
 ## The look
 
-An adventure at sea, in the style of py.checkio.org but with its own pictures: the start page is a map of floating islands on a low-poly ocean, one for each of the nine worlds and one for the practice problems. The map has two sections, five islands about if-else and below them four about loops. Each of them has a first level that is open from the start and a champion code at its end. When the site opens, a card in front of the map offers the ways to go: the next level of each section, and the practice problems. An island opens its page with its 26 levels. The other pages are flat, pale-blue panels on the water with blue title bars, navy tabs and boxes, and a thin dark bar at the left, which opens under the pointer. On phones and in small windows that bar is at the top, with a menu button.
+An adventure at sea, in the style of py.checkio.org but with its own pictures: the start page is a map of floating islands on a low-poly ocean, one for each of the nine worlds and one for the practice problems. The map has two sections, five islands about if-else and below them four about loops. Each of them has a first level that is open from the start and a champion code at its end. When the site opens, a card in front of the map offers the ways to go: the next level of each section, and the practice problems. An island opens its page with its 26 levels. The other pages are flat, pale-blue panels on the water with blue title bars and navy tabs and boxes.
 
-- **Pictures:** `art.js` draws them: it builds each island from small shapes, lights them, and writes the visible faces as an SVG file into `art/`. After changing it, run `npm run art` (or `node art.js isle-sea cloud1` for some of them), look at the files, and rebuild. The site uses no pictures of others.
+- **Pictures:** `art.js` draws them: it builds each island from small shapes, lights them, and writes the visible faces as an SVG file into `art/`, and with the help of Chrome or Edge the bitmaps the site shows. After changing it, run `npm run art` (or `node art.js isle-sea cloud1` for some of them), look at the files, and rebuild. The site uses no pictures of others.
+- **Finding the way:** a dark bar at the left has every place of the site, each sign with its name under it. On phones and in small windows it is at the top: the map and the problems stay in sight, the rest is behind the menu button. Every page has one orange button for what comes next: "Continue" on the card, on an island's page and over the list of problems, Submit on a level. A level has a button to its hints and one back to its island. On a phone, where the puzzle, the code and the tests are under each other, three buttons at the bottom of the screen go to each of them (`#jump`). A gate whose password is won opens with one click; typing it works as before.
 - **Colours:** every colour is a CSS variable at the top of `src/style.css`: `:root` for the day, `:root[data-theme=dark]` for the night. Three kinds of places have their own set in both themes: code, the bar and messages (`.dk`, near black), dialogs and the card on the map (`.mcard`, `.hero`, teal), and the boxes beside a page (`.nbox`, `.xcard`, navy). The editor takes its colours from the same variables, so switching themes needs no reload.
 - **Themes:** day by default, with a button for the night in the bar and in Settings. Saves from before the islands (without `look: 2`) open in the day theme once.
 - **Text** does not lie on the bare water (but for the large names of the map's two sections) and is never half-transparent, and only pictures float: otherwise browsers draw letters less sharply. For the same reason the teal "glass" is not see-through.
@@ -177,6 +178,19 @@ An adventure at sea, in the style of py.checkio.org but with its own pictures: t
 - **Sizes:** the map, an island's page and the list of problems follow their own width in letters (container queries in `em`), so a bigger font gets the layout of a smaller window. `drawWays` in `src/ui1.js` draws the dotted routes from where the islands are.
 
 Settings has a font size, from 12px to 20px (15px by default), for the whole page. `src/style.css` is written in px; `build.js` turns those sizes into rem (16px = 1rem), leaving hairlines of 2px or less and media and container queries in px, and the editor's theme in `editor.js` does the same. The setting changes the page's root font size, so everything grows or shrinks together.
+
+## Keeping it quick
+
+What took time was hardly ever a script, but the browser working out where everything goes (a layout), and drawing large areas again. These rules came out of measuring, with a processor slowed down six times:
+
+- A page is written first and measured later, once, in `requestAnimationFrame`. Reading a size or setting a scroll position between two changes makes the browser work out everything twice.
+- Pages that are not shown keep their layout (`content-visibility:hidden` in `src/style.css`), so going back to one costs little. The References tab and the groups of the list are worked out when they come near the screen.
+- The list of problems makes each row once and only shows, hides or moves it (`xDrawRows` in `src/ex.js`). The address follows the search box 300 ms after the last key.
+- The parts loaded at idle time wait until the player has not touched anything for half a second (`quiet` in `src/ui4.js`), so they never get in the way of a scroll or a click.
+- The first use of a font size costs a slow computer about 10 ms, a formula up to 35, and a page with a puzzle needs more than twenty new sizes. So the next puzzle is written into the hidden level page ahead, a part of it in every quiet moment (`rehearse` in `src/ui4.js`). The first problem then opens twice as fast.
+- Signs such as ↵, ✓ and ★ are drawn (`<symbol>` in `src/body.html`). Few fonts have them, and the browser takes 50 ms to search all of them for one.
+- The canvas of the confetti is there only while pieces fly, and nothing else moves all the time but the clouds and one island, in small steps.
+- The map shows bitmaps instead of drawings: an island is about a thousand shapes.
 
 ## Addresses
 
@@ -200,7 +214,7 @@ node tools/test_ex.js         # every solution of every practice problem on ever
 node tools/test_refs.js       # the lessons of the References tab: examples, links, both languages, three to six for every exercise
 ```
 
-`npm run check-site` (`node tools/test_site.js`) checks the built site in Chrome or Edge, without opening a window. It takes about three minutes. It goes through all the pages as a player does: the map and its islands, gates and passwords, filters, Back and Forward, Run and Submit, typing in the editor, dragging the dividers, wrong input, references, both languages, phone and desktop sizes, small and large fonts, whether every text stands out enough from what is behind it, and whether texts run into each other or are cut off. `node tools/test_site.js judge` runs only the checks with that word in their name.
+`npm run check-site` (`node tools/test_site.js`) checks the built site in Chrome or Edge, without opening a window (`browser.js` starts it and works its mouse and keyboard). It takes about a minute. It goes through all the pages as a player does: the map and its islands, gates and passwords, filters, Back and Forward, Run and Submit, typing in the editor, dragging the dividers, wrong input, references, both languages, phone and desktop sizes, small and large fonts, whether every text stands out enough from what is behind it, and whether texts run into each other or are cut off. `node tools/test_site.js judge "phone:"` runs only the checks with one of those words in their name.
 
 ## What is where
 
@@ -219,7 +233,8 @@ node tools/test_refs.js       # the lessons of the References tab: examples, lin
 | `ex_wrong.py` | The wrong inputs of the problems, and right ones written in unusual ways. |
 | `p_extra.py` | More tests for every level: wrong input, unusual spellings, giant numbers. |
 | `ref_cards.py`, `ref_rules.py`, `refs.py` | The References tab: the lessons with their links, which exercise gets which, and the program that runs the examples and checks the links. |
-| `art.js`, `art/` | The pictures: the program that draws the islands, the sea and the clouds, and what it drew. |
+| `art.js`, `art/` | The pictures: the program that draws the islands, the sea and the clouds, and what it drew: SVG files, and the bitmaps the site shows. |
+| `browser.js` | A browser without a window, for `test_site.js` and `art.js`. |
 | `core.py` | `prob()` and `vi()`, which register a level and its Vietnamese texts, plus small text helpers. |
 | `gen.py` | The map order (`ORDER`: 9 worlds of 26 levels) and all the checks above. |
 | `dump_old.js` | Copies the original levels' English texts out of `src/levels.js`; `gen.py` runs it. |

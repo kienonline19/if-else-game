@@ -15,7 +15,7 @@ for (const X of XS) {
 const XTOPICS = Object.keys(EX_TOPICS).map(k => ({ k, slug: slugOf({ t: EX_TOPICS[k][0] }), n: XS.filter(X => X.tp.includes(k)).length }))
   .filter(T => T.n).sort((a, b) => b.n - a.n);
 const xLang = pair => pair[LANG === 'vi' ? 1 : 0], xTopic = k => xLang(EX_TOPICS[k]), xUnit = u => xLang(EX_UNITS[u - 1]);
-const xIcon = (id, cls = '') => `<svg class="i${cls}"><use href="#${id}"/></svg>`;
+const xIcon = wIcon;
 const xState = X => S.solved[X.k] ? 'solved' : S.tries[X.k] || (S.subs[X.k] || []).length ? 'tried' : 'todo';
 const xPart = X => `ex-${String(X.u).padStart(2, '0')}`;
 const exFind = key => XSLUG[key.toLowerCase()] || XK['x' + key.toUpperCase()] || null;
@@ -63,64 +63,118 @@ const xRow = X => {
 };
 const xBar = (n, all) => `<span class="wbar"><i style="width:${all ? (n / all) * 100 : 0}%"></i></span>`;
 const xDone = list => list.filter(X => S.solved[X.k]).length;
+// The problem to go on with: the one the player opened last (S.xc), or the next one that is not solved yet. null: all are.
+function xNext() {
+  const at = XK[S.xc] ? XK[S.xc].at : 0, open = X => !S.solved[X.k];
+  return XS.slice(at).find(open) || XS.find(open) || null;
+}
 // The page's frame: it is drawn when the list opens and when the language changes. xDraw fills in the rest.
 function xFrame() {
   const opts = (k, items) => `<select class="sel" data-xs="${k}" aria-label="${esc(t({ level: 'xLevel', status: 'xStatus', unit: 'xUnit', sort: 'xSort' }[k]))}">` +
     items.map(([v, label]) => `<option value="${v}">${esc(label)}</option>`).join('') + `</select>`;
-  $('#listView').innerHTML = `<div class="xwrap"><div class="xhead"><div class="hbar"><svg class="o"><use href="#o-code"/></svg><h1>${t('problems')}</h1></div><p>${t('xIntro', XS.length, EX_UNITS.length)}</p></div>` +
+  $('#listView').innerHTML = `<div class="xwrap"><div class="xhead"><div class="hbar"><svg class="o"><use href="#o-code"/></svg><h1>${t('problems')}</h1><span id="xNext"></span></div>` +
+    `<p id="xIntro">${t('xIntro', XS.length, EX_UNITS.length)}</p></div>` +
     `<aside class="xside"><section class="xcard" id="xProg"></section><nav class="xcard xunits" id="xUnits" aria-label="${esc(t('xUnits'))}"></nav></aside>` +
     `<div class="xmain"><nav class="xtopics" id="xTopics" aria-label="${esc(t('xTopicsAria'))}"></nav>` +
     `<div class="xbar" role="search"><label class="xfind">${xIcon('i-search')}<input id="xq" type="search" autocomplete="off" spellcheck="false" placeholder="${esc(t('xSearch'))}" aria-label="${esc(t('xSearch'))}"></label>` +
+    `<button class="btn" data-xact="filters" id="xFilters" aria-expanded="false" aria-label="${t('xFilters')}">${xIcon('i-filter')}<span>${t('xFilters')}</span><b class="cnt" hidden></b></button>` +
     opts('level', [['', t('xLevel')], ...XLEVEL.map((v, i) => [v, t('xLevels')[i]])]) + opts('status', [['', t('xStatus')], ...Object.entries(t('xStates'))]) +
     opts('unit', [['', t('xAnyUnit')], ...EX_UNITS.map((_, i) => [i + 1, `${i + 1}. ${xUnit(i + 1)}`])]) + opts('sort', Object.entries(t('xSorts'))) +
     `</div><div class="xfound"><span id="xFound" role="status"></span><button class="btn sm ghost" data-xact="clear" id="xClear">${xIcon('i-close')}${t('xClear')}</button>` +
     `<button class="btn sm" data-xact="pick">${xIcon('i-shuffle')}${t('xPick')}</button></div><div id="xRows"></div></div></div>`;
   $('#xq').value = XF.q;
 }
+// Draw a box of the page only when what it shows (key) is not there already.
+function xFill(sel, key, html) {
+  const box = $(sel);
+  if (box.dataset.key !== key) { box.dataset.key = key; box.innerHTML = html(); }
+}
+// This runs for every letter typed in the search box, so what stays as it was is left alone.
 function xDraw() {
-  const groups = xGroups(), link = f => '#/problems' + xQuery({ ...XF, ...f });
-  xShown = groups.flatMap(g => g.list);
+  const few = 12, done = xDone(XS), next = xNext();
+  xFill('#xNext', `${next && next.k} ${done}`, () => !next ? '' : `<a class="btn go" href="#/problems/${next.slug}" data-x="${next.k}">${xIcon('i-play')}<span>${esc(t(done || S.xc ? 'xGoOn' : 'xStart', next.id, next.t))}</span></a>`);
+  $('#xIntro').hidden = done > 0;
   // topics: the most common ones, and the chosen one; the rest behind a button
-  const few = 12, top = XTOPICS.filter((T, i) => xAllTopics || i < few || T.k === XF.topic), rest = XTOPICS.length - few;
   $('#xTopics').classList.toggle('all', xAllTopics);
-  $('#xTopics').innerHTML = `<a class="tchip${XF.topic ? '' : ' on'}" href="${link({ topic: '' })}" data-xf="topic:">${t('xAllTopics')} <b>${XS.length}</b></a>` +
-    top.map(T => `<a class="tchip${T.k === XF.topic ? ' on' : ''}" href="${link({ topic: T.k === XF.topic ? '' : T.k })}" data-xf="topic:${T.k}"${T.k === XF.topic ? ' aria-current="true"' : ''}>${esc(xTopic(T.k))} <b>${T.n}</b></a>`).join('') +
-    `<button class="tchip more" data-xact="topics" aria-expanded="${xAllTopics}">${xAllTopics ? t('xFewerTopics') : t('xMoreTopics', rest)}</button>`;
+  xFill('#xTopics', `${xAllTopics} ${XTOPICS.findIndex(T => T.k === XF.topic) < few ? '' : XF.topic}`, () => `<a class="tchip" data-xf="topic:">${t('xAllTopics')} <b>${XS.length}</b></a>` +
+    XTOPICS.filter((T, i) => xAllTopics || i < few || T.k === XF.topic).map(T => `<a class="tchip" data-xf="topic:${T.k}">${esc(xTopic(T.k))} <b>${T.n}</b></a>`).join('') +
+    `<button class="tchip more" data-xact="topics" aria-expanded="${xAllTopics}">${xAllTopics ? t('xFewerTopics') : t('xMoreTopics', XTOPICS.length - few)}</button>`);
   for (const s of $$('#listView [data-xs]')) { s.value = XF[s.dataset.xs]; s.classList.toggle('on', !!XF[s.dataset.xs]); }
   if ($('#xq').value !== XF.q) $('#xq').value = XF.q;
+  const used = ['level', 'status', 'unit', 'sort'].filter(k => XF[k]).length, cnt = $('#xFilters .cnt');
+  cnt.hidden = !used; cnt.textContent = used;
+  xDrawRows();
   $('#xFound').textContent = t('xFound', xShown.length, XS.length);
   $('#xClear').hidden = !Object.keys(XF0).some(k => k !== 'sort' && XF[k]);
-  $('#xRows').innerHTML = groups.map(g => `<section class="xgroup">` + (g.title ? `<h2>${esc(g.title)}<span class="count">${t('solvedOf', xDone(g.all), g.all.length)}</span></h2>` : '') +
-    `<div class="xrows">${g.list.map(xRow).join('')}</div></section>`).join('') || `<div class="empty">${botSVG()}<p>${t('xNone')}</p></div>`;
   // progress, by difficulty and by unit
-  const done = xDone(XS), round = 2 * Math.PI * 52;
-  $('#xProg').innerHTML = `<h2>${t('xProgress')}</h2><div class="xprog"><div class="xring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/>` +
+  const round = 2 * Math.PI * 52, of = (all, n = xDone(all)) => ({ all: all.length, n }), lv = XLEVEL.map((v, d) => of(XS.filter(X => X.d === d))), un = EX_UNITS.map((_, i) => of(XS.filter(X => X.u === i + 1)));
+  xFill('#xProg', lv.map(x => x.n).join(), () => `<h2>${t('xProgress')}</h2><div class="xprog"><div class="xring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/>` +
     `${done ? `<circle class="on" cx="60" cy="60" r="52" stroke-dasharray="${(done / XS.length) * round} ${round}"/>` : ''}</svg><p><b>${done}</b><span>/ ${XS.length}</span><small>${t('xSolvedWord')}</small></p></div>` +
-    `<div class="xlv">${XLEVEL.map((v, d) => { const all = XS.filter(X => X.d === d), n = xDone(all);
-      return `<a class="d${d}${XF.level === v ? ' on' : ''}" href="${link({ level: XF.level === v ? '' : v })}" data-xf="level:${v}"><span>${t('xLevels')[d]}</span><b>${n}<i> / ${all.length}</i></b>${xBar(n, all.length)}</a>`; }).join('')}</div></div>`;
-  $('#xUnits').innerHTML = `<h2>${t('xUnits')}</h2>` + EX_UNITS.map((_, i) => {
-    const u = String(i + 1), all = XS.filter(X => X.u === i + 1), n = xDone(all);
-    return `<a class="xu${XF.unit === u ? ' on' : ''}${n === all.length ? ' all' : ''}" href="${link({ unit: XF.unit === u ? '' : u })}" data-xf="unit:${u}"${XF.unit === u ? ' aria-current="true"' : ''}><span>${u}. ${esc(xUnit(i + 1))}</span><b>${n}<i> / ${all.length}</i></b></a>`;
-  }).join('');
+    `<div class="xlv">${XLEVEL.map((v, d) => `<a class="d${d}" data-xf="level:${v}"><span>${t('xLevels')[d]}</span><b>${lv[d].n}<i> / ${lv[d].all}</i></b>${xBar(lv[d].n, lv[d].all)}</a>`).join('')}</div></div>`);
+  xFill('#xUnits', un.map(x => x.n).join(), () => `<h2>${t('xUnits')}</h2>` + un.map(({ all, n }, i) =>
+    `<a class="xu${n === all ? ' all' : ''}" data-xf="unit:${i + 1}"><span>${i + 1}. ${esc(xUnit(i + 1))}</span><b>${n}<i> / ${all}</i></b></a>`).join(''));
+  for (const a of $$('#listView [data-xf]')) {
+    const [k, v] = a.dataset.xf.split(':'), on = XF[k] === v;
+    a.classList.toggle('on', on);
+    if (on && v) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+  }
+  if ($('#listView [data-xf]:not([href])')) xLinks(); // some were drawn anew
+}
+// The rows. Each is made once, and again when the language or the state of its problem changes (X.now: what X.el shows).
+// They are in blocks of 30, and a block far from the screen is not laid out: with 752 rows that is ten times the work.
+let xKey = '';
+function xDrawRows() {
+  const groups = xGroups(), list = groups.flatMap(g => g.list), old = list.filter(X => X.now !== LANG + xState(X)), key = groups.map(g => g.title && g.title + xDone(g.all)).join('|');
+  if (old.length) {
+    const box = document.createElement('div');
+    box.innerHTML = old.map(xRow).join('');
+    [...box.children].forEach((el, i) => { old[i].el = el; old[i].now = LANG + xState(old[i]); });
+  } else if (key === xKey && list.length === xShown.length && list.every((X, i) => X === xShown[i]) && $('#xRows').firstChild) return;
+  xKey = key; xShown = list;
+  $('#xRows').replaceChildren(...groups.map(g => {
+    const box = document.createElement('section');
+    box.className = 'xgroup';
+    if (g.title) box.innerHTML = `<h2>${esc(g.title)}<span class="count">${t('solvedOf', xDone(g.all), g.all.length)}</span></h2>`;
+    for (let i = 0; i < g.list.length; i += 30) {
+      const rows = g.list.slice(i, i + 30), block = document.createElement('div');
+      block.className = 'xrows';
+      block.style.setProperty('--n', rows.length);
+      block.append(...rows.map(X => X.el));
+      box.append(block);
+    }
+    return box;
+  }));
+  if (!list.length) $('#xRows').innerHTML = `<div class="empty">${botSVG()}<p>${t('xNone')}</p></div>`;
+}
+// The address follows the filters, and so do the links that change them. While the player types they wait for a pause (later).
+let xWait = 0;
+function xSet(f, later) { Object.assign(XF, f); xDraw(); clearTimeout(xWait); xWait = later ? setTimeout(xAddress, 300) : 0; if (!later) xAddress(); }
+function xAddress() {
+  xWait = 0;
+  setURL('replace');
+  xLinks();
+}
+function xLinks() {
+  for (const a of $$('#listView [data-xf]')) { const [k, v] = a.dataset.xf.split(':'); a.href = '#/problems' + xQuery({ ...XF, [k]: XF[k] === v ? '' : v }); }
   $('#listLink').href = '#/problems' + xQuery(XF); // back to the same list from anywhere
 }
-function xSet(f) { Object.assign(XF, f); xDraw(); setURL('replace'); }
+document.addEventListener('click', () => { if (xWait) { clearTimeout(xWait); xAddress(); } }, true); // before the page may change
 // Open the list with the filters of an address. keep: on the way back from a problem, return to the same place.
 function exShowList(nav, query, keep) {
   XF = xRead(query);
   if (!$('#listView .xwrap') || $('#listView').dataset.lang !== LANG) { xFrame(); $('#listView').dataset.lang = LANG; }
   xDraw();
   setURL(nav);
+  xLinks();
   window.scrollTo(0, keep ? listScroll : 0);
   const from = keep && cur && cur.x && $(`#xRows [data-x="${cur.k}"]`);
   if (from) from.focus({ preventScroll: true });
+  rehearse().catch(() => {});
 }
-// The language changed: draw the list again, where it is.
+// The language changed: draw the list again. (It stays where it is, as nothing is laid out before all of it is there.)
 function exRelabel() {
-  const y = window.scrollY;
   xFrame(); $('#listView').dataset.lang = LANG;
   xDraw();
-  window.scrollTo(0, y);
 }
 function xPick() {
   const open = xShown.filter(X => !S.solved[X.k]), list = open.length ? open : xShown;
@@ -136,19 +190,20 @@ function xPick() {
       e.preventDefault(); Sound.click();
       const [k, val] = f.dataset.xf.split(':');
       xSet({ [k]: XF[k] === val ? '' : val });
-      const again = $(`#listView [data-xf="${f.dataset.xf}"]`);
+      const again = $(`#listView [data-xf="${f.dataset.xf}"]`); // it may have been drawn anew
       if (again) again.focus({ preventScroll: true });
     } else if (a) {
       Sound.click();
       if (a.dataset.xact === 'pick') xPick();
       else if (a.dataset.xact === 'topics') { xAllTopics = !xAllTopics; xDraw(); $('#xTopics .more').focus({ preventScroll: true }); }
+      else if (a.dataset.xact === 'filters') a.setAttribute('aria-expanded', $('.xbar').classList.toggle('open')); // on a phone
       else { xSet({ ...XF0, sort: XF.sort }); $('#xq').focus({ preventScroll: true }); }
     } else if (e.target.closest('.xrow') && plainClick(e)) Sound.click(); // the link itself opens the problem
   });
   v.addEventListener('change', e => { const s = e.target.closest('[data-xs]'); if (s) { Sound.click(); xSet({ [s.dataset.xs]: s.value }); } });
-  v.addEventListener('input', e => { if (e.target.id === 'xq') xSet({ q: e.target.value }); });
-  // Fetch a problem's unit as soon as the pointer or the focus is on its row.
-  const soon = e => { const r = e.target.closest && e.target.closest('.xrow'); if (r && !XK[r.dataset.x].tests) prefetch(xPart(XK[r.dataset.x])); };
+  v.addEventListener('input', e => { if (e.target.id === 'xq') xSet({ q: e.target.value }, true); });
+  // Fetch a problem's unit as soon as the pointer or the focus is on a link to it.
+  const soon = e => { const r = e.target.closest && e.target.closest('[data-x]'); if (r && !XK[r.dataset.x].tests) prefetch(xPart(XK[r.dataset.x])); };
   v.addEventListener('pointerover', soon);
   v.addEventListener('focusin', soon);
 }
@@ -158,15 +213,17 @@ function xPick() {
 function openEx(X, shell, nav = 'push', tab = 'desc') {
   if (!X.tests) {
     if (shell) showView('level', true);
-    waitFor(need(xPart(X)), () => {
-      exOpen(X, EX_BODY[X.u][X.id]);
-      X.code = `${X.rd}\n${TX.en.xStarter}\n`;
-      X.vi = { code: `${X.rd}\n${TX.vi.xStarter}\n` };
-      openEx(X, false, nav, tab);
-    });
+    waitFor(need(xPart(X)), () => { exUnpack(X); openEx(X, false, nav, tab); });
     return;
   }
   openPage(X, nav, tab);
+}
+// The texts and tests of a problem, once its unit is there.
+function exUnpack(X) {
+  if (X.tests) return;
+  exOpen(X, EX_BODY[X.u][X.id]);
+  X.code = `${X.rd}\n${TX.en.xStarter}\n`;
+  X.vi = { code: `${X.rd}\n${TX.vi.xStarter}\n` };
 }
 // The arrows go along the list as it was last shown, or along all problems when this one is not in it.
 const xRoute = X => xShown.includes(X) ? xShown : XS;
@@ -219,15 +276,20 @@ function xClip(s, at = -1, cls = '') {
 const xWant = (tc, at = -1) => tc.e ? `<b class="xerr">${t('expErr')}</b>` : tc.o == null ? `<i>${t('xLongOut')}</i>` : tc.o ? xClip(tc.o, at, 'ok') : `<i>${t('nothing')}</i>`;
 const xIn = tc => tc.i.trim() ? xClip(tc.i.replace(/\n$/, '')) : `<i>${t('nothing')}</i>`;
 // The kinds of edge cases, with the mark of each. The last four are wrong inputs.
-const XMARK = { neg: '−', max: '▲', min: '▼', one: '1', other: '!', layout: '↵', odd: '+7', long: 'n', bad: 'abc', out: '±1', miss: '?', over: '∞' };
+// (Signs that are not in every font are drawn: the browser takes long to find one that has them, just when a page opens.)
+const XMARK = { neg: '−', max: '▲', min: '▼', one: '1', other: '!', layout: xIcon('i-enter'), odd: '+7', long: 'n', bad: 'abc', out: '±1', miss: '?', over: '∞' };
 const X_WRONG = ['bad', 'out', 'miss', 'over'], X_TRY = 5000; // a longer input than this has no Try it button
 // How many bits a whole number in the answer goes beyond: 64, 32 or 0.
 const xBits = tc => { const n = Math.max(0, ...(tc.o || '').split(/\s+/).map(w => /^-?\d{10,}$/.test(w) ? Math.abs(+w) : 0)); return n >= 2 ** 63 ? 64 : n >= 2 ** 31 ? 32 : 0; };
 const xLongText = X => t('xLongIs')[exUnit(X)](exSize(X, X.big.plain ? X.big.i : X.big.n));
 function exRender(X) {
-  const ex = X.tests.filter(tc => tc.s), edge = X.tests.filter(tc => tc.c), st = xState(X), box = $('#prob');
-  const open = box.dataset.k === X.k ? $$('.xcat[open]', box).map(d => d.dataset.c) : []; // drawn again: keep what was open
+  const box = $('#prob'), open = box.dataset.k === X.k ? $$('.xcat[open]', box).map(d => d.dataset.c) : []; // drawn again: keep what was open
   box.dataset.k = X.k;
+  box.innerHTML = exHTML(X, open);
+  requestAnimationFrame(xFit); // before the page is drawn, but after everything is in it
+}
+function exHTML(X, open = []) {
+  const ex = X.tests.filter(tc => tc.s), edge = X.tests.filter(tc => tc.c), st = xState(X);
   const pair = tc => tc.e ? `<div class="exio"><pre>${xIn(tc)}</pre></div>` : `<div class="exio"><div><span>${t('input')}</span><pre>${xIn(tc)}</pre></div><div><span>${t('output')}</span><pre>${xWant(tc)}</pre></div></div>`;
   const group = c => {
     const list = edge.filter(tc => tc.c === c), [name, text] = t('xCats')[c];
@@ -238,7 +300,7 @@ function exRender(X) {
           (c === 'long' ? `<p class="note">${t('xLongOut')}</p>` : pair(tc)) + `</div>`;
       }).join('') + `</details>`;
   };
-  box.innerHTML = `<div class="ttl"><span class="tile">${X.id}</span><h1><span class="vh">${X.id}. </span>${esc(X.t)}</h1></div>` +
+  return `<div class="ttl"><span class="tile">${X.id}</span><h1><span class="vh">${X.id}. </span>${esc(X.t)}</h1></div>` +
     `<div class="chips"><a class="lvl d${X.d}" href="#/problems${xQuery({ ...XF0, level: XLEVEL[X.d] })}">${t('xLevels')[X.d]}</a>${X.tp.map(k => `<a class="chip" href="#/problems${xQuery({ ...XF0, topic: k })}">${esc(xTopic(k))}</a>`).join('')}` +
     `<a class="chip" href="#/problems${xQuery({ ...XF0, unit: String(X.u) })}" title="${esc(xUnit(X.u))}">${t('xUnit')} ${X.u}</a>` +
     (st === 'todo' ? '' : `<button class="chip" data-act="retry">${xIcon('i-reset')}${t('retry')}</button>`) +
@@ -252,7 +314,6 @@ function exRender(X) {
     `<h3>${t('xRules')}</h3><ul class="xrules">${xRulesOf(X).map(r => `<li>${r}</li>`).join('')}</ul>` +
     `<h3>${t('xEdges')}</h3><p class="note">${t('xEdgesText')}</p><div class="xcats">${Object.keys(XMARK).filter(c => !X_WRONG.includes(c)).map(group).join('')}</div>` +
     `<h3>${t('xWrong')}</h3><p class="note">${t('xWrongText')}</p><div class="xcats">${X_WRONG.map(group).join('')}</div><p class="note">${t('xCount', X.tests.length, ex.length, X.tests.filter(tc => !tc.s && !tc.c).length)}</p>`;
-  xFit();
 }
 // A formula that is wider than its card is drawn smaller, down to 60 %. An even wider one scrolls.
 function xFit() {
@@ -285,7 +346,7 @@ function exTryCase(k) {
   drawCases();
   if (has < 0) toast(t('xAdded', csel + 1));
   Sound.pop();
-  $('#dock').scrollIntoView({ block: 'nearest', behavior: FX.reduce ? 'auto' : 'smooth' });
+  seeDock();
 }
 
 // ---------- right answers ----------

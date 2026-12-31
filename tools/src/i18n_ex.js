@@ -5,15 +5,16 @@ Object.assign(TX.en, {
   // the list
   xIntro: (n, units) => `${n} Python exercises in ${units} units, from first sums to trees, linked lists and text files. Pick a topic, or start at the top. Every solution comes with its complexity and its measured running time.`,
   xTopicsAria: 'Topics', xAllTopics: 'All topics', xMoreTopics: n => `${n} more topics`, xFewerTopics: 'Fewer topics',
+  xStart: (id, name) => `Start: ${id}. ${name}`, xGoOn: (id, name) => `Continue: ${id}. ${name}`, xFilters: 'Filters',
   xSearch: 'Name, number or topic', xLevel: 'Difficulty', xLevels: ['Easy', 'Medium', 'Hard'],
   xStatus: 'Status', xStates: { todo: 'Not solved', tried: 'Attempted', solved: 'Solved' }, xUnit: 'Unit', xAnyUnit: 'All units',
   xSort: 'Order', xSorts: { '': 'By unit', topic: 'By topic', easy: 'Easiest first', hard: 'Hardest first', name: 'By name' },
   xPick: 'Pick one for me', xClear: 'Clear filters', xFound: (n, all) => n === all ? `${all} problems` : `${n} of ${all} problems`,
   xNone: 'No problem fits these filters.', xProgress: 'Your progress', xUnits: 'Units', xSolvedWord: 'solved',
-  xStSolved: 'Solved', xStTried: 'Attempted', xStTodo: '', xAllSolved: 'You solved every problem here!', xNoSuch: 'There is no problem with that address.',
+  xStSolved: 'Solved', xStTried: 'Attempted', xAllSolved: 'You solved every problem here!', xNoSuch: 'There is no problem with that address.',
   // the page of a problem
-  tabDescX: 'Description', prevEx: 'Previous problem', nextEx: 'Next problem', paneTabsX: 'Problem',
-  xSolved: 'Solved', xFormula: 'Formula', xSmall: 'For example', xExample: k => `Example ${k}`,
+  tabDescX: 'Description', prevEx: 'Previous problem', nextEx: 'Next problem', allEx: 'All problems', paneTabsX: 'Problem',
+  xSolved: 'Solved', xSmall: 'For example', xExample: k => `Example ${k}`,
   xEdges: 'Edge cases', xEdgesText: 'Submit checks these, too. Open a group to see its cases, and press <b>Try it</b> to run your program on one.', // HTML
   xCats: {
     neg: ['Negative numbers', 'Are the sign and the order still right below zero?'],
@@ -90,14 +91,15 @@ Object.assign(TX.en, {
 Object.assign(TX.vi, {
   xIntro: (n, units) => `${n} bài tập Python trong ${units} chương, từ những phép cộng đầu tiên đến cây, danh sách liên kết và tệp văn bản. Hãy chọn một chủ đề, hoặc bắt đầu từ bài đầu tiên. Lời giải nào cũng có độ phức tạp và thời gian chạy đã đo.`,
   xTopicsAria: 'Chủ đề', xAllTopics: 'Mọi chủ đề', xMoreTopics: n => `Thêm ${n} chủ đề`, xFewerTopics: 'Thu gọn',
+  xStart: (id, name) => `Bắt đầu: ${id}. ${name}`, xGoOn: (id, name) => `Làm tiếp: ${id}. ${name}`, xFilters: 'Bộ lọc',
   xSearch: 'Tên, số bài, chủ đề', xLevel: 'Độ khó', xLevels: ['Dễ', 'Trung bình', 'Khó'],
   xStatus: 'Trạng thái', xStates: { todo: 'Chưa giải', tried: 'Đang làm', solved: 'Đã giải' }, xUnit: 'Chương', xAnyUnit: 'Mọi chương',
   xSort: 'Thứ tự', xSorts: { '': 'Theo chương', topic: 'Theo chủ đề', easy: 'Dễ trước', hard: 'Khó trước', name: 'Theo tên' },
   xPick: 'Chọn giúp tôi một bài', xClear: 'Bỏ bộ lọc', xFound: (n, all) => n === all ? `${all} bài tập` : `${n} trong ${all} bài tập`,
   xNone: 'Không có bài nào khớp với bộ lọc này.', xProgress: 'Tiến độ của bạn', xUnits: 'Các chương', xSolvedWord: 'đã giải',
-  xStSolved: 'Đã giải', xStTried: 'Đang làm', xStTodo: '', xAllSolved: 'Bạn đã giải hết các bài ở đây!', xNoSuch: 'Không có bài tập nào ở địa chỉ đó.',
-  tabDescX: 'Đề bài', prevEx: 'Bài trước', nextEx: 'Bài sau', paneTabsX: 'Bài tập',
-  xSolved: 'Đã giải', xFormula: 'Công thức', xSmall: 'Ví dụ', xExample: k => `Ví dụ ${k}`,
+  xStSolved: 'Đã giải', xStTried: 'Đang làm', xAllSolved: 'Bạn đã giải hết các bài ở đây!', xNoSuch: 'Không có bài tập nào ở địa chỉ đó.',
+  tabDescX: 'Đề bài', prevEx: 'Bài trước', nextEx: 'Bài sau', allEx: 'Mọi bài tập', paneTabsX: 'Bài tập',
+  xSolved: 'Đã giải', xSmall: 'Ví dụ', xExample: k => `Ví dụ ${k}`,
   xEdges: 'Trường hợp đặc biệt', xEdgesText: 'Khi nộp bài, máy chấm cũng kiểm tra những trường hợp này. Mở một nhóm để xem các ca thử, rồi bấm <b>Chạy thử</b> để đưa một ca vào phần Chạy thử.',
   xCats: {
     neg: ['Số âm', 'Dấu và thứ tự có còn đúng khi các giá trị nhỏ hơn 0 không?'],

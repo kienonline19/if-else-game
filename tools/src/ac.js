@@ -225,7 +225,7 @@ const AC_ANY = (() => {
   }
   return [...m.values()];
 })();
-const AC_BADGE = { kw: 'K', fn: 'f', var: 'x', m: 'm', c: '#', mod: 'M', sn: '★', arg: '=' };
+const AC_BADGE = { kw: 'K', fn: 'f', var: 'x', m: 'm', c: '#', mod: 'M', arg: '=' }; // (editor.js draws a star for a snippet, sn)
 const AC_LEAD = new Set('if elif while return and or not in is else assert global'.split(' ')); // a value comes after these
 
 // Blank out what is inside strings, and everything after #, so brackets there don't count.

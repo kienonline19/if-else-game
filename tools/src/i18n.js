@@ -13,7 +13,7 @@ TX.en = {
   // header
   brand: 'Informatics Exam Practice', brandAria: 'Informatics Exam Practice: to the map', starsTitle: 'Stars collected', map: 'Map', problems: 'Problems', navAria: 'Map and problems', xPill: 'Problems solved',
   menu: 'Menu', toDark: 'Dark theme', toLight: 'Light theme', skyOff: 'Hide the clouds', skyOn: 'Show the clouds',
-  book: 'Passwords', bookAria: 'Passwords book', help: 'Help', helpAria: 'How to play', settings: 'Settings',
+  book: 'Passwords', bookAria: 'Passwords book', help: 'Help', helpAria: 'How to play', settings: 'Settings', // short: the bar at the left is narrow
   soundOff: 'Turn sound off', soundOn: 'Turn sound on', soundIsOn: 'Sound is on', soundIsOff: 'Sound is off',
   langAria: (cur, other) => `Language: ${cur}. Switch to ${other}`,
   // quest map
@@ -27,6 +27,7 @@ TX.en = {
   secText: (s, n, isles) => `${n} puzzles on ${isles} islands: ` + ['decisions with if, elif and else, remainders and number patterns.', 'for and while, sums, digits, primes, and problems like those of a real exam.'][s],
   levelsTo: (a, b) => `Levels ${a}–${b}`, levelN: id => `Level ${id}`,
   contReplay: id => `Replay Level ${id}`, contStart: id => `Start Level ${id}`, contGo: id => `Continue: Level ${id}`, contGate: id => `Open Gate ${id}`,
+  isleStart: (id, title) => `Start: ${id}. ${title}`, isleGo: (id, title) => `Continue: ${id}. ${title}`,
   exCardTitle: 'Practice problems', exCardText: n => `${n} more Python exercises by topic, from easy to hard: arrays, matrices, strings, recursion and more.`, exCardGo: 'See the problems',
   tour: 'Look around the map', islesAria: 'Islands', isleAria: (name, state, here) => `${name}: ${state}${here ? '. You are here' : ''}`,
   havePw: 'I have a password', solvedOf: (a, b) => `${a} / ${b} solved`,
@@ -34,17 +35,18 @@ TX.en = {
   stStars: n => `${n} of 3 stars`, stOpen: 'open', stHavePw: 'locked, you have the password', stLocked: 'locked',
   hereTag: 'You are here', nextTag: 'Up next', bossTag: 'Boss',
   // the page of an island
-  backMap: 'Back to map', worldOf: (n, all) => `World ${n} of ${all}`, prevWorld: 'Prev', nextWorld: 'Next', levels: 'Levels',
+  backMap: 'Back to map', worldOf: (n, all) => `World ${n} of ${all}`, prevWorld: 'Island before this one', nextWorld: 'Next island', levels: 'Levels',
   worldShut: (id, title) => `No one has reached this island yet. Solve Level ${id}, “${title}”, to win the password that opens its first gate.`,
-  worldKey: id => `You have won the password of this island. Type it in at Gate ${id} to go ashore.`,
+  worldKey: id => `You have won the password of this island. Open Gate ${id} to go ashore.`,
   // level page
   prevLevel: 'Previous level', nextLevel: 'Next level',
-  levelChip: (w, id, n) => `World ${w} · Level ${id} of ${n}`, bossChip: 'Boss level', solvedChip: s => `Solved · ${s} of 3 stars`,
+  allLevels: name => `All levels of ${name}`, hintChip: 'Hint', hintTitle: 'To the hints at the end of the puzzle', bossChip: 'Boss level', solvedChip: s => `Solved · ${s} of 3 stars`,
   yourTask: 'Your task', input: 'Input', output: 'Output', limits: 'Limits', examples: 'Examples',
   exInput: k => `Example ${k} · input`, whyQ: 'Why?',
   moreTests: n => `Submit also runs <b>${n} more tests</b>, some of them with wrong input. If one fails, the judge shows you its input, the right answer, and why.`, // HTML
   stuck: 'Stuck?', hintCode: 'Show a code hint', hintMore: 'Another hint', hintFirst: 'Show a hint', exampleN: k => `Example ${k}`,
   // editor and panels
+  jumpAria: 'Parts of this page', jumpCode: 'Code', jumpTest: 'Test',
   reset: 'Reset', resetTitle: 'Go back to the starter code', run: 'Run', runTitle: 'Run on the test cases (Ctrl+Enter)',
   submit: 'Submit', submitTitle: 'Check against every test (Ctrl+Shift+Enter)', codeAria: 'Your Python program', indent: 'Indent',
   inputSmall: 'what your program reads', stdinAria: 'Input of the chosen test case',
@@ -127,7 +129,7 @@ TX.en = {
   whyRight: o => `Why is the right answer ${o}?`, whyRightLong: 'Why is that the right answer?',
   checks: n => `checks: ${n}`, tPassed: n => `${n} passed`, tWrong: n => `${n} failed: wrong answer`,
   tSlow: n => `${n}: too slow`, tMuch: n => `${n}: too much output`, tCrash: n => `${n}: your program crashed`,
-  allPassed: n => `All ${n} tests passed!`,
+  allPassed: n => `All ${n} tests passed!`, countOf: (p, n) => `${p} / ${n} tests right`,
   accepted: n => `<b>Accepted!</b> Your program is right on all ${n} tests. Click any number to look at a test.`, // HTML
   // win dialog, champion
   copy: 'Copy', copied: 'Copied!', selectCopy: 'Select it and copy', copyCode: 'Copy the code', champs: ['If-Else Champion', 'Loop Champion'], // one for each section of the map, as beatLast
@@ -145,7 +147,7 @@ TX.en = {
   gateClick: id => `Click! Gate ${id} is open.`, gateIsOpen: id => `Gate ${id} is open!`, typeFirst: 'Type the password first.',
   champNoGate: 'That’s a champion code! It proves that you came to the end of a part of the map, but it doesn’t open a gate.',
   wrongPw: 'Wrong password. Check the spelling and try again!', gateLocked: id => `Gate ${id} is locked`, gateLockedAny: 'This gate is locked',
-  gateHavePw: (prev, title) => `You won this password by solving Level ${prev}. Type it in to open <b>${title}</b>! (It is also in your Passwords book.)`, // HTML
+  gateHavePw: (prev, title) => `You won the password of this gate by solving Level ${prev}. Use it to open <b>${title}</b>!`, gateUse: 'Use my password', gateOr: 'Or type it in:', // HTML
   gateNeedSolve: (prev, title) => `Solve Level ${prev}, “${title}”, to win the password for this gate. Already know it? Type it below.`, // HTML
   enterPw: 'Enter a password', enterPwText: 'Type any password you have won. It opens the gate it belongs to.',
   pwLook: 'Passwords look like <b>WORD-WORD-00</b>. Capital letters don’t matter.', // HTML
@@ -154,7 +156,7 @@ TX.en = {
   havePwQ: 'Have a password?', worldRow: (n, name) => `World ${n} · ${name}`, gateRow: (id, title) => `Gate ${id} · ${title}`,
   champRow: 'Champion code', notWon: 'not won yet',
   // settings, reset, toast
-  settingsTitle: 'Settings', language: 'Language', sound: 'Sound', on: 'On', off: 'Off', howToPlay: 'How to play',
+  settingsTitle: 'Settings', language: 'Language', sound: 'Sound', on: 'On', off: 'Off',
   theme: 'Theme', dark: 'Dark', light: 'Light', fontSize: 'Font size', fsDefault: 'default',
   fontSizeNote: 'Makes everything in the game bigger or smaller: text, buttons and code.',
   startOver: 'Start over', startOverText: 'Erase all stars, passwords, solved problems and code saved on this device. Your language, theme, font size and sound choices stay.',
@@ -163,7 +165,7 @@ TX.en = {
   sureText: 'All stars, passwords, solved problems and saved code on this device will be gone. Right after, you get a few seconds to undo.',
   cancel: 'Cancel', yesErase: 'Yes, erase everything', erased: 'All progress was erased.', undo: 'Undo', restored: 'Your progress is back.',
   // autocomplete
-  acHint: 'Tab or Enter: use it · ↑ ↓: choose · Esc: close', acList: 'Suggestions',
+  acHint: 'Tab or Enter: use it · ↑ ↓: choose · Esc: close',
   // debugger (dbg.js): the buttons, the Debug tab, and what each step does (texts in dbg are HTML: values come escaped)
   debug: 'Debug', dbgTitle: 'Go through your program step by step on the chosen case, and watch its variables',
   dbgBarAria: 'Debugger', tabDbg: 'Debug', dbgCount: (k, n) => `Step ${k} of ${n}`,
@@ -241,9 +243,9 @@ TX.en = {
 
 TX.vi = {
   brand: 'Luyện thi Tin học', brandAria: 'Luyện thi Tin học: về bản đồ', starsTitle: 'Số sao đã có', map: 'Bản đồ', problems: 'Bài tập', navAria: 'Bản đồ và bài tập', xPill: 'Số bài tập đã giải',
-  menu: 'Menu', toDark: 'Giao diện tối', toLight: 'Giao diện sáng', skyOff: 'Ẩn mây', skyOn: 'Hiện mây',
+  menu: 'Menu', toDark: 'Nền tối', toLight: 'Nền sáng', skyOff: 'Ẩn mây', skyOn: 'Hiện mây',
   book: 'Mật khẩu', bookAria: 'Sổ mật khẩu', help: 'Trợ giúp', helpAria: 'Cách chơi', settings: 'Cài đặt',
-  soundOff: 'Tắt âm thanh', soundOn: 'Bật âm thanh', soundIsOn: 'Âm thanh đang bật', soundIsOff: 'Âm thanh đang tắt',
+  soundOff: 'Tắt âm thanh', soundOn: 'Bật âm thanh', soundIsOn: 'Tiếng: bật', soundIsOff: 'Tiếng: tắt',
   langAria: (cur, other) => `Ngôn ngữ: ${cur}. Chuyển sang ${other}`,
   champTitle: 'Bạn đã giải hết mọi câu đố!',
   champText: (n, s, max) => `Bạn đã giải cả ${n} câu đố, được ${s}/${max} sao. Hãy chơi lại màn bất kỳ để lấy thêm sao.`,
@@ -254,21 +256,23 @@ TX.vi = {
   secText: (s, n, isles) => `${n} câu đố trên ${isles} hòn đảo: ` + ['rẽ nhánh với if, elif và else, số dư và các dãy số có quy luật.', 'for và while, tính tổng, chữ số, số nguyên tố, và những bài như trong đề thi thật.'][s],
   levelsTo: (a, b) => `Màn ${a}–${b}`, levelN: id => `Màn ${id}`,
   contReplay: id => `Chơi lại Màn ${id}`, contStart: id => `Bắt đầu Màn ${id}`, contGo: id => `Chơi tiếp: Màn ${id}`, contGate: id => `Mở Cổng ${id}`,
+  isleStart: (id, title) => `Bắt đầu: ${id}. ${title}`, isleGo: (id, title) => `Chơi tiếp: ${id}. ${title}`,
   exCardTitle: 'Bài tập luyện thêm', exCardText: n => `Thêm ${n} bài tập Python theo chủ đề, từ dễ đến khó: mảng, ma trận, chuỗi, đệ quy và nhiều nữa.`, exCardGo: 'Xem các bài tập',
   tour: 'Xem bản đồ', islesAria: 'Các hòn đảo', isleAria: (name, state, here) => `${name}: ${state}${here ? '. Bạn ở đây' : ''}`,
   havePw: 'Mình có mật khẩu', solvedOf: (a, b) => `Đã giải ${a}/${b}`,
   stoneAria: (id, title, state) => `Màn ${id}: ${title}, ${state}`,
   stStars: n => `${n}/3 sao`, stOpen: 'đang mở', stHavePw: 'đang khóa, bạn đã có mật khẩu', stLocked: 'đang khóa',
   hereTag: 'Bạn ở đây', nextTag: 'Tiếp theo', bossTag: 'Trùm',
-  backMap: 'Về bản đồ', worldOf: (n, all) => `Thế giới ${n}/${all}`, prevWorld: 'Trước', nextWorld: 'Sau', levels: 'Các màn',
+  backMap: 'Về bản đồ', worldOf: (n, all) => `Thế giới ${n}/${all}`, prevWorld: 'Đảo trước', nextWorld: 'Đảo sau', levels: 'Các màn',
   worldShut: (id, title) => `Chưa ai đặt chân đến hòn đảo này. Hãy giải Màn ${id}, “${title}”, để nhận mật khẩu mở cánh cổng đầu tiên của đảo.`,
-  worldKey: id => `Bạn đã có mật khẩu của hòn đảo này. Hãy nhập nó ở Cổng ${id} để lên đảo.`,
+  worldKey: id => `Bạn đã có mật khẩu của hòn đảo này. Hãy mở Cổng ${id} để lên đảo.`,
   prevLevel: 'Màn trước', nextLevel: 'Màn sau',
-  levelChip: (w, id, n) => `Thế giới ${w} · Màn ${id}/${n}`, bossChip: 'Màn trùm', solvedChip: s => `Đã giải · ${s}/3 sao`,
+  allLevels: name => `Mọi màn của ${name}`, hintChip: 'Gợi ý', hintTitle: 'Đến phần gợi ý ở cuối đề bài', bossChip: 'Màn trùm', solvedChip: s => `Đã giải · ${s}/3 sao`,
   yourTask: 'Nhiệm vụ', input: 'Đầu vào', output: 'Đầu ra', limits: 'Giới hạn', examples: 'Ví dụ',
   exInput: k => `Ví dụ ${k} · đầu vào`, whyQ: 'Vì sao?',
   moreTests: n => `Khi bạn nộp bài, máy chấm còn chạy thêm <b>${n} test khác</b>, trong đó có test với đầu vào sai. Nếu một test sai, máy chấm cho bạn xem đầu vào của nó, đáp án đúng và lý do.`,
   stuck: 'Bí rồi à?', hintCode: 'Xem gợi ý code', hintMore: 'Thêm một gợi ý', hintFirst: 'Xem gợi ý', exampleN: k => `Ví dụ ${k}`,
+  jumpAria: 'Các phần của trang này', jumpCode: 'Code', jumpTest: 'Chạy thử',
   reset: 'Đặt lại', resetTitle: 'Quay về code ban đầu', run: 'Chạy', runTitle: 'Chạy với các ca thử (Ctrl+Enter)',
   submit: 'Nộp bài', submitTitle: 'Chấm với mọi test (Ctrl+Shift+Enter)', codeAria: 'Chương trình Python của bạn', indent: 'Thụt lề',
   inputSmall: 'dữ liệu chương trình đọc vào', stdinAria: 'Đầu vào của ca thử đang chọn',
@@ -347,7 +351,7 @@ TX.vi = {
   whyRight: o => `Vì sao đáp án đúng là ${o}?`, whyRightLong: 'Vì sao đó là đáp án đúng?',
   checks: n => `kiểm tra: ${n}`, tPassed: n => `${n}: đúng`, tWrong: n => `${n}: sai đáp án`,
   tSlow: n => `${n}: chạy quá chậm`, tMuch: n => `${n}: in ra quá nhiều`, tCrash: n => `${n}: chương trình bị lỗi khi chạy`,
-  allPassed: n => `Đúng cả ${n} test!`,
+  allPassed: n => `Đúng cả ${n} test!`, countOf: (p, n) => `Đúng ${p}/${n} test`,
   accepted: n => `<b>Chính xác!</b> Chương trình của bạn đúng cả ${n} test. Bấm vào một số để xem lại test.`,
   copy: 'Chép', copied: 'Đã chép!', selectCopy: 'Hãy bôi đen rồi chép', copyCode: 'Chép code', champs: ['Nhà vô địch If-Else', 'Nhà vô địch Vòng lặp'],
   champLine: (n, s, max, sec) => `đã giải cả ${n} câu đố của phần “${sec}” và thu được <b>${s}/${max}</b> sao`,
@@ -363,7 +367,7 @@ TX.vi = {
   gateClick: id => `Cạch! Cổng ${id} đã mở.`, gateIsOpen: id => `Cổng ${id} đã mở!`, typeFirst: 'Hãy nhập mật khẩu trước đã.',
   champNoGate: 'Đây là một mã nhà vô địch! Nó chứng tỏ bạn đã đi hết một phần của bản đồ, nhưng nó không mở cổng nào cả.',
   wrongPw: 'Sai mật khẩu. Hãy kiểm tra chính tả rồi thử lại nhé!', gateLocked: id => `Cổng ${id} đang khóa`, gateLockedAny: 'Cổng này đang khóa',
-  gateHavePw: (prev, title) => `Bạn đã nhận được mật khẩu này khi giải Màn ${prev}. Nhập vào để mở <b>${title}</b>! (Nó cũng có trong Sổ mật khẩu.)`,
+  gateHavePw: (prev, title) => `Bạn đã nhận được mật khẩu của cổng này khi giải Màn ${prev}. Hãy dùng nó để mở <b>${title}</b>!`, gateUse: 'Dùng mật khẩu của mình', gateOr: 'Hoặc tự gõ vào:',
   gateNeedSolve: (prev, title) => `Hãy giải Màn ${prev}, “${title}”, để nhận mật khẩu của cổng này. Biết rồi à? Nhập vào bên dưới.`,
   enterPw: 'Nhập mật khẩu', enterPwText: 'Nhập một mật khẩu bạn đã nhận được. Nó sẽ mở đúng cổng của nó.',
   pwLook: 'Mật khẩu có dạng <b>WORD-WORD-00</b>. Viết hoa hay viết thường đều được.',
@@ -371,7 +375,7 @@ TX.vi = {
   bookTitle: 'Sổ mật khẩu', bookNote: 'Mọi mật khẩu bạn nhận được đều được ghi ở đây, nên bạn không bao giờ bị kẹt ngoài cổng.',
   havePwQ: 'Bạn có mật khẩu?', worldRow: (n, name) => `Thế giới ${n} · ${name}`, gateRow: (id, title) => `Cổng ${id} · ${title}`,
   champRow: 'Mã nhà vô địch', notWon: 'chưa có',
-  settingsTitle: 'Cài đặt', language: 'Ngôn ngữ', sound: 'Âm thanh', on: 'Bật', off: 'Tắt', howToPlay: 'Cách chơi',
+  settingsTitle: 'Cài đặt', language: 'Ngôn ngữ', sound: 'Âm thanh', on: 'Bật', off: 'Tắt',
   theme: 'Giao diện', dark: 'Tối', light: 'Sáng', fontSize: 'Cỡ chữ', fsDefault: 'mặc định',
   fontSizeNote: 'Phóng to hay thu nhỏ mọi thứ trong trò chơi: chữ, nút bấm và code.',
   startOver: 'Chơi lại từ đầu', startOverText: 'Xóa hết sao, mật khẩu, các bài tập đã giải và code đã lưu trên thiết bị này. Lựa chọn ngôn ngữ, giao diện, cỡ chữ và âm thanh vẫn được giữ.',
@@ -379,7 +383,7 @@ TX.vi = {
   nothingSaved: 'Chưa có gì được lưu.', resetBtn: 'Xóa tiến trình', sureTitle: 'Xóa hết thật à?',
   sureText: 'Toàn bộ sao, mật khẩu, các bài tập đã giải và code đã lưu trên thiết bị này sẽ mất. Ngay sau đó, bạn có vài giây để hoàn tác.',
   cancel: 'Hủy', yesErase: 'Đúng, xóa hết', erased: 'Đã xóa toàn bộ tiến trình.', undo: 'Hoàn tác', restored: 'Tiến trình của bạn đã trở lại.',
-  acHint: 'Tab hoặc Enter: dùng · ↑ ↓: chọn · Esc: đóng', acList: 'Gợi ý',
+  acHint: 'Tab hoặc Enter: dùng · ↑ ↓: chọn · Esc: đóng',
   // trình gỡ lỗi (dbg.js)
   debug: 'Gỡ lỗi', dbgTitle: 'Chạy chương trình từng bước với ca thử đang chọn, và xem các biến',
   dbgBarAria: 'Trình gỡ lỗi', tabDbg: 'Gỡ lỗi', dbgCount: (k, n) => `Bước ${k}/${n}`,
@@ -463,7 +467,7 @@ Object.assign(TX.en, {
   shortcuts: 'Keyboard shortcuts', edFail: 'The code editor did not load. Check the connection, then open the level again.',
   loading: 'Loading…', loadFail: 'This part did not load. Check the connection and try again.',
   subsTitle: 'Your submissions',
-  subsNote: (n, stars) => `${plural(n, 'submission', 'submissions')} saved on this device${stars ? ` · best: ${stars} ★` : ''}. Click one to see its code.`,
+  subsNote: (n, stars) => `${plural(n, 'submission', 'submissions')} saved on this device${stars ? ` · best: ${plural(stars, 'star', 'stars')}` : ''}. Click one to see its code.`,
   subsEmpty: 'Nothing yet. Every time you press <b>Submit</b>, your program and its result are saved here, so you can look back or bring an old version back.',
   vAc: 'Accepted', vWa: 'Wrong answer', vRe: 'Crashed', vTle: 'Too slow', vOle: 'Too much output', vCe: 'Can’t read it',
   testsOf: (p, n) => `${p}/${n} tests`, justNow: 'just now', loadCode: 'Open in the editor',
@@ -495,7 +499,7 @@ Object.assign(TX.vi, {
   shortcuts: 'Phím tắt', edFail: 'Trình soạn thảo chưa tải được. Hãy kiểm tra mạng rồi mở lại màn này.',
   loading: 'Đang tải…', loadFail: 'Phần này chưa tải được. Hãy kiểm tra mạng rồi thử lại.',
   subsTitle: 'Các bài bạn đã nộp',
-  subsNote: (n, stars) => `Đã lưu ${n} lần nộp trên thiết bị này${stars ? ` · tốt nhất: ${stars} ★` : ''}. Bấm vào một lần nộp để xem code.`,
+  subsNote: (n, stars) => `Đã lưu ${n} lần nộp trên thiết bị này${stars ? ` · tốt nhất: ${stars} sao` : ''}. Bấm vào một lần nộp để xem code.`,
   subsEmpty: 'Chưa có gì. Mỗi lần bạn bấm <b>Nộp bài</b>, chương trình và kết quả sẽ được lưu ở đây, để bạn xem lại hoặc lấy lại một phiên bản cũ.',
   vAc: 'Đúng hết', vWa: 'Sai đáp án', vRe: 'Bị lỗi', vTle: 'Quá chậm', vOle: 'In quá nhiều', vCe: 'Không đọc được',
   testsOf: (p, n) => `${p}/${n} test`, justNow: 'vừa xong', loadCode: 'Mở trong trình soạn thảo',
@@ -556,52 +560,51 @@ const CHEAT = {
     '# nhiều số trên một dòng\na = list(map(int, input().split()))\nbest = a[0]\nfor x in a:\n    if x > best:\n        best = x\n\n# các chữ số của n, từ phải sang\nwhile n > 0:\n    digit = n % 10\n    n = n // 10',
     '# công cụ tiện lợi\nmax(a, b, c)    # số lớn nhất\nmin(a, b)       # số nhỏ nhất\na, b = b, a     # đổi chỗ hai giá trị\n1 <= d <= 31  # d nằm từ 1 đến 31\nf"{m:02d}"      # 7 thành 07\nprint(f"{h}:{m:02d}")  # 9:05'],
 };
+// How to play: four short steps with a sign, then topics to unfold (their texts are HTML; {n} is the number of problems).
 const HELP = {
   en: {
-    title: 'How to play',
-    steps: ['<b>Pick an island</b> on the map, then a level (<b>You are here</b> marks your next one), and read the story and the task. First come the islands about <b>if-else</b>, then those about <b>loops</b>. The first level of both parts is open, so you can start with either.',
-      '<b>Write a Python program.</b> It reads numbers with <code>input()</code> and prints the answer with <code>print()</code>, just like in a programming contest.',
-      '<b>Run</b> tries your program on the test cases under the editor: the examples, and any input you type in or add with <b>+</b>. Each case shows the expected output next to yours. <b>Submit</b> checks it against every test: the examples, plus more tests with other numbers, like zero, negative numbers or giant numbers, and with wrong input, such as text instead of a number. There your program must stop with an error, which <code>int()</code> does by itself.',
-      '<b>Debug</b> goes through your program one step at a time on the chosen case. A box over the code shows each part being worked out (<code>int(input())</code> → <code>int(\'3\')</code> → <code>3</code>), each function call opens its own window, and the <b>Debug</b> tab shows your variables, the input read so far and the output. <b>Step over</b> (↓) goes to the next line, <b>Step into</b> (→) takes smaller steps and <b>Back</b> (←) goes back. Click a line number to put a breakpoint there (a red dot): <b>Resume</b> runs on to it.',
-      '<b>A test failed?</b> The judge shows you its input, the right answer, what your program printed, what is different, and why the right answer is right. Click any number to look at that test.',
-      '<b>Stuck?</b> Open the hints one by one. The last hint is a code hint: a piece of the program with blanks (<code>...</code>) for you to fill in. The <b>References</b> tab has short lessons on what you need, with links to the official Python documentation, Real Python and other good pages.',
-      '<b>Pass every test</b> to win the password for the next level, then type it at the next gate. Your passwords are kept in the Passwords book.',
-      '<b>Stars:</b> 3 if your first submission passes, 2 if you need up to 3 submissions, otherwise 1.',
-      '<b>Solutions and Submissions:</b> once you solve a level, its <b>Solutions</b> tab shows several ways to solve it, from the slowest to the fastest. <b>Submissions</b> keeps every program you submitted: open one to read it or bring it back. <b>Re-attempt</b> starts a level fresh, to win more stars.',
-      '<b>Problems</b>, the island with the red tower, lists {n} more Python exercises by topic. Each one says how hard it is and shows its edge cases: negative numbers, very large and very small values, input on one line or on many, and text where a number should be (there the program must stop with a <code>ValueError</code>). Nothing is locked, and there are no stars. Once you solve a problem, its <b>Solutions</b> tab shows how long each solution takes and how that grows with the input.',
-      '<b>Settings</b> switch the language between English and Tiếng Việt and the theme between dark and light, make the font bigger or smaller, turn the sound on or off, and let you start over.'],
-    judgeH: 'How the judge checks you',
-    judge: 'It feeds your program the test input and compares what you print with the right answer. Extra spaces don’t matter, but letters must match exactly: <code>YES</code> is not <code>Yes</code>, and <code>7.0</code> is not <code>7</code>. Don’t print messages like <code>input("Enter a number")</code>: the judge reads them as part of your answer.',
-    cheatH: 'Python cheat sheet', sugH: 'Suggestions',
-    sug: 'As you type, the editor suggests Python words that fit: <code>print</code>, <code>if</code>, <code>int(input())</code>, the names in your program, and after a dot things like <code>.split()</code> or <code>math.sqrt</code>. Press <code>↑</code> <code>↓</code> to choose, <code>Tab</code> or <code>Enter</code> to use one, and <code>Esc</code> to close the list. <code>Ctrl + Space</code> opens it any time. On a tablet or phone, tap a suggestion.',
-    keysH: 'Keyboard',
-    keys: 'The editor works like VS Code: brackets and quotes close themselves, and mistakes are underlined as you type. <code>Ctrl + Enter</code> Run · <code>Ctrl + Shift + Enter</code> Submit · <code>Ctrl + Space</code> suggestions · <code>Ctrl + /</code> comment a line · <code>Tab</code> indent. The keyboard button above the editor lists every shortcut. Press <code>Esc</code> then <code>Tab</code> to leave the editor.',
+    title: 'How to play', go: 'Let’s go!', more: 'Good to know',
+    steps: [['o-map', 'Pick a level', 'Press <b>Continue</b> for your next one, or choose an island on the map.'],
+      ['o-code', 'Write a program', '<code>input()</code> reads a number, and <code>print()</code> shows your answer.'],
+      ['i-play', 'Run, then Submit', '<b>Run</b> tries the examples. <b>Submit</b> checks every test.'],
+      ['o-key', 'Win the password', 'Pass every test to win stars, and the password of the next gate.']],
+    topics: [
+      ['Islands, passwords and stars', '<p>First come the islands about <b>if-else</b>, then those about <b>loops</b>. The first level of both parts is open, so you can start with either. <b>You are here</b> marks your next level.</p><p>Each level you solve gives you the password that opens the gate of the next one. All your passwords are kept in the Passwords book.</p><p><b>Stars:</b> 3 if your first submission passes, 2 if you need up to 3 submissions, otherwise 1.</p>'],
+      ['Run and Submit', '<p><b>Run</b> tries your program on the test cases under the editor: the examples, and any input you type in or add with <b>+</b>. Each case shows the expected output next to yours.</p><p><b>Submit</b> checks it against every test: the examples, plus more tests with other numbers, like zero, negative numbers or giant numbers, and with wrong input, such as text instead of a number. There your program must stop with an error, which <code>int()</code> does by itself.</p>'],
+      ['A test failed?', '<p>The judge shows you its input, the right answer, what your program printed, what is different, and why the right answer is right. Click any number to look at that test.</p>'],
+      ['Stuck?', '<p>Press <b>Hint</b> and open the hints one by one. The last hint is a code hint: a piece of the program with blanks (<code>...</code>) for you to fill in.</p><p>The <b>References</b> tab has short lessons on what you need, with links to the official Python documentation, Real Python and other good pages.</p>'],
+      ['Debug: one step at a time', '<p><b>Debug</b> goes through your program one step at a time on the chosen case. A box over the code shows each part being worked out (<code>int(input())</code> → <code>int(\'3\')</code> → <code>3</code>), each function call opens its own window, and the <b>Debug</b> tab shows your variables, the input read so far and the output.</p><p><b>Step over</b> (↓) goes to the next line, <b>Step into</b> (→) takes smaller steps and <b>Back</b> (←) goes back. Click a line number to put a breakpoint there (a red dot): <b>Resume</b> runs on to it.</p>'],
+      ['Solutions and Submissions', '<p>Once you solve a level, its <b>Solutions</b> tab shows several ways to solve it, from the slowest to the fastest.</p><p><b>Submissions</b> keeps every program you submitted: open one to read it or bring it back. <b>Re-attempt</b> starts a level fresh, to win more stars.</p>'],
+      ['Practice problems', '<p><b>Problems</b>, the island with the red tower, lists {n} more Python exercises by topic. Each one says how hard it is and shows its edge cases: negative numbers, very large and very small values, input on one line or on many, and text where a number should be (there the program must stop with a <code>ValueError</code>).</p><p>Nothing is locked, and there are no stars. Once you solve a problem, its <b>Solutions</b> tab shows how long each solution takes and how that grows with the input.</p>'],
+      ['How the judge checks you', '<p>It feeds your program the test input and compares what you print with the right answer. Extra spaces don’t matter, but letters must match exactly: <code>YES</code> is not <code>Yes</code>, and <code>7.0</code> is not <code>7</code>. Don’t print messages like <code>input("Enter a number")</code>: the judge reads them as part of your answer.</p>'],
+      ['Python cheat sheet', CHEAT.en],
+      ['Suggestions and shortcuts', '<p>As you type, the editor suggests Python words that fit: <code>print</code>, <code>if</code>, <code>int(input())</code>, the names in your program, and after a dot things like <code>.split()</code> or <code>math.sqrt</code>. Press <code>↑</code> <code>↓</code> to choose, <code>Tab</code> or <code>Enter</code> to use one, and <code>Esc</code> to close the list. <code>Ctrl + Space</code> opens it any time. On a tablet or phone, tap a suggestion.</p><p>The editor works like VS Code: brackets and quotes close themselves, and mistakes are underlined as you type. <code>Ctrl + Enter</code> Run · <code>Ctrl + Shift + Enter</code> Submit · <code>Ctrl + /</code> comment a line · <code>Tab</code> indent. The keyboard button above the editor lists every shortcut. Press <code>Esc</code> then <code>Tab</code> to leave the editor.</p>'],
+    ],
   },
   vi: {
-    title: 'Cách chơi',
-    steps: ['<b>Chọn một hòn đảo</b> trên bản đồ, rồi chọn một màn (chữ <b>Bạn ở đây</b> chỉ màn tiếp theo của bạn), và đọc câu chuyện cùng nhiệm vụ. Trước hết là các đảo về <b>if-else</b>, rồi đến các đảo về <b>vòng lặp</b>. Màn đầu của cả hai phần đều mở sẵn, nên bạn bắt đầu từ phần nào cũng được.',
-      '<b>Viết một chương trình Python.</b> Chương trình đọc số bằng <code>input()</code> và in đáp án bằng <code>print()</code>, giống hệt một kỳ thi lập trình.',
-      '<b>Chạy</b> thử chương trình với các ca thử bên dưới trình soạn thảo: các ví dụ, và mọi đầu vào bạn gõ hay thêm bằng nút <b>+</b>. Mỗi ca thử cho thấy đầu ra đúng ngay cạnh đầu ra của bạn. <b>Nộp bài</b> sẽ chấm nó với mọi test: các ví dụ, cùng nhiều test khác với những số khác, như số 0, số âm hay số khổng lồ, và với đầu vào sai, chẳng hạn chữ thay cho số. Khi đó chương trình phải dừng với một lỗi, và <code>int()</code> tự làm việc đó.',
-      '<b>Gỡ lỗi</b> chạy chương trình của bạn từng bước một với ca thử đang chọn. Một khung trên code cho thấy từng phần được tính (<code>int(input())</code> → <code>int(\'3\')</code> → <code>3</code>), mỗi lần gọi hàm mở một cửa sổ riêng, và thẻ <b>Gỡ lỗi</b> cho thấy các biến, đầu vào đã đọc và đầu ra. <b>Bước qua</b> (↓) sang dòng tiếp theo, <b>Bước vào</b> (→) đi những bước nhỏ hơn, còn <b>Lùi lại</b> (←) quay lại. Bấm vào số dòng để đặt điểm dừng (chấm đỏ) ở đó: <b>Chạy tiếp</b> sẽ chạy tới đó.',
-      '<b>Một test bị sai?</b> Máy chấm cho bạn xem đầu vào, đáp án đúng, những gì chương trình của bạn in ra, chỗ khác nhau, và vì sao đáp án đúng là đúng. Bấm vào một số để xem test đó.',
-      '<b>Bí rồi?</b> Mở từng gợi ý một. Gợi ý cuối cùng là gợi ý code: một đoạn chương trình có chỗ trống (<code>...</code>) để bạn điền vào. Thẻ <b>Tài liệu</b> có các bài học ngắn về những gì bạn cần, kèm liên kết đến tài liệu chính thức của Python, Real Python và những trang hay khác.',
-      '<b>Vượt qua mọi test</b> để nhận mật khẩu của màn tiếp theo, rồi nhập nó ở cổng kế tiếp. Các mật khẩu được ghi trong Sổ mật khẩu.',
-      '<b>Sao:</b> 3 sao nếu lần nộp đầu tiên đã đúng, 2 sao nếu cần tối đa 3 lần nộp, còn lại là 1 sao.',
-      '<b>Lời giải và Bài đã nộp:</b> khi bạn giải xong một màn, thẻ <b>Lời giải</b> cho thấy nhiều cách giải, từ chậm nhất đến nhanh nhất. Thẻ <b>Bài đã nộp</b> giữ mọi chương trình bạn đã nộp: mở một bài để đọc lại hoặc lấy nó trở lại. Nút <b>Làm lại</b> cho bạn chơi lại một màn từ đầu để giành thêm sao.',
-      '<b>Bài tập</b>, hòn đảo có ngọn tháp đỏ, có thêm {n} bài tập Python theo chủ đề. Mỗi bài cho biết độ khó và các trường hợp đặc biệt: số âm, giá trị rất lớn và rất nhỏ, đầu vào trên một dòng hay nhiều dòng, và chữ ở chỗ đáng lẽ là số (khi đó chương trình phải dừng với lỗi <code>ValueError</code>). Không bài nào bị khóa, và không có sao. Khi bạn giải xong một bài, thẻ <b>Lời giải</b> cho thấy mỗi cách giải chạy mất bao lâu và thời gian đó tăng thế nào khi đầu vào dài ra.',
-      '<b>Cài đặt</b> giúp bạn đổi ngôn ngữ giữa English và Tiếng Việt, đổi giao diện tối hoặc sáng, phóng to hay thu nhỏ chữ, bật hoặc tắt âm thanh, và chơi lại từ đầu.'],
-    judgeH: 'Máy chấm kiểm tra bạn thế nào',
-    judge: 'Máy chấm đưa đầu vào của test cho chương trình của bạn, rồi so những gì bạn in ra với đáp án đúng. Dấu cách thừa không sao, nhưng chữ phải khớp chính xác: <code>YES</code> khác <code>Yes</code>, và <code>7.0</code> khác <code>7</code>. Đừng in lời nhắn như <code>input("Nhập một số")</code>: máy chấm sẽ coi đó là một phần đáp án của bạn.',
-    cheatH: 'Sổ tay Python', sugH: 'Gợi ý khi gõ',
-    sug: 'Khi bạn gõ, trình soạn thảo gợi ý những từ Python phù hợp: <code>print</code>, <code>if</code>, <code>int(input())</code>, các tên trong chương trình của bạn, và sau dấu chấm là những thứ như <code>.split()</code> hay <code>math.sqrt</code>. Bấm <code>↑</code> <code>↓</code> để chọn, <code>Tab</code> hoặc <code>Enter</code> để dùng, và <code>Esc</code> để đóng danh sách. <code>Ctrl + Space</code> mở danh sách bất cứ lúc nào. Trên máy tính bảng hay điện thoại, hãy chạm vào gợi ý.',
-    keysH: 'Bàn phím',
-    keys: 'Trình soạn thảo dùng giống VS Code: dấu ngoặc và dấu nháy tự đóng, lỗi được gạch chân ngay khi bạn gõ. <code>Ctrl + Enter</code> Chạy · <code>Ctrl + Shift + Enter</code> Nộp bài · <code>Ctrl + Space</code> gợi ý · <code>Ctrl + /</code> biến dòng thành chú thích · <code>Tab</code> thụt lề. Nút bàn phím phía trên trình soạn thảo liệt kê mọi phím tắt. Bấm <code>Esc</code> rồi <code>Tab</code> để rời trình soạn thảo.',
+    title: 'Cách chơi', go: 'Bắt đầu thôi!', more: 'Nên biết',
+    steps: [['o-map', 'Chọn một màn', 'Bấm <b>Chơi tiếp</b> để đến màn kế tiếp, hoặc chọn một hòn đảo trên bản đồ.'],
+      ['o-code', 'Viết chương trình', '<code>input()</code> đọc một số, còn <code>print()</code> in đáp án của bạn.'],
+      ['i-play', 'Chạy, rồi Nộp bài', '<b>Chạy</b> thử với các ví dụ. <b>Nộp bài</b> chấm với mọi test.'],
+      ['o-key', 'Nhận mật khẩu', 'Vượt qua mọi test để được sao và mật khẩu của cổng tiếp theo.']],
+    topics: [
+      ['Đảo, mật khẩu và sao', '<p>Trước hết là các đảo về <b>if-else</b>, rồi đến các đảo về <b>vòng lặp</b>. Màn đầu của cả hai phần đều mở sẵn, nên bạn bắt đầu từ phần nào cũng được. Chữ <b>Bạn ở đây</b> chỉ màn tiếp theo của bạn.</p><p>Mỗi màn bạn giải xong cho bạn mật khẩu mở cổng của màn tiếp theo. Mọi mật khẩu của bạn được ghi trong Sổ mật khẩu.</p><p><b>Sao:</b> 3 sao nếu lần nộp đầu tiên đã đúng, 2 sao nếu cần tối đa 3 lần nộp, còn lại là 1 sao.</p>'],
+      ['Chạy và Nộp bài', '<p><b>Chạy</b> thử chương trình với các ca thử bên dưới trình soạn thảo: các ví dụ, và mọi đầu vào bạn gõ hay thêm bằng nút <b>+</b>. Mỗi ca thử cho thấy đầu ra đúng ngay cạnh đầu ra của bạn.</p><p><b>Nộp bài</b> sẽ chấm nó với mọi test: các ví dụ, cùng nhiều test khác với những số khác, như số 0, số âm hay số khổng lồ, và với đầu vào sai, chẳng hạn chữ thay cho số. Khi đó chương trình phải dừng với một lỗi, và <code>int()</code> tự làm việc đó.</p>'],
+      ['Một test bị sai?', '<p>Máy chấm cho bạn xem đầu vào, đáp án đúng, những gì chương trình của bạn in ra, chỗ khác nhau, và vì sao đáp án đúng là đúng. Bấm vào một số để xem test đó.</p>'],
+      ['Bí rồi?', '<p>Bấm <b>Gợi ý</b> và mở từng gợi ý một. Gợi ý cuối cùng là gợi ý code: một đoạn chương trình có chỗ trống (<code>...</code>) để bạn điền vào.</p><p>Thẻ <b>Tài liệu</b> có các bài học ngắn về những gì bạn cần, kèm liên kết đến tài liệu chính thức của Python, Real Python và những trang hay khác.</p>'],
+      ['Gỡ lỗi: từng bước một', '<p><b>Gỡ lỗi</b> chạy chương trình của bạn từng bước một với ca thử đang chọn. Một khung trên code cho thấy từng phần được tính (<code>int(input())</code> → <code>int(\'3\')</code> → <code>3</code>), mỗi lần gọi hàm mở một cửa sổ riêng, và thẻ <b>Gỡ lỗi</b> cho thấy các biến, đầu vào đã đọc và đầu ra.</p><p><b>Bước qua</b> (↓) sang dòng tiếp theo, <b>Bước vào</b> (→) đi những bước nhỏ hơn, còn <b>Lùi lại</b> (←) quay lại. Bấm vào số dòng để đặt điểm dừng (chấm đỏ) ở đó: <b>Chạy tiếp</b> sẽ chạy tới đó.</p>'],
+      ['Lời giải và Bài đã nộp', '<p>Khi bạn giải xong một màn, thẻ <b>Lời giải</b> cho thấy nhiều cách giải, từ chậm nhất đến nhanh nhất.</p><p>Thẻ <b>Bài đã nộp</b> giữ mọi chương trình bạn đã nộp: mở một bài để đọc lại hoặc lấy nó trở lại. Nút <b>Làm lại</b> cho bạn chơi lại một màn từ đầu để giành thêm sao.</p>'],
+      ['Bài tập luyện thêm', '<p><b>Bài tập</b>, hòn đảo có ngọn tháp đỏ, có thêm {n} bài tập Python theo chủ đề. Mỗi bài cho biết độ khó và các trường hợp đặc biệt: số âm, giá trị rất lớn và rất nhỏ, đầu vào trên một dòng hay nhiều dòng, và chữ ở chỗ đáng lẽ là số (khi đó chương trình phải dừng với lỗi <code>ValueError</code>).</p><p>Không bài nào bị khóa, và không có sao. Khi bạn giải xong một bài, thẻ <b>Lời giải</b> cho thấy mỗi cách giải chạy mất bao lâu và thời gian đó tăng thế nào khi đầu vào dài ra.</p>'],
+      ['Máy chấm kiểm tra bạn thế nào', '<p>Máy chấm đưa đầu vào của test cho chương trình của bạn, rồi so những gì bạn in ra với đáp án đúng. Dấu cách thừa không sao, nhưng chữ phải khớp chính xác: <code>YES</code> khác <code>Yes</code>, và <code>7.0</code> khác <code>7</code>. Đừng in lời nhắn như <code>input("Nhập một số")</code>: máy chấm sẽ coi đó là một phần đáp án của bạn.</p>'],
+      ['Sổ tay Python', CHEAT.vi],
+      ['Gợi ý khi gõ và phím tắt', '<p>Khi bạn gõ, trình soạn thảo gợi ý những từ Python phù hợp: <code>print</code>, <code>if</code>, <code>int(input())</code>, các tên trong chương trình của bạn, và sau dấu chấm là những thứ như <code>.split()</code> hay <code>math.sqrt</code>. Bấm <code>↑</code> <code>↓</code> để chọn, <code>Tab</code> hoặc <code>Enter</code> để dùng, và <code>Esc</code> để đóng danh sách. <code>Ctrl + Space</code> mở danh sách bất cứ lúc nào. Trên máy tính bảng hay điện thoại, hãy chạm vào gợi ý.</p><p>Trình soạn thảo dùng giống VS Code: dấu ngoặc và dấu nháy tự đóng, lỗi được gạch chân ngay khi bạn gõ. <code>Ctrl + Enter</code> Chạy · <code>Ctrl + Shift + Enter</code> Nộp bài · <code>Ctrl + /</code> biến dòng thành chú thích · <code>Tab</code> thụt lề. Nút bàn phím phía trên trình soạn thảo liệt kê mọi phím tắt. Bấm <code>Esc</code> rồi <code>Tab</code> để rời trình soạn thảo.</p>'],
+    ],
   },
 };
 function helpHTML() {
-  const h = HELP[LANG];
-  return `<button class="x" data-close aria-label="${esc(t('close'))}"><svg class="i"><use href="#i-close"/></svg></button>` +
-    `<h2 id="mTitle">${h.title}</h2><ol>${h.steps.map(s => `<li>${s.replace('{n}', X_ALL)}</li>`).join('')}</ol>` +
-    `<h3>${h.judgeH}</h3><p>${h.judge}</p><h3>${h.cheatH}</h3><div class="cheat">${CHEAT[LANG].map(c => `<pre>${highlight(c)}</pre>`).join('')}</div>` +
-    `<h3>${h.sugH}</h3><p>${h.sug}</p><h3>${h.keysH}</h3><p>${h.keys}</p>`;
+  const h = HELP[LANG], text = x => Array.isArray(x) ? `<div class="cheat">${x.map(c => `<pre>${highlight(c)}</pre>`).join('')}</div>` : x.replace('{n}', X_ALL);
+  return `<button class="x" data-close aria-label="${esc(t('close'))}"><svg class="i"><use href="#i-close"/></svg></button><h2 id="mTitle">${h.title}</h2>` +
+    `<ol class="hsteps">${h.steps.map(([icon, name, txt], i) => `<li><svg class="o"><use href="#${icon}"/></svg><b>${i + 1}. ${name}</b><span>${txt}</span></li>`).join('')}</ol>` +
+    `<div class="center"><button class="btn go" data-close>${h.go}</button></div>` +
+    `<h3>${h.more}</h3><div class="books">${h.topics.map(([name, x]) => `<details class="bookw"><summary><span>${name}</span></summary><div class="htopic">${text(x)}</div></details>`).join('')}</div>`;
 }

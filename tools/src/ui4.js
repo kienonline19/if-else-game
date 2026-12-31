@@ -14,15 +14,52 @@ function waitFor(p, then) {
     .finally(() => { clearTimeout(slow); if (tok === waitTok) document.body.classList.remove('busy'); });
 }
 function cancelWait() { waitTok++; document.body.classList.remove('busy'); }
+// When the browser has nothing else to do, or after ms at the latest.
+const idle = ms => new Promise(ok => window.requestIdleCallback ? requestIdleCallback(ok, { timeout: ms }) : setTimeout(ok, 60));
+// The same, once the player has not moved, scrolled or typed for half a second (but not later than after 20 s).
+let touched = 0;
+for (const e of ['wheel', 'scroll', 'touchmove', 'pointermove', 'pointerdown', 'keydown']) addEventListener(e, () => { touched = performance.now(); }, { capture: true, passive: true });
+async function quiet() {
+  for (let i = 0; i < 80 && performance.now() - touched < 500; i++) await new Promise(ok => setTimeout(ok, 250));
+  await idle(2500);
+}
 // Load the rest of the game in the background once the first screen is up (not when the device asks to save data),
-// first what the part of the site on screen needs.
+// first what the part of the site on screen needs. Each part waits for a quiet moment, so nothing stutters under the player's hand.
+// The editor goes into the hidden level page right then: a level opens faster when it is there.
 function prefetchRest() {
   const c = navigator.connection;
   if (c && c.saveData) return;
   const mine = SECS[secNow()], other = SECS.filter(s => s !== mine), levels = [...other.map(s => s.part), mine.more, ...other.map(s => s.more)];
   const parts = side === 'list' ? ['ex', 'pymini', 'editor', 'refs', mine.part, ...levels] : [mine.part, 'pymini', 'editor', 'refs', ...levels, 'ex'];
-  const go = () => parts.reduce((p, n) => p.then(() => need(n)), Promise.resolve()).catch(() => {});
-  if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 2500 }); else setTimeout(go, 600);
+  const get = async n => {
+    prefetch(n); await quiet(); await need(n);
+    if (n === 'editor') { await quiet(); await loadEditor(); }
+    if (n === mine.part) rehearse().catch(() => {});
+  };
+  parts.reduce((p, n) => p.then(() => get(n)), Promise.resolve()).catch(() => {});
+}
+// A slow computer needs about 10 ms for the first use of each size of a font, and a page with a puzzle has more than twenty of them.
+// So the level or problem that comes next is written into that page while it is still hidden, a part of it in every quiet moment.
+// Then the first one opens about twice as fast.
+const rehearsed = {};
+async function rehearse() {
+  const x = side === 'list', c = navigator.connection;
+  if (rehearsed[x] || cur && !!cur.x === x || c && c.saveData) return;
+  rehearsed[x] = true;
+  if (x) await need('ex');
+  await quiet();
+  const next = x ? xNext() : LV(nextLevel(secNow()) || 1), box = $('#prob'), all = document.createElement('div');
+  if (!next) return;
+  await need(x ? xPart(next) : partOf(next));
+  if (x) exUnpack(next);
+  all.innerHTML = x ? exHTML(next) : puzzleHTML(next);
+  for (const el of [...all.children]) {
+    await quiet();
+    if (!$('#levelView').hidden) return; // the page is needed for a real one
+    box.replaceChildren(el);
+    el.getBoundingClientRect(); // the browser lays it out to answer this
+    box.replaceChildren();
+  }
 }
 // Correct programs and solutions are stored reversed and in base64 (see build.js).
 function unpack(b64) {
@@ -39,13 +76,15 @@ function selectTab(list, attr, name) {
     b.classList.toggle('on', on);
     b.setAttribute('aria-selected', on);
     b.tabIndex = on ? 0 : -1;
-    // on a narrow screen the tab list scrolls sideways: bring the chosen tab fully into view, without scrolling the page
-    if (on && list.scrollWidth > list.clientWidth) {
-      const lr = list.getBoundingClientRect(), br = b.getBoundingClientRect();
-      if (br.left < lr.left) list.scrollLeft -= lr.left - br.left;
-      else if (br.right > lr.right) list.scrollLeft += br.right - lr.right;
-    }
+    if (on) requestAnimationFrame(() => tabInView(list, b)); // later: asking for places here would lay out the page before it is filled in
   }
+}
+// On a narrow screen the tab list scrolls sideways: bring the chosen tab fully into view, without scrolling the page.
+function tabInView(list, b) {
+  if (list.scrollWidth <= list.clientWidth) return;
+  const lr = list.getBoundingClientRect(), br = b.getBoundingClientRect();
+  if (br.left < lr.left) list.scrollLeft -= lr.left - br.left;
+  else if (br.right > lr.right) list.scrollLeft += br.right - lr.right;
 }
 function showPane(name) {
   pane = name;
@@ -55,7 +94,8 @@ function showPane(name) {
   $('#sols').hidden = name !== 'sols';
   $('#subs').hidden = name !== 'subs';
   renderPane();
-  $('#pbody').scrollTop = 0;
+  // Setting a place lays the page out. In the next frame that happens anyway, once, with everything in it.
+  requestAnimationFrame(() => { $('#pbody').scrollTop = 0; });
 }
 // Fill in the open tab. (The puzzle itself is there already.)
 function renderPane() {
@@ -88,24 +128,25 @@ function judgeChip(kind, text) {
   const c = $('#judgeChip');
   c.hidden = !kind;
   c.className = 'cnt ' + (kind || '');
-  c.textContent = text || '';
+  if (kind === 'ok') c.innerHTML = wIcon('i-check'); else c.textContent = text || '';
   $('#dockJudge').dataset.r = kind || ''; // colours the headline, whichever test is on display
 }
 
 // ---------- the two dividers: drag them, use the arrow keys, or double-click to put them back ----------
 // x is the width of the left pane and y the height of the dock, in percent of their room, so they follow the window.
-// style.css keeps both within limits (see .ws and .rcol), whatever is asked for here.
-const SPLIT = { x: { bar: '#splitX', box: '#ws', pane: '#lpane', prop: '--lw', def: 44 }, y: { bar: '#splitY', box: '#rcol', pane: '#dock', prop: '--bh', def: 36 } };
+// style.css keeps both within limits (see .ws and .rcol), whatever is asked for here. def is the size nobody has changed, which a
+// double-click brings back: in a low window the dock then takes a bigger part, so that the result of a test fits in it.
+const SPLIT = { x: { bar: '#splitX', box: '#ws', pane: '#lpane', prop: '--lw', def: 44 }, y: { bar: '#splitY', box: '#rcol', pane: '#dock', prop: '--bh', def: 36, auto: 'max(36%,min(46%,18rem))' } };
 function splitSize(axis) { // [the pane, its room] in px
   const r = $(SPLIT[axis].pane).getBoundingClientRect(), c = $('#rcol').getBoundingClientRect();
   return axis === 'x' ? [r.width, c.right - r.left] : [r.height, c.height];
 }
 function setSplit(axis, v, keep) {
-  const s = SPLIT[axis], set = () => $(s.box).style.setProperty(s.prop, v + '%');
+  const s = SPLIT[axis], set = () => $(s.box).style.setProperty(s.prop, v === s.def && s.auto || v + '%');
   set();
   if (keep) {
     const [size, room] = splitSize(axis), real = size / room * 100;
-    if (Math.abs(real - v) > 0.05) { v = real; set(); } // the limits did not allow it: remember the size the pane really has
+    if (v !== s.def && Math.abs(real - v) > 0.05) { v = real; set(); } // the limits did not allow it: remember the size the pane really has
     S.ws[axis] = v = Math.round(v * 1e3) / 1e3;
     save();
   }
@@ -134,10 +175,11 @@ function initSplit(axis) {
     }, { once: true });
   });
   bar.addEventListener('keydown', e => {
-    const step = { [x ? 'ArrowRight' : 'ArrowUp']: 2, [x ? 'ArrowLeft' : 'ArrowDown']: -2, Home: -100, End: 100, Enter: s.def - S.ws[axis] }[e.key];
+    const step = { [x ? 'ArrowRight' : 'ArrowUp']: 2, [x ? 'ArrowLeft' : 'ArrowDown']: -2, Home: -100, End: 100, Enter: 0 }[e.key];
     if (step === undefined) return;
     e.preventDefault();
-    setSplit(axis, S.ws[axis] + step, true);
+    const [size, room] = splitSize(axis);
+    setSplit(axis, step ? size / room * 100 + step : s.def, true);
   });
   bar.addEventListener('dblclick', () => setSplit(axis, s.def, true));
 }

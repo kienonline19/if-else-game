@@ -13,8 +13,12 @@ function showMap(go, nav = 'push') {
   S.view = 'map'; save();
   setURL(nav);
   renderMap();
-  window.scrollTo(0, 0);
-  if (go || secNow() && !greet) toIsle();
+  const isle = go || secNow() && !greet;
+  requestAnimationFrame(() => { // the browser works out where everything is only now, once
+    if ($('#mapView').hidden) return;
+    window.scrollTo(0, 0);
+    if (isle) toIsle();
+  });
 }
 // To the island the player is on. On a big window a section of the map fills it: then show that whole section.
 function toIsle() {
@@ -31,7 +35,7 @@ function showWorld(w, nav = 'push', toNext = false) {
   S.view = 'world'; S.w = w; save();
   setURL(nav);
   renderWorld();
-  window.scrollTo(0, 0);
+  requestAnimationFrame(() => window.scrollTo(0, 0));
   if (toNext) toView('.stone.cur');
 }
 function toView(sel) {
@@ -70,13 +74,12 @@ function openPage(L, nav, tab) {
   closeModal(true);
   dbgEnd();
   cur = L; S.view = 'level'; S.cur = L.k;
-  if (!L.x) S.sec = L.sec;
+  if (L.x) S.xc = L.k; else S.sec = L.sec;
   save();
   showView('level', !!L.x);
   relabelPage();
   samples = L.tests.filter(t => t.s);
   for (const b of $$('#ltools [data-act]')) b.disabled = !nextTo(L, b.dataset.act === 'prev' ? -1 : 1);
-  showPane('desc');
   renderProblem(L);
   subCount();
   const mine = S.code[L.k];
@@ -84,13 +87,14 @@ function openPage(L, nav, tab) {
   initCases();
   showDock('run');
   resetJudge();
-  if (tab !== 'desc') showPane(tab);
+  showPane(tab);
   setURL(nav);
-  $('#pbody').scrollTop = 0;
-  window.scrollTo(0, 0);
-  loadEditor().catch(() => {});
-  havePy().then(pyStart, () => {});
+  requestAnimationFrame(() => window.scrollTo(0, 0));
+  // The puzzle first, then what takes longer: until the editor is there, #edPre shows the code.
+  painted(() => { loadEditor().catch(() => {}); havePy().then(pyStart, () => {}); });
 }
+// Call f right after the next picture of the page is on the screen (a page in the background does not draw any).
+function painted(f) { if (document.hidden) setTimeout(f); else requestAnimationFrame(() => setTimeout(f)); }
 // v: 'map', 'world', 'list' or 'level'. x: it belongs to the practice problems.
 function showView(v, x = false) {
   if (v !== 'list' && !$('#listView').hidden) listScroll = window.scrollY;
@@ -105,10 +109,15 @@ function showView(v, x = false) {
 // The same page says "Puzzle" and "Next level" for a level, "Description" and "Next problem" for a problem.
 function relabelPage() {
   const x = !!cur.x;
-  $('#tab-desc span').dataset.t = x ? 'tabDescX' : 'tabDesc';
+  for (const s of ['#tab-desc span', '#jump span']) $(s).dataset.t = x ? 'tabDescX' : 'tabDesc';
   $('#ltabs').dataset.ta = `aria-label:${x ? 'paneTabsX' : 'paneTabs'}`;
   for (const [act, key] of [['prev', x ? 'prevEx' : 'prevLevel'], ['next', x ? 'nextEx' : 'nextLevel']]) $(`#ltools [data-act="${act}"]`).dataset.ta = `aria-label:${key};title:${key}`;
-  applyStatic($('#lpane'));
+  applyStatic($('#lpane')); applyStatic($('#jump'));
+  // between the arrows: back to the levels of the island, or to the list of problems as it was
+  const all = $('#allLink');
+  all.href = x ? '#/problems' + xQuery(XF) : worldURL(cur.w);
+  all.title = x ? t('allEx') : t('allLevels', wname(WORLDS[cur.w]));
+  all.setAttribute('aria-label', all.title);
 }
 // Starter code the player has not changed follows the language; code they wrote is kept as it is.
 const isStarter = (L, v) => v === L.code || (L.vi != null && L.vi.code != null && v === L.vi.code);
@@ -126,24 +135,23 @@ const hintHTML = h => Array.isArray(h)
   ? `<div class="hint"><svg class="i"><use href="#i-bulb"/></svg><div class="hbody"><span>${h[0]}</span><pre class="hcode">${highlight(h[1])}</pre></div></div>`
   : `<div class="hint"><svg class="i"><use href="#i-bulb"/></svg><span>${h}</span></div>`;
 const hintLabel = (L, n) => Array.isArray(lt(L, 'hints')[n]) ? t('hintCode') : n ? t('hintMore') : t('hintFirst');
-function renderProblem(L) {
-  if (L.x) { exRender(L); return; }
-  const shown = S.hint[L.k] || 0, stars = S.solved[L.k], more = L.tests.length - samples.length, hints = lt(L, 'hints');
+function renderProblem(L) { if (L.x) exRender(L); else $('#prob').innerHTML = puzzleHTML(L); }
+function puzzleHTML(L) {
+  const mine = L.tests.filter(tc => tc.s), shown = S.hint[L.k] || 0, stars = S.solved[L.k], more = L.tests.length - mine.length, hints = lt(L, 'hints');
   const ex = lt(L, 'ex') || [], zero = L.tests.find(tc => tc.c === 'zero'), big = L.tests.some(tc => tc.c === 'big');
-  $('#prob').innerHTML =
-    `<div class="ttl"><span class="tile">${L.id}</span><h1>${esc(lt(L, 't'))}</h1></div>` +
-    `<div class="chips"><a class="chip" href="${worldURL(L.w)}" title="${esc(wname(WORLDS[L.w]))}">${t('levelChip', L.w + 1, L.id, NL)}</a>${L.boss ? `<span class="chip boss">${t('bossChip')}</span>` : ''}` +
-    `<span class="chip">${lt(L, 'tag')}</span>${stars ? `<span class="chip ok">${t('solvedChip', stars)}</span>` : ''}` +
+  return `<div class="ttl"><span class="tile">${L.id}</span><h1>${esc(lt(L, 't'))}</h1></div>` +
+    `<div class="chips"><a class="chip" href="${worldURL(L.w)}" title="${esc(t('allLevels', wname(WORLDS[L.w])))}"><svg class="i"><use href="#i-back"/></svg>${esc(wname(WORLDS[L.w]))}</a>${L.boss ? `<span class="chip boss">${t('bossChip')}</span>` : ''}` +
+    `<span class="chip">${lt(L, 'tag')}</span><button class="chip" data-act="hints" title="${esc(t('hintTitle'))}"><svg class="i"><use href="#i-bulb"/></svg>${t('hintChip')}</button>${stars ? `<span class="chip ok">${t('solvedChip', stars)}</span>` : ''}` +
     (stars || S.tries[L.k] ? `<button class="chip" data-act="retry"><svg class="i"><use href="#i-reset"/></svg>${t('retry')}</button>` : '') + `</div>` +
     `<div class="story">${botSVG()}<p>${lt(L, 'story')}</p></div>` +
     `<h3>${t('yourTask')}</h3><p>${lt(L, 'task')}</p>` +
     `<dl class="io"><dt>${t('input')}</dt><dd>${lt(L, 'inp')}</dd><dt>${t('output')}</dt><dd>${lt(L, 'out')}</dd><dt>${t('limits')}</dt><dd>${lt(L, 'lim')}${big ? `<br>${t('limBig')}` : ''}</dd>` +
     `<dt>${t('wrongIn')}</dt><dd>${t('wrongRule', zero && zero.v, isRow(L))}</dd></dl>` +
     `<h3>${t('examples')}</h3><div class="exs">` +
-    samples.map((tc, k) => `<div class="exc"><div class="exio"><div><span>${t('exInput', k + 1)}</span><pre>${esc(tc.i.replace(/\n$/, ''))}</pre></div>` +
+    mine.map((tc, k) => `<div class="exc"><div class="exio"><div><span>${t('exInput', k + 1)}</span><pre>${esc(tc.i.replace(/\n$/, ''))}</pre></div>` +
       `<div><span>${t('output')}</span><pre>${esc(tc.o)}</pre></div></div><p class="whyt"><b>${t('whyQ')}</b> ${esc(testWhy(tc) || ex[k] || '')}</p></div>`).join('') +
     `</div><p class="note">${t('moreTests', more)}</p>` +
-    `<h3>${t('stuck')}</h3><div class="hints" id="hints">${hints.slice(0, shown).map(hintHTML).join('')}</div>` +
+    `<h3 id="stuck">${t('stuck')}</h3><div class="hints" id="hints">${hints.slice(0, shown).map(hintHTML).join('')}</div>` +
     `<div class="row" style="margin-top:.5rem">${shown < hints.length ? `<button class="btn sm" data-act="hint"><svg class="i"><use href="#i-bulb"/></svg><span>${hintLabel(L, shown)}</span></button>` : ''}</div>`;
 }
 function showHint() {
@@ -154,6 +162,11 @@ function showHint() {
   const b = $('[data-act="hint"]');
   if (b) { if (n + 1 >= hints.length) b.remove(); else b.lastChild.textContent = hintLabel(L, n + 1); }
   Sound.pop();
+}
+// The Hint button over the puzzle: down to the hints, the first of which opens.
+function toHints() {
+  if (S.hint[cur.k]) Sound.click(); else showHint();
+  $('#stuck').scrollIntoView({ block: 'start', behavior: FX.reduce ? 'auto' : 'smooth' });
 }
 
 // ===================== Code editor =====================

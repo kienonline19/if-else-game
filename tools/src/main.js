@@ -27,19 +27,21 @@ function bindUI() {
   $('#worldView').addEventListener('click', e => {
     const st = e.target.closest('.stone'), act = e.target.closest('[data-wact]');
     if (st || act || e.target.closest('a')) Sound.click();
-    if (st) { const id = +st.dataset.id; if (isOpen(id)) openLevel(id); else gate(id); }
-    else if (act) ({ go: () => goOn(WORLDS[S.w].sec), pw: passwordDialog, book: showBook, help: showHelp })[act.dataset.wact]();
+    const id = st ? +st.dataset.id : act && act.dataset.wact === 'go' ? goId() : 0;
+    if (id) { if (isOpen(id)) openLevel(id); else gate(id); }
+    else if (act) passwordDialog();
   });
   // Everything clickable on the left of the level page: tabs, level arrows, hints, references, submissions, solutions, and a
   // problem's edge cases and links to the list.
   $('#lpane').addEventListener('click', e => {
     const tab = e.target.closest('[data-tab]');
     if (tab) { if (tab.dataset.tab !== pane) { Sound.click(); showPane(tab.dataset.tab); setURL('replace'); } return; }
-    if (e.target.closest('a.chip, a.lvl, summary')) { Sound.click(); return; }
+    if (e.target.closest('a.chip, a.lvl, a.tb, summary')) { Sound.click(); return; }
     const a = e.target.closest('[data-act]');
     if (!a || a.disabled) return;
     const act = a.dataset.act, i = +a.dataset.i;
     if (act === 'hint') showHint();
+    else if (act === 'hints') toHints();
     else if (act === 'prev') stepLevel(-1);
     else if (act === 'next') stepLevel(1);
     else if (act === 'retry') { Sound.click(); askRetry(); }
@@ -55,6 +57,20 @@ function bindUI() {
   $('#dtabs').addEventListener('click', e => { const b = e.target.closest('[data-dock]'); if (!b) return; if (b.dataset.dock !== dock) Sound.click(); showDock(b.dataset.dock, true); });
   initSplit('x');
   initSplit('y');
+  // On a phone the puzzle, the code and the tests are under each other. The buttons at the bottom go to each of them, and the one
+  // in the middle of the screen is marked.
+  const jumps = $$('#jump [data-jump]');
+  $('#jump').addEventListener('click', e => {
+    const b = e.target.closest('[data-jump]');
+    if (b) { Sound.click(); $(b.dataset.jump).scrollIntoView({ block: 'start', behavior: FX.reduce ? 'auto' : 'smooth' }); }
+  });
+  if (window.IntersectionObserver) {
+    const eye = new IntersectionObserver(list => {
+      const x = list.find(y => y.isIntersecting);
+      if (x) for (const b of jumps) { const on = x.target.matches(b.dataset.jump); b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }
+    }, { rootMargin: '-50% 0px -49% 0px' });
+    for (const b of jumps) eye.observe($(b.dataset.jump));
+  }
   // The level page fills the window below the header: keep --top-h equal to the header's height, which is 0 when it is at the left.
   const top = $('#top'), atLeft = matchMedia('(min-width:900px) and (min-height:560px)');
   let high = '';

@@ -13,9 +13,10 @@ const X_ALL = EX_LEVELS.reduce((a, b) => a + b, 0), xSolved = () => Object.keys(
 const FONT_SIZES = [12, 13, 14, 15, 16, 17, 18, 19, 20];
 // Progress is keyed by level key ('1'..'30' for the original levels, 'a1'..'i26' for the newer ones),
 // so adding levels to the map never mixes up anybody's stars, code or passwords.
-// sec is the section of the map the player is in (see SECS in worlds.js), w the island and cur the level they opened last.
+// sec is the section of the map the player is in (see SECS in worlds.js), w the island and cur the level they opened last, and
+// xc the practice problem they opened last.
 function freshState() {
-  return { v: 2, unlocked: SECS.map(s => LV(s.first).k), sec: 0, solved: {}, tries: {}, code: {}, hint: {}, subs: {}, peek: {}, sound: true, seenHelp: false, view: 'map', w: 0, cur: '1',
+  return { v: 2, unlocked: SECS.map(s => LV(s.first).k), sec: 0, xc: '', solved: {}, tries: {}, code: {}, hint: {}, subs: {}, peek: {}, sound: true, seenHelp: false, view: 'map', w: 0, cur: '1',
     lang: pickLang(), ws: { x: 44, y: 36, n: 1 }, theme: 'light', look: 2, sky: true, size: 15, bp: {} };
 }
 // Version 1 had only the 30 original levels and used their numbers 1..30, which are exactly their keys now.
@@ -129,7 +130,6 @@ function checkPw(raw) {
 const LV = id => LEVELS[id - 1];
 const isFirst = id => SECS[LV(id).sec].first === id, isLast = id => SECS[LV(id).sec].last === id;
 const isOpen = id => !!LV(id) && (isFirst(id) || S.unlocked.includes(LV(id).k));
-const starsOf = id => (LV(id) && S.solved[LV(id).k]) || 0;
 const prevSolved = id => !isFirst(id) && !!S.solved[LV(id - 1).k];
 const inSec = s => s === undefined ? LEVELS : LEVELS.filter(L => L.sec === s);
 const solvedCount = s => inSec(s).filter(L => S.solved[L.k]).length;
@@ -207,7 +207,11 @@ function openMenu(on) {
 const inWorld = w => LEVELS.filter(L => L.w === w);
 const doneIn = w => inWorld(w).filter(L => S.solved[L.k]).length;
 const openIn = w => inWorld(w).some(L => isOpen(L.id));
-const isleImg = (key, cls = '') => { const [src, w, h] = IMG['isle-' + key]; return `<img${cls && ` class="${cls}"`} src="${src}" width="${w}" height="${h}" alt="" draggable="false">`; };
+// The browser takes the bitmap that fits the screen. Everywhere it is told how wide the island is on the map (--w in style.css), so the
+// same picture, which is there already, also serves the card and the page of the island.
+const ISLE_W = '(max-width: 840px) min(62vw, 330px), clamp(170px, min(20vw, 33vh), 540px)';
+const isleImg = (key, more = '') => { const [w, h, ...pics] = IMG[key];
+  return `<img ${more} sizes="${ISLE_W}" srcset="${pics.map(([src, W]) => `${src} ${W}w`).join(', ')}" src="${pics[0][0]}" width="${w}" height="${h}" alt="" draggable="false">`; };
 let greet = true; // the card with the ways to go is in front of the map: once, when the site opens there
 
 function renderMap() {
@@ -216,7 +220,10 @@ function renderMap() {
   $('#bannerTitle').textContent = done === NL ? t('champTitle') : done ? t('progTitle', done, NL) : t('helloTitle');
   $('#bannerText').textContent = done === NL ? t('champText', NL, totalStars(), NL * 3) : done ? t('progText', done, NL) : t('helloText', NL, X_ALL);
   $('#mapView').classList.toggle('hello', greet);
-  // The card's ways to go: the two sections of the map, and the practice problems.
+  // The card's ways to go: the two sections of the map, and the practice problems. The orange button is the one to press:
+  // Level 1 for a new player, and later the way the player took last, as long as there is something left to solve.
+  const left = nextLevel(), way = isX(S.cur) && xSolved() < X_ALL || !left ? 2 : secNow();
+  $$('#hero .go2').forEach((b, i) => b.classList.toggle('next', i === way));
   SECS.forEach((s, i) => {
     const box = $(`#way${i}`), nx = nextLevel(i), n = solvedCount(i), b = box.querySelector('.go2');
     box.querySelector('h2').textContent = wname(s);
@@ -238,7 +245,7 @@ function renderMap() {
   // second section are further down: their pictures load when the player comes near.
   const box = $('#isles');
   if (!box.firstChild) box.innerHTML = SECS.map((s, i) => `<section class="reg" aria-labelledby="reg${i}"><h2 class="rname" id="reg${i}"></h2>` +
-    [...WORLDS.filter(W => W.sec === i).map(W => W.key), ...(SECS[i + 1] ? [] : ['hall'])].map(k => `<a data-isle="${k}"><span class="lift">${i ? isleImg(k).replace('<img', '<img loading="lazy"') : isleImg(k)}<span class="me"></span></span><span class="yah"></span><span class="plate"></span></a>`).join('') + '</section>').join('');
+    [...WORLDS.filter(W => W.sec === i).map(W => W.key), ...(SECS[i + 1] ? [] : ['hall'])].map(k => `<a data-isle="${k}"><span class="lift">${isleImg(k, i ? 'loading="lazy"' : '')}<span class="me"></span></span><span class="yah"></span><span class="plate"></span></a>`).join('') + '</section>').join('');
   SECS.forEach((s, i) => { $(`#reg${i}`).innerHTML = `<span>${esc(wname(s))}</span><small>${esc(t('levelsTo', s.first, s.last))}</small>`; });
   const put = (key, name, href, n, all, open, here) => {
     const a = $(`[data-isle="${key}"]`, box);
@@ -252,9 +259,9 @@ function renderMap() {
   };
   WORLDS.forEach((W, w) => put(W.key, wname(W), worldURL(w), doneIn(w), inWorld(w).length, openIn(w), w === at));
   put('hall', t('exCardTitle'), $('#listLink').getAttribute('href'), solved, X_ALL, true, false);
-  drawWays();
+  requestAnimationFrame(drawWays);
 }
-// The dotted routes over the sea, from where one island lies to where the next one does.
+// The dotted routes over the sea, from where one island lies to where the next one does: measured once the map is written.
 function drawWays() {
   const sea = $('#sea').getBoundingClientRect(), n = v => Math.round(v * 10) / 10;
   if (!sea.width || !$('#isles').firstChild) return;
@@ -285,19 +292,24 @@ function stoneHTML(L, next, here) {
       : `<span class="mini">${[1, 2, 3].map(k => `<svg class="${k <= stars ? 'on' : ''}"><use href="#i-star"/></svg>`).join('')}</span>`) + `</button>`;
 }
 function renderWorld() {
-  const w = S.w, W = WORLDS[w], list = inWorld(w), n = doneIn(w), nx = nextLevel(W.sec), first = list[0].id, open = openIn(w);
-  const go = (d, key, a, b) => WORLDS[w + d] ? `<a href="${worldURL(w + d)}" title="${esc(wname(WORLDS[w + d]))}">${a}${t(key)}${b}</a>` : `<span>${a}${t(key)}${b}</span>`;
-  const act = (id, text) => `<button data-wact="${id}">${esc(text)}</button>`;
+  const w = S.w, W = WORLDS[w], list = inWorld(w), n = doneIn(w), nx = nextLevel(W.sec), first = list[0].id, open = openIn(w), go = goId();
+  const to = (d, key) => WORLDS[w + d] ? `<a class="wgo${d > 0 ? ' next' : ''}" href="${worldURL(w + d)}" title="${t(key)}">${wIcon('i-back', d > 0 ? ' flip' : '')}<span>${esc(wname(WORLDS[w + d]))}</span></a>` : '';
+  const goText = go && (isOpen(go) ? t(solvedCount(LV(go).sec) ? 'isleGo' : 'isleStart', go, lt(LV(go), 't')) : t('contGate', go));
   updateHeader();
-  $('#worldView').innerHTML = `<div class="wpage"><div class="wsay">${botSVG()}<p>${esc(wsub(W))}</p></div>${isleImg(W.key, open ? 'wpic' : 'wpic shut')}` +
+  // Bit says what the island is about. The button goes on with the player's next level, wherever that is.
+  $('#worldView').innerHTML = `<div class="wpage"><div class="wsay">${botSVG()}<div class="wbub"><p>${esc(wsub(W))}</p>` +
+    `${go ? `<button class="btn go" data-wact="go">${wIcon(isOpen(go) ? 'i-play' : 'i-key')}<span>${esc(goText)}</span></button>` : ''}</div></div>${isleImg(W.key, `class="wpic${open ? '' : ' shut'}"`)}` +
     `<section class="sheet"><div class="ttl"><span class="tile"><svg><use href="#w-${W.key}"/></svg></span><h1>${esc(wname(W))}</h1></div>` +
     (open ? '' : `<div class="wshut"><svg class="i"><use href="#i-lock"/></svg><p>${esc(prevSolved(first) ? t('worldKey', first) : t('worldShut', first - 1, lt(LV(first - 1), 't')))}</p></div>`) +
     `<div class="stones">${list.map(L => stoneHTML(L, L.id === (nx || SECS[W.sec].last), W.sec === secNow())).join('')}</div></section>` +
     `<aside class="wside"><a class="tomap" href="#/"><svg class="o"><use href="#o-map"/></svg><span>${t('backMap')}</span></a>` +
-    `<div class="nbox wprog"><h2>${esc(wname(SECS[W.sec]))} · ${t('worldOf', w + 1, WORLDS.length)}</h2><p>${go(-1, 'prevWorld', '← ', '')}${go(1, 'nextWorld', '', ' →')}</p>` +
-    `<div class="bar"><i style="width:${(n / list.length) * 100}%"></i></div><p><span>${t('solvedOf', n, list.length)}</span><b>${Math.round((n / list.length) * 100)}%</b></p></div>` +
-    `<div class="nbox wmenu">${nx && LV(nx).w === w ? act('go', isOpen(nx) ? t('contGo', nx) : t('contGate', nx)) : ''}${act('pw', t('havePw'))}${act('book', t('book'))}${act('help', t('helpAria'))}</div></aside></div>`;
+    `<div class="nbox wprog"><h2>${esc(wname(SECS[W.sec]))} · ${t('worldOf', w + 1, WORLDS.length)}</h2>` +
+    `<p><span>${t('solvedOf', n, list.length)}</span><b>${Math.round((n / list.length) * 100)}%</b></p><div class="bar"><i style="width:${(n / list.length) * 100}%"></i></div>${to(-1, 'prevWorld')}${to(1, 'nextWorld')}</div>` +
+    `<button class="tomap" data-wact="pw"><svg class="o"><use href="#o-key"/></svg><span>${t('havePw')}</span></button></aside></div>`;
 }
+const wIcon = (id, cls = '') => `<svg class="i${cls}"><use href="#${id}"/></svg>`;
+// The level the button of an island's page goes to: the next one of its section, or of the other one (0: all levels are solved).
+const goId = () => nextLevel(WORLDS[S.w].sec) || nextLevel();
 
 // ===================== Modal dialog (in-page, no browser popups) =====================
 let modalClose = null, lastFocus = null;

@@ -187,10 +187,12 @@ async function runCode() {
   const err = bad >= 0 && runs[bad].r.error;
   if (err && err.line) markLine(err.line);
   if (v === 'ac') Sound.pass(10); else if (v === 'wa') Sound.fail(); else if (v !== 'done') Sound.error();
-  // On a phone the results are below the editor: bring them into view (at once: the editor's own scrolling would
-  // cut a smooth scroll short).
-  $('#dock').scrollIntoView({ block: 'nearest' });
+  seeDock();
 }
+// On a phone the results are below the code: bring them into view, once the editor has scrolled to a line with an error (it does
+// so in the next frame).
+const ONE_COLUMN = matchMedia('(max-width:899px),(max-height:559px)');
+const seeDock = () => { if (ONE_COLUMN.matches) requestAnimationFrame(() => $('#dock').scrollIntoView({ block: 'nearest', behavior: FX.reduce ? 'auto' : 'smooth' })); };
 
 // ===================== Debug =====================
 // Debug steps through the program on the chosen case (dbg.js, which loads with the code editor in js/editor.js).
@@ -212,7 +214,11 @@ async function debugCode() {
 let judging = false, results = [], shownK = -1, summary = null, judgeView = 'idle', lastCompile = null, judgeTitle = () => '';
 const dotEls = () => $$('#dots .dot');
 const testName = (L, k) => L.tests[k].s ? t('exampleN', samples.indexOf(L.tests[k]) + 1) : L.tests[k].c === 'long' ? t('xLongest') : t('testN', k + 1);
-function setJudgeTitle(fn) { judgeTitle = fn; $('#judgeTitle').textContent = fn(); }
+// Beside the title: how many tests are right, once all of them ran.
+function setJudgeTitle(fn) {
+  judgeTitle = fn; $('#judgeTitle').textContent = fn();
+  $('#judgeCount').textContent = !judging && judgeView === 'test' ? t('countOf', results.filter(x => x && x.ok).length, results.length) : '';
+}
 function dotLabel(L, k) {
   const x = results[k], d = dotEls()[k];
   const name = testName(L, k);
@@ -253,13 +259,14 @@ async function submit() {
   results = tests.map(() => null); shownK = -1; summary = null; judgeView = 'running';
   const dots = dotEls();
   dots.forEach((d, k) => { d.className = 'dot' + (tests[k].s ? ' sample' : ''); d.disabled = true; d.setAttribute('aria-label', testName(L, k)); });
-  $('#dock').scrollIntoView({ block: 'nearest', behavior: FX.reduce ? 'auto' : 'smooth' });
+  seeDock();
   Sound.run();
   try { PyMini.compile(src); }
   catch (x) {
     setBusy('');
     recordSub(L, src, 'ce', 0);
     showCompileError({ status: 'ce', stdout: '', error: { type: x.pyType || 'SyntaxError', msg: x.message, line: x.line || 0 } });
+    seeDock();
     return;
   }
   // One circle after the other: the pauses are only for the eye.
@@ -298,8 +305,9 @@ async function submit() {
   const passed = results.filter(x => x && x.ok).length, bad = results[firstBad];
   // A program that should have stopped with an error gave a wrong answer.
   recordSub(L, src, firstBad < 0 ? 'ac' : bad.r.status === 'ok' || tests[firstBad].e ? 'wa' : bad.r.status, passed, L.x && firstBad < 0 ? ms : null);
-  if (firstBad < 0) { judgeChip('ok', '✓'); if (L.x) passProblem(L, src, ms); else showPass(L); }
+  if (firstBad < 0) { judgeChip('ok'); if (L.x) passProblem(L, src, ms); else showPass(L); }
   else { judgeChip('bad', String(tests.length - passed)); finishFail(L, firstBad); }
+  seeDock(); // the result is taller now
   // The player may have gone back to the levels or the problems meanwhile.
   if (S.view === 'map') renderMap(); else if (S.view === 'list') xDraw();
 }
@@ -468,7 +476,7 @@ function toggleTest(k) {
 function relabelJudge() {
   if (!cur) return;
   if (judgeView === 'idle') { idleJudge(); return; }
-  $('#judgeTitle').textContent = judgeTitle();
+  setJudgeTitle(judgeTitle);
   dotEls().forEach((d, k) => d.setAttribute('aria-label', dotLabel(cur, k)));
   if (judgeView === 'pass' && shownK < 0) renderAccepted(cur);
   else if (judgeView === 'compile') renderCompile(lastCompile);
@@ -576,8 +584,7 @@ function opened(c, form, msg, id, gateId) {
   if (lock) {
     lock.classList.add('open');
     c.querySelector('.gText').innerHTML = t('gateWaiting', id, esc(lt(LV(id), 't')));
-    form.remove();
-    c.querySelector('[data-th="pwLook"]').remove();
+    for (const s of ['.gForm', '.gMine', '[data-th="pwLook"]']) c.querySelector(s).remove();
   } else { $('.gGo', c)?.remove(); form.reset(); } // the passwords book keeps its form for the next password
   msg.after(go);
   go.firstChild.focus({ preventScroll: true });
@@ -597,10 +604,15 @@ function gate(id) {
   const L = LV(id);
   if (!L) return;
   if (isOpen(id)) { openLevel(id); return; }
-  const c = openModal({ tpl: '#tGate' });
+  const won = prevSolved(id), c = openModal({ tpl: '#tGate', focus: won ? '.gUse' : 'input' });
   c.querySelector('.gTitle').textContent = t('gateLocked', id);
-  c.querySelector('.gText').innerHTML = prevSolved(id) ? t('gateHavePw', id - 1, esc(lt(L, 't'))) : t('gateNeedSolve', id - 1, esc(lt(LV(id - 1), 't')));
+  c.querySelector('.gText').innerHTML = won ? t('gateHavePw', id - 1, esc(lt(L, 't'))) : t('gateNeedSolve', id - 1, esc(lt(LV(id - 1), 't')));
   bindPwForm(c, id);
+  if (!won) return;
+  const use = c.querySelector('.gUse');
+  use.querySelector('b').textContent = PW[L.k];
+  use.onclick = () => { c.querySelector('.gIn').value = PW[L.k]; c.querySelector('.gForm button').click(); };
+  c.querySelector('.gMine').hidden = false;
 }
 function passwordDialog() {
   const c = openModal({ tpl: '#tGate' });
@@ -645,7 +657,6 @@ function settingsHTML() {
     FONT_SIZES.map(n => `<option value="${n}"${n === S.size ? ' selected' : ''}>${n}px${n === 15 ? ` (${t('fsDefault')})` : ''}</option>`).join('') +
     `</select><span class="note" id="fsNote">${t('fontSizeNote')}</span></div>` +
     `<h3 id="setSnd">${t('sound')}</h3>` + seg('data-snd', [['1', S.sound, t('on'), 'i-sound'], ['0', !S.sound, t('off'), 'i-mute']]).replace('role="group"', 'role="group" aria-labelledby="setSnd"') +
-    `<h3>${t('howToPlay')}</h3><button class="btn sm" data-help><svg class="i"><use href="#i-help"/></svg>${t('howToPlay')}</button>` +
     `<h3>${t('startOver')}</h3><p class="note" style="margin:0 0 .25rem">${t('startOverText')}</p>` +
     `<p class="note" style="margin:0 0 .625rem">${any ? t('progressNow', solved, stars, codes, probs) : t('nothingSaved')}</p>` +
     `<div class="resetbox"><button class="btn sm coral" data-reset${any ? '' : ' disabled'}><svg class="i"><use href="#i-reset"/></svg>${t('resetBtn')}</button></div>`;
@@ -664,7 +675,6 @@ function showSettings(focusSel) {
     if (tb) { setTheme(tb.dataset.thm); Sound.click(); c.innerHTML = settingsHTML(); c.querySelector(`[data-thm="${S.theme}"]`).focus(); return; }
     if (lb) { Sound.click(); setLang(lb.dataset.lang); c.innerHTML = settingsHTML(); c.querySelector(`[data-lang="${LANG}"]`).focus(); return; }
     if (sb) { setSound(sb.dataset.snd === '1'); c.innerHTML = settingsHTML(); c.querySelector(`[data-snd="${S.sound ? 1 : 0}"]`).focus(); Sound.click(); return; }
-    if (e.target.closest('[data-help]')) { Sound.click(); showHelp(); return; }
     if (e.target.closest('[data-reset]')) { Sound.wrong(); askReset(c); return; }
     if (e.target.closest('[data-no]')) { Sound.click(); c.innerHTML = settingsHTML(); c.querySelector('[data-reset]').focus(); return; }
     if (e.target.closest('[data-yes]')) resetProgress();
@@ -704,7 +714,7 @@ function setLang(l) {
   else if (!$('#levelView').hidden && cur && isHere(cur)) {
     const v = edText();
     if (isStarter(cur, v) && v !== lt(cur, 'code')) setCode(lt(cur, 'code'), true);
-    renderProblem(cur); drawCases(); renderSide();
+    relabelPage(); renderProblem(cur); drawCases(); renderSide();
     if (!judging) relabelJudge();
     if (DBG) dbgDraw(false);
   }

@@ -58,7 +58,8 @@ function edBpSave() {
   save();
   if (typeof DBG !== 'undefined' && DBG) dbgBpChanged(lines);
 }
-const edBpLoad = view => view.dispatch({ effects: edBpLines.of(cur && S.bp[cur.k] || []) });
+// The dots of the level that opens, for a new state of the editor.
+const edBpInit = doc => edBpField.init(() => C.RangeSet.of((cur && S.bp[cur.k] || []).filter(n => n <= doc.lines).map(n => bpMark.range(doc.line(n).from)), true));
 
 // ---------- the debugger's marks: the line it is on, lines it skipped, the box over the code it is working out,
 // and the window of the function it is in, under the line that called it (dbg.js works out what to show) ----------
@@ -230,7 +231,7 @@ function edBadge(o) {
   const s = document.createElement('span');
   s.className = `ak k-${o.it.k}`;
   s.setAttribute('aria-hidden', 'true');
-  s.textContent = AC_BADGE[o.it.k];
+  if (o.it.k === 'sn') s.innerHTML = wIcon('i-star'); else s.textContent = AC_BADGE[o.it.k];
   return s;
 }
 function edApply(view, o) {
@@ -349,14 +350,13 @@ function edExtensions() {
     edLang.of(edLangExt()), edLock.of([]), edErrField, edTheme(),
   ];
 }
-const edState = doc => C.EditorState.create({ doc, extensions: edExt || (edExt = edExtensions()) });
+const edState = v => { const doc = C.Text.of(v.split(/\r\n?|\n/)); return C.EditorState.create({ doc, extensions: [edBpInit(doc), edExt || (edExt = edExtensions())] }); };
 
 // Put the editor in the page, holding whatever ui2.js has shown so far.
 function edMount() {
   if (ED.view) return;
   ED.view = new C.EditorView({ state: edState(ED.text), parent: $('#edHost') });
   ED.key = cur ? cur.k : null;
-  edBpLoad(ED.view);
   $('#edPre').hidden = true;
 }
 function edSet(v, fresh) {
@@ -367,8 +367,7 @@ function edSet(v, fresh) {
     const old = cur && ED.states.get(cur.k);
     view.setState(old && old.doc.toString() === v ? old : edState(v));
     ED.key = cur ? cur.k : null;
-    edBpLoad(view);
-    view.scrollDOM.scrollTop = 0; view.scrollDOM.scrollLeft = 0;
+    requestAnimationFrame(() => view.scrollDOM.scrollTo(0, 0)); // (see showPane)
   } else {
     // Undoable, like typing: Ctrl+Z brings the old code back. Breakpoints stay on the same line numbers.
     const bp = edBpList(view.state);

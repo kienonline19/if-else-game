@@ -86,6 +86,8 @@ code,var,pre,textarea,input,.pw,.book td{font-variant-ligatures:none}
 svg.i{width:18px;height:18px;fill:currentColor;flex:none}
 svg.o{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linejoin:round;stroke-linecap:round;flex:none}
 [hidden]{display:none!important}
+/* The map, the list of problems and the level page keep their layout while another page is on screen, so they are back at once */
+@supports (content-visibility:hidden){#mapView[hidden],#listView[hidden],#levelView[hidden]{display:block!important;content-visibility:hidden;position:absolute;left:var(--side);right:0;top:0;height:0;overflow:hidden;pointer-events:none}}
 .sp{flex:1}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .note{color:var(--t2);font-size:14px}
@@ -97,14 +99,15 @@ body.busy,body.busy *{cursor:progress!important}
 /* ---------- the sea behind every page, and its clouds. The map is darker than the other pages ----------
    What moves all the time moves in small steps, a few a second. A smooth animation would draw the whole window anew for each
    picture of the screen, which takes half a processor core while nothing happens. Clouds drift over the map only. */
-.sky{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;will-change:transform;background:linear-gradient(var(--veil),var(--veil)),url(img/sea.svg) 0 0/720px 480px}
+.sky{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;will-change:transform;background:linear-gradient(var(--veil),var(--veil)),url(img/sea-720.webp) 0 0/720px 480px}
+@media(min-resolution:1.4dppx){.sky{background-image:linear-gradient(var(--veil),var(--veil)),url(img/sea-1440.webp)}}
 body.mv{--veil:#0b20307a;--sea:#22526b}
 :root[data-theme=dark] body.mv{--veil:#050f18bd;--sea:#122c3d}
-.sky i{position:absolute;left:var(--l);top:var(--t0);width:var(--w);aspect-ratio:1.8;background:url(img/cloud1.svg) 50%/contain no-repeat;opacity:.8}
+.sky i{position:absolute;left:var(--l);top:var(--t0);width:var(--w);aspect-ratio:1.8;background:url(img/cloud1-480.webp) 50%/contain no-repeat;opacity:.8}
 /* --l0: where a cloud starts, in percent of the window's width */
 .sky i:nth-child(1){--l0:58;--l:58vw;--t0:54%;--w:max(34vw,340px);--d:480s}
-.sky i:nth-child(2){--l0:8;--l:8vw;--t0:66%;--w:max(30vw,300px);--d:360s;background-image:url(img/cloud2.svg)}
-.sky i:nth-child(3){--l0:30;--l:30vw;--t0:2%;--w:max(26vw,260px);--d:600s;background-image:url(img/cloud2.svg)}
+.sky i:nth-child(2){--l0:8;--l:8vw;--t0:66%;--w:max(30vw,300px);--d:360s;background-image:url(img/cloud2-480.webp)}
+.sky i:nth-child(3){--l0:30;--l:30vw;--t0:2%;--w:max(26vw,260px);--d:600s;background-image:url(img/cloud2-480.webp)}
 body.mv .sky i{opacity:.5;will-change:transform;animation:drift var(--d) steps(1500) calc((var(--l0) + 40)/-145*var(--d)) infinite}
 :root[data-theme=dark] .sky i{opacity:.3}
 body.clear .sky i,body.lv .sky i{display:none}
@@ -115,17 +118,25 @@ body.clear .sky i,body.lv .sky i{display:none}
 .skybtn:focus-visible{outline-color:#fff}
 body.clear .skybtn{color:#7d95a3}
 
-/* ---------- header: on phones and in small windows a bar at the top, whose menu button opens the rest ---------- */
-.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:6px;height:56px;padding:0 6px 0 8px;background:var(--l1)}
+/* ---------- header: a bar at the top of phones and small windows. The map and the problems are always in sight; the menu button opens
+   the rest ---------- */
+.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:4px;height:56px;padding:0 6px 0 8px;background:var(--l1)}
+.top .o{flex:none;width:24px;height:24px}
 .brand{display:flex;align-items:center;gap:10px;height:48px;padding:0 8px 0 4px;background:none;border:0;border-radius:3px;color:#fff;font:700 18px/1 var(--cond);font-stretch:condensed;letter-spacing:.02em;white-space:nowrap;text-transform:uppercase}
 .brand:hover{background:var(--fill2)}
 .brand .bot{flex:none;width:34px;height:38px}
 .brand b{color:inherit;font-weight:inherit}
-.pill{display:inline-flex;align-items:center;gap:6px;height:34px;margin-left:auto;padding:0 10px;color:#a9cfe0;font:600 14px/1 var(--font);white-space:nowrap;font-variant-numeric:tabular-nums}
+.hnav{display:flex;align-self:stretch}
+.hnav a,.ib{display:flex;align-items:center;border:0;background:none;color:#a9cfe0;text-decoration:none;white-space:nowrap}
+.hnav a{flex-direction:column;justify-content:center;gap:4px;min-width:62px;padding:0 7px;font:500 12px/1.2 var(--font)}
+.hnav a:hover,.ib:hover{background:#2d2d2d;color:#fff}
+.hnav a[aria-current]{background:#163e69;box-shadow:inset 0 -3px var(--here);color:#fff}
+.ib{gap:14px;width:100%;height:48px;padding:0 14px;border-top:1px solid #333;font:500 15px/1.2 var(--font);text-align:left}
+.hnav a:focus-visible,.ib:focus-visible,.brand:focus-visible,.mbtn:focus-visible{outline-offset:-3px}
+.pill{display:inline-flex;align-items:center;gap:6px;height:34px;margin-left:auto;padding:0 8px;color:#a9cfe0;font:600 14px/1 var(--font);white-space:nowrap;font-variant-numeric:tabular-nums}
 .pill svg{width:17px;height:17px;fill:var(--yellow)}
 .pill b{color:inherit}
 .pill.probs svg{fill:var(--green)}
-#pillText{display:none}
 .mbtn{display:grid;align-content:center;gap:6px;width:48px;height:48px;padding:0 10px;border:0;border-radius:3px;background:none}
 .mbtn i{height:3px;border-radius:2px;background:#a9cfe0;transition:transform .2s,opacity .2s}
 .mbtn:hover{background:var(--fill2)}
@@ -134,31 +145,32 @@ body.clear .skybtn{color:#7d95a3}
 .top.open .mbtn i:nth-child(3){transform:translateY(-9px) rotate(-45deg)}
 .menu{position:absolute;top:100%;left:0;right:0;display:none;max-height:calc(100vh - 56px);max-height:calc(100dvh - 56px);overflow:auto;background:var(--l1);box-shadow:0 14px 24px #00121f80}
 .top.open .menu{display:block}
-.hnav a,.ib{display:flex;align-items:center;gap:14px;width:100%;height:48px;padding:0 14px;border:0;border-top:1px solid #333;background:none;color:#a9cfe0;font:500 15px/1.2 var(--font);text-align:left;text-decoration:none;white-space:nowrap}
-.hnav a:hover,.ib:hover{background:#2d2d2d;color:#fff}
-.hnav a[aria-current]{background:#163e69;color:#fff}
-.hnav a:focus-visible,.ib:focus-visible,.brand:focus-visible,.mbtn:focus-visible{outline-offset:-3px}
 .ib.lang b{display:inline-block;padding:5px 7px;border-radius:3px;color:#a3b4bd;font:600 14px/1 var(--font)}
 .ib.lang b.on{background:#163e69;color:#fff}
-@media(max-width:420px){.brand b{display:none}}
-/* in a big window: a bar at the left, 55px wide. It opens over the page when the pointer or the keyboard is in it */
+/* too little room (a small phone, a big font): first the name of the site goes, then the stars */
+@media(max-width:899px),(max-height:559px){
+  .top{container:top/inline-size}
+  @container top (max-width:42em){.brand b{display:none}}
+  @container top (max-width:21.5em){.pill{display:none}.mbtn{margin-left:auto}}
+  @container top (max-width:15.5em){.hnav a{min-width:0;padding:0 4px}.top .mbtn{width:42px}}
+}
+/* a big window: a bar at the left with everything in it, each sign over its name */
 @media(min-width:900px) and (min-height:560px){
-  :root{--side:55px}
-  .top{position:fixed;inset:0 auto 0 0;flex-direction:column;align-items:stretch;gap:0;width:55px;height:auto;padding:0;overflow:hidden auto;scrollbar-width:none;transition:width .18s ease-out}
+  :root{--side:76px}
+  .top{position:fixed;inset:0 auto 0 0;flex-direction:column;align-items:stretch;gap:0;width:76px;height:auto;padding:0;overflow:hidden auto;scrollbar-width:none}
   .top::-webkit-scrollbar{display:none}
-  .top:hover,.top:has(:focus-visible){width:212px;box-shadow:6px 0 24px #00121f66;transition-delay:.2s}
   .top>*,.menu>*{flex:none}
-  .brand{gap:14px;width:212px;height:68px;padding:0 10px;border-radius:0;line-height:1.15;text-align:left;white-space:normal}
-  .brand b{flex:none;width:140px}
-  .pill{order:1;display:grid;grid-template-columns:55px 1fr;grid-template-rows:auto auto;align-content:center;justify-items:center;gap:3px 0;width:212px;height:58px;margin:0;padding:0;border-top:1px solid #333;font-size:12px}
-  .pill b{font:600 12px/1.2 var(--cond);font-stretch:condensed}
-  #pillText{display:block;grid-area:1/2/3/3;align-self:center;justify-self:start;padding-left:4px;font:500 15px/1.2 var(--font)}
-  .mbtn{display:none}
+  .brand{flex-direction:column;justify-content:center;gap:7px;height:auto;padding:11px 2px 12px;border-radius:0;font-size:12px;line-height:1.15;letter-spacing:.03em;text-align:center;text-wrap:balance;white-space:normal}
+  .hnav{flex-direction:column;align-self:auto}
+  .hnav a,.ib{flex-direction:column;justify-content:center;gap:4px;width:100%;min-width:0;height:clamp(44px,7.4vh,58px);padding:0 2px;border:0;font-size:12px;text-align:center}
+  .hnav a[aria-current]{box-shadow:inset 3px 0 var(--here)}
   .menu,.top.open .menu{position:static;display:flex;flex:1 0 auto;flex-direction:column;max-height:none;overflow:visible;background:none;box-shadow:none}
   .menu .sp{flex:1}
-  .hnav a,.ib{gap:18px;width:212px;height:46px;padding:0 13px}
-  .hnav a:last-child{border-bottom:1px solid #333}
+  .ib.lang b{padding:2px 4px;font-size:12px}
+  .pill{order:1;flex-direction:column;justify-content:center;gap:3px;height:48px;margin:0;padding:0;border-top:1px solid #333;font-size:12px}
+  .mbtn{display:none}
 }
+@media(min-width:900px) and (min-height:560px) and (max-height:679px){.brand{padding:8px 2px}.brand b{display:none}}
 
 /* ---------- buttons ---------- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:38px;padding:0 16px;border:1px solid var(--btn-b);border-radius:3px;background:var(--btn);color:var(--btn-t);font:600 15px/1 var(--font);text-decoration:none;white-space:nowrap;transition:background .15s,color .15s,opacity .15s}
@@ -206,7 +218,7 @@ body.clear .skybtn{color:#7d95a3}
 .isle:hover .lift{transform:translateY(-4px)}
 /* where you are, the island moves up and down on the water */
 .isle.cur .lift{animation:float 5s steps(7) infinite alternate}
-.lift img{display:block;width:100%;height:auto;transition:filter .2s}
+.lift img{display:block;width:100%;height:auto}
 .me{position:absolute;left:var(--bx);top:var(--by)}
 .me .bot{width:calc(var(--w)*.15);height:calc(var(--w)*.165);margin:calc(var(--w)*-.15) 0 0 calc(var(--w)*-.075)}
 .at-meadow{--x:max(14%,138px);--y:69%;--k:1;--r:.869;--bx:52%;--by:62%}
@@ -248,12 +260,15 @@ body.clear .skybtn{color:#7d95a3}
 .hero{width:344px;padding:18px 20px 10px;border-radius:20px;background:#2f6076;pointer-events:auto;overflow:hidden}
 .hero h1,.hero h2{margin:0;color:#fff;font:700 21px/1.3 var(--font);text-wrap:balance}
 .hero p{margin:8px 0 0;font-size:15px;text-wrap:balance}
-.htop p,.hw>h2,.hw>p,.hpic,#wayX,#tourBtn,.gt{display:none}
+.htop p,.hw>h2,.hw>p,.hpic,#tourBtn,.gt{display:none}
 .hways{display:grid;gap:8px;margin-top:12px}
 .go2{position:relative;justify-content:flex-start;gap:10px;width:100%;height:auto;min-height:46px;padding:7px 14px;border:0;border-radius:10px;background:#222;font-size:16px;line-height:1.35;text-align:left;white-space:normal;overflow:hidden}
 .go2:hover{background:#3a3a3a}
+.go2.next{background:var(--go)}
+.go2.next:hover{background:var(--go-h)}
 .go2>.i{flex:none}
 .go2 b{flex:none;margin-left:auto;padding-left:6px;color:#bfe3f5;font:600 15px/1 var(--cond);font-stretch:condensed;font-variant-numeric:tabular-nums}
+.go2.next b{color:#fff}
 .go2 .pb{left:0;max-width:100%;background:#ffd23f}
 .hend{display:flex;justify-content:center;gap:4px 28px;margin-top:4px}
 .ulink{min-height:34px;padding:4px 10px;border:0;background:none;color:#fff;font:600 15px/1.3 var(--font);text-decoration:underline;text-underline-offset:3px}
@@ -319,25 +334,28 @@ body.clear .skybtn{color:#7d95a3}
 /* ---------- the page of an island ---------- */
 #worldView{container:isle/inline-size}
 .wpage{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 212px;gap:0 26px;max-width:1140px;margin:0 auto;padding:36px 28px 64px}
-.wsay{display:flex;align-items:center;gap:20px;min-height:168px;padding-bottom:22px}
+.wsay{display:flex;align-items:center;gap:20px;min-height:150px;padding-bottom:22px}
 .wsay .bot{flex:none;width:64px;height:70px}
-.wsay p{position:relative;max-width:21em;margin:0;padding:12px 18px;background:var(--navy);color:#fff;font:500 18px/1.5 var(--font)}
-.wsay p::before{content:"";position:absolute;right:100%;top:50%;margin-top:-9px;border:9px solid transparent;border-right-color:var(--navy);border-left:0}
+.wbub{position:relative;z-index:1;max-width:400px;padding:12px 18px 16px;background:var(--navy);color:#fff}
+.wbub::before{content:"";position:absolute;right:100%;top:50%;margin-top:-9px;border:9px solid transparent;border-right-color:var(--navy);border-left:0}
+.wbub p{margin:0 0 10px;font:500 18px/1.5 var(--font)}
+.wbub p:last-child{margin:0}
+.wbub .btn{height:auto;min-height:44px;padding:8px 18px;font-size:17px;line-height:1.3;text-align:left;white-space:normal}
 .wpic{position:absolute;right:96px;top:14px;width:min(430px,38%);height:auto}
 .sheet{position:relative;grid-column:1;padding:14px;background:var(--l1)}
 .wside{position:relative;grid-column:2;grid-row:2;display:grid;align-content:start;gap:14px}
-.tomap{display:flex;align-items:center;gap:12px;min-height:58px;padding:6px 16px;background:var(--navy);color:#fff;font:600 16px/1.3 var(--font);text-decoration:none;text-transform:uppercase}
+.tomap{display:flex;align-items:center;gap:12px;min-height:54px;padding:6px 16px;border:0;background:var(--navy);color:#fff;font:600 16px/1.3 var(--font);text-align:left;text-decoration:none}
 .tomap:hover{background:var(--navy2)}
 .nbox{padding:14px 16px;background:var(--navy)}
 .nbox h2{margin:0;color:#fff;font:600 15px/1.4 var(--font);text-align:center;text-transform:uppercase}
-.wprog p{display:flex;justify-content:space-between;gap:8px;margin:6px 0;font:500 14px/1.5 var(--font);font-variant-numeric:tabular-nums}
-.wprog p:last-child{margin:8px 0 0}
-.wprog a{color:#fff;text-decoration:none}
-.wprog a:hover{text-decoration:underline}
-.wprog span{color:var(--t2)}
-.wmenu{display:grid;justify-items:start;gap:2px}
-.wmenu button{padding:3px 0;border:0;background:none;color:#fff;font:400 19px/1.35 var(--font);text-align:left}
-.wmenu button:hover{color:#8fd0ff;text-decoration:underline;text-underline-offset:4px}
+.wprog p{display:flex;justify-content:space-between;gap:8px;margin:8px 0 5px;color:var(--t2);font:500 14px/1.5 var(--font);font-variant-numeric:tabular-nums}
+.wprog b{color:#fff}
+/* to the islands before and after this one */
+.wgo{display:flex;align-items:center;gap:8px;min-height:38px;margin-top:6px;padding:6px 10px;background:var(--fill);color:#fff;font:500 15px/1.3 var(--font);text-decoration:none}
+.wprog .bar+.wgo{margin-top:14px}
+.wgo:hover{background:var(--navy2)}
+.wgo.next{flex-direction:row-reverse;text-align:right}
+.wgo span{flex:1}
 .wshut{display:flex;align-items:center;gap:14px;margin-top:12px;padding:12px 16px;background:var(--row)}
 .wshut p{margin:0;color:var(--t1);font-size:16px}
 .wshut .i{width:24px;height:24px}
@@ -372,9 +390,11 @@ body.clear .skybtn{color:#7d95a3}
 @container isle (max-width:63.99em){.wpic{right:40px}.stones{grid-template:none/minmax(0,1fr);grid-auto-flow:row}}
 @container isle (max-width:55.99em){
   .wpage{grid-template-columns:minmax(0,1fr);padding:16px 12px 48px;gap:12px}
-  .wsay{min-height:0;padding:0 34% 0 0;gap:14px}
+  .wsay{min-height:0;padding:0 30% 0 0;gap:14px}
   .wsay .bot{width:46px;height:51px}
-  .wsay p{font-size:16px}
+  .wbub{flex:0 1 auto;padding:10px 14px 14px}
+  .wbub p{font-size:16px}
+  .wbub .btn{padding:8px 14px;font-size:16px}
   .wpic{right:10px;top:4px;width:32%}
   .wside,.sheet{grid-column:1;grid-row:auto}
   .wside{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -382,7 +402,7 @@ body.clear .skybtn{color:#7d95a3}
   .tomap{min-height:50px;padding:4px 12px}
 }
 @media(max-width:520px){.ttl{gap:8px}.ttl h1{padding:6px 11px;font-size:21px}}
-@container isle (max-width:34em){.sheet{padding:10px}.wside{grid-template-columns:minmax(0,1fr)}.here span{display:none}.st-boss{font-size:0;gap:0}.stone{gap:10px;padding-right:10px}.st-n{width:44px}}
+@container isle (max-width:34em){.wsay{padding:0}.wsay .bot{display:none}.wbub{flex:1;max-width:none}.wbub::before{display:none}.wbub p{min-height:66px;padding-right:100px}.wbub .btn{width:100%}.wpic{z-index:2;right:8px;top:6px;width:88px}.sheet{padding:10px}.wside{grid-template-columns:minmax(0,1fr)}.here span{display:none}.st-boss{font-size:0;gap:0}.stone{gap:10px;padding-right:10px}.st-n{width:44px}}
 
 /* ---------- level: panels with the sea between them. Puzzle tabs on the left, the editor on the right, the dock under it ---------- */
 /* the size of each pane, set by its divider (initSplit in ui4.js). Nothing inherits them: else the browser would go through the
@@ -404,15 +424,18 @@ body.clear .skybtn{color:#7d95a3}
    tabs closer together; em follows the font size */
 #lpane{container-type:inline-size}
 @container (max-width:42em){#lpane .ptab>.i{display:none}}
-@container (max-width:35em){#lpane .ptab{padding:0 8px;gap:4px;font-size:14px}#lpane .ptab .cnt{min-width:18px;height:18px;padding:0 4px}#lpane .ltools{padding:0 2px}#lpane .tb{width:26px}}
-@container (max-width:29.5em){#lpane .ptab{flex:1 0 auto;justify-content:center;padding:0 min(1.3cqw,8px);gap:3px;font-size:13px}#lpane .ptab .cnt{min-width:16px;height:16px;padding:0 3px}#lpane .tb{width:24px}}
-/* too narrow for four names: the open tab keeps its own, the others show their icons */
-@container (max-width:25em){#lpane .ptab:not(.on)>.i{display:block}#lpane .ptab:not(.on)>span:not(.cnt){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#lpane .ptab.on{padding:0 10px;font-size:14px}}
+@container (max-width:35em){#lpane .ptab{padding:0 8px;gap:4px;font-size:14px}#lpane .ptab .cnt{min-width:18px;height:18px;padding:0 4px}#lpane .ltools{gap:0;padding:0 2px}#lpane .tb{width:28px}#allLink{display:none}} /* (no room for the list: the bar leads there too) */
+@container (max-width:29.5em){#lpane .ptab{flex:1 0 auto;justify-content:center;padding:0 min(1.3cqw,8px);gap:3px;font-size:13px}#lpane .ptab .cnt{min-width:16px;height:16px;padding:0 3px}#lpane .tb{width:25px}}
+/* too narrow for four names in a row: small ones under their icons, as in the bar */
+@container (max-width:25em){#lpane .tabs{height:50px}#lpane .ptab{position:relative;flex-direction:column;gap:5px;padding:0 1px;font-size:12px}#lpane .ptab>.i{display:block;width:17px;height:17px}#lpane .ptab .cnt{position:absolute;left:calc(50% + 7px);top:3px}}
+/* still too narrow (a small phone with a big font): the open tab keeps its name, the others only their icons */
+@container (max-width:20.5em){#lpane .tabs{height:42px}#lpane .ptab{flex-direction:row}#lpane .ptab.on>.i{display:none}#lpane .ptab:not(.on)>.i{display:block}#lpane .ptab:not(.on)>span:not(.cnt){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#lpane .ptab.on{padding:0 10px;font-size:14px}#lpane .ptab .cnt{position:static}}
 .cnt{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:3px;background:var(--fill);color:var(--t1);font:600 12px/1 var(--font)}
 .ptab:not(.on) .cnt{background:#ffffff2b;color:#fff}
+.cnt .i{width:15px;height:15px}
 .cnt.ok{background:var(--green-bg);color:var(--green-t)}.cnt.bad{background:var(--red-bg);color:var(--red-t)}.cnt.run{background:var(--yellow-bg);color:var(--yellow-t)}
-.ltools{flex:none;display:flex;gap:2px;padding:0 6px}
-.tb{flex:none;display:grid;place-items:center;width:32px;height:32px;border:0;border-radius:3px;background:none;color:var(--navy-t)}
+.ltools{flex:none;display:flex;gap:2px;padding:0 5px}
+.tb{flex:none;display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:3px;background:none;color:var(--navy-t)}
 .tb:hover{background:var(--navy2);color:#fff}.tb:disabled{opacity:.35;pointer-events:none}
 .tb .i{width:19px;height:19px}
 @media(max-width:520px){.ptab{padding:0 9px;gap:5px;font-size:14px}.ptab>.i{display:none}}
@@ -477,19 +500,19 @@ button.chip:hover,a.chip:hover,.tchip:hover{background:var(--btn-h)}
 /* the editor */
 .ed-card{display:flex;flex-direction:column;min-height:0;min-width:0;background:var(--code);overflow:hidden;color:var(--t1)}
 .ed-bar{flex:none;display:flex;align-items:center;gap:6px;height:42px;padding:0 6px 0 12px;background:var(--l2)}
-.file{display:flex;align-items:center;gap:7px;margin-right:auto;color:var(--t1);font:600 15px/1 var(--font);white-space:nowrap}
+.file{display:flex;align-items:center;gap:7px;margin-right:4px;color:var(--t1);font:600 15px/1 var(--font);white-space:nowrap}
 .file .i{width:17px;height:17px;color:#7dc8ee}
 .ed-bar .btn.sm{height:30px;padding:0 12px}
-.ed-bar .btn.ghost{padding:0 7px}
+.ed-bar .btn.ghost{gap:5px;padding:0 7px;font-weight:500}
+.ed-bar .sp{flex:1}
 .ed-host{position:relative;flex:1;min-height:0;background:var(--code)}
 .ed-host .cm-editor{position:absolute;inset:0;font-size:15px}
 .ed-pre{position:absolute;inset:0;margin:0;padding:8px 0;overflow:auto;font:15px/24px var(--mono);color:var(--t1);white-space:pre}
 .ed-pre .cl i{display:inline-block;min-width:3.1em;margin-right:12px;padding:0 10px 0 12px;text-align:right;font-style:normal;color:var(--ln)}
 .ed-pre .err{color:var(--red-t);padding-left:12px}
 .t-k{color:var(--sx-ctl)}.t-v{color:var(--sx-kw)}.t-b{color:var(--sx-fn)}.t-s{color:var(--sx-str)}.t-n{color:var(--sx-num)}.t-c{color:var(--sx-com)}
-/* the caret glides to its new place, as with smooth caret animation in desktop editors */
-.ed-host .cm-cursor{transition:left 70ms ease-out,top 70ms ease-out}
 .ak{flex:none;width:18px;height:18px;border-radius:3px;display:grid;place-items:center;font:700 12px/1 var(--mono);color:var(--badge-ink)}
+.ak .i{width:13px;height:13px}
 .k-kw{background:var(--sx-ctl)}.k-fn{background:var(--sx-fn)}.k-var{background:var(--sx-var)}.k-m{background:var(--sx-type)}.k-c{background:var(--sx-num)}.k-mod{background:var(--sx-kw)}.k-sn{background:var(--yellow)}.k-arg{background:var(--t2)}
 .adoc{padding:8px 12px 9px;font:14px/1.5 var(--font);color:var(--t)}
 .adoc small{display:block;margin-top:4px;font:400 13px var(--font);color:var(--t3)}
@@ -499,6 +522,7 @@ button.chip:hover,a.chip:hover,.tchip:hover{background:var(--btn-h)}
 .hoverdoc p{margin:4px 0 0}
 .keys{flex:none;display:none;gap:6px;padding:8px 10px;background:var(--l2);overflow-x:auto}
 .keys button{flex:none;min-width:40px;height:38px;border:0;border-radius:3px;background:var(--fill);color:var(--t1);font:500 16px var(--mono)}
+.keys .i{display:block;width:20px;height:20px;margin:0 auto}
 @media(pointer:coarse){.keys{display:flex}.adoc small{display:none}.ed-host .cm-editor,.ed-pre,.panel textarea{font-size:16px}}
 
 /* the dock: Try it (the test cases, each with its input, the expected output and yours) and Result (the judge) */
@@ -544,14 +568,18 @@ button.case{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0
 .console mark{background:var(--red-bg);color:var(--red-t);border-radius:2px;padding:0 2px}
 .console mark.ok{background:var(--green-bg);color:var(--green-t)}
 @media(pointer:coarse){.cdel{display:grid}}
-.judge{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start;padding:14px 16px 18px}
-.judge>.bot{width:48px;height:53px}
-.judge h3{font:700 20px/1.35 var(--font);margin:6px 0 10px}
+.judge{padding:9px 14px 14px}
+/* the count is at the right of the title, or under it where there is no room */
+.jhead{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-bottom:8px}
+.jhead .bot{flex:none;width:31px;height:34px}
+.judge h3{margin:0;font:700 18px/1.35 var(--font)}
+.jhead h3{flex:1 1 9em}
+.jcount{flex:none;color:var(--t2);font:600 15px/1.35 var(--font);font-variant-numeric:tabular-nums}
 .judge[data-r=ok] h3{color:var(--green-t)}
 .judge[data-r=bad] h3{color:var(--red-t)}
 /* a tile for each test */
-.dots{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
-.dot{display:grid;place-items:center;width:31px;height:31px;padding:0;border:1px solid transparent;border-radius:0;background:var(--row);color:var(--t2);font:600 14px/1 var(--font);font-variant-numeric:tabular-nums;transition:background .15s,color .15s}
+.dots{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:9px}
+.dot{display:grid;place-items:center;width:28px;height:28px;padding:0;border:1px solid transparent;border-radius:0;background:var(--row);color:var(--t2);font:600 14px/1 var(--font);font-variant-numeric:tabular-nums;transition:background .15s,color .15s}
 .dot.sample{border:1px dashed var(--t3)}
 .dot.run{background:var(--yellow);color:#222;animation:hop .35s}
 .dot.ok{border-color:transparent;background:#1f7a45;color:#fff}
@@ -560,18 +588,18 @@ button.case{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0
 button.dot:disabled{cursor:default}
 button.dot:not(:disabled):hover{filter:brightness(1.15)}
 .dot.skip{background:none;color:var(--t3);border:1px dashed var(--line2)}
-.dot.sel{outline:3px solid var(--t1);outline-offset:1px}
-.verdict{padding:12px 14px;background:var(--row2)}
+.dot.sel{outline:2px solid var(--t1);outline-offset:1px}
+.verdict{padding:8px 12px 11px;background:var(--row2)}
 .verdict.bad{background:var(--red-bg)}.verdict.good{background:var(--green-bg)}
 .verdict b{font:700 16px/1.4 var(--font)}
 .vhead{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
-.diag{display:flex;gap:8px;align-items:flex-start;margin-top:10px;padding:8px 12px;border-left:4px solid var(--red);background:var(--fill2);color:var(--t1)}
+.diag{display:flex;gap:8px;align-items:flex-start;margin-top:9px;padding:7px 12px;border-left:4px solid var(--red);background:var(--fill2);color:var(--t1)}
 .diag svg{fill:var(--red-t);margin-top:3px;width:16px;height:16px}
 .why{margin-top:10px;padding:8px 12px;background:var(--blue-bg);overflow-wrap:anywhere}
 .verdict .why b{font-size:15px}
-.diff{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.diff{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:5px}
 .diff div{color:var(--t2);font:600 13px/1.5 var(--font)}
-.diff pre{margin:4px 0 0;max-height:150px;overflow:auto;padding:6px 10px;background:var(--field);color:var(--t1);font:14px/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.diff pre{margin:2px 0 0;max-height:150px;overflow:auto;padding:6px 10px;background:var(--field);color:var(--t1);font:14px/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
 .diff mark{background:var(--red-bg);color:var(--red-t);border-radius:2px;padding:0 2px}
 .diff mark.ok{background:var(--green-bg);color:var(--green-t)}
 .sum{margin:10px 0 0;color:var(--t2);font:500 14px/1.45 var(--font)}
@@ -601,7 +629,7 @@ button.dot:not(:disabled):hover{filter:brightness(1.15)}
   #resetBtn,#dbgBtn{padding:0 9px}
 }
 @container edcard (max-width:26em){.file{font-size:0}.ed-bar{gap:5px}}
-@container edcard (max-width:21em){.ed-bar{justify-content:flex-end;gap:4px}.ed-bar .file{display:none}.ed-bar .btn.sm{padding:0 7px}#runBtn .i,#submitBtn .i{display:none}} /* a phone with a large font */
+@container edcard (max-width:21em){.ed-bar{gap:4px;padding-left:5px}.ed-bar .file{display:none}.ed-bar .btn.sm{padding:0 7px}#runBtn .i,#submitBtn .i{display:none}} /* a phone with a large font */
 .dmsg{flex:none;display:flex;gap:8px;align-items:flex-start;max-height:7em;overflow:auto;padding:7px 12px;background:var(--yellow-bg);border-top:1px solid var(--line);color:var(--t1);font:400 14px/1.55 var(--font)}
 .dmsg>.i{width:16px;height:16px;margin-top:2px;color:var(--yellow-t)}
 .dmsg.x{background:var(--red-bg)}.dmsg.x>.i{color:var(--red-t)}
@@ -659,6 +687,7 @@ body.dbg .ed-host .cm-gutters{--ln-on:var(--ln)}
 .vv{min-width:0;color:var(--t1);white-space:pre-wrap;overflow-wrap:anywhere}
 .vv s{color:var(--t3)}
 .vt{color:var(--t3);font:400 12px/1.6 var(--font);white-space:nowrap}
+.vx .i{width:12px;height:12px}
 .vx{flex:none;display:grid;place-items:center;width:1.3em;height:1.3em;padding:0;border:0;background:none;color:var(--t3);font-size:11px;line-height:1;transition:transform .15s}
 button.vx{cursor:pointer}
 button.vx:hover{color:var(--t1)}
@@ -671,13 +700,14 @@ button.vx:hover{color:var(--t1)}
 .din{font:14px/1.6 var(--mono);color:var(--t1)}
 .din div{position:relative;padding:0 12px 0 28px;white-space:pre-wrap;overflow-wrap:anywhere}
 .din .read{color:var(--t3)}
-.din .read::before{content:"✓";position:absolute;left:11px;color:var(--green-t)}
+.din .read::before{content:"";position:absolute;left:13px;top:.36em;width:.34em;height:.68em;border:solid var(--green-t);border-width:0 2px 2px 0;transform:rotate(42deg)}
 .din .next{background:var(--blue-bg)}
-.din .next::before{content:"▸";position:absolute;left:12px;color:var(--blue-t)}
+.din .next::before{content:"";position:absolute;left:12px;top:.45em;border:.34em solid transparent;border-left:.55em solid var(--blue-t);border-right:0}
 .dpane>.dim{display:block;padding:0 12px;color:var(--t3);font:400 13px/1.6 var(--font)}
 #dbgOut mark.new{padding:0;border-radius:2px;background:var(--yellow-bg);color:inherit}
 @media(max-width:899px),(max-height:559px){.ddbg{height:auto}.dpane{flex:none;min-height:104px;max-height:260px}}
 /* a narrow dock: the variables on the left at full height, the input and the output stacked on the right */
+@container dock (max-width:26em){.drun{padding-left:10px;padding-right:10px}.io3{gap:8px}.io3 .panel h3{font-size:13px}} /* a big font in a small window */
 @container dock (max-width:620px){
   .ddbg{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-rows:auto 1fr}
   .ddbg>.panel:first-child{grid-row:span 2}
@@ -710,8 +740,22 @@ button.vx:hover{color:var(--t1)}
   .panel textarea,.console{flex:none;min-height:104px}
   .console{max-height:260px}
 }
+/* ... with buttons at the bottom of the screen that go to its three parts */
+.jump{display:none}
+@media(max-width:899px),(max-height:559px){
+  html{scroll-padding-bottom:calc(62px + env(safe-area-inset-bottom))} /* what scrolls into view stays clear of them */
+  .ws{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+  .jump{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;height:calc(54px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:var(--navy);box-shadow:0 -6px 18px #00121f59}
+  .jump button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;background:none;color:var(--navy-t);font:600 13px/1.2 var(--font)}
+  .jump .i{width:20px;height:20px}
+  .jump button.on{background:var(--navy2);box-shadow:inset 0 3px var(--here);color:#fff}
+  .jump button:focus-visible{outline-offset:-3px}
+  body.dbg .jump{display:none}
+  body.lv .toast{bottom:70px}
+}
+@media(max-height:480px){.jump{height:calc(40px + env(safe-area-inset-bottom))}.jump button{flex-direction:row;gap:8px}} /* a phone on its side */
 @media(max-width:640px){.io3{grid-template-columns:minmax(0,1fr);gap:10px}}
-@media(max-width:560px){.ws{padding:0 0 24px;gap:10px}.rcol{gap:10px}.diff{grid-template-columns:minmax(0,1fr)}.judge{grid-template-columns:minmax(0,1fr)}.judge>.bot{display:none}.prob{padding:10px 12px 24px}}
+@media(max-width:560px){.ws{padding:0 0 calc(70px + env(safe-area-inset-bottom));gap:10px}.rcol{gap:10px}.diff{grid-template-columns:minmax(0,1fr)}.prob{padding:10px 12px 24px}}
 
 /* ---------- submissions and solutions tabs ---------- */
 .sechead{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:4px 0 14px}
@@ -754,6 +798,7 @@ button.vx:hover{color:var(--t1)}
 .appr,.ref{margin:0 0 14px;padding:12px 14px 14px;background:var(--row2)}
 .appr h3,.ref h3{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 9px;font:700 17px/1.4 var(--font)}
 .ref h3{justify-content:space-between}
+.ref{content-visibility:auto;contain-intrinsic-size:auto 420px} /* the lessons further down are laid out when the player gets there */
 .appr .num{flex:none;display:grid;place-items:center;width:30px;height:30px;background:var(--tile);color:#fff;font:700 19px/1 var(--cond)}
 .appr p,.ref p{margin:0 0 10px}
 .appr>.btn{margin-top:2px}
@@ -788,9 +833,9 @@ button.vx:hover{color:var(--t1)}
 .lockcard .lockart{width:54px;height:58px;margin:0;flex:none}
 .lockcard p{margin:0 0 6px}
 .lockcard p:last-child{margin:0}
-.warnline{margin:0 0 12px;padding:8px 12px;background:var(--yellow-bg);color:var(--yellow-t);font-weight:600}
 .kbd-list{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 16px;margin:0}
 .kbd-list dt{white-space:nowrap}
+@media(max-width:560px){.kbd-list{grid-template-columns:minmax(0,1fr);gap:2px}.kbd-list dt{white-space:normal}.kbd-list dd{margin-bottom:10px}}
 kbd{display:inline-block;min-width:22px;padding:1px 6px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:3px;background:var(--fill2);color:var(--t1);font:500 13px/1.5 var(--mono);text-align:center}
 
 /* ---------- practice problems: the list. Topics, search and filters over the rows; progress on the right ---------- */
@@ -803,6 +848,10 @@ kbd{display:inline-block;min-width:22px;padding:1px 6px;border:1px solid var(--l
 .hbar h1{margin:0;color:#fff;font:700 26px/1.35 var(--font)}
 .hbar .o{width:34px;height:34px}
 .xhead p{margin:0;padding:12px 2px 0;max-width:84ch;color:var(--t)}
+/* the button that goes on with the next problem */
+#xNext{flex:0 1 auto;display:flex;margin-left:auto}
+#xNext .btn{max-width:100%}
+#xNext .btn span{overflow:hidden;padding:3px 0;text-overflow:ellipsis}
 .xmain{grid-area:main;padding:14px;background:var(--l1)}
 .xside{grid-area:side;position:sticky;top:14px;align-self:start;display:grid;gap:14px;max-height:calc(100vh - 28px);overflow:auto;scrollbar-width:thin;scrollbar-color:var(--sb) transparent}
 .xcard{padding:14px 16px;background:var(--navy)}
@@ -838,7 +887,7 @@ kbd{display:inline-block;min-width:22px;padding:1px 6px;border:1px solid var(--l
 .tchip.more{border-color:transparent;background:none;color:var(--blue-t);font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .tchip.more:hover{background:var(--fill)}
 .xbar{display:flex;flex-wrap:wrap;gap:8px}
-.xfind{flex:1 1 212px;display:flex;align-items:center;gap:8px;height:38px;padding:0 12px;border:1px solid var(--btn-b);background:var(--field);color:var(--t2);cursor:text}
+.xfind{flex:1 1 228px;display:flex;align-items:center;gap:8px;height:38px;padding:0 12px;border:1px solid var(--btn-b);background:var(--field);color:var(--t2);cursor:text}
 .xfind:focus-within{border-color:var(--blue);outline:1px solid var(--blue)}
 .xfind input{flex:1;width:100%;height:100%;padding:0;border:0;background:none;color:var(--t1);outline:none}
 .xfind input::placeholder{color:var(--t3)}
@@ -847,11 +896,14 @@ kbd{display:inline-block;min-width:22px;padding:1px 6px;border:1px solid var(--l
 .xbar .sel.on{border-color:var(--navy);background:var(--navy);color:#fff}
 .xfound{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-height:50px;padding:8px 0;color:var(--t2);font-size:15px}
 .xfound [data-xact=pick]{margin-left:auto}
+#xFilters{display:none;gap:8px}
 #xRows{display:grid;gap:18px}
-.xgroup h2{display:flex;align-items:center;gap:12px;min-height:44px;margin:0;padding:6px 10px 6px 14px;background:var(--bar);color:#fff;font:700 19px/1.35 var(--font)}
+/* a unit's name stays in sight while its rows scroll by */
+.xgroup h2{position:sticky;top:var(--top-h,0px);z-index:1;display:flex;align-items:center;gap:12px;min-height:44px;margin:0;padding:6px 10px 6px 14px;background:var(--bar);color:#fff;font:700 19px/1.35 var(--font)}
 .xgroup .count{flex:none;margin-left:auto;padding:5px 9px;background:var(--navy);color:#fff;font:600 14px/1 var(--font);white-space:nowrap;font-variant-numeric:tabular-nums}
-/* rows off the screen are not laid out: with 752 of them that is ten times the work. (28px: the height of a row without its padding.) */
-.xrow{content-visibility:auto;contain-intrinsic-size:auto 28px;display:grid;grid-template-columns:20px minmax(0,1fr) minmax(0,max-content) 6.2em;align-items:center;gap:12px;min-height:44px;margin-top:3px;padding:8px 14px 8px 12px;background:var(--row2);color:var(--t1);text-decoration:none;transition:background .12s}
+/* a block of rows off the screen is not laid out (see xDrawRows). --n: how many rows it has; one is 47px high with its gap */
+.xrows{content-visibility:auto;contain-intrinsic-height:auto calc(var(--n)*47px)}
+.xrow{scroll-margin-top:52px;display:grid;grid-template-columns:20px minmax(0,1fr) minmax(0,max-content) 6.2em;align-items:center;gap:12px;min-height:44px;margin-top:3px;padding:8px 14px 8px 12px;background:var(--row2);color:var(--t1);text-decoration:none;transition:background .12s}
 .xrow:nth-child(even){background:var(--row)}
 .xrow:hover{background:var(--row-h)}
 .xrow:focus-visible{outline-offset:-2px}
@@ -894,13 +946,21 @@ kbd{display:inline-block;min-width:22px;padding:1px 6px;border:1px solid var(--l
   .xtopics{flex-wrap:nowrap;margin:0 -10px 10px;padding:0 10px;overflow-x:auto;scrollbar-width:none}
   .xtopics::-webkit-scrollbar{display:none}
   .xtopics.all{flex-wrap:wrap}
-  .xfind{flex-basis:100%}
+  .hbar{flex-wrap:wrap}
+  #xNext{flex-basis:100%;margin:0 -2px 5px}
+  #xNext .btn{flex:1;height:auto;min-height:38px;padding:6px 12px;line-height:1.3;white-space:normal}
+  #xNext .btn span{padding:0;overflow:visible}
+  .xfind{flex:1 1 9em}
+  #xFilters{display:inline-flex}
+  .xbar:not(.open) .sel{display:none}
   .xbar .sel{flex:1 1 max(50% - 4px,9em);max-width:none}
   .xrow{grid-template-columns:20px minmax(0,1fr) auto;gap:10px;padding:8px 10px}
   .xtp{display:none}
   .xgroup h2{padding-left:11px}
 }
+@container list (max-width:25em){#xFilters{padding:0 12px}#xFilters>span{display:none}} /* only its sign */
 @container list (max-width:21em){.xgroup h2{flex-wrap:wrap;gap:6px}.xgroup .count{margin-left:0}.xfind{padding:0 8px}.xfind .i{display:none}}
+@container list (max-width:18em){.xfind{flex-basis:100%}#xFilters>span{display:inline}}
 
 /* ---------- practice problems: a problem's page ---------- */
 .prob .xeng{margin:0 0 12px}
@@ -942,6 +1002,7 @@ sup,sub{font-size:max(.78em,12px);line-height:0}
 .xcat.bad,.xcat.out,.xcat.miss,.xcat.over{--tile:#c4491d}
 .xcat.bad .xm{font-size:19px;letter-spacing:-.08em}
 .xcat.over .xm{font-size:24px}
+.xm .i{width:24px;height:24px}
 .xbits{display:inline-block;margin-left:8px;padding:1px 8px;background:var(--yellow-bg);color:var(--yellow-t);font:600 12px/1.5 var(--font);white-space:nowrap;vertical-align:1px}
 .xcat .chev{width:16px;height:16px;color:var(--t2);transform:rotate(-90deg);transition:transform .15s}
 .xcat[open] .chev{transform:rotate(90deg)}
@@ -969,6 +1030,7 @@ sup,sub{font-size:max(.78em,12px);line-height:0}
 .mcard.wide{width:min(840px,100%)}
 .mcard h2{margin:0 0 10px;padding-right:36px;font:700 23px/1.4 var(--font);text-wrap:balance}
 .mcard .center h2{padding:0 36px}
+.mcard .lockart~h2{padding:0} /* (the padlock is between it and the button that closes) */
 .mcard h3{margin:20px 0 8px;font:600 16px/1.5 var(--font)}
 .mcard .btn{border-radius:10px}
 .x{position:absolute;top:16px;right:16px;display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:10px;background:none;color:var(--t1)}
@@ -998,6 +1060,13 @@ sup,sub{font-size:max(.78em,12px);line-height:0}
 .lockart.open .lcheck{opacity:1;transform:none;transition:transform .45s cubic-bezier(.3,1.7,.5,1) .7s,opacity .1s .7s}
 .gGo{display:flex;justify-content:center;margin:12px 0 4px}
 .gGo .btn{min-width:min(100%,240px);animation:pop .3s .55s both}
+.gMine{margin:16px 0 0}
+.gMine .btn{display:flex;gap:10px;width:100%;height:auto;min-height:48px;padding:8px 14px;line-height:1.35;white-space:normal}
+.gMine b{white-space:nowrap}
+.gMine .note{margin:14px 0 0}
+.gMine:not([hidden])+.field{margin-top:6px}
+.gMine:not([hidden])+.field .btn{background:var(--fill);color:var(--t1)}
+.gMine:not([hidden])+.field .btn:hover{background:var(--fill2)}
 .field{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 6px}
 .field input{flex:1 1 220px;height:44px;padding:0 14px;border:1px solid transparent;border-radius:10px;background:var(--field);color:var(--t1);font:500 16px var(--mono);letter-spacing:.04em;text-transform:uppercase}
 .field input:focus{outline:1px solid var(--blue);border-color:var(--blue)}
@@ -1010,9 +1079,20 @@ sup,sub{font-size:max(.78em,12px);line-height:0}
 .bigstars svg{width:56px;height:56px;fill:#0a28367a;transform:scale(0)}
 .bigstars svg.in{animation:starIn .5s cubic-bezier(.2,1.6,.4,1) forwards}
 .bigstars svg.on{fill:#ffc01e}
+.hsteps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0 16px;padding:0;list-style:none}
+.hsteps li{display:grid;justify-items:center;align-content:start;gap:7px;padding:16px 12px;border-radius:10px;background:var(--fill);line-height:1.5;text-align:center}
+.hsteps .o{width:34px;height:34px;color:var(--yellow-t)}
+.hsteps b{font-weight:600}
+.hsteps>li>b{font-size:16px}
+.hsteps span{color:var(--t2);font-size:14px}
+.hsteps span b{color:var(--t1)}
+.htopic{padding:0 6px 8px 28px}
+.htopic p{margin:0 0 10px}
 .cheat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .cheat pre{margin:0;padding:10px 12px;border-radius:10px;background:var(--code);color:var(--t1);font:14px/1.6 var(--mono);white-space:pre;overflow-x:auto}
-@media(max-width:620px){.mcard{padding:22px 18px}.cheat{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:800px){.hsteps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.mcard{padding:22px 18px}.cheat{grid-template-columns:minmax(0,1fr)}.htopic{padding-left:6px}
+  .hsteps{grid-template-columns:minmax(0,1fr);gap:8px}.hsteps li{grid-template-columns:auto minmax(0,1fr);justify-items:start;gap:2px 14px;padding:10px 14px;text-align:left}.hsteps .o{grid-row:span 2;align-self:center}}
 .book{width:100%;border-collapse:collapse}
 .book td{padding:8px 6px;border-top:1px solid var(--line)}
 .book td:last-child{color:var(--t1);font:500 15px var(--mono);text-align:right;white-space:nowrap}
@@ -1051,7 +1131,7 @@ select.sel option{background:var(--l1);color:var(--t1)}
 
 /* ---------- Bit and motion ---------- */
 .bot{display:block;overflow:visible}
-.bot .eyes{transform-origin:50px 46px;transition:transform .07s}
+.bot .eyes{transform-origin:50px 46px}
 .blink .bot .eyes{transform:scaleY(.1)} /* now and then, for a moment (main.js) */
 .bot .m2,.bot .m3{display:none}
 .bot.sad .m1,.bot.wow .m1{display:none}.bot.sad .m2{display:inline}.bot.wow .m3{display:inline}

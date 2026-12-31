@@ -67,9 +67,10 @@ const FX = (() => {
   const cv = document.getElementById('fx'), g = cv.getContext('2d');
   const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const COLORS = ['#ffd23f', '#ff5d73', '#3ddc84', '#2bb6e8', '#ff9a4d', '#b38cff', '#ffffff'];
-  let parts = [], raf = 0, dpr = 1;
+  let parts = [], raf = 0, dpr = 1, last = 0, left = 0;
+  // The canvas covers the whole page, so it is there only while something flies: the browser has less to draw.
   function size() { dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; }
-  addEventListener('resize', size); size();
+  addEventListener('resize', () => { if (raf) size(); });
   function add(x, y, n, spread, power, o = {}) {
     if (reduce) return;
     for (let i = 0; i < n; i++) {
@@ -80,18 +81,22 @@ const FX = (() => {
         c: o.color || COLORS[(Math.random() * COLORS.length) | 0], life: o.life ?? 150 + Math.random() * 70,
         shape: o.shape || (r < 0.25 ? 'star' : r < 0.55 ? 'dot' : 'rect') });
     }
-    if (!raf) raf = requestAnimationFrame(step);
+    if (raf) return;
+    cv.hidden = false; size(); last = 0; left = 17;
+    raf = requestAnimationFrame(step);
   }
   function star(r) {
     g.beginPath();
     for (let i = 0; i < 10; i++) { const rad = i % 2 ? r * 0.45 : r, a = (i * Math.PI) / 5 - Math.PI / 2; g.lineTo(Math.cos(a) * rad, Math.sin(a) * rad); }
     g.closePath(); g.fill();
   }
-  function step() {
-    g.clearRect(0, 0, cv.width, cv.height);
+  function step(now) {
+    // They move 60 times a second, however many pictures the screen shows. After a pause they go on where they were.
+    if (last) left = Math.min(left + now - last, 70);
+    for (last = now; left >= 16; left -= 16.67) for (const p of parts) { p.vx *= p.drag; p.vy = p.vy * p.drag + p.g; p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.life--; }
     parts = parts.filter(p => p.life > 0 && p.y < innerHeight + 40);
+    g.clearRect(0, 0, cv.width, cv.height);
     for (const p of parts) {
-      p.vx *= p.drag; p.vy = p.vy * p.drag + p.g; p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.life--;
       g.save();
       g.globalAlpha = Math.min(1, p.life / 40);
       g.translate(p.x * dpr, p.y * dpr); g.scale(dpr, dpr); g.rotate(p.rot); g.fillStyle = p.c;
@@ -101,6 +106,7 @@ const FX = (() => {
       g.restore();
     }
     raf = parts.length ? requestAnimationFrame(step) : 0;
+    if (!raf) { cv.hidden = true; cv.width = cv.height = 0; }
   }
   return {
     reduce,

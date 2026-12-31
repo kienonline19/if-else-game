@@ -1,7 +1,9 @@
 // The pictures of the site: the floating islands, the sea and the clouds.   node tools/art.js [names]
 // Nobody drew them by hand. An island is a small 3D model of flat shapes, lit by the sun (with its shadows), the sky and
 // the light that comes back from the sea, seen from above at an angle, and written as a list of flat shapes in an SVG file.
-// The same models give the same files every time. They go to tools/art; build.js puts them in css/img.
+// The same models give the same files every time. They go to tools/art.
+// The site shows bitmaps of them, which a browser without a window makes here (see browser.js): a drawing is about a thousand shapes,
+// and the browser of a player would draw all of them again whenever something moves near an island. build.js puts the bitmaps in css/img.
 const fs = require('fs'), path = require('path');
 const { sin, cos, PI, abs, min, max, floor, round, sqrt, hypot, atan2 } = Math, TAU = 2 * PI;
 
@@ -552,13 +554,34 @@ const OTHER = {
 module.exports = { ISLES, OTHER, render };
 
 // ===================== Writing the files =====================
-if (require.main === module) {
-  const dir = path.join(__dirname, 'art'), zlib = require('zlib'), want = process.argv.slice(2);
+// The bitmaps: [width in pixels, quality]. An island is 180 to 540 px wide on a page, and a pixel of the page is two or three on many
+// screens. The bigger one hides more of the losses, so its quality can be lower.
+const SIZES = name => name === 'sea' ? [[720, .8], [1440, .6]] : name.startsWith('cloud') ? [[480, .7]] : [[400, .78], [800, .66]];
+// In the page: draw the picture at twice the size and make it smaller, which gives smoother edges.
+const SHRINK = `async (svg, w, h, W, quality) => {
+  const pic = new Image(), H = Math.round(W * h / w), canvas = (w, h) => { const c = new OffscreenCanvas(w, h), g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; return [c, g]; };
+  pic.src = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+  await pic.decode();
+  const [big, g] = canvas(W * 2, H * 2), [out, o] = canvas(W, H);
+  g.drawImage(pic, 0, 0, W * 2, H * 2); o.drawImage(big, 0, 0, W, H);
+  const bytes = new Uint8Array(await (await out.convertToBlob({ type: 'image/webp', quality })).arrayBuffer());
+  return btoa(Array.from(bytes, b => String.fromCharCode(b)).join(''));
+}`;
+async function main(want) {
+  const dir = path.join(__dirname, 'art'), zlib = require('zlib'), kb = n => (n / 1024).toFixed(1) + ' KB';
+  const all = [...Object.entries(ISLES).map(([k, f]) => ['isle-' + k, () => render(f())]), ...Object.entries(OTHER)].filter(([name]) => !want.length || want.includes(name));
   fs.mkdirSync(dir, { recursive: true });
-  for (const [name, make] of [...Object.entries(ISLES).map(([k, f]) => ['isle-' + k, () => render(f())]), ...Object.entries(OTHER)]) {
-    if (want.length && !want.includes(name)) continue;
-    const t = Date.now(), r = make();
+  const web = await require('./browser.js').launch('ifelse-quest-art'), page = await web.page(400, 300);
+  for (const [name, make] of all) {
+    const t = Date.now(), r = make(), sizes = [];
     fs.writeFileSync(path.join(dir, name + '.svg'), r.svg);
-    console.log(`${name.padEnd(12)} ${r.w} x ${r.h}, ${r.shapes} shapes, ${(r.svg.length / 1024).toFixed(1)} KB, ${(zlib.gzipSync(r.svg, { level: 9 }).length / 1024).toFixed(1)} KB gzipped, ${Date.now() - t} ms`);
+    for (const [W, q] of SIZES(name)) {
+      const bytes = Buffer.from(await page.eval(`await (${SHRINK})(${JSON.stringify(r.svg)}, ${r.w}, ${r.h}, ${W}, ${q})`), 'base64');
+      fs.writeFileSync(path.join(dir, `${name}-${W}.webp`), bytes);
+      sizes.push(`${W} px: ${kb(bytes.length)}`);
+    }
+    console.log(`${name.padEnd(12)} ${r.w} x ${r.h}, ${r.shapes} shapes, ${kb(r.svg.length)}, ${kb(zlib.gzipSync(r.svg, { level: 9 }).length)} gzipped; ${sizes.join(', ')}; ${Date.now() - t} ms`);
   }
+  await web.close();
 }
+if (require.main === module) main(process.argv.slice(2)).then(() => process.exit(0), e => { console.error(e); process.exit(1); });

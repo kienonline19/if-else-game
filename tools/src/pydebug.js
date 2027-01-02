@@ -92,7 +92,7 @@ function dbgRp(v, b) {
   else if (v instanceof PyRange || v instanceof PyComplex || v instanceof PySlice || v instanceof PyBytes) {
     s = pyRepr(v);
     if (s.length > b.n + 8) s = s.slice(0, Math.max(8, b.n)) + '…';
-  } else s = `<${typeName(v)} object>`;
+  } else s = `<${typeOf(v).name} object>`;
   if (holds) b.open.pop();
   b.n = n0 - s.length; // the items inside took their own share already: count each character once
   return s;
@@ -123,13 +123,13 @@ function dbgObj(v, b) {
 // A value of a built-in class (Fraction, deque…): its own repr, which is safe to ask for.
 // (Its items may be objects of the program's classes, whose __repr__ then runs without steps of its own.)
 let dbgHush = f => f();
-function dbgSafe(v) { try { return dbgHush(() => pyRepr(v)); } catch (e) { return `<${typeName(v)} object>`; } }
+function dbgSafe(v) { try { return dbgHush(() => pyRepr(v)); } catch (e) { return `<${typeOf(v).name} object>`; } }
 // Whether a value can stand in the place of an expression: data, not a function, module or class.
 const dbgShows = v => v === null || typeof v !== 'object' || Array.isArray(v) || v instanceof PyTuple || v instanceof PyDict ||
   v instanceof PySet || v instanceof PyRange || v instanceof PyComplex || v instanceof PyBytes || v instanceof PySlice || v instanceof PyInstance;
 // A value in the Variables list: its type, its repr, and for a list, tuple, dict, set or object its items (some of them).
 function dbgView(v, budget, inside = []) {
-  const t = typeName(v), r = dbgRepr(v, 90);
+  const t = typeOf(v).name, r = dbgRepr(v, 90);
   let items = null, n = 0;
   if (Array.isArray(v) || v instanceof PyTuple) { const a = Array.isArray(v) ? v : v.items; n = a.length; items = a.slice(0, 40).map((x, i) => [String(i), x]); }
   else if (v instanceof PySet) { const a = setItems(v); n = a.length; items = a.slice(0, 40).map(x => ['', x]); }
@@ -222,7 +222,7 @@ function debug(code, stdin, opts = {}) {
       let c = F.vc.get(name);
       if (!c || c.v !== v || !isScalar(v)) {
         const fp = isScalar(v) ? null : dbgRepr(v, 3000, true);
-        if (!c || (isScalar(v) ? c.v !== v : c.fp !== fp || typeName(c.v) !== typeName(v))) {
+        if (!c || (isScalar(v) ? c.v !== v : c.fp !== fp || typeOf(c.v) !== typeOf(v))) {
           c = { v, fp, view: dbgView(v, { n: 200 }) };
           F.vc.set(name, c);
         } else { c.v = v; c.fp = fp; }

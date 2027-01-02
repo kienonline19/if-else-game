@@ -74,7 +74,7 @@ for (const f of Object.keys(PIC)) {
 const SRC = {
   boot: ['src/boot.js'], i18n: ['src/i18n.js'], levels: ['src/worlds.js'], fx: ['src/fx.js'],
   ui: ['src/ui1.js', 'src/ui2.js'], app: ['src/run.js', 'src/ui3.js', 'src/ui4.js', 'src/main.js'],
-  data: ['src/levels.js'], loops: [], pymini: ['src/py1.js', 'src/py2.js', 'src/py3.js', 'src/py4.js', 'src/py5.js', 'src/py6.js', 'src/py7.js', 'src/py8.js', 'src/py9.js', 'src/py10.js', 'src/pydebug.js', 'src/pyend.js'],
+  data: ['src/levels.js'], loops: [], pymini: ['src/py1.js', 'src/pymath.js', 'src/py2.js', 'src/py3.js', 'src/py4.js', 'src/py5.js', 'src/py6.js', 'src/py7.js', 'src/py8.js', 'src/py9.js', 'src/py10.js', 'src/pydebug.js', 'src/pyend.js'],
   codemirror: [], editor: ['src/ac.js', 'src/ac_vi.js', 'src/editor.js', 'src/dbg.js'], refs: ['src/refs.js'], solutions: [], solutions2: [],
   ex: ['src/exjudge.js', 'src/i18n_ex.js', 'src/ex.js'], ...Object.fromEntries(EX_PARTS.map(n => [n, []])),
 };

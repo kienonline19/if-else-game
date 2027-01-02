@@ -72,6 +72,7 @@ Its standard library: `math`, `cmath`, `random`, `sys`, `time`, `string`, `re`, 
 | File | Holds |
 | --- | --- |
 | `py1.js` | values, numbers, strings and printing |
+| `pymath.js` | `sin`, `exp`, `log`, `**` and the other functions of `math`, worked out with twice the digits of a float and rounded once |
 | `py2.js` | the tokenizer and the parser |
 | `py3.js` | scopes and the evaluator: statements, expressions, calls, generators, classes |
 | `py4.js` | formatting (`format()`, f-strings, `%`) and the methods of the built-in types |
@@ -218,6 +219,8 @@ node tools/test_enter.js      # the Enter key: a table of cases, then at every 8
 node tools/test_sols.js       # every way to solve every level, in the browser's interpreter, as the judge runs it
 node tools/test_debug.js      # the debugger on those ways and on programs that try its parts, against a normal run
 node tools/difftest.js        # the interpreter against CPython on tricky programs, on those in same/, and on typing mistakes (needs python on the PATH)
+python tools/test_math.py     # the functions of math and ** against results worked out in whole numbers: every digit must be right (a number after it tries other values)
+node tools/fuzz_py.js         # every function, method and statement with all kinds of values, about 600,000 calls: none may crash or hang the interpreter
 node tools/test_ex.js         # every solution of every practice problem on every test, as the page judges them
 node tools/test_refs.js       # the lessons of the References tab: examples, links, both languages, three to six for every exercise
 python tools/ex_second.py     # every practice problem worked out a second time, from its text alone: both answers must agree on every test
@@ -244,7 +247,7 @@ The expected outputs of the practice problems come from `Exercises.md` and, for 
 | `ex_read.py` | The code that reads and checks the input of a problem, made from its Input and Limits lines. |
 | `ex_wrong.py` | The wrong inputs of the problems, and right ones written in unusual ways. |
 | `ex2_core.py`, `ex2_01.py` … `ex2_09.py` | The second answers of all problems, written from their texts alone, and how they read the input. `ex_second.py` and `test_second.js` use them. |
-| `same/` | Programs that must print the same in the browser's interpreter as in CPython: classes of every kind, enums, namespaces. `difftest.js` runs them. |
+| `same/` | Programs that must print the same in the browser's interpreter as in CPython: classes of every kind, enums, namespaces, special values of `math`, indices and slices, how numbers, fractions, decimals and objects are written, about 1,100 lines that Python accepts or refuses, curly quotes and accented names, `await` and `yield` in every place, and functions and methods called in every wrong way. `difftest.js` runs them. |
 | `p_extra.py` | More tests for every level: wrong input, unusual spellings, giant numbers. |
 | `ref_cards.py`, `ref_rules.py`, `refs.py` | The References tab: the lessons with their links, which exercise gets which, and the program that runs the examples and checks the links. |
 | `art.js`, `art/` | The pictures: the program that draws the islands, the sea and the clouds, and what it drew: SVG files, and the bitmaps the site shows. |
@@ -254,7 +257,7 @@ The expected outputs of the practice problems come from `Exercises.md` and, for 
 | `dump_old.js` | Copies the original levels' English texts out of `src/levels.js`; `gen.py` runs it. |
 | `extract.py` | Prints one level file's English texts compactly, for translating: `python tools/extract.py p_a`. |
 | `src/cm.js` | What `build.js` takes from CodeMirror. |
-| `src/` | The page: `head.html` and `body.html`, `style.css`, the loader (`boot.js`), the map's sections, islands and names of the levels (`worlds.js`), the screens (`ui1.js`–`ui4.js`, `main.js`), the practice problems (`ex.js`, and `exjudge.js`, which `test_ex.js` uses too), the References tab (`refs.js`), interface texts in both languages (`i18n.js`, `i18n_ex.js`), the thread that runs programs (`run.js`), the editor (`editor.js`, with `ac.js`, which works out the suggestions and what Enter does, and its Vietnamese texts `ac_vi.js`), sound and effects (`fx.js`), the Python interpreter (`py1.js`–`py10.js`, `pyend.js`), and the debugger (`pydebug.js` records the steps, `dbg.js` shows them). |
+| `src/` | The page: `head.html` and `body.html`, `style.css`, the loader (`boot.js`), the map's sections, islands and names of the levels (`worlds.js`), the screens (`ui1.js`–`ui4.js`, `main.js`), the practice problems (`ex.js`, and `exjudge.js`, which `test_ex.js` uses too), the References tab (`refs.js`), interface texts in both languages (`i18n.js`, `i18n_ex.js`), the thread that runs programs (`run.js`), the editor (`editor.js`, with `ac.js`, which works out the suggestions and what Enter does, and its Vietnamese texts `ac_vi.js`), sound and effects (`fx.js`), the Python interpreter (`py1.js`–`py10.js`, `pymath.js`, `pyend.js`), and the debugger (`pydebug.js` records the steps, `dbg.js` shows them). |
 
 ## Changing levels and translations
 

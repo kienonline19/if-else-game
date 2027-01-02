@@ -111,7 +111,7 @@ function dbgBpChanged(lines) {
 }
 
 // ---------- where things are: offsets in the program as Python read it, and in the editor ----------
-// Python reads tabs as 4 spaces (see tidySource in py2.js); the editor may still have the tabs.
+// Python reads tabs outside strings as 4 spaces (see tidySource in py2.js); the editor still has the tabs.
 function dbgLine(p) {
   const st = DBG.starts;
   let lo = 0, hi = st.length - 1;
@@ -119,9 +119,9 @@ function dbgLine(p) {
   return lo + 1;
 }
 function dbgPos(p) {
-  const doc = ED.view.state.doc, n = dbgLine(p), L = doc.line(Math.min(n, doc.lines)), c = p - DBG.starts[n - 1];
+  const doc = ED.view.state.doc, n = dbgLine(p), L = doc.line(Math.min(n, doc.lines)), from = DBG.starts[n - 1], c = p - from;
   let col = 0, i = 0;
-  while (i < L.text.length && col < c) { col += L.text[i] === '\t' ? 4 : 1; i++; }
+  while (i < L.text.length && col < c) { col += L.text[i] === '\t' && DBG.r.src[from + col] !== '\t' ? 4 : 1; i++; }
   return L.from + i;
 }
 

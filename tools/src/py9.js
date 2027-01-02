@@ -251,6 +251,29 @@ class ChainMap(_MutableMapping):
 
     __copy__ = copy
 
+    @classmethod
+    def fromkeys(cls, iterable, value=None, /):
+        return cls(dict.fromkeys(iterable, value))
+
+    def __ior__(self, other):
+        self.maps[0].update(other)
+        return self
+
+    def __or__(self, other):
+        if not isinstance(other, _Mapping):
+            return NotImplemented
+        m = self.copy()
+        m.maps[0].update(other)
+        return m
+
+    def __ror__(self, other):
+        if not isinstance(other, _Mapping):
+            return NotImplemented
+        m = dict(other)
+        for child in reversed(self.maps):
+            m.update(child)
+        return self.__class__(m)
+
     def new_child(self, m=None, **kwargs):
         if m is None:
             m = kwargs
@@ -1631,12 +1654,19 @@ property = _property
 PY_SRC.fractions = String.raw`
 import math as _math
 import sys as _sys
+import _numtext
 
 _PyHASH_MODULUS = 2305843009213693951
 _PyHASH_INF = 314159
 
 def _digits(s):
     return all(p.isdecimal() for p in s.split('_'))
+
+def _rounded(n, d, power):
+    # n/d in units of 10**power, rounded half to even
+    n, d = (n, d * 10 ** power) if power >= 0 else (n * 10 ** -power, d)
+    q, r = divmod(n, d)
+    return q + (2 * r > d or (2 * r == d and q % 2))
 
 
 class Fraction:
@@ -1753,6 +1783,17 @@ class Fraction:
     def denominator(self):
         return self._denominator
 
+    @property
+    def real(self):
+        return +self
+
+    @property
+    def imag(self):
+        return 0
+
+    def conjugate(self):
+        return +self
+
     def __repr__(self):
         return '%s(%s, %s)' % (self.__class__.__name__, self._numerator, self._denominator)
 
@@ -1762,11 +1803,43 @@ class Fraction:
         return '%s/%s' % (self._numerator, self._denominator)
 
     def __format__(self, format_spec):
-        if not format_spec:
-            return str(self)
-        if format_spec[-1:] in ('', 'd'):
-            return format(str(self), format_spec)
-        return format(float(self), format_spec)
+        if not isinstance(format_spec, str):
+            raise TypeError('cannot use a string pattern on a bytes-like object' if isinstance(format_spec, (bytes, bytearray)) else f"expected string or bytes-like object, got '{type(format_spec).__name__}'")
+        n, d = abs(self._numerator), self._denominator
+        minus = self._numerator < 0
+        fill, align, sign, z, alt, zero, width, group, prec, fgroup, t = _numtext.parse(format_spec) or (None,) * 10 + ('?',)
+        if not (t or z or fgroup or prec is not None or (zero and width)):
+            below = '/' + format(d, group) if d > 1 or alt else ''
+            return _numtext.layout((fill, align, sign, z, False, False, width, '', None, '', ''), minus, format(n, group), '', below)
+        kind = t.lower()
+        if not kind or kind not in 'efg%' or (zero and width and align):
+            raise ValueError(f'Invalid format specifier {format_spec!r} for object of type {type(self).__name__!r}')
+        prec = 6 if prec is None else prec
+        tail = ''
+        if kind in 'f%':
+            digits = _rounded(n, d, -prec - 2 * (kind == '%'))
+            point = prec
+            tail = kind if kind == '%' else ''
+            minus = minus and (digits > 0 or not z)
+        else:
+            figures = prec + 1 if kind == 'e' else max(prec, 1)
+            digits, power = 0, 1 - figures
+            if n:
+                power = len(str(n)) - len(str(d)) + (str(d) <= str(n)) - figures
+                digits = _rounded(n, d, power)
+                if len(str(digits)) > figures: # like 9.99 rounded to 10.0
+                    digits, power = digits // 10, power + 1
+            point = -power
+            if kind == 'e' or power > 0 or power + figures < -3:
+                point = figures - 1
+                tail = f'{"e" if t in "eg" else "E"}{power + point:+03d}'
+        digits = str(digits).zfill(point + 1)
+        whole, part = digits[:len(digits) - point], digits[len(digits) - point:]
+        if kind == 'g' and not alt:
+            part = part.rstrip('0')
+        if zero or (fill == '0' and align == '='):
+            fill, align, zero = '0', '=', True
+        return _numtext.layout((fill, align, sign, z, alt, zero, width, group, prec, fgroup, t), minus, whole, part, tail)
 
     def _operands(self, other):
         if isinstance(other, Fraction):
@@ -2419,56 +2492,153 @@ class Formatter:
         return format_string.format(*args, **kwargs)
 `;
 PY_SRC.textwrap = String.raw`
-def _words(text):
-    return text.split()
+_SPACES = '\t\n\x0b\x0c\r '
+
+def _letter(text, i):
+    return 0 <= i < len(text) and (text[i].isalpha() or text[i] == '_')
+
+def _pieces(word):
+    """Cut a word where a line may end: after the hyphen of a compound word, and around a dash (--)."""
+    out = []
+    start = i = 0
+    while i < len(word):
+        if word[i] != '-':
+            i += 1
+            continue
+        end = i
+        while end < len(word) and word[end] == '-':
+            end += 1
+        if end - i > 1:
+            before, after = word[i - 1:i], word[end:end + 1]
+            if i and (before.isalnum() or before in '_!"\'&.,?') and (after.isalnum() or after == '_'):
+                if i > start:
+                    out.append(word[start:i])
+                out.append(word[i:end])
+                start = end
+        elif (_letter(word, i - 1) and (_letter(word, i - 2) or _letter(word, i - 3) and word[i - 2] == '-')
+                and _letter(word, i + 1) and (_letter(word, i + 2) or word[i + 2:i + 3] == '-' and _letter(word, i + 3))
+                and i > start):
+            out.append(word[start:end])
+            start = end
+        i = end
+    if start < len(word):
+        out.append(word[start:])
+    return out
+
+class TextWrapper:
+    def __init__(self, width=70, initial_indent='', subsequent_indent='', expand_tabs=True, replace_whitespace=True,
+                 fix_sentence_endings=False, break_long_words=True, drop_whitespace=True, break_on_hyphens=True,
+                 tabsize=8, *, max_lines=None, placeholder=' [...]'):
+        self.width = width
+        self.initial_indent = initial_indent
+        self.subsequent_indent = subsequent_indent
+        self.expand_tabs = expand_tabs
+        self.replace_whitespace = replace_whitespace
+        self.fix_sentence_endings = fix_sentence_endings
+        self.break_long_words = break_long_words
+        self.drop_whitespace = drop_whitespace
+        self.break_on_hyphens = break_on_hyphens
+        self.tabsize = tabsize
+        self.max_lines = max_lines
+        self.placeholder = placeholder
+
+    def _split(self, text):
+        """The words of the text and the white space between them, in their order."""
+        if self.expand_tabs:
+            text = text.expandtabs(self.tabsize)
+        if self.replace_whitespace:
+            text = text.translate({ord(c): ' ' for c in _SPACES})
+        parts = []
+        start = 0
+        for i in range(1, len(text) + 1):
+            if i == len(text) or (text[i] in _SPACES) != (text[start] in _SPACES):
+                part = text[start:i]
+                if self.break_on_hyphens and '-' in part:
+                    parts.extend(_pieces(part))
+                else:
+                    parts.append(part)
+                start = i
+        if self.fix_sentence_endings:
+            for i in range(1, len(parts)):
+                end = parts[i - 1][:-1] if parts[i - 1][-1] in '"\'' else parts[i - 1]
+                if parts[i] == ' ' and len(end) > 1 and end[-1] in '.!?' and 'a' <= end[-2] <= 'z':
+                    parts[i] = '  '
+        return parts
+
+    def _cut(self, part, room):
+        """How much of a word that is longer than a line goes on this line."""
+        if self.break_on_hyphens:
+            hyphen = part.rfind('-', 0, room)
+            if hyphen > 0 and part[:hyphen].strip('-'):
+                return hyphen + 1
+        return room
+
+    def wrap(self, text):
+        parts = self._split(text)
+        if self.width <= 0 or self.width != self.width:
+            raise ValueError(f'invalid width {self.width!r} (must be > 0)')
+        if self.max_lines is not None:
+            indent = self.subsequent_indent if self.max_lines > 1 else self.initial_indent
+            if len(indent) + len(self.placeholder.lstrip()) > self.width:
+                raise ValueError('placeholder too large for max width')
+        lines = []
+        at = 0
+        while at < len(parts):
+            indent = self.subsequent_indent if lines else self.initial_indent
+            room = self.width - len(indent)
+            if self.drop_whitespace and lines and not parts[at].strip():
+                at += 1
+            line = []
+            size = 0
+            while at < len(parts) and size + len(parts[at]) <= room:
+                line.append(parts[at])
+                size += len(parts[at])
+                at += 1
+            if at < len(parts) and len(parts[at]) > room:
+                left = 1 if room < 1 else room - size
+                if self.break_long_words and left > 0:
+                    cut = self._cut(parts[at], left)
+                    line.append(parts[at][:cut])
+                    if parts[at]:
+                        parts[at] = parts[at][cut:]
+                    else:
+                        at += 1
+                elif not line:
+                    line.append(parts[at])
+                    at += 1
+                size = sum(map(len, line))
+            if self.drop_whitespace and line and not line[-1].strip():
+                size -= len(line.pop())
+            if not line:
+                continue
+            rest = parts[at:]
+            if (self.max_lines is None or len(lines) + 1 < self.max_lines
+                    or (not rest or self.drop_whitespace and len(rest) == 1 and not rest[0].strip()) and size <= room):
+                lines.append(indent + ''.join(line))
+                continue
+            # the last line that is allowed, and more text: end it with the placeholder
+            while line and not (line[-1].strip() and size + len(self.placeholder) <= room):
+                size -= len(line.pop())
+            if line:
+                lines.append(indent + ''.join(line) + self.placeholder)
+            elif lines and len(lines[-1].rstrip()) + len(self.placeholder) <= self.width:
+                lines[-1] = lines[-1].rstrip() + self.placeholder
+            else:
+                lines.append(indent + self.placeholder.lstrip())
+            break
+        return lines
+
+    def fill(self, text):
+        return '\n'.join(self.wrap(text))
 
 def wrap(text, width=70, **kwargs):
-    initial_indent = kwargs.get('initial_indent', '')
-    subsequent_indent = kwargs.get('subsequent_indent', '')
-    break_long_words = kwargs.get('break_long_words', True)
-    words = _words(text.expandtabs())
-    lines = []
-    cur = []
-    cur_len = 0
-    indent = initial_indent
-    for w in words:
-        avail = width - len(indent)
-        while break_long_words and len(w) > avail and not cur:
-            lines.append(indent + w[:avail])
-            w = w[avail:]
-            indent = subsequent_indent
-            avail = width - len(indent)
-        if cur and cur_len + 1 + len(w) > avail:
-            lines.append(indent + ' '.join(cur))
-            indent = subsequent_indent
-            avail = width - len(indent)
-            cur = []
-            cur_len = 0
-            while break_long_words and len(w) > avail:
-                lines.append(indent + w[:avail])
-                w = w[avail:]
-        if w:
-            cur_len = cur_len + 1 + len(w) if cur else len(w)
-            cur.append(w)
-    if cur:
-        lines.append(indent + ' '.join(cur))
-    return lines
+    return TextWrapper(width=width, **kwargs).wrap(text)
 
 def fill(text, width=70, **kwargs):
-    return '\n'.join(wrap(text, width, **kwargs))
+    return TextWrapper(width=width, **kwargs).fill(text)
 
-def shorten(text, width, *, placeholder=' [...]', **kwargs):
-    text = ' '.join(text.split())
-    if len(text) <= width:
-        return text
-    words = text.split()
-    out = ''
-    for w in words:
-        cand = (out + ' ' + w) if out else w
-        if len(cand) + len(placeholder) > width:
-            break
-        out = cand
-    return out + placeholder if out else placeholder.lstrip()
+def shorten(text, width, **kwargs):
+    return TextWrapper(width=width, max_lines=1, **kwargs).fill(' '.join(text.split()))
 
 def dedent(text):
     lines = text.split('\n')
@@ -2493,17 +2663,6 @@ def indent(text, prefix, predicate=None):
     if predicate is None:
         predicate = lambda line: line.strip()
     return ''.join(prefix + line if predicate(line) else line for line in text.splitlines(True))
-
-class TextWrapper:
-    def __init__(self, width=70, **kwargs):
-        self.width = width
-        self.kwargs = kwargs
-
-    def wrap(self, text):
-        return wrap(text, self.width, **self.kwargs)
-
-    def fill(self, text):
-        return fill(text, self.width, **self.kwargs)
 `;
 PY_SRC.queue = String.raw`
 from collections import deque as _deque
@@ -2807,6 +2966,7 @@ class PrettyPrinter:
 `;
 PY_SRC.decimal = String.raw`
 import math as _math
+import _numtext
 
 ROUND_DOWN = 'ROUND_DOWN'
 ROUND_HALF_UP = 'ROUND_HALF_UP'
@@ -3012,21 +3172,40 @@ class Decimal:
     def __repr__(self):
         return "Decimal('%s')" % str(self)
 
-    def __format__(self, spec):
-        if not spec:
-            return str(self)
-        t = spec[-1]
-        if t in 'fF%':
-            import re
-            m = re.match(r'(.*?)\.(\d+)', spec)
-            if m:
-                prec = int(m.group(2))
-                v = self * 100 if t == '%' else self
-                q = v.quantize(Decimal((0, (1,), -prec)) if prec else Decimal(1))
-                s = str(q) if 'E' not in str(q) else format(float(q), '.' + str(prec) + 'f')
-                fill = m.group(1)
-                return format(s + ('%' if t == '%' else ''), fill.replace('+', '').replace(',', '') if fill else '')
-        return format(float(self), spec)
+    def __format__(self, spec, context=None):
+        if not isinstance(spec, str):
+            raise TypeError('format arg must be str')
+        p = _numtext.parse(spec)
+        if p is None or p[-1] not in 'eEfFgGn%' or (p[1] and p[5]):
+            raise ValueError('invalid format string')
+        prec, t = p[8], p[-1]
+        kind = {'': 'g', 'n': 'g'}.get(t, t.lower())
+        tail = '%' if t == '%' else ''
+        if self._special:
+            return _numtext.layout(p, self._sign, 'NaN' if self._special == 'n' else 'Infinity', '', tail)
+        n, e, rounding = self._int, self._exp + 2 * (t == '%'), getcontext().rounding
+        if prec is not None and kind in 'f%':
+            n, e = _round_int(n, -prec - e, rounding, self._sign), -prec
+        elif prec is not None and n:
+            figures = prec + 1 if kind == 'e' else max(prec, 1)
+            drop = len(str(n)) - figures
+            if drop > 0 or kind == 'e':
+                n, e = _round_int(n, drop, rounding, self._sign), e + drop
+                if len(str(n)) > figures: # like 9.99 rounded to 10.0
+                    n, e = n // 10, e + 1
+        if not n and e > 0 and kind in 'f%':
+            e = 0
+        digits = str(n)
+        left = e + len(digits) # digits before the point
+        if kind in 'f%' or (kind == 'g' and e <= 0 and left > -6):
+            dot = left
+        else:
+            dot = 1 if kind == 'g' or n or prec is None else 1 - prec
+        if kind == 'e' or left != dot:
+            tail = f'{"e" if t in ("e", "g", "n") else "E"}{left - dot:+d}'
+        digits += '0' * (dot - len(digits))
+        whole, part = (digits[:dot], digits[dot:]) if dot > 0 else ('0', '0' * -dot + digits)
+        return _numtext.layout(p, self._sign and (n or not p[3]), whole, part, tail)
 
     def __float__(self):
         if self._special == 'n':
@@ -3058,6 +3237,17 @@ class Decimal:
         from fractions import Fraction
         n = -self._int if self._sign else self._int
         return Fraction(n * 10 ** self._exp) if self._exp >= 0 else Fraction(n, 10 ** (-self._exp))
+
+    @property
+    def real(self):
+        return self
+
+    @property
+    def imag(self):
+        return Decimal(0)
+
+    def conjugate(self):
+        return self
 
     def as_integer_ratio(self):
         f = self._fraction()

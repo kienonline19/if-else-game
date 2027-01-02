@@ -5,7 +5,24 @@ const OPS3 = ['**=', '//=', '>>=', '<<=', '...'];
 const OPS2 = ['**', '//', '==', '!=', '<=', '>=', '+=', '-=', '*=', '/=', '%=', '&=', '|=', '^=', '@=', '->', '<<', '>>', ':=', '<>'];
 const OPS1 = '+-*/%<>=()[]{},:.;@&|^~!';
 const NUM_RE = /0[xX][0-9a-fA-F_]+|0[oO][0-7_]+|0[bB][01_]+|(?:\d[\d_]*\.?[\d_]*|\.\d[\d_]*)(?:[eE][+-]?\d[\d_]*)?/y;
-const ID_RE = /[A-Za-z_À-￿][A-Za-z0-9_À-￿]*/y;
+// A name in the source: the letters and digits of every language. The second pattern is slow, so it is only used where it is needed.
+const WORD_RE = /[A-Za-z_][A-Za-z0-9_]*/y, WORD_ANY_RE = /[\p{XID_Start}_]\p{XID_Continue}*/uy;
+function wordAt(src, pos) {
+  WORD_RE.lastIndex = pos;
+  let m = WORD_RE.exec(src);
+  if (src.charCodeAt(pos + (m ? m[0].length : 0)) > 127) { WORD_ANY_RE.lastIndex = pos; m = WORD_ANY_RE.exec(src); }
+  return m ? m[0] : '';
+}
+// Signs that come with text copied from a book or a web page, and what Python has for them.
+const LOOKALIKES = {
+  '×': '*', '·': '*', '⋅': '*', '∗': '*', '＊': '*', '÷': '/', '∕': '/', '／': '/', '–': '-', '—': '-', '−': '-', '‐': '-', '－': '-', '＋': '+', '≤': '<=', '⩽': '<=', '≥': '>=', '⩾': '>=', '≠': '!=', '＝': '=', '＜': '<', '＞': '>',
+  '（': '(', '）': ')', '［': '[', '］': ']', '｛': '{', '｝': '}', '，': ',', '、': ',', '；': ';', '：': ':', '．': '.', '…': '...', '％': '%', '＃': '#', '²': '** 2', '³': '** 3', '＂': '"', '＇': "'", '«': '"', '»': '"', '„': '"', '´': "'",
+};
+function strangeChar(c) { // the text of the error for a character that cannot stand in a program
+  const code = 'U+' + c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0');
+  if (!/[^\p{C}\p{Z}]/u.test(c)) return `invalid non-printable character ${code}`;
+  return `invalid character '${c}' (${code})${LOOKALIKES[c] ? ` — write ${LOOKALIKES[c]} instead` : ''}`;
+}
 const AUG_OPS = new Set(['+=', '-=', '*=', '/=', '//=', '%=', '**=', '&=', '|=', '^=', '<<=', '>>=', '@=']);
 const CMP_OPS = new Set(['<', '>', '==', '>=', '<=', '!=']);
 // A few names for \N{...} escapes (Python knows every Unicode name; these are the ones people use).
@@ -85,11 +102,47 @@ function decodeEscapes(s, isBytes, line) {
   return arr;
 }
 
-// The source as the tokenizer reads it: \n line ends, tabs as 4 spaces, no-break spaces and curly quotes made plain.
+// The source as the tokenizer reads it: \n line ends, and outside strings tabs as 4 spaces, no-break spaces as spaces and curly
+// quotes, which phones type, as plain ones. A string between plain quotes keeps its characters: print("“Hi”")
 // Every length stays the same except line ends and tabs, so the debugger finds an expression's place in this text.
+const PLAIN = { '\t': '    ', '\u00a0': ' ', '“': '"', '”': '"', '‘': "'", '’': "'" };
 function tidySource(src) {
-  return String(src).replace(/\r\n?/g, '\n').replace(/\t/g, '    ').replace(/ /g, ' ')
-    .replace(/[“”]/g, '"').replace(/[‘’]/g, "'");
+  src = String(src).replace(/\r\n?/g, '\n');
+  return /[\t\u00a0“”‘’]/.test(src) ? tidyCode(src) : src;
+}
+function tidyCode(s) {
+  const n = s.length, plain = c => PLAIN[c] || c;
+  // Code from i on, in an f-string's braces up to the } that closes them. Gives the text and where it ends.
+  const code = (i, braces) => {
+    let out = '', depth = 0;
+    while (i < n) {
+      const c = s[i], p = plain(c);
+      if (p === '"' || p === "'") { const r = (c === p && string(i, false)) || string(i, true) || rest(i); out += r[0]; i = r[1]; continue; }
+      if (c === '#' && !braces) { const r = rest(i); out += r[0]; i = r[1]; continue; }
+      if (braces && '([{'.includes(c)) depth++;
+      if (braces && ')]}'.includes(c) && depth-- === 0) return [out, i];
+      out += p; i++;
+    }
+    return braces ? null : [out, i];
+  };
+  // A string from its first quote on. loose: curly quotes begin or end it, and those in it become plain, too.
+  const string = (i, loose) => {
+    const q = plain(s[i]), ends = c => c === q || (loose && PLAIN[c] === q), triple = ends(s[i + 1]) && ends(s[i + 2]), w = triple ? 3 : 1;
+    const isF = /(?:^|[^A-Za-z0-9_])(?:f|rf|fr)$/i.test(s.slice(Math.max(0, i - 3), i));
+    const inside = c => (loose && '“”‘’'.includes(c) ? PLAIN[c] : c);
+    let out = q.repeat(w), j = i + w;
+    while (j < n && (triple || s[j] !== '\n')) {
+      const c = s[j];
+      if (ends(c) && (!triple || (ends(s[j + 1]) && ends(s[j + 2])))) return [out + q.repeat(w), j + w];
+      if (c === '\\' && j + 1 < n) { out += c + inside(s[j + 1]); j += 2; continue; }
+      if (isF && c === '{' && s[j + 1] === '{') { out += '{{'; j += 2; continue; }
+      if (isF && c === '{') { const r = code(j + 1, true); if (!r) return null; out += c + r[0]; j = r[1]; if (s[j] === '}') { out += '}'; j++; } continue; }
+      out += inside(c); j++;
+    }
+    return null;
+  };
+  const rest = i => { const j = s.indexOf('\n', i); return [s.slice(i, j < 0 ? n : j), j < 0 ? n : j]; }; // a comment, or a string without an end
+  return code(0, false)[0];
 }
 function tokenize(src) {
   src = tidySource(src);
@@ -122,10 +175,15 @@ function tokenize(src) {
     const start = pos;
     let depth = 0, body;
     for (;;) {
-      if (pos >= n) throw unterminated(startLine);
+      if (pos >= n) throw depth > 0 ? err('SyntaxError', "f-string: '{' was never closed", startLine) : unterminated(startLine);
       const c = src[pos];
       if (depth > 0) { // inside an f-string's {...}
-        if (c === '"' || c === "'") { skipNested(); continue; }
+        if (c === '"' || c === "'") {
+          const at = pos, now = line;
+          // The quote that should have ended the f-string begins a text in the {...} that has no end: the } is missing.
+          try { skipNested(); } catch (x) { throw src.startsWith(src.slice(start - (triple ? 3 : 1), start), at) ? err('SyntaxError', "f-string: expecting '}' — a closing } is missing", now) : x; }
+          continue;
+        }
         if (c === '{' || c === '[' || c === '(') depth++;
         else if (c === '}' || c === ']' || c === ')') depth--;
         else if (c === '\n') line++;
@@ -177,6 +235,7 @@ function tokenize(src) {
     if (ch === ' ' || ch === '\f') { pos++; continue; }
     if (ch === '#') { while (pos < n && src[pos] !== '\n') pos++; continue; }
     if (ch === '\\') {
+      if (pos + 2 >= n) throw syntax('unexpected EOF while parsing (the \\ at the end joins the next line, but there is none)');
       if (src[pos + 1] === '\n') { pos += 2; line++; continue; }
       throw syntax('unexpected character after line continuation character');
     }
@@ -184,16 +243,16 @@ function tokenize(src) {
       NUM_RE.lastIndex = pos;
       const text = NUM_RE.exec(src)[0];
       pos += text.length;
+      if (text.includes('_') && (/^0[xob]/i.test(text) ? /__|_$/ : /__|_$|_\.|\._|_e|e[+-]?_/i).test(text)) throw syntax(`invalid number '${text}' — a _ may only stand between two digits`);
       const clean = text.replace(/_/g, '');
       if ((src[pos] === 'j' || src[pos] === 'J') && !/[A-Za-z0-9_]/.test(src[pos + 1] || '') && !/^0[xob]/i.test(clean)) {
         pos++;
         add('IMAG', parseFloat(clean));
         continue;
       }
-      ID_RE.lastIndex = pos;
-      const after = ID_RE.exec(src);
-      if (after && after.index === pos && !KEYWORDS.has(after[0]))
-        throw syntax(`invalid number '${text}${after[0]}' — did you forget a * between ${text} and ${after[0]}?`);
+      const after = wordAt(src, pos);
+      if (after && !KEYWORDS.has(after))
+        throw syntax(`invalid number '${text}${after}' — did you forget a * between ${text} and ${after}?`);
       if (/^0[xob]/i.test(clean)) {
         if (clean.length < 3) throw syntax(`invalid number '${text}'`);
         add('NUM', BigInt(clean));
@@ -204,9 +263,8 @@ function tokenize(src) {
       }
       continue;
     }
-    if (/[A-Za-z_À-￿]/.test(ch)) {
-      ID_RE.lastIndex = pos;
-      const word = ID_RE.exec(src)[0];
+    const word = wordAt(src, pos);
+    if (word) {
       const nx = src[pos + word.length];
       if ((nx === '"' || nx === "'") && /^(?:[rRuUbBfF]|[rR][fFbB]|[fFbB][rR])$/.test(word)) {
         pos += word.length;
@@ -214,7 +272,7 @@ function tokenize(src) {
         continue;
       }
       pos += word.length;
-      add(KEYWORDS.has(word) ? 'KW' : 'NAME', word);
+      add(KEYWORDS.has(word) ? 'KW' : 'NAME', /[^\x00-\x7f]/.test(word) ? word.normalize('NFKC') : word); // ô typed as o + ^ is the same letter
       continue;
     }
     if (ch === '"' || ch === "'") { readString(''); continue; }
@@ -223,8 +281,9 @@ function tokenize(src) {
     if (OPS3.includes(s3)) op = s3; else if (OPS2.includes(s2)) op = s2; else if (OPS1.includes(ch)) op = ch;
     if (!op) {
       if (ch === '$' || ch === '?' || ch === '`') throw syntax(`invalid character '${ch}' — Python doesn't use it`);
-      throw syntax(`invalid character '${ch}' in your code`);
+      throw syntax(strangeChar(String.fromCodePoint(src.codePointAt(pos))));
     }
+    if (s2 === '&&' || s2 === '||') throw syntax(`invalid syntax — Python writes '${s2 === '&&' ? 'and' : 'or'}', not '${s2}'`);
     if (op === '<>') throw syntax("invalid syntax — use != for 'not equal'");
     if (op === '!') throw syntax("invalid syntax — Python uses 'not' (and != for 'not equal'), not '!'");
     if ('([{'.includes(op)) brackets.push({ ch: op, line });
@@ -265,7 +324,8 @@ function scanTop(s, i, stops) {
   return -1;
 }
 // at: where text starts in the source.
-function parseFString(text, raw, line, at) {
+function parseFString(text, raw, line, at, fns, depth = 0) {
+  if (depth > 2) throw err('SyntaxError', 'f-string: expressions nested too deeply', line);
   const parts = [];
   let i = 0, lit = '';
   const flush = () => { if (lit) { parts.push(raw ? lit : decodeEscapes(lit, false, line)); lit = ''; } };
@@ -286,7 +346,9 @@ function parseFString(text, raw, line, at) {
       if (rest[0] === '!') {
         conv = rest[1];
         if (!'rsa'.includes(conv || '?')) throw err('SyntaxError', "f-string: invalid conversion character (use !r, !s or !a)", line);
-        rest = rest.slice(2); specAt += 2;
+        const gap = /^\s*/.exec(rest.slice(2))[0].length;
+        rest = rest.slice(2 + gap); specAt += 2 + gap;
+        if (rest && rest[0] !== ':') throw err('SyntaxError', "f-string: expecting ':' or '}' after !" + conv, line);
       }
       if (rest[0] === ':') { spec = rest.slice(1); specAt++; }
       let selfDoc = '';
@@ -295,8 +357,8 @@ function parseFString(text, raw, line, at) {
       if (!exprText.trim()) throw err('SyntaxError', 'f-string: empty expression not allowed', line);
       if (selfDoc) lit += selfDoc;
       flush();
-      parts.push({ e: parseExpressionText(exprText, line, at + i + 1), conv,
-        spec: spec.includes('{') ? parseFString(spec, raw, line, at + i + 1 + specAt) : (raw ? spec : decodeEscapes(spec, false, line)) });
+      parts.push({ e: parseExpressionText(exprText, line, at + i + 1, fns), conv,
+        spec: spec.includes('{') ? parseFString(spec, raw, line, at + i + 1 + specAt, fns, depth + 1) : (raw ? spec : decodeEscapes(spec, false, line)) });
       i = j + 1;
     } else if (c === '}') {
       if (text[i + 1] === '}') { lit += '}'; i += 2; continue; }
@@ -306,21 +368,57 @@ function parseFString(text, raw, line, at) {
   flush();
   return parts;
 }
-function parseExpressionText(text, line, at) {
-  const toks = tokenize('(' + text + ')');
+function parseExpressionText(text, line, at, fns) {
+  const inF = at !== undefined;
+  let toks;
+  try { toks = tokenize(`(${text}${inF ? '' : '\n'})`); } catch (x) { // eval('5 # five') works, f'{5 # five}' does not
+    throw inF && x instanceof PyError && /^'\(' was never closed/.test(x.message) ? err('SyntaxError', "f-string: a comment (#) in {...} hides the closing }", line) : x;
+  }
   for (const t of toks) { t.line = line; t.p += at - 1; t.q += at - 1; } // the ( added in front is not in the source
   // Nor is the ) at the end: an error calls it what the player sees there.
   toks[0].added = true;
   toks.findLast(t => t.type === 'OP' && t.value === ')').shown = at === undefined ? 'the end of the expression' : "'}'";
   const p = new Parser(toks);
+  if (fns) p.fns = fns; // the functions around an f-string: await and yield may stand in it
   const e = p.parseStarList(true);
   if (p.tok.type !== 'NEWLINE' && p.tok.type !== 'EOF') throw err('SyntaxError', 'f-string: invalid expression', line);
+  if (e.k === 'Comp' && e.kind === 'gen' && !text.trimStart().startsWith('(')) throw err('SyntaxError', `${inF ? 'f-string: ' : ''}a generator expression needs its own brackets: (x for x in y)`, line);
   // The brackets added around the text are not in the source: the expression is the text, without spaces at its ends.
   e.p = at + text.length - text.trimStart().length; e.q = at + text.trimEnd().length;
   return e;
 }
 
 // ===================== Parser =====================
+// What makes a case match everything, so that nothing after it can: _ or a plain name.
+function catchAll(p) {
+  return p.p === 'wild' ? 'wildcard' : p.p === 'capture' ? `name capture '${p.name}'` : p.p === 'as' ? catchAll(p.pat) : p.p === 'or' ? catchAll(p.alts[p.alts.length - 1]) : null;
+}
+const unreachable = (all, line) => err('SyntaxError', `${all} makes remaining patterns unreachable`, line);
+// The names that a pattern stores. No name twice, and the same names in every part of a | b.
+function patternNames(p, line) {
+  const names = [], bad = text => err('SyntaxError', text, line);
+  const once = (list, x, text) => { if (list.includes(x)) throw bad(text); list.push(x); };
+  const add = n => { if (n) once(names, n, `multiple assignments to name '${n}' in pattern`); }, inside = q => patternNames(q, line).forEach(add);
+  if (p.p === 'capture' || p.p === 'star') add(p.name);
+  else if (p.p === 'as') { inside(p.pat); add(p.name); }
+  else if (p.p === 'seq') {
+    if (p.items.filter(x => x.p === 'star').length > 1) throw bad('multiple starred names in sequence pattern');
+    p.items.forEach(inside);
+  } else if (p.p === 'map') {
+    const keys = [];
+    for (const k of p.keys) if (k.k === 'Num' || k.k === 'Str' || k.k === 'Const') once(keys, typeof k.v === 'string' ? 's' + k.v : k.v === null ? 'None' : Number(k.v), `mapping pattern checks duplicate key (${pyRepr(k.v)})`);
+    p.pats.forEach(inside); add(p.rest);
+  } else if (p.p === 'class') {
+    const given = [];
+    for (const k of p.kwargs) once(given, k.name, `attribute name repeated in class pattern: ${k.name}`);
+    p.args.forEach(inside); p.kwargs.forEach(k => inside(k.pat));
+  } else if (p.p === 'or') {
+    const all = p.alts.map(a => patternNames(a, line));
+    if (all.some(a => a.length !== all[0].length || a.some(n => !all[0].includes(n)))) throw bad('alternative patterns bind different names');
+    all[0].forEach(add);
+  }
+  return names;
+}
 // Marks the nodes that hold a yield or an await (not counting nested functions and classes),
 // so a generator runs only those parts step by step.
 const SCOPE_KINDS = new Set(['Def', 'Lambda', 'Class', 'Comp']);
@@ -333,10 +431,16 @@ function markYields(node) {
     for (const g of node.gens) { if (g.isAsync) any = true; if (markYields(g.iter)) any = true; if (markYields(g.ifs)) any = true; }
     if (markYields(node.elt)) any = true;
     if (node.value && markYields(node.value)) any = true;
-    if (any && node.kind !== 'gen') { node.y = true; return true; }
-    return false;
+    if (node.kind === 'gen') any = markYields(node.gens[0].iter); // the rest runs later, in a generator of its own
+    if (any) node.y = true;
+    return any;
   }
-  if (SCOPE_KINDS.has(node.k)) return false;
+  if (SCOPE_KINDS.has(node.k)) { // only what is worked out outside the new function or class
+    const P = node.params || {};
+    const any = [node.decorators, node.bases, node.keywords, P.args, P.kwonly].map(markYields).includes(true);
+    if (any) node.y = true;
+    return any;
+  }
   let any = (node.k === 'With' || node.k === 'For') && node.isAsync === true; // async with / async for wait on their own
   for (const key in node) {
     if (key === 'line' || key === 'k' || key === 'y') continue;
@@ -348,7 +452,7 @@ function markYields(node) {
 }
 
 class Parser {
-  constructor(toks) { this.toks = toks; this.i = 0; this.loops = 0; this.fns = []; }
+  constructor(toks) { this.toks = toks; this.i = 0; this.loops = 0; this.fns = []; this.exStar = 0; }
   get tok() { return this.toks[this.i]; }
   peek(k = 1) { return this.toks[Math.min(this.i + k, this.toks.length - 1)]; }
   next() { return this.toks[this.i++]; }
@@ -378,9 +482,16 @@ class Parser {
     if (t.type === 'NUM' || t.type === 'IMAG') return `the number ${t.value}`;
     return `'${t.value}'`;
   }
+  // i++ and i-- from other languages, when the next token does not fit.
+  plusPlus() {
+    const a = this.toks[this.i - 2], b = this.toks[this.i - 1];
+    if (!a || a.type !== 'OP' || b.type !== 'OP' || a.value !== b.value || !/^[+-]$/.test(a.value) || a.q !== b.p) return '';
+    return `invalid syntax — Python has no '${a.value}${a.value}'. Write ${a.value}= 1 instead (like: i ${a.value}= 1)`;
+  }
   unexpected() {
     const t = this.tok;
     if (t.type === 'INDENT') return err('IndentationError', 'unexpected indent (this line has extra spaces at the start)', t.line);
+    if (this.plusPlus()) return this.fail(this.plusPlus());
     if (t.type === 'OP' && t.value === '=') return this.fail("invalid syntax — '=' stores a value; to compare two things use '=='");
     if (t.type === 'NAME' || t.type === 'NUM' || t.type === 'STR' || t.type === 'FSTR')
       return this.fail(`invalid syntax near ${this.describe(t)} — maybe a comma, an operator or a bracket is missing?`);
@@ -461,14 +572,19 @@ class Parser {
         case 'pass': this.i++; return { k: 'Pass', line };
         case 'break': case 'continue':
           this.i++;
+          this.notInStar(t, this.exStar && !this.loops);
           if (!this.loops) throw this.fail(`'${t.value}' can only be used inside a loop`, t);
           return { k: t.value === 'break' ? 'Break' : 'Continue', line };
         case 'return': {
           this.i++;
           const f = this.curFunc();
           if (!f || this.fns[this.fns.length - 1].kind === 'class') throw this.fail("'return' can only be used inside a function (def)", t);
-          const end = this.tok.type === 'NEWLINE' || this.tok.type === 'EOF' || this.isOp(';');
-          return { k: 'Return', value: end ? null : this.parseStarList(false), line };
+          this.notInStar(t, this.exStar);
+          if (this.tok.type === 'NEWLINE' || this.tok.type === 'EOF' || this.isOp(';')) return { k: 'Return', value: null, line };
+          const value = this.parseStarList(false);
+          if (value.k === 'Starred') throw err('SyntaxError', "can't use starred expression here", line);
+          f.gives = line;
+          return { k: 'Return', value, line };
         }
         case 'global': case 'nonlocal': {
           this.i++;
@@ -491,7 +607,7 @@ class Parser {
           this.i++;
           let level = 0;
           while (this.isOp('.') || this.isOp('...')) { level += this.tok.value.length; this.i++; }
-          const mod = this.isKw('import') ? '' : this.dotted('a module name');
+          const mod = level && this.isKw('import') ? '' : this.dotted('a module name');
           if (!this.eatKw('import')) throw this.fail("expected 'import' (like: from math import sqrt)");
           const names = [];
           if (this.eatOp('*')) names.push({ name: '*', as: null });
@@ -503,6 +619,7 @@ class Parser {
               const as = this.eatKw('as') ? this.expectName() : null;
               names.push({ name, as });
             } while (this.eatOp(','));
+            if (!names.length) throw this.unexpected();
             if (paren) this.expectOp(')');
           }
           return { k: 'ImportFrom', mod, level, names, line };
@@ -754,6 +871,7 @@ class Parser {
     this.loops = 0; this.fns.push(fn);
     let body;
     try { body = this.parseBlock('def', line); } finally { this.loops = savedLoops; this.fns.pop(); }
+    if (isAsync && fn.yields && fn.gives) throw err('SyntaxError', "'return' with value in async generator", fn.gives);
     const node = { k: 'Def', name, params, body, decorators, isGen: fn.gen, isAsync, line, doc: docOf(body), tparams };
     if (fn.gen || isAsync) markYields(body);
     return node;
@@ -783,6 +901,8 @@ class Parser {
     if (this.isKw('class')) return this.parseClass(decorators);
     throw this.fail("a decorator (@...) must be followed by 'def' or 'class'");
   }
+  // except* blocks must not be left by break, continue or return. exStar: how many functions were open around such a block, plus 1.
+  notInStar(t, inside) { if (inside && this.exStar === this.fns.length + 1) throw this.fail("'break', 'continue' and 'return' cannot appear in an except* block", t); }
   parseTry() {
     const line = this.next().line;
     const body = this.parseBlock('try', line);
@@ -792,6 +912,8 @@ class Parser {
       const hl = this.next().line;
       const star = this.eatOp('*');
       let type = null, name = null;
+      if (handlers.length && handlers[0].star !== star) throw this.fail("cannot have both 'except' and 'except*' on the same 'try'");
+      if (star && this.isOp(':')) throw this.fail('expected one or more exception types');
       if (!this.isOp(':')) {
         if (bare) throw this.fail("a plain 'except:' must be the last one");
         type = this.parseTest();
@@ -799,10 +921,14 @@ class Parser {
           const items = [type];
           while (this.eatOp(',')) items.push(this.parseTest());
           type = { k: 'Tuple', items, line: hl };
+          if (this.isKw('as')) throw this.fail("multiple exception types must be parenthesized when using 'as' (like: except (A, B) as e:)");
         }
         if (this.eatKw('as')) name = this.expectName();
       } else bare = true;
+      const { loops, exStar } = this;
+      if (star) { this.loops = 0; this.exStar = this.fns.length + 1; }
       handlers.push({ type, name, body: this.parseBlock('except', hl), line: hl, star });
+      this.loops = loops; this.exStar = exStar;
     }
     if (this.isKw('else')) {
       if (!handlers.length) throw this.fail("an 'else' after 'try' needs an 'except' before it");
@@ -855,6 +981,7 @@ class Parser {
     }
     if (this.tok.type === 'DEDENT') this.i++;
     if (!cases.length) throw this.fail("a 'match' needs at least one 'case'");
+    cases.forEach((c, i) => { patternNames(c.pattern, c.line); const all = catchAll(c.pattern); if (all && !c.guard && i < cases.length - 1) throw unreachable(all, c.line); });
     return { k: 'Match', subject, cases, line };
   }
   parsePatterns() {
@@ -870,12 +997,13 @@ class Parser {
   }
   parsePattern() {
     let p = this.parseOrPattern();
-    if (this.eatKw('as')) { const name = this.expectName(); p = { p: 'as', pat: p, name }; }
+    if (this.eatKw('as')) { if (this.isName('_')) throw this.fail("cannot use '_' as a target"); const name = this.expectName(); p = { p: 'as', pat: p, name }; }
     return p;
   }
   parseOrPattern() {
     const alts = [this.parseClosedPattern()];
     while (this.eatOp('|')) alts.push(this.parseClosedPattern());
+    for (const a of alts.slice(0, -1)) if (catchAll(a)) throw unreachable(catchAll(a), this.tok.line);
     return alts.length === 1 ? alts[0] : { p: 'or', alts };
   }
   parseLiteralPattern() {
@@ -947,7 +1075,7 @@ class Parser {
       const keys = [], pats = [];
       let rest = null;
       while (!this.isOp('}')) {
-        if (this.eatOp('**')) { rest = this.expectName(); this.eatOp(','); break; }
+        if (this.eatOp('**')) { if (this.isName('_')) throw this.unexpected(); rest = this.expectName(); this.eatOp(','); break; }
         let key;
         const k = this.tok;
         if (k.type === 'NUM' || k.type === 'IMAG' || this.isOp('-')) key = this.parseLiteralPattern();
@@ -1004,7 +1132,7 @@ class Parser {
     const f = this.curFunc();
     if (!f || this.fns[this.fns.length - 1].kind === 'class') throw this.fail("'yield' can only be used inside a function (def)", t);
     if (f.kind === 'lambda') throw this.fail("'yield' inside a lambda is not supported in this game", t);
-    f.gen = true;
+    f.gen = f.yields = true;
     if (this.eatKw('from')) {
       if (f.async) throw this.fail("'yield from' can't be used inside an 'async def' function", t);
       return { k: 'YieldFrom', e: this.parseTest(), line: t.line };
@@ -1057,6 +1185,8 @@ class Parser {
       if (t.type === 'OP' && CMP_OPS.has(t.value)) { op = t.value; this.i++; }
       else if (t.type === 'OP' && t.value === '=' && this.peek().type === 'OP' && this.peek().value === '<')
         throw this.fail("'=<' is not an operator — write '<=' instead");
+      else if (t.type === 'OP' && t.value === '=' && this.peek().type === 'OP' && this.peek().value === '>' && this.peek().p === t.q)
+        throw this.fail("'=>' is not an operator — write '>=' instead");
       else if (t.type === 'KW' && t.value === 'in') { op = 'in'; this.i++; }
       else if (t.type === 'KW' && t.value === 'not' && this.peek().type === 'KW' && this.peek().value === 'in') { op = 'not in'; this.i += 2; }
       else if (t.type === 'KW' && t.value === 'is') { this.i++; op = this.eatKw('not') ? 'is not' : 'is'; }
@@ -1127,7 +1257,7 @@ class Parser {
         let e = this.parseNamed();
         if (this.isCompFor()) {
           e = this.span(this.parseComprehension(e, 'gen'), e.p);
-          if (args.length || (this.isOp(',') && this.peek().type === 'OP' && this.peek().value !== ')')) throw this.fail('a generator expression must be in its own brackets when the call has more arguments');
+          if (args.length || this.isOp(',')) throw this.fail('a generator expression must be in its own brackets when the call has more arguments');
         }
         args.push({ e });
       }
@@ -1144,8 +1274,10 @@ class Parser {
     const line = this.tok.line;
     let lo = null, hi = null, step = null;
     if (!this.isOp(':')) {
+      const open = this.isOp('(');
       lo = this.isOp('*') ? this.parseStarItem(true) : this.parseNamed();
       if (!this.isOp(':')) return lo;
+      if (lo.k === 'Starred' || (lo.k === 'NamedExpr' && !open)) throw this.unexpected();
     }
     this.i++;
     if (!this.isOp(']') && !this.isOp(':') && !this.isOp(',')) hi = this.parseTest();
@@ -1163,19 +1295,19 @@ class Parser {
   parseComprehension(elt, kind, value) {
     const gens = [];
     while (this.isKw('for') || (this.isKw('async') && this.peek().type === 'KW' && this.peek().value === 'for')) {
-      const isAsync = this.eatKw('async');
+      const isAsync = this.eatKw('async'), f = this.curFunc();
+      if (isAsync && !(f && f.async)) throw this.fail('asynchronous comprehension outside of an asynchronous function');
       this.i++;
       const target = this.parseTargetList();
       if (!this.eatKw('in')) throw this.fail("expected 'in'");
       const iter = this.parseOr(), ifs = [];
-      while (this.isKw('if')) { this.i++; ifs.push(this.parseOrNoCond()); }
+      while (this.isKw('if')) { this.i++; ifs.push(this.parseOr()); }
       gens.push({ target, iter, ifs, isAsync });
     }
     const c = { k: 'Comp', kind, elt, gens, line: elt.line };
     if (value) c.value = value;
     return c;
   }
-  parseOrNoCond() { return this.isKw('lambda') ? this.parseLambda() : this.parseOr(); }
   parseStrings() {
     const line = this.tok.line;
     const parts = [];
@@ -1185,7 +1317,7 @@ class Parser {
       if (s.type === 'BYTES') { bytes = (bytes || []).concat(s.value); continue; }
       strs++;
       if (s.type === 'STR') parts.push(s.value);
-      else { hasF = true; parts.push(...parseFString(s.value.text, s.value.raw, s.line, s.value.at)); }
+      else { hasF = true; parts.push(...parseFString(s.value.text, s.value.raw, s.line, s.value.at, this.fns)); }
     }
     if (bytes && strs) throw err('SyntaxError', 'cannot mix bytes and nonbytes literals', line);
     if (bytes) return { k: 'Bytes', v: bytes, line };
@@ -1209,7 +1341,7 @@ class Parser {
           this.i++;
           return { k: 'Const', v: t.value === 'None' ? null : t.value === 'True', line };
         }
-        if (t.value === 'lambda') return this.parseLambda();
+        if (t.value === 'lambda') throw this.fail('a lambda inside a longer expression needs its own brackets: (lambda x: ...)');
         if (t.value === 'yield') throw this.fail("a 'yield' inside an expression needs brackets around it: (yield x)");
         if (t.value === 'else' || t.value === 'elif') throw this.fail(`'${t.value}' must start its own line`);
         throw this.fail(`'${t.value}' can't be used here`);
@@ -1252,7 +1384,8 @@ class Parser {
           if (this.eatOp('}')) return { k: 'Dict', keys: [], vals: [], line };
           // dict: {k: v, **d}  set: {a, *b}
           if (this.isOp('**')) return this.parseDictRest(line, [], []);
-          const first = this.parseStarItem(true);
+          const open = this.isOp('('), first = this.parseStarItem(true);
+          if (first.k === 'NamedExpr' && !open && this.isOp(':')) throw this.unexpected();
           if (first.k !== 'Starred' && this.eatOp(':')) {
             const v = this.parseTest();
             if (this.isCompFor()) { const c = this.parseComprehension(first, 'dict', v); this.expectOp('}'); return c; }
@@ -1271,7 +1404,7 @@ class Parser {
         if (t.value === '*') throw this.fail("a '*' can't be used here");
         break;
       case 'NEWLINE': case 'EOF':
-        throw this.fail('invalid syntax — the line ended, but something is missing at the end');
+        throw this.fail(this.plusPlus() || 'invalid syntax — the line ended, but something is missing at the end');
       case 'INDENT':
         throw err('IndentationError', 'unexpected indent', line);
     }

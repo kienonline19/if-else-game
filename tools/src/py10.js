@@ -19,6 +19,11 @@ _DAYNAMES = [None, 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 _FULLDAYS = [None, 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 _MAXORDINAL = 3652059
 
+def _format_arg(fmt):
+    if not isinstance(fmt, str):
+        raise TypeError(f'__format__() argument 1 must be str, not {"None" if fmt is None else type(fmt).__name__}')
+    return fmt
+
 def _is_leap(year):
     return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
 
@@ -450,9 +455,7 @@ class date:
         return _strftime(format, self._year, self._month, self._day, 0, 0, 0, 0, self.weekday(), self._yday())
 
     def __format__(self, fmt):
-        if not isinstance(fmt, str):
-            raise TypeError(f'must be str, not {type(fmt).__name__}')
-        return self.strftime(fmt) if fmt else str(self)
+        return self.strftime(_format_arg(fmt)) if fmt != '' else str(self)
 
     def timetuple(self):
         return (self._year, self._month, self._day, 0, 0, 0, self.weekday(), self._yday(), -1)
@@ -591,7 +594,7 @@ class time:
         return _strftime(format, 1900, 1, 1, self._hour, self._minute, self._second, self._microsecond, 0, 1, self._tzinfo)
 
     def __format__(self, fmt):
-        return self.strftime(fmt) if fmt else str(self)
+        return self.strftime(_format_arg(fmt)) if fmt != '' else str(self)
 
     def __repr__(self):
         if self._microsecond:

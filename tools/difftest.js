@@ -124,6 +124,16 @@ const typos = [
 // Here the site says more than Python (names from other languages), and it has no files to name.
 const ownWords = { null: 'None', elseif: 'elif', elsif: 'elif' };
 
+// Phones and word processors type curly quotes and no-break spaces. Here they may stand around texts and between words:
+// the program must do what the same program does with plain ones (the second of each pair).
+const typed = [
+  ['print(“a” + "“b”")', 'print("a" + "“b”")'], ['print(“it’s”)', 'print("it\'s")'], ['print(‘say “hi”’)', "print('say \"hi\"')"], ['print(“a\\”b”)', 'print("a\\"b")'],
+  ['print(“””a\nb”””)', 'print("""a\nb""")'], ['d = {“k”: 1}\nprint(d["k"], f“{d[‘k’]}”)', 'd = {"k": 1}\nprint(d["k"], f"{d[\'k\']}")'], ['print("a" “b”)', 'print("a" "b")'],
+  ['print(“”, ‘’)', 'print("", \'\')'], ['print(“a”, ‘b’, “c’d”)', 'print("a", \'b\', "c\'d")'], ['tên = “An”\nprint(f\'Chào “{tên}”!\')', 'tên = "An"\nprint(f\'Chào “{tên}”!\')'],
+  ['print(f“{1:>4}|{“a”}”)', 'print(f"{1:>4}|{"a"}")'], ["x = {'“a”': “b”}\nprint(x['“a”'])  # it’s “fine”", "x = {'“a”': \"b\"}\nprint(x['“a”'])"],
+  ['x\u00a0=\u00a05\nif\u00a0x > 3:\n\u00a0\u00a0\u00a0\u00a0print("a\u00a0b",\u00a0x)', 'x = 5\nif x > 3:\n    print("a\u00a0b", x)'], ['print(“a\u00a0b” == "a b", “a\tb”)', 'print("a\u00a0b" == "a b", "a\tb")'],
+];
+
 let pass = 0, fail = 0;
 for (const [code, stdin] of cases) {
   const py = cpython(code, stdin);
@@ -140,6 +150,14 @@ for (const [code, stdin] of cases) {
     console.log('  CPython:', JSON.stringify(pyOut), pyErr, pyErr ? JSON.stringify(errLine) : '');
     console.log('  PyMini :', JSON.stringify(r.stdout), myErr, r.error ? JSON.stringify(r.error.msg) + ' line ' + r.error.line : '');
   }
+}
+
+for (const [code, plain] of typed) {
+  fs.writeFileSync(tmp, plain);
+  const want = spawnSync('python', ['-X', 'utf8', tmp], { encoding: 'utf8' }).stdout.replace(/\r\n/g, '\n'), r = PyMini.run(code, '');
+  if (want && r.status === 'ok' && r.stdout === want) { pass++; continue; }
+  fail++;
+  console.log(`---- QUOTES ----\n${code}\n  CPython: ${JSON.stringify(want)}\n  PyMini : ${JSON.stringify(r.stdout)} ${r.error ? r.error.msg : ''}`);
 }
 
 // The programs in same/ must print the same, line by line.

@@ -10,6 +10,48 @@ function bootType(name, bases, layout, fast) {
 }
 const MB = (name, fn, dflt) => { const b = new PyBuiltin(name, fn, true); if (dflt) b.dflt = true; return b; };
 const SB = (name, fn) => new PyBuiltin(name, fn, false);
+// A method of a class made in JavaScript gets its object first, so list.__init__(5) and str.__len__() are mistakes of the program.
+// GUARDED: the methods that look at it -> the classes whose objects they take (the view of a dict shares some with the dict).
+const GUARDED = new Map();
+const AS_METHOD = new Set('ceil class_getitem dir floor format getnewargs instancecheck length_hint reduce reduce_ex reversed round sizeof subclasscheck subclasses trunc'.split(' ').map(k => `__${k}__`));
+// sizes: how many arguments they take, as in '0 clear copy,1 append,0-1 rotate'.
+function callSizes(text) {
+  const out = Object.create(null);
+  for (const part of text.split(',')) {
+    const [size, ...names] = part.split(' '), [lo, hi = lo] = size.split('-').map(Number);
+    for (const k of names) out[k] = [lo, hi];
+  }
+  return out;
+}
+function guardClass(cls, sizes) {
+  for (const k in cls.d) {
+    const b = cls.d[k];
+    if (!(b instanceof PyBuiltin)) continue;
+    const fn = b.fn, types = GUARDED.get(b);
+    if (types !== undefined) { if (!types.includes(cls)) types.push(cls); continue; }
+    if (!b.meth) {
+      if (k !== '__new__') continue;
+      GUARDED.set(b, [cls]);
+      b.fn = (a, kw) => {
+        if (!a.length) throw err('TypeError', `${cls.name}.__new__(): not enough arguments`);
+        if (!(a[0] instanceof PyClass)) throw err('TypeError', `${cls.name}.__new__(X): X is not a type object (${typeName(a[0])})`);
+        if (!isSubclass(a[0], cls)) throw err('TypeError', `${cls.name}.__new__(${a[0].name}): ${a[0].name} is not a subtype of ${cls.name}`);
+        return fn(a, kw);
+      };
+      continue;
+    }
+    const mine = [cls], slot = /^__/.test(k) && !AS_METHOD.has(k), size = sizes && sizes[k];
+    const check = a => {
+      if (!a.length) throw err('TypeError', slot ? `descriptor '${k}' of '${cls.name}' object needs an argument` : `unbound method ${cls.name}.${k}() needs an argument`);
+      const t = typeOf(a[0]);
+      if (t !== cls && cls !== T.object && !mine.some(c => isSubclass(t, c))) throw err('TypeError', slot ? `descriptor '${k}' requires a '${cls.name}' object but received a '${t.name}'` : `descriptor '${k}' for '${cls.name}' objects doesn't apply to a '${t.name}' object`);
+      if (!size) dunderArgs(k, a.length - 1);
+      else if (a.length <= size[0] || a.length > size[1] + 1) nargs(`${cls.name}.${k}`, a.slice(1), size[0], size[1]);
+    };
+    GUARDED.set(b, mine);
+    b.fn = fn.length < 2 ? a => { check(a); return fn(a); } : (a, kw) => { check(a); return fn(a, kw); };
+  }
+}
 bootType('object', []);
 bootType('type', [T.object]);
 // A new object of cls, with the right layout for classes based on list, dict, set, tuple or an exception.
@@ -49,7 +91,6 @@ function constructInstance(cls, args, kw) {
 }
 const OD = T.object.d;
 OD.__new__ = SB('__new__', (a, kw) => {
-  if (!a.length || !(a[0] instanceof PyClass)) throw err('TypeError', 'object.__new__(X): X is not a type object');
   const cls = a[0];
   if (a.length > 1 || (kw && hasKeys(kw))) {
     if (classLookup(cls, '__new__') !== OD.__new__) throw err('TypeError', 'object.__new__() takes exactly one argument (the type to instantiate)');
@@ -75,10 +116,13 @@ OD.__eq__ = MB('__eq__', a => (a[0] === a[1] ? true : NOTIMPL), true);
 OD.__ne__ = MB('__ne__', a => { const r = callDunder(classLookup(typeOf(a[0]), '__eq__'), a[0], [a[1]]); return r === NOTIMPL ? NOTIMPL : !truthy(r); }, true);
 for (const op of ['__lt__', '__le__', '__gt__', '__ge__']) OD[op] = MB(op, () => NOTIMPL, true);
 OD.__hash__ = MB('__hash__', a => BigInt(objId(a[0])) * 1000003n % 2305843009213693951n, true);
-OD.__getattribute__ = MB('__getattribute__', a => genericGetAttr(a[0], reqStr(a[1], 'attribute name')), true);
-OD.__setattr__ = MB('__setattr__', a => { objectSetAttr(a[0], reqStr(a[1], 'attribute name'), a[2]); return null; }, true);
-OD.__delattr__ = MB('__delattr__', a => { objectDelAttr(a[0], reqStr(a[1], 'attribute name')); return null; }, true);
-OD.__format__ = MB('__format__', a => { if (a[1] !== '') throw err('TypeError', `unsupported format string passed to ${typeName(a[0])}.__format__`); return pyStr(a[0]); }, true);
+// An object of a class of the program, or a class: the rules for these are below; a plain value has its own.
+const hasRules = v => userish(v) || v instanceof PyClass;
+const attrName = v => { if (typeof plain(v) !== 'string') throw err('TypeError', `attribute name must be string, not '${typeName(v)}'`); return plain(v); };
+OD.__getattribute__ = MB('__getattribute__', a => (hasRules(a[0]) ? genericGetAttr : getAttr)(a[0], attrName(a[1])), true);
+OD.__setattr__ = MB('__setattr__', a => { (hasRules(a[0]) ? objectSetAttr : setAttr)(a[0], attrName(a[1]), a[2]); return null; }, true);
+OD.__delattr__ = MB('__delattr__', a => { (hasRules(a[0]) ? objectDelAttr : delAttr)(a[0], attrName(a[1])); return null; }, true);
+OD.__format__ = MB('__format__', a => { if (formatArg(a[1]) !== '') throw err('TypeError', `unsupported format string passed to ${typeName(a[0])}.__format__`); return pyStr(a[0]); }, true);
 OD.__init_subclass__ = new PyClassMethod(SB('__init_subclass__', () => null));
 OD.__subclasshook__ = new PyClassMethod(SB('__subclasshook__', () => NOTIMPL));
 OD.__dir__ = MB('__dir__', a => dirOf(a[0]), true);
@@ -90,14 +134,14 @@ TD.__new__ = SB('__new__', (a, kw) => typeNew(a, kw));
 TD.__init__ = MB('__init__', () => null, true);
 TD.__prepare__ = new PyClassMethod(SB('__prepare__', () => new PyDict()));
 TD.__instancecheck__ = MB('__instancecheck__', a => isInstance(a[1], a[0]), true);
-TD.__subclasscheck__ = MB('__subclasscheck__', a => isSubclass(a[1], a[0]), true);
+TD.__subclasscheck__ = MB('__subclasscheck__', a => { if (!(a[1] instanceof PyClass)) throw err('TypeError', 'issubclass() arg 1 must be a class'); return isSubclass(a[1], a[0]); }, true);
 TD.mro = MB('mro', a => a[0].mro.slice(), true);
 function typeNew(a, kw) {
   const meta = a[0];
   if (a.length === 2) return typeOf(a[1]);
   if (a.length !== 4) throw err('TypeError', 'type() takes 1 or 3 arguments');
   const [, name, bases, dict] = a;
-  if (typeof name !== 'string') throw err('TypeError', `type.__new__() argument 1 must be str, not ${typeName(name)}`);
+  if (typeof name !== 'string') throw err('TypeError', `type.__new__() argument 1 must be str, not ${argName(name)}`);
   if (!(bases instanceof PyTuple)) throw err('TypeError', `type.__new__() argument 2 must be tuple, not ${typeName(bases)}`);
   if (!(dict instanceof PyDict)) throw err('TypeError', `type.__new__() argument 3 must be dict, not ${typeName(dict)}`);
   const ns = new NS();
@@ -169,6 +213,7 @@ const EXC_TREE = [
 ];
 for (const [name, base] of EXC_TREE) bootType(name, [T[base]], 'exc');
 bootType('ExceptionGroup', [T.BaseExceptionGroup, T.Exception], 'exc');
+bootType('UnsupportedOperation', [T.OSError, T.ValueError], 'exc').module = 'io'; // of files
 for (const g of [T.BaseExceptionGroup, T.ExceptionGroup]) {
   g.d.__new__ = SB('__new__', a => {
     if (a.length !== 3) throw err('TypeError', `${a[0].name}.__new__() takes exactly 2 arguments (${a.length - 1} given)`);
@@ -231,8 +276,6 @@ for (const n of ['bool', 'NoneType', 'ellipsis', 'NotImplementedType', 'function
 // int.__new__(cls, x) and the like: an object of a class made from a plain type (PyBoxed in py1.js).
 for (const n of ['int', 'float', 'str', 'complex', 'bytes', 'bytearray']) T[n].d.__new__ = SB('__new__', (a, kw) => {
   const cls = a[0];
-  if (!(cls instanceof PyClass)) throw err('TypeError', a.length ? `${n}.__new__(X): X is not a type object (${typeName(cls)})` : `${n}.__new__(): not enough arguments`);
-  if (!isSubclass(cls, T[n])) throw err('TypeError', `${n}.__new__(${cls.name}): ${cls.name} is not a subtype of ${n}`);
   if (!cls.user) return cls.fast(a.slice(1), kw);
   if (n === 'bytearray') { const v = new PyBytes([], true); v.cls = cls; v.d = new NS(); return v; } // __init__ fills it
   const v = T[n].fast(a.slice(1), kw);
@@ -257,11 +300,12 @@ function addMethods(cls, table, check) {
       if (kw && m.length < 3) noKw(`${cls.name}.${name}`, kw);
       return m(self, a.slice(1), kw || EMPTY_KW);
     });
+    GUARDED.set(cls.d[name], [cls]);
   }
 }
 T.dict.d.fromkeys = new PyClassMethod(SB('fromkeys', a => dictFromKeys(a[0], a.slice(1))));
 T.int.d.from_bytes = new PyClassMethod(SB('from_bytes', (a, kw) => intFromBytes(a[0], a.slice(1), kw || EMPTY_KW)));
-T.float.d.fromhex = new PyClassMethod(SB('fromhex', a => floatFromHex(a[1])));
+T.float.d.fromhex = new PyClassMethod(SB('fromhex', a => floatFromHex(a.slice(1))));
 T.bytes.d.fromhex = new PyClassMethod(SB('fromhex', a => bytesFromHex(a[1], false)));
 T.bytearray.d.fromhex = new PyClassMethod(SB('fromhex', a => bytesFromHex(a[1], true)));
 T.str.d.maketrans = new PyStaticMethod(SB('maketrans', a => makeTrans(a)));
@@ -317,7 +361,7 @@ T.dict.d.__new__ = SB('__new__', a => allocInstance(a[0]));
 T.set.d.__new__ = SB('__new__', a => allocInstance(a[0]));
 // ----- the raw container operations (no dunder dispatch) -----
 function rawGetItem(obj, key) {
-  if (key instanceof PySlice) return rawSlice(obj, key.start, key.stop, key.step);
+  if (key instanceof PySlice && !(obj instanceof PyDict)) return rawSlice(obj, key.start, key.stop, key.step);
   if (Array.isArray(obj)) return obj[normIndex(key, obj.length, 'list')];
   if (obj instanceof PyTuple) return obj.items[normIndex(key, obj.items.length, 'tuple')];
   if (obj instanceof PyDict) {
@@ -338,10 +382,7 @@ function rawDelItem(obj, key) {
   if (Array.isArray(obj)) {
     if (key instanceof PySlice) {
       const [start, , step, n] = sliceIndices(obj.length, key.start, key.stop, key.step);
-      if (step === 1) { if (n > 0) obj.splice(start, n); return; }
-      const idx = [];
-      for (let i = 0, j = start; i < n; i++, j += step) idx.push(j);
-      idx.sort((x, y) => y - x).forEach(j => obj.splice(j, 1));
+      cutOut(obj, start, step, n);
       return;
     }
     obj.splice(normIndex(key, obj.length, 'list assignment'), 1);
@@ -488,7 +529,9 @@ function toFloatArg(v) {
   throw err('TypeError', `float() argument must be a string or a real number, not '${typeName(v)}'`);
 }
 function parseComplexStr(s) {
-  const t = s.replace(WS_EDGES, '').replace(/^\((.*)\)$/s, '$1').trim().toLowerCase().replace(/_/g, '');
+  const text = asciiDigits(s);
+  if (/(^|\D)_|_(\D|$)/.test(text)) throw err('ValueError', `could not convert string to complex: ${pyRepr(s)}`);
+  const t = text.replace(WS_EDGES, '').replace(/^\((.*)\)$/s, '$1').trim().toLowerCase().replace(/_/g, '');
   const num = '(?:(?:\\d+\\.?\\d*|\\.\\d+)(?:e[+-]?\\d+)?|inf(?:inity)?|nan)';
   let m = new RegExp(`^([+-]?${num})?(?:([+-])(${num})?j)?$`).exec(t);
   const bad = () => err('ValueError', 'complex() arg is a malformed string');
@@ -503,8 +546,8 @@ function parseComplexStr(s) {
 function complexNew(a, kw) {
   const [re, im] = getArgs('complex', a, kw || EMPTY_KW, ['real', 'imag']).map(plain);
   if (re === undefined && im === undefined) return new PyComplex(0, 0);
-  if (typeof re === 'string') { if (im !== undefined) throw err('TypeError', "complex() can't take second arg if first is a string"); return parseComplexStr(re); }
-  const asC = v => {
+  if (typeof re === 'string' && im === undefined) return parseComplexStr(re);
+  const asC = (v, which) => {
     if (v instanceof PyComplex) return v;
     if (isNumber(v)) return new PyComplex(toFloat(v), 0);
     if (userish(v)) {
@@ -512,12 +555,12 @@ function complexNew(a, kw) {
       if (f !== undefined) return callDunder(f, v, []);
       return new PyComplex(toFloatArg(v), 0);
     }
-    throw err('TypeError', `complex() argument must be a string or a number, not ${typeName(v)}`);
+    throw err('TypeError', `complex() argument ${im === undefined ? 'must be a string or a number' : `'${which}' must be a real number`}, not ${typeName(v)}`);
   };
-  const r = re === undefined ? new PyComplex(0, 0) : asC(re);
+  const r = re === undefined ? new PyComplex(0, 0) : asC(re, 'real');
   if (im === undefined) return r;
-  const i = asC(im);
-  return new PyComplex(r.re - i.im, r.im + i.re);
+  const i = asC(im, 'imag'), twoJ = v => v instanceof PyComplex || (userish(v) && userLookup(v.cls, '__complex__') !== undefined);
+  return new PyComplex(twoJ(im) ? r.re - i.im : r.re, twoJ(re) ? r.im + i.re : i.re);
 }
 function strNew(a, kw) {
   if (a.length === 1 && !kw) return pyStr(a[0]); // str(n), by far the most common call
@@ -525,6 +568,8 @@ function strNew(a, kw) {
   const [obj, enc, errs] = getArgs('str', a, kw || EMPTY_KW, ['object', 'encoding', 'errors']);
   if (obj === undefined) return '';
   if (enc !== undefined || errs !== undefined) {
+    for (const [v, k] of [[enc, 'encoding'], [errs, 'errors']]) if (v !== undefined) reqStr(v, `str() argument '${k}'`);
+    if (typeof obj === 'string') throw err('TypeError', 'decoding str is not supported');
     if (!(obj instanceof PyBytes)) throw err('TypeError', `decoding to str: need a bytes-like object, ${typeName(obj)} found`);
     return decodeBytes(obj.a, enc, errs);
   }
@@ -696,7 +741,7 @@ bi('input', a => {
 });
 bi('repr', a => { nargs('repr', a, 1, 1); return pyRepr(a[0]); });
 bi('ascii', a => { nargs('ascii', a, 1, 1); return asciiRepr(a[0]); });
-bi('format', a => { nargs('format', a, 1, 2); const spec = a.length > 1 ? a[1] : ''; if (typeof spec !== 'string') throw err('TypeError', `format() argument 2 must be str, not ${typeName(spec)}`); return formatValue(a[0], spec); });
+bi('format', a => { nargs('format', a, 1, 2); const spec = a.length > 1 ? bare(a[1]) : ''; if (typeof spec !== 'string') throw err('TypeError', `format() argument 2 must be str, not ${argName(spec)}`); return formatValue(a[0], spec); });
 bi('len', a => { nargs('len', a, 1, 1); return lenOf(a[0]); });
 bi('abs', a => {
   nargs('abs', a, 1, 1);
@@ -704,21 +749,16 @@ bi('abs', a => {
   if (typeof x === 'bigint') return x < 0n ? -x : x;
   if (typeof x === 'number') return Math.abs(x);
   if (typeof x === 'boolean') return x ? 1n : 0n;
-  if (x instanceof PyComplex) return Math.hypot(x.re, x.im);
+  if (x instanceof PyComplex) return hypotOf([x.re, x.im]);
   if (userish(x)) { const f = userLookup(x.cls, '__abs__'); if (f !== undefined) return callDunder(f, x, []); }
   throw err('TypeError', `bad operand type for abs(): '${typeName(x)}'`);
 });
 bi('hash', a => { nargs('hash', a, 1, 1); return pyHash(a[0]); });
-const PRIM_IDS = new Map();
 bi('id', a => {
   nargs('id', a, 1, 1);
-  const v = a[0];
-  if (v !== null && (typeof v === 'object' || typeof v === 'function')) return BigInt(objId(v)) * 16n + 140000000000000n;
-  const key = typeof v + ':' + String(v);
-  let i = PRIM_IDS.get(key);
-  if (i === undefined) { i = NEXT_ID++; PRIM_IDS.set(key, i); }
-  return BigInt(i) * 16n + 140000000000000n;
+  return BigInt(objId(a[0])) * 16n + 140000000000000n;
 });
+const isCallable = f => truthy(callValue(BUILTINS.callable, [f], null));
 bi('callable', a => {
   nargs('callable', a, 1, 1);
   const v = a[0];
@@ -802,7 +842,7 @@ for (const [n, sample] of Object.entries({ int: 1n, float: 1.5, complex: new PyC
       return callValue(DUNDER_METHOD(bare(a[0]), name), a.slice(1).map(two ? bare : x => x), kw);
     }, true);
   }
-  if (own(cls.d, '__new__') && n !== 'bytearray' && n !== 'bytes' && n !== 'tuple' && n !== 'frozenset') cls.d.__format__ = MB('__format__', a => (a[1] === '' ? pyStr(a[0]) : formatValue(bare(a[0]), a[1])), true);
+  if (own(cls.d, '__new__') && n !== 'bytearray' && n !== 'bytes' && n !== 'tuple' && n !== 'frozenset') cls.d.__format__ = MB('__format__', a => (formatArg(a[1]) === '' ? pyStr(a[0]) : formatValue(bare(a[0]), formatArg(a[1]))), true);
 }
 T.str.d.__str__ = MB('__str__', a => plain(a[0]), true);
 T.list.d.__imul__ = MB('__imul__', a => { const k = toIndex(a[1]); if (k === null) return NOTIMPL; const r = repeatSeq(a[0], k); a[0].length = 0; for (const x of r) a[0].push(x); return a[0]; }, true);
@@ -859,6 +899,7 @@ bi('vars', a => {
 });
 function minmax(name, a, kw, op) {
   let key = null, dflt;
+  if (!a.length) throw err('TypeError', `${name} expected at least 1 argument, got 0`);
   if (kw) for (const k in kw) {
     if (k === 'key') key = kw.key;
     else if (k === 'default') dflt = kw.default;
@@ -866,8 +907,7 @@ function minmax(name, a, kw, op) {
   }
   let items;
   if (a.length === 1) items = eachItem(a[0]);
-  else if (a.length > 1) { if (dflt !== undefined) throw err('TypeError', `Cannot specify a default for ${name}() with multiple positional arguments`); items = a; }
-  else throw err('TypeError', `${name} expected at least 1 argument, got 0`);
+  else { if (dflt !== undefined) throw err('TypeError', `Cannot specify a default for ${name}() with multiple positional arguments`); items = a; }
   if (!items.length) {
     if (dflt !== undefined) return dflt;
     throw err('ValueError', `${name}() iterable argument is empty`);
@@ -1007,6 +1047,7 @@ bi('iter', a => {
   nargs('iter', a, 1, 2);
   if (a.length === 2) {
     const f = a[0], sentinel = a[1];
+    if (!isCallable(f)) throw err('TypeError', 'iter(v, w): v must be callable');
     let done = false;
     return new PyIter(() => { if (done) return DONE; const v = callValue(f, [], null); if (pyEq(v, sentinel)) { done = true; return DONE; } return v; }, 'callable_iterator');
   }

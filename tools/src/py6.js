@@ -1,18 +1,21 @@
 
 // ===================== Streams, modules and running programs =====================
 // A class written in JavaScript: methods get [self, ...args] (and kw), like Python methods.
-for (const t in T) ofClass(T[t]);
+for (const t in T) { guardClass(T[t]); ofClass(T[t]); }
 // The built-in functions of a class say its name in their errors: dict.fromkeys() takes no keyword arguments.
 function ofClass(c) {
   for (const k in c.d) { let b = c.d[k]; if (b instanceof PyStaticMethod || b instanceof PyClassMethod) b = b.f; if (b instanceof PyBuiltin && !b.of) b.of = c.name + '.'; }
 }
-function nativeClass(name, module, methods, bases) {
+function nativeClass(name, module, methods, bases, sizes) {
   const c = new PyClass(name, bases || [T.object]);
   c.mro = c3(c);
   c.module = module;
   c.user = true;
   c.layout = layoutOf(c.bases);
   for (const k in methods) { const v = methods[k]; c.d[k] = typeof v === 'function' ? MB(k, v) : v; }
+  if (/^(deque|defaultdict|Pattern|Match|KeyWrapper)$/.test(name)) c.slots = new Set(); // no __dict__
+  if (c.slots || /^(OrderedDict|partial|SimpleNamespace|TypeVar|TypeAliasType|TextIOWrapper|BufferedReader|StringIO|BytesIO)$/.test(name)) c.tp = module + '.' + name; // written in C: errors name the module, too
+  guardClass(c, sizes ? callSizes(sizes) : null);
   ofClass(c);
   return c;
 }
@@ -35,21 +38,25 @@ function inRead(n) {
   }
   return s;
 }
-function inReadline() {
+function inReadline(n = -1) { // n: at most so many characters
   if (CTX.lineIdx >= CTX.lines.length) return '';
   const s = CTX.lines[CTX.lineIdx].slice(CTX.col) + '\n';
+  if (n >= 0 && n < s.length) { CTX.col += n; return s.slice(0, n); }
   CTX.lineIdx++; CTX.col = 0;
   return s;
 }
+// f.readlines(hint): lines until they have that many characters together.
+function manyLines(read, hint) { const out = []; let n = 0; for (let s = read(); s; s = read()) { out.push(s); n += s.length; if (hint > 0 && n >= hint) break; } return out; }
+const readSize = v => { if (v !== undefined && v !== null && toIndex(v) === null) throw err('TypeError', `argument should be integer or None, not '${typeName(v)}'`); return optInt(v); };
 const utf8Bytes = s => new PyBytes(encodeStr(s, 'utf-8', 'replace'), false);
 const optInt = v => (v === undefined || v === null ? -1 : idxArg(v));
 const TextIO = nativeClass('TextIOWrapper', '_io', {
-  read: a => (a[0].kind === 'in' ? inRead(optInt(a[1])) : unreadable()),
-  readline: a => (a[0].kind === 'in' ? inReadline() : unreadable()),
-  readlines: a => { if (a[0].kind !== 'in') unreadable(); const out = []; for (let s = inReadline(); s; s = inReadline()) out.push(s); return out; },
+  read: a => (a[0].kind === 'in' ? inRead(readSize(a[1])) : unreadable()),
+  readline: a => (a[0].kind === 'in' ? inReadline(a[1] === undefined ? -1 : idxArg(a[1])) : unreadable()),
+  readlines: a => { if (a[0].kind !== 'in') unreadable(); return manyLines(() => inReadline(), optInt(a[1])); },
   write: a => {
-    if (a[0].kind === 'in') throw err('io.UnsupportedOperation', 'not writable');
-    if (typeof a[1] !== 'string') throw err('TypeError', `write() argument must be str, not ${typeName(a[1])}`);
+    if (a[0].kind === 'in') throw err('UnsupportedOperation', 'not writable');
+    if (typeof a[1] !== 'string') throw err('TypeError', `write() argument must be str, not ${argName(a[1])}`);
     if (a[0].kind === 'err') CTX.errOut.push(a[1]); else write(a[1]);
     return BigInt(strLen(a[1]));
   },
@@ -69,11 +76,11 @@ const TextIO = nativeClass('TextIOWrapper', '_io', {
   encoding: prop('encoding', () => 'utf-8'),
   closed: prop('closed', () => false),
 });
-function unreadable() { throw err('io.UnsupportedOperation', 'not readable'); }
+function unreadable() { throw err('UnsupportedOperation', 'not readable'); }
 const BufIO = nativeClass('BufferedReader', '_io', {
   read: a => { const s = inRead(optInt(a[1])); return utf8Bytes(s); },
-  readline: a => utf8Bytes(inReadline()),
-  readlines: () => { const out = []; for (let s = inReadline(); s; s = inReadline()) out.push(utf8Bytes(s)); return out; },
+  readline: a => utf8Bytes(inReadline(optInt(a[1]))),
+  readlines: a => manyLines(() => inReadline(), optInt(a[1])).map(utf8Bytes),
   write: a => { const b = bytesOf(a[1]); const s = decodeBytes(b, 'utf-8', 'replace'); if (a[0].kind === 'err') CTX.errOut.push(s); else write(s); return BigInt(b.length); },
   flush: () => null,
   __iter__: a => a[0],
@@ -87,58 +94,81 @@ STDIN.d.buffer = STDIN.attrs.buffer;
 STDOUT.d.buffer = nativeObj(BufIO, { kind: 'out' });
 STDERR.d.buffer = nativeObj(BufIO, { kind: 'err' });
 // ----- files in memory, and io.StringIO -----
-function strIOClass(name, module, bytes) {
-  const getText = o => o.buf;
-  return nativeClass(name, module, {
+const FILE_SIZES = '0 close flush getvalue readable writable seekable tell isatty fileno detach,1 write writelines,0-1 read readline readlines truncate,1-2 seek';
+// io.StringIO, io.BytesIO (file = false) and the files that open() makes. o.buf: the whole content, o.pos: where to go on.
+function strIOClass(name, module, bytes, file) {
+  const out = s => (bytes ? fromLatin(s, false) : s), chkOpen = (o, dot) => { if (o.closed) throw err('ValueError', `I/O operation on closed file${file || bytes || dot ? '.' : ''}`); };
+  const take = (o, end) => { const s = o.buf.slice(o.pos, end); o.pos += s.length; return s; };
+  const line = (o, n) => { const j = o.buf.indexOf('\n', o.pos), end = j < 0 ? o.buf.length : j + 1; return take(o, n >= 0 ? Math.min(end, o.pos + n) : end); };
+  const oneNewline = (o, s) => (o.universal ? s.replace(/\r\n?/g, '\n') : s); // newline=None
+  const c = nativeClass(name, module, {
     __init__: (a, kw) => {
-      const [init] = getArgs(name, a.slice(1), kw || EMPTY_KW, [bytes ? 'initial_bytes' : 'initial_value', 'newline']);
-      const o = a[0];
-      o.buf = init === undefined || init === null ? '' : bytes ? latin1(bytesOf(init)) : reqStr(init, 'initial_value');
-      o.pos = 0; o.closed = false; o.name = null; o.mode = 'r+';
+      const [init, nl] = getArgs(name, a.slice(1), kw || EMPTY_KW, bytes ? ['initial_bytes'] : ['initial_value', 'newline']), o = a[0];
+      if (nl !== undefined && nl !== null && typeof nl !== 'string') throw err('TypeError', `StringIO() argument 2 must be str or None, not ${typeName(nl)}`);
+      if (nl !== undefined && nl !== null && !['', '\n', '\r', '\r\n'].includes(nl)) throw err('ValueError', `illegal newline value: ${strRepr(nl)}`);
+      if (init !== undefined && init !== null && !bytes && typeof init !== 'string') throw err('TypeError', `initial_value must be str or None, not ${typeName(init)}`);
+      if (bytes && init !== undefined && init !== null && !(init instanceof PyBytes)) throw err('TypeError', `a bytes-like object is required, not '${typeName(init)}'`);
+      o.universal = nl === null;
+      o.buf = init === undefined || init === null ? '' : bytes ? latin1(init.a) : oneNewline(o, init);
+      o.pos = 0; o.closed = false; o.mode = 'r+';
       return null;
     },
-    read: a => { const o = a[0], n = optInt(a[1]); chkOpen(o); const s = n < 0 ? o.buf.slice(o.pos) : o.buf.slice(o.pos, o.pos + n); o.pos += s.length; return bytes ? fromLatin(s, false) : s; },
-    readline: a => {
-      const o = a[0];
-      chkOpen(o);
-      const j = o.buf.indexOf('\n', o.pos), end = j < 0 ? o.buf.length : j + 1, s = o.buf.slice(o.pos, end);
-      o.pos = end;
-      return bytes ? fromLatin(s, false) : s;
-    },
-    readlines: a => { const o = a[0], out = []; for (;;) { const s = callMethod(o, 'readline', [], null); if (bytes ? !s.a.length : !s) break; out.push(s); } return out; },
+    read: a => { const o = a[0], n = readSize(a[1]); chkOpen(o); return out(take(o, n < 0 ? o.buf.length : o.pos + n)); },
+    readline: a => { const n = readSize(a[1]); chkOpen(a[0]); return out(line(a[0], n)); },
+    readlines: a => { const n = readSize(a[1]); chkOpen(a[0]); return manyLines(() => line(a[0], -1), n).map(out); },
     write: a => {
       const o = a[0];
+      if (!bytes && typeof a[1] !== 'string') throw err('TypeError', file ? `write() argument must be str, not ${argName(a[1])}` : `string argument expected, got '${typeName(a[1])}'`);
+      if (bytes && !(a[1] instanceof PyBytes)) throw err('TypeError', `a bytes-like object is required, not '${typeName(a[1])}'`);
       chkOpen(o);
-      if (o.mode === 'r') throw err('io.UnsupportedOperation', 'not writable');
-      const s = bytes ? latin1(bytesOf(a[1])) : a[1];
-      if (!bytes && typeof s !== 'string') throw err('TypeError', `string argument expected, got '${typeName(a[1])}'`);
+      if (o.mode === 'r') throw err('UnsupportedOperation', file && bytes ? 'write' : 'not writable');
+      const s = bytes ? latin1(a[1].a) : oneNewline(o, a[1]);
       if (o.mode === 'a') o.pos = o.buf.length;
-      o.buf = o.buf.slice(0, o.pos) + s + o.buf.slice(o.pos + s.length);
+      if (s) o.buf = o.buf.slice(0, o.pos).padEnd(o.pos, '\0') + s + o.buf.slice(o.pos + s.length); // after the end: zeros in between
       o.pos += s.length;
       if (o.file) CTX.files.set(o.file, o.buf);
-      return BigInt(s.length);
+      return BigInt(bytes ? s.length : strLen(a[1]));
     },
-    writelines: a => { for (const s of toArray(a[1])) callMethod(a[0], 'write', [s], null); return null; },
-    getvalue: a => (bytes ? fromLatin(getText(a[0]), false) : getText(a[0])),
-    seek: a => { a[0].pos = Math.max(0, idxArg(a[1]) + (a.length > 2 && toBig(a[2]) === 2n ? a[0].buf.length : a.length > 2 && toBig(a[2]) === 1n ? a[0].pos : 0)); return BigInt(a[0].pos); },
-    tell: a => BigInt(a[0].pos),
-    truncate: a => { const o = a[0], n = a.length > 1 && a[1] !== null ? idxArg(a[1]) : o.pos; o.buf = o.buf.slice(0, n); if (o.file) CTX.files.set(o.file, o.buf); return BigInt(n); },
+    writelines: a => { chkOpen(a[0]); const next = getIter(a[1]); for (let s = next(); s !== DONE; s = next()) callMethod(a[0], 'write', [s], null); return null; },
+    getvalue: a => { chkOpen(a[0]); return out(a[0].buf); },
+    seek: a => {
+      const o = a[0], n = idxArg(a[1]), from = a.length > 2 ? idxArg(a[2]) : 0;
+      chkOpen(o);
+      if (from < 0 || from > 2) throw err('ValueError', `invalid whence (${from}, should be 0, 1 or 2)`.replace('i', bytes ? 'i' : 'I'));
+      if (from && n && !bytes) throw file ? err('UnsupportedOperation', `can't do nonzero ${from === 1 ? 'cur' : 'end'}-relative seeks`) : err('OSError', "Can't do nonzero cur-relative seeks");
+      if (!from && n < 0) throw err('ValueError', bytes ? `negative seek value ${n}` : file ? `negative seek position ${n}` : `Negative seek position ${n}`);
+      o.pos = Math.max(0, n + (from === 2 ? o.buf.length : from === 1 ? o.pos : 0));
+      return BigInt(o.pos);
+    },
+    tell: a => { chkOpen(a[0]); return BigInt(a[0].pos); },
+    truncate: a => {
+      const o = a[0];
+      chkOpen(o);
+      const n = a.length > 1 && a[1] !== null ? idxArg(a[1]) : o.pos;
+      if (n < 0) throw err('ValueError', bytes ? `negative size value ${n}` : `Negative size value ${n}`);
+      o.buf = o.buf.slice(0, n);
+      if (o.file) CTX.files.set(o.file, o.buf);
+      return BigInt(n);
+    },
     close: a => { a[0].closed = true; return null; },
-    flush: () => null,
-    readable: () => true,
-    writable: () => true,
-    __iter__: a => a[0],
-    __next__: a => { const s = callMethod(a[0], 'readline', [], null); if (bytes ? !s.a.length : !s) throw stopIteration(null); return s; },
-    __enter__: a => a[0],
+    flush: a => { if (file) chkOpen(a[0]); return null; },
+    readable: a => { chkOpen(a[0]); return !file || a[0].mode === 'r' || a[0].mode === 'r+'; },
+    writable: a => { chkOpen(a[0]); return a[0].mode !== 'r'; },
+    seekable: a => { chkOpen(a[0]); return true; },
+    isatty: a => { chkOpen(a[0], true); return false; },
+    fileno: () => { throw err('UnsupportedOperation', 'fileno'); },
+    detach: () => { throw err('UnsupportedOperation', 'detach'); },
+    __iter__: a => { chkOpen(a[0], true); return a[0]; },
+    __next__: a => { chkOpen(a[0]); const s = line(a[0], -1); if (!s) throw stopIteration(null); return out(s); },
+    __enter__: a => { chkOpen(a[0], true); return a[0]; },
     __exit__: a => { a[0].closed = true; return false; },
     closed: prop('closed', o => o.closed),
-    name: prop('name', o => o.name),
-    mode: prop('mode', o => o.mode),
-  });
+    ...(file ? { name: prop('name', o => o.name), mode: prop('mode', o => o.mode), encoding: prop('encoding', () => 'utf-8') } : bytes ? {} : { encoding: prop('encoding', () => null), newlines: prop('newlines', () => null) }),
+  }, null, FILE_SIZES);
+  return c;
 }
-function chkOpen(o) { if (o.closed) throw err('ValueError', 'I/O operation on closed file.'); }
-const MemFile = strIOClass('TextIOWrapper', '_io', false);
-const MemBin = strIOClass('BufferedReader', '_io', true);
+const MemFile = strIOClass('TextIOWrapper', '_io', false, true);
+const MemBin = strIOClass('BufferedReader', '_io', true, true);
 function openMemFile(name, mode, enc) {
   const m = /^([rwax])(\+?)(b?)(t?)(\+?)$/.exec(mode.replace(/(.)(?=.*\1)/g, ''));
   if (!m) throw err('ValueError', `invalid mode: '${mode}'`);
@@ -170,35 +200,39 @@ function makeSys() {
     builtin_module_names: new PyTuple(Object.keys(NATIVE).sort()),
     exit: B('exit', a => sysExit(a)),
     setrecursionlimit: B('setrecursionlimit', a => {
+      nargs('sys.setrecursionlimit', a, 1, 1);
       const n = toIndex(a[0]);
       if (n === null) throw err('TypeError', "'" + typeName(a[0]) + "' object cannot be interpreted as an integer");
+      if (n > 2147483647n || n < -2147483648n) throw err('OverflowError', 'Python int too large to convert to C int');
       if (n < 1n) throw err('ValueError', 'recursion limit must be greater or equal than 1');
+      if (n <= BigInt(CTX.depth + 1)) throw err('RecursionError', `cannot set the recursion limit to ${n} at the recursion depth ${CTX.depth + 1}: the limit is too low`);
       CTX.recLimit = n > 1000000n ? 1000000 : Number(n);
       return null;
     }),
-    getrecursionlimit: B('getrecursionlimit', () => BigInt(CTX.recLimit)),
+    getrecursionlimit: B('getrecursionlimit', a => { nargs('sys.getrecursionlimit', a, 0, 0); return BigInt(CTX.recLimit); }),
     set_int_max_str_digits: B('set_int_max_str_digits', (a, kw) => {
-      const n = idxArg(a.length ? a[0] : kw.maxdigits);
+      const n = idxArg(getArgs('set_int_max_str_digits', a, kw || EMPTY_KW, ['maxdigits'], 1)[0]);
       if (n !== 0 && n < 640) throw err('ValueError', 'maxdigits must be >= 640 or 0 for unlimited');
       CTX.maxDigits = n;
       return null;
     }),
-    get_int_max_str_digits: B('get_int_max_str_digits', () => BigInt(CTX.maxDigits)),
-    getsizeof: B('getsizeof', a => {
+    get_int_max_str_digits: B('get_int_max_str_digits', a => { nargs('sys.get_int_max_str_digits', a, 0, 0); return BigInt(CTX.maxDigits); }),
+    getsizeof: B('getsizeof', named('getsizeof(object, default=)', a => {
       const v = a[0];
       if (typeof v === 'bigint') return BigInt(28 + 4 * Math.max(0, Math.ceil(bitLen(v) / 30) - 1));
       if (typeof v === 'string') return BigInt(41 + strLen(v));
       if (Array.isArray(v)) return BigInt(56 + 8 * v.length);
       return 64n;
-    }),
-    exc_info: B('exc_info', () => {
+    })),
+    exc_info: B('exc_info', a => {
+      nargs('sys.exc_info', a, 0, 0);
       const cur = CTX.excStack[CTX.excStack.length - 1];
       if (!cur) return new PyTuple([null, null, null]);
       const e = excOf(cur);
       return new PyTuple([e.cls, e, null]);
     }),
     exception: B('exception', () => { const cur = CTX.excStack[CTX.excStack.length - 1]; return cur ? excOf(cur) : null; }),
-    intern: B('intern', a => a[0]),
+    intern: B('intern', a => { nargs('sys.intern', a, 1, 1); return reqStr(a[0], 'intern() argument'); }),
     getdefaultencoding: B('getdefaultencoding', () => 'utf-8'),
     is_finalizing: B('is_finalizing', () => false),
     flags: new PyModule('flags', Object.assign(new NS(), { optimize: 0n, debug: 0n, utf8_mode: 1n })),
@@ -236,6 +270,7 @@ function stripLines(n, seen) {
   if (typeof n.line === 'number') n.line = 0;
   for (const k in n) if (k !== 'v' && k !== 'scope') stripLines(n[k], seen);
 }
+const C_CLASSES = { datetime: ['date', 'datetime', 'time', 'timedelta', 'timezone', 'tzinfo'], decimal: ['Decimal', 'Context'] };
 function runPyModule(name) {
   let ast = PY_AST[name];
   if (!ast) {
@@ -252,7 +287,7 @@ function runPyModule(name) {
   CTX.globals = ns;
   const env = frame(ns, null, false, null);
   CTX.frame = env;
-  try { execBlock(ast, env); }
+  try { execBlock(ast, env); for (const c of C_CLASSES[name] || []) ns[c].tp = name + '.' + c; }
   catch (x) { delete CTX.modules[name]; throw x; }
   finally { CTX.globals = savedG; CTX.frame = savedF; CTX.line = savedLine; }
   return mod;
@@ -358,21 +393,18 @@ function prodRange(lo, hi) { // lo * (lo+1) * ... * hi
   const mid = (lo + hi) >> 1n;
   return prodRange(lo, mid) * prodRange(mid + 1n, hi);
 }
-function bigLog(v) { // natural log of a positive int of any size
-  const n = bitLen(v);
-  if (n < 1000) return Math.log(Number(v));
-  const sh = BigInt(n - 60);
-  return Math.log(Number(v >> sh)) + Number(sh) * Math.LN2;
-}
-function mathLog(x, name) {
+// The logarithm f of a float, or of a whole number of any size.
+function mathLog(x, f) {
   if (isIntLike(x)) {
-    const v = toBig(x);
-    if (v <= 0n) throw err('ValueError', name === 'log' ? 'expected a positive input' : 'expected a positive input');
-    return bigLog(v);
+    const v = toBig(x), d = Number(v);
+    if (v <= 0n) throw err('ValueError', 'expected a positive input');
+    if (d !== Infinity) return f(d);
+    const n = bitLen(v), s = BigInt(n - 64), top = v >> s; // v = m * 2^n, with m rounded to a float
+    return f(Number(top << s === v ? top : top | 1n) / 2 ** 64) + f(2) * n;
   }
-  const f = fnum(x);
-  if (f <= 0 || Number.isNaN(f)) { if (Number.isNaN(f)) return NaN; throw err('ValueError', `expected a positive input, got ${floatRepr(f)}`); }
-  return Math.log(f);
+  const y = fnum(x);
+  if (y <= 0) throw err('ValueError', `expected a positive input, got ${floatRepr(y)}`);
+  return Number.isNaN(y) ? y : f(y);
 }
 function msum(items) { // Shewchuk's exact summation, as math.fsum
   const partials = [];
@@ -410,53 +442,32 @@ function msum(items) { // Shewchuk's exact summation, as math.fsum
   }
   return hi;
 }
-function gammaFn(x) {
-  if (Number.isInteger(x)) {
-    if (x <= 0) throw err('ValueError', 'expected a noninteger or positive integer, got ' + floatRepr(x));
-    if (x <= 23) { let r = 1; for (let i = 2; i < x; i++) r *= i; return r; }
-  }
-  if (x < 0.5) return Math.PI / (Math.sin(Math.PI * x) * gammaFn(1 - x));
-  const g = 7, c = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059, 12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
-  x -= 1;
-  let a = c[0];
-  const t = x + g + 0.5;
-  for (let i = 1; i < g + 2; i++) a += c[i] / (x + i);
-  const r = Math.sqrt(2 * Math.PI) * Math.pow(t, x + 0.5) * Math.exp(-t) * a;
-  if (!Number.isFinite(r)) throw err('OverflowError', 'math range error');
-  return r;
-}
-function erfFn(x) {
-  if (Number.isNaN(x)) return x;
-  const ax = Math.abs(x);
-  if (ax < 2.5) { // series
-    let sum = ax, term = ax, n = 0;
-    const x2 = ax * ax;
-    while (Math.abs(term) > 1e-17 * Math.abs(sum)) { n++; term *= -x2 / n; sum += term / (2 * n + 1); }
-    const r = (2 / Math.sqrt(Math.PI)) * sum;
-    return x < 0 ? -r : r;
-  }
-  const r = 1 - erfcCF(ax);
-  return x < 0 ? -r : r;
-}
-function erfcCF(x) { // continued fraction, x >= 2.5
-  let f = 0;
-  for (let n = 60; n >= 1; n--) f = n / 2 / (x + f);
-  return Math.exp(-x * x) / Math.sqrt(Math.PI) / (x + f);
-}
-const erfcFn = x => (Number.isNaN(x) ? x : x >= 2.5 ? erfcCF(x) : x <= -2.5 ? 2 - erfcCF(-x) : 1 - erfFn(x));
 nativeModule('math', ns => {
   const F = (name, fn) => { ns[name] = SB(name, fn); ns[name].of = 'math.'; };
   const dom = () => err('ValueError', 'math domain error');
   const rng = () => err('OverflowError', 'math range error');
-  const chk = (r, x) => { if (Number.isNaN(r) && !Number.isNaN(x)) throw dom(); if (!Number.isFinite(r) && Number.isFinite(x)) throw rng(); return r; };
-  const f1 = (name, fn) => F(name, a => { nargs('math.' + name, a, 1, 1); const x = fnum(a[0]); return chk(fn(x), x); });
   Object.assign(ns, { pi: Math.PI, e: Math.E, tau: 2 * Math.PI, inf: Infinity, nan: NaN });
-  F('sqrt', a => {
-    nargs('math.sqrt', a, 1, 1);
-    const x = fnum(a[0]);
-    if (x < 0) throw err('ValueError', `expected a nonnegative input, got ${floatRepr(x)}`);
-    return Math.sqrt(x);
-  });
+  // A function of one number: the numbers it takes, and what CPython says about the others.
+  const one = (fns, takes, what) => {
+    for (const name in fns) F(name, a => {
+      nargs('math.' + name, a, 1, 1);
+      const x = fnum(a[0]);
+      if (Number.isNaN(x)) return x;
+      if (takes && !takes(x)) throw err('ValueError', `expected ${what}, got ${floatRepr(x)}`);
+      const r = fns[name](x);
+      if (!Number.isFinite(r) && Number.isFinite(x)) throw rng();
+      return r;
+    });
+  };
+  one({ sqrt: Math.sqrt }, x => x >= 0, 'a nonnegative input');
+  one({ sin: sinOf, cos: cosOf, tan: tanOf }, Number.isFinite, 'a finite input');
+  one({ asin: asinOf, acos: acosOf }, x => x >= -1 && x <= 1, 'a number in range from -1 up to 1');
+  one({ acosh: acoshOf }, x => x >= 1, 'argument value not less than 1');
+  one({ atanh: atanhOf }, x => x > -1 && x < 1, 'a number between -1 and 1');
+  one({ log1p: log1pOf }, x => x > -1, 'argument value > -1');
+  one({ gamma: gammaOf }, x => x > 0 || (!Number.isInteger(x) && x !== -Infinity), 'a noninteger or positive integer');
+  one({ lgamma: lgammaOf }, x => x > 0 || !Number.isInteger(x), 'a noninteger or positive integer');
+  one({ exp: expOf, exp2: x => 2 ** x, expm1: expm1Of, atan: atanOf, sinh: sinhOf, cosh: coshOf, tanh: tanhOf, asinh: asinhOf, cbrt: cbrtOf, erf: erfOf, erfc: erfcOf });
   F('isqrt', a => { nargs('math.isqrt', a, 1, 1); return isqrt(intArg(a[0])); });
   for (const [name, fn, dunder] of [['floor', Math.floor, '__floor__'], ['ceil', Math.ceil, '__ceil__'], ['trunc', Math.trunc, '__trunc__']]) {
     F(name, a => {
@@ -464,6 +475,7 @@ nativeModule('math', ns => {
       const x = a[0];
       if (isIntLike(x)) return toBig(x);
       if (userish(x)) { const f = userLookup(x.cls, dunder); if (f !== undefined) return callDunder(f, x, []); }
+      if (name === 'trunc' && !isNumber(x) && !userish(x)) throw err('TypeError', `type ${typeName(x)} doesn't define __trunc__ method`);
       const v = fnum(x);
       if (Number.isNaN(v)) throw err('ValueError', 'cannot convert float NaN to integer');
       if (!Number.isFinite(v)) throw err('OverflowError', 'cannot convert float infinity to integer');
@@ -482,38 +494,27 @@ nativeModule('math', ns => {
     const x = fnum(a[0]), y = fnum(a[1]);
     if (x === 0 && y < 0 && Number.isFinite(y)) throw dom();
     if (x < 0 && Number.isFinite(x) && !Number.isInteger(y) && Number.isFinite(y)) throw dom();
-    if (x === 1 || y === 0) return 1;
-    const r = Math.pow(x, y);
+    const r = powOf(x, y);
     if (!Number.isFinite(r) && Number.isFinite(x) && Number.isFinite(y)) throw rng();
     return r;
   });
-  f1('exp', Math.exp);
-  f1('exp2', x => Math.pow(2, x));
-  f1('expm1', Math.expm1);
   F('log', a => {
     nargs('log', a, 1, 2);
-    const n = mathLog(a[0], 'log');
+    const n = mathLog(a[0], logOf);
     if (a.length < 2) return n;
-    const d = mathLog(a[1], 'log');
+    const d = mathLog(a[1], logOf);
     if (d === 0) throw err('ZeroDivisionError', 'division by zero');
     return n / d;
   });
-  F('log2', a => { nargs('math.log2', a, 1, 1); if (isIntLike(a[0]) && toBig(a[0]) > 0n) { const v = toBig(a[0]); if ((v & (v - 1n)) === 0n) return bitLen(v) - 1; } return mathLog(a[0], 'log2') / Math.LN2; });
-  F('log10', a => {
-    nargs('math.log10', a, 1, 1);
-    if (typeof a[0] === 'number' && a[0] > 0) return Math.log10(a[0]);
-    if (isIntLike(a[0]) && toBig(a[0]) > 0n && bitLen(toBig(a[0])) < 1000) return Math.log10(Number(toBig(a[0])));
-    return mathLog(a[0], 'log10') / Math.LN10;
-  });
-  F('log1p', a => { nargs('math.log1p', a, 1, 1); const x = fnum(a[0]); if (x <= -1) throw dom(); return Math.log1p(x); });
-  for (const name of ['sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'sinh', 'cosh', 'tanh', 'asinh', 'acosh', 'atanh', 'cbrt']) f1(name, Math[name]);
-  F('atan2', a => { nargs('atan2', a, 2, 2); return Math.atan2(fnum(a[0]), fnum(a[1])); });
-  F('hypot', a => Math.hypot(...a.map(x => fnum(x))));
+  F('log2', a => { nargs('math.log2', a, 1, 1); return mathLog(a[0], log2Of); });
+  F('log10', a => { nargs('math.log10', a, 1, 1); return mathLog(a[0], log10Of); });
+  F('atan2', a => { nargs('atan2', a, 2, 2); return atan2Of(fnum(a[0]), fnum(a[1])); });
+  F('hypot', a => hypotOf(a.map(x => fnum(x))));
   F('dist', a => {
     nargs('dist', a, 2, 2);
     const p = toArray(a[0]), q = toArray(a[1]);
     if (p.length !== q.length) throw err('ValueError', 'both points must have the same number of dimensions');
-    return Math.hypot(...p.map((x, i) => fnum(x) - fnum(q[i])));
+    return hypotOf(p.map((x, i) => fnum(x) - fnum(q[i])));
   });
   F('degrees', a => fnum(a[0]) * (180 / Math.PI));
   F('radians', a => fnum(a[0]) * (Math.PI / 180));
@@ -540,7 +541,8 @@ nativeModule('math', ns => {
   });
   F('perm', a => {
     nargs('perm', a, 1, 2);
-    const n = intArg(a[0]), k = a.length > 1 && a[1] !== null ? intArg(a[1]) : n;
+    const n = intArg(a[0]), all = a.length < 2 || a[1] === null, k = all ? n : intArg(a[1]);
+    if (all && n < 0n) throw err('ValueError', 'factorial() not defined for negative values');
     if (n < 0n) throw err('ValueError', 'n must be a non-negative integer');
     if (k < 0n) throw err('ValueError', 'k must be a non-negative integer');
     if (k > n) return 0n;
@@ -548,8 +550,9 @@ nativeModule('math', ns => {
     return k === 0n ? 1n : prodRange(n - k + 1n, n);
   });
   F('prod', (a, kw) => {
-    const [it, st] = getArgs('prod', a, kw || EMPTY_KW, ['iterable', 'start'], 1);
-    let r = st === undefined ? 1n : st;
+    posOnly('prod', a, 1, 2);
+    const it = a[0], { start } = kwOnly('prod', kw, ['start']);
+    let r = start === undefined ? 1n : start;
     const next = getIter(it);
     for (let x = next(); x !== DONE; x = next()) { tick(); r = binop('*', r, x); }
     return r;
@@ -557,13 +560,19 @@ nativeModule('math', ns => {
   F('fsum', a => { nargs('math.fsum', a, 1, 1); return msum(toArray(a[0])); });
   F('sumprod', a => {
     nargs('sumprod', a, 2, 2);
-    const p = toArray(a[0]), q = toArray(a[1]);
+    const p = toArray(a[0]), q = toArray(a[1]), all = p.concat(q);
     if (p.length !== q.length) throw err('ValueError', 'Inputs are not the same length');
+    if (all.every(isNumber) && all.some(x => typeof x === 'number')) { // floats: nothing is rounded before the end
+      const parts = [];
+      for (let i = 0; i < p.length; i++) { const x = toFloat(p[i]), y = toFloat(q[i]), r = x * y; parts.push(r, Number.isFinite(r) ? mulErr(x, y, r) : 0); }
+      return parts.every(Number.isFinite) ? msum(parts) : parts.reduce((x, y) => x + y, 0);
+    }
     let r = 0n;
     for (let i = 0; i < p.length; i++) r = binop('+', r, binop('*', p[i], q[i]));
     return r;
   });
   F('isclose', (a, kw) => {
+    if (a.length > 2) posOnly('isclose', a, 2, 4);
     const [x0, y0, rt, at] = getArgs('isclose', a, kw || EMPTY_KW, ['a', 'b', 'rel_tol', 'abs_tol'], 2);
     const x = fnum(x0), y = fnum(y0), rel = rt === undefined ? 1e-9 : fnum(rt), abs = at === undefined ? 0 : fnum(at);
     if (rel < 0 || abs < 0) throw err('ValueError', 'tolerances must be non-negative');
@@ -582,39 +591,34 @@ nativeModule('math', ns => {
     if (Number.isNaN(x) || Number.isNaN(y)) return NaN;
     if (!Number.isFinite(x) || y === 0) throw dom();
     if (!Number.isFinite(y)) return x;
-    const n = x / y, r = roundHalfEven(n);
-    let res = x - r * y;
-    if (Math.abs(res) * 2 === Math.abs(y)) res = x - (2 * Math.round(n / 2)) * y;
-    return res === 0 ? (x < 0 ? -0 : 0) : res;
+    const ax = Math.abs(x), ay = Math.abs(y), m = ax % ay, c = ay - m; // exact, as CPython does it
+    const r = m < c ? m : m > c ? -c : m - 2 * ((0.5 * (ax - m)) % ay);
+    return x < 0 || Object.is(x, -0) ? -r : r;
   });
   F('modf', a => {
     const x = fnum(a[0]);
     if (!Number.isFinite(x)) return new PyTuple([Number.isNaN(x) ? x : x > 0 ? 0 : -0, x]);
     const ip = Math.trunc(x);
-    return new PyTuple([x - ip === 0 && x < 0 ? -0 : x - ip, ip]);
+    return new PyTuple([signAs(x - ip, x), ip]);
   });
   F('frexp', a => {
     const x = fnum(a[0]);
     if (x === 0 || !Number.isFinite(x)) return new PyTuple([x, 0n]);
-    let e = Math.max(-1073, Math.floor(Math.log2(Math.abs(x))) + 1);
-    let m = x * Math.pow(2, -e);
+    let e = Math.floor(Math.log2(Math.abs(x))) + 1, m = timesPow2(x, -e);
     while (Math.abs(m) < 0.5) { m *= 2; e--; }
     while (Math.abs(m) >= 1) { m /= 2; e++; }
     return new PyTuple([m, BigInt(e)]);
   });
   F('ldexp', a => {
-    const x = fnum(a[0]), i = Number(intArg(a[1]));
+    const x = fnum(a[0]), i = toIndex(a[1]);
+    if (i === null) throw err('TypeError', 'Expected an int as second argument to ldexp.');
     if (x === 0 || !Number.isFinite(x)) return x;
-    let r = x;
-    let k = i;
-    while (k > 1000) { r *= Math.pow(2, 1000); k -= 1000; }
-    while (k < -1000) { r *= Math.pow(2, -1000); k += 1000; }
-    r *= Math.pow(2, k);
+    const r = timesPow2(x, Math.max(-5000, Math.min(5000, Number(i))));
     if (!Number.isFinite(r)) throw rng();
     return r;
   });
   F('nextafter', (a, kw) => {
-    nargs('nextafter', a, 2, 2);
+    posOnly('nextafter', a, 2, 3);
     const x = fnum(a[0]), y = fnum(a[1]), { steps } = kwOnly('nextafter', kw, ['steps']), n = steps === undefined || steps === null ? 1n : toIndex(steps);
     if (n === null) throw err('TypeError', `'${typeName(steps)}' object cannot be interpreted as an integer`);
     if (n < 0n) throw err('ValueError', 'steps must be a non-negative integer');
@@ -633,48 +637,117 @@ nativeModule('math', ns => {
     F64.setBigUint64(0, F64.getBigUint64(0) + 1n);
     return F64.getFloat64(0) - x;
   });
-  F('fma', a => fnum(a[0]) * fnum(a[1]) + fnum(a[2]));
-  F('gamma', a => gammaFn(fnum(a[0])));
-  F('lgamma', a => { const x = fnum(a[0]); if (x <= 0 && Number.isInteger(x)) throw dom(); return Math.log(Math.abs(gammaFn(x))); });
-  F('erf', a => erfFn(fnum(a[0])));
-  F('erfc', a => erfcFn(fnum(a[0])));
+  F('fma', a => { // x * y + z, rounded once
+    const [x, y, z] = a.map(v => fnum(v)), p = x * y, e = mulErr(x, y, p), r = Number.isFinite(e) && Number.isFinite(z) ? msum([p, e, z]) : p + z;
+    if (Number.isNaN(r) && ![x, y, z].some(Number.isNaN)) { if ([x, y].some(Number.isFinite) && Math.abs(z) === Infinity && x !== 0 && y !== 0) return z; throw err('ValueError', 'invalid operation in fma'); }
+    if (Math.abs(r) === Infinity && [x, y, z].every(Number.isFinite)) throw err('OverflowError', 'overflow in fma');
+    return r === 0 ? p + z : r;
+  });
   // the other functions: how many arguments they take
-  for (const [n, names] of [[1, 'degrees radians erf erfc gamma lgamma frexp modf isfinite isinf isnan ulp'], [2, 'copysign fmod ldexp remainder'], [3, 'fma']]) for (const k of names.split(' ')) {
+  for (const [n, names] of [[1, 'degrees radians frexp modf isfinite isinf isnan ulp'], [2, 'copysign fmod ldexp remainder'], [3, 'fma']]) for (const k of names.split(' ')) {
     const b = ns[k], f = b.fn, name = 'math.' + k;
     b.fn = a => { nargs(name, a, n, n); return f(a); };
   }
 });
-nativeModule('cmath', ns => {
-  const cx = v => (v instanceof PyComplex ? v : new PyComplex(fnum(v), 0));
-  const F = (name, fn) => { ns[name] = SB(name, fn); };
-  Object.assign(ns, { pi: Math.PI, e: Math.E, tau: 2 * Math.PI, inf: Infinity, nan: NaN, infj: new PyComplex(0, Infinity), nanj: new PyComplex(0, NaN) });
-  const csqrt = z => {
-    if (z.re === 0 && z.im === 0) return new PyComplex(0, z.im);
-    const r = Math.hypot(z.re, z.im), s = Math.sqrt((r + Math.abs(z.re)) / 2);
-    return z.re >= 0 ? new PyComplex(s, z.im / (2 * s)) : new PyComplex(Math.abs(z.im) / (2 * s), z.im >= 0 ? s : -s);
+nativeModule('cmath', ns => { // CPython's formulas
+  const C = (re, im) => new PyComplex(re, im), LARGE = Number.MAX_VALUE / 4, LOG_LARGE = 708, dom = () => err('ValueError', 'math domain error');
+  const cx = v => {
+    if (v instanceof PyComplex) return v;
+    if (userish(v)) { const f = userLookup(v.cls, '__complex__'); if (f !== undefined) return callDunder(f, v, []); }
+    return C(fnum(v), 0);
   };
-  F('sqrt', a => csqrt(cx(a[0])));
-  F('phase', a => { const z = cx(a[0]); return Math.atan2(z.im, z.re); });
-  F('polar', a => { const z = cx(a[0]); return new PyTuple([Math.hypot(z.re, z.im), Math.atan2(z.im, z.re)]); });
-  F('rect', a => { const r = fnum(a[0]), t = fnum(a[1]); return new PyComplex(r * Math.cos(t), r * Math.sin(t)); });
-  F('exp', a => { const z = cx(a[0]), m = Math.exp(z.re); return new PyComplex(m * Math.cos(z.im), m * Math.sin(z.im)); });
-  F('log', a => {
-    const z = cx(a[0]);
-    let r = new PyComplex(Math.log(Math.hypot(z.re, z.im)), Math.atan2(z.im, z.re));
-    if (a.length > 1) { const b = cx(a[1]); r = cDiv(r, new PyComplex(Math.log(Math.hypot(b.re, b.im)), Math.atan2(b.im, b.re))); }
-    return r;
+  const big = z => Math.abs(z.re) > LARGE || Math.abs(z.im) > LARGE, bigLog = z => logOf(hypotOf([z.re / 2, z.im / 2])) + Math.LN2 * 2;
+  const timesI = z => C(-z.im, z.re), byI = z => C(z.im, -z.re), times = (x, s) => (s === 0 ? signAs(s, x) * signAs(1, s) : x * s);
+  const turn = (z, r, i) => { // (r * cos, i * sin) of the imaginary part
+    if (Math.abs(z.im) === Infinity && Number.isFinite(z.re)) throw dom();
+    return C(times(r, cosOf(z.im)), times(i, sinOf(z.im)));
+  };
+  const fns = {
+    sqrt(z) {
+      if (z.re === 0 && z.im === 0) return C(0, z.im);
+      if (Math.abs(z.im) === Infinity) return C(Infinity, z.im);
+      if (Math.abs(z.re) === Infinity) { const o = Number.isNaN(z.im) ? NaN : signAs(0, z.im); return z.re > 0 ? C(Infinity, o) : C(Math.abs(o), Number.isNaN(z.im) ? Infinity : signAs(Infinity, z.im)); }
+      let x = Math.abs(z.re), s;
+      const y = Math.abs(z.im);
+      if (x < 2.3e-308 && y < 2.3e-308) { x *= 2 ** 54; s = Math.sqrt(x + hypotOf([x, y * 2 ** 54])) * 2 ** -27 / Math.SQRT2; } else { x /= 8; s = 2 * Math.sqrt(x + hypotOf([x, y / 8])); }
+      const d = y / (2 * s);
+      return z.re >= 0 ? C(s, signAs(d, z.im)) : C(d, signAs(s, z.im));
+    },
+    log(z) {
+      const x = Math.abs(z.re), y = Math.abs(z.im), im = atan2Of(z.im, z.re);
+      if (x === 0 && y === 0) throw dom();
+      if (big(z)) return C(x === Infinity || y === Infinity ? Infinity : logOf(hypotOf([x / 2, y / 2])) + Math.LN2, im);
+      if (x < 2.3e-308 && y < 2.3e-308) return C(logOf(hypotOf([x * 2 ** 53, y * 2 ** 53])) - 53 * Math.LN2, im);
+      const h = hypotOf([x, y]), m = Math.max(x, y), n = Math.min(x, y);
+      return C(h >= 0.71 && h <= 1.73 ? log1pOf((m - 1) * (m + 1) + n * n) / 2 : logOf(h), im);
+    },
+    log10(z) { const r = fns.log(z); return C(r.re / Math.LN10, r.im / Math.LN10); },
+    exp(z) {
+      const big = z.re > LOG_LARGE, l = expOf(big ? z.re - 1 : z.re), r = turn(z, l, l);
+      return big ? C(r.re * Math.E, r.im * Math.E) : r;
+    },
+    sinh(z) {
+      if (Math.abs(z.re) > LOG_LARGE) { const x = z.re - Math.sign(z.re), r = turn(z, sinhOf(x), coshOf(x)); return C(r.re * Math.E, r.im * Math.E); }
+      return turn(z, sinhOf(z.re), coshOf(z.re));
+    },
+    cosh(z) {
+      if (Math.abs(z.re) > LOG_LARGE) { const x = z.re - Math.sign(z.re), r = turn(z, coshOf(x), sinhOf(x)); return C(r.re * Math.E, r.im * Math.E); }
+      return turn(z, coshOf(z.re), sinhOf(z.re));
+    },
+    tanh(z) {
+      if (Math.abs(z.im) === Infinity && Number.isFinite(z.re)) throw dom();
+      if (Number.isNaN(z.re)) return C(NaN, z.im === 0 ? z.im : NaN);
+      if (Math.abs(z.re) > LOG_LARGE) return C(Math.sign(z.re), 4 * sinOf(z.im) * cosOf(z.im) * expOf(-2 * Math.abs(z.re)));
+      const tx = tanhOf(z.re), ty = tanOf(z.im), c = 1 / coshOf(z.re), t = tx * ty, den = 1 + t * t;
+      return C(tx * (1 + ty * ty) / den, ty / den * c * c);
+    },
+    asinh(z) {
+      if (Number.isNaN(z.re) && z.im === 0) return z;
+      if (big(z)) return C(z.im >= 0 ? signAs(bigLog(z), z.re) : -signAs(bigLog(z), -z.re), atan2Of(z.im, Math.abs(z.re)));
+      const p = fns.sqrt(C(1 + z.im, -z.re)), q = fns.sqrt(C(1 - z.im, z.re));
+      return C(asinhOf(p.re * q.im - q.re * p.im), atan2Of(z.im, p.re * q.re - p.im * q.im));
+    },
+    acosh(z) {
+      if (big(z)) return C(bigLog(z), atan2Of(z.im, z.re));
+      const p = fns.sqrt(C(z.re - 1, z.im)), q = fns.sqrt(C(z.re + 1, z.im));
+      return C(asinhOf(p.re * q.re + p.im * q.im), 2 * atan2Of(p.im, q.re));
+    },
+    atanh(z) {
+      if (isNeg(z.re)) { const r = fns.atanh(C(-z.re, -z.im)); return C(-r.re, -r.im); }
+      const y = Math.abs(z.im);
+      if (z.re > 6.7e153 || y > 6.7e153) { const h = hypotOf([z.re / 2, z.im / 2]); return C(h === Infinity ? 0 : z.re / 4 / h / h, -signAs(Math.PI / 2, -z.im)); }
+      if (z.re === 1 && y < 1.5e-154) { if (y === 0) throw dom(); return C(-logOf(Math.sqrt(y) / Math.sqrt(hypotOf([y, 2]))), signAs(atan2Of(2, -y) / 2, z.im)); }
+      return C(log1pOf(4 * z.re / ((1 - z.re) * (1 - z.re) + y * y)) / 4, -atan2Of(-2 * z.im, (1 - z.re) * (1 + z.re) - y * y) / 2);
+    },
+    acos(z) {
+      if (big(z)) return C(atan2Of(Math.abs(z.im), z.re), z.re < 0 ? -signAs(bigLog(z), z.im) : signAs(bigLog(z), -z.im));
+      const p = fns.sqrt(C(1 - z.re, -z.im)), q = fns.sqrt(C(1 + z.re, z.im));
+      return C(2 * atan2Of(p.re, q.re), asinhOf(q.re * p.im - q.im * p.re));
+    },
+    sin: z => byI(fns.sinh(timesI(z))), cos: z => fns.cosh(timesI(z)), tan: z => byI(fns.tanh(timesI(z))),
+    asin: z => byI(fns.asinh(timesI(z))), atan: z => byI(fns.atanh(timesI(z))),
+  };
+  const F = (name, n, fn) => { ns[name] = SB(name, a => { nargs('cmath.' + name, a, n, n); return fn(...a); }); };
+  Object.assign(ns, { pi: Math.PI, e: Math.E, tau: 2 * Math.PI, inf: Infinity, nan: NaN, infj: C(0, Infinity), nanj: C(0, NaN) });
+  const checked = (r, z) => { if ((Math.abs(r.re) === Infinity || Math.abs(r.im) === Infinity) && Number.isFinite(z.re) && Number.isFinite(z.im)) throw err('OverflowError', 'math range error'); return r; };
+  for (const name in fns) F(name, 1, v => { const z = cx(v); return checked(fns[name](z), z); });
+  ns.log = SB('log', a => { nargs('log', a, 1, 2); const z = cx(a[0]), b = a.length > 1 ? cx(a[1]) : null, r = b && z.re === 0 && z.im === 0 ? C(-Infinity, atan2Of(z.im, z.re)) : fns.log(z); if (!b) return r; const d = fns.log(b); if (d.re === 0 && d.im === 0) throw dom(); return cDiv(r, d); });
+  F('phase', 1, v => { const z = cx(v); return atan2Of(z.im, z.re); });
+  F('polar', 1, v => { const z = cx(v), r = hypotOf([z.re, z.im]); checked(C(r, 0), z); return new PyTuple([r, atan2Of(z.im, z.re)]); });
+  ns.rect = SB('rect', a => { nargs('rect', a, 2, 2); const r = fnum(a[0]), t = fnum(a[1]); if (Math.abs(t) === Infinity && r !== 0 && !Number.isNaN(r)) throw dom(); return r === 0 && !Number.isFinite(t) ? C(0, 0) : C(r * cosOf(t), times(r, sinOf(t))); });
+  ns.isclose = SB('isclose', (a, kw) => {
+    if (a.length > 2) posOnly('isclose', a, 2, 4);
+    const [x0, y0, rt, at] = getArgs('isclose', a, kw || EMPTY_KW, ['a', 'b', 'rel_tol', 'abs_tol'], 2);
+    const x = cx(x0), y = cx(y0), rel = rt === undefined ? 1e-9 : fnum(rt), abs = at === undefined ? 0 : fnum(at);
+    if (rel < 0 || abs < 0) throw err('ValueError', 'tolerances must be non-negative');
+    if (x.re === y.re && x.im === y.im) return true;
+    if ([x.re, x.im, y.re, y.im].some(v => Math.abs(v) === Infinity)) return false;
+    const d = hypotOf([x.re - y.re, x.im - y.im]);
+    return d <= rel * hypotOf([y.re, y.im]) || d <= rel * hypotOf([x.re, x.im]) || d <= abs;
   });
-  F('log10', a => { const z = cx(a[0]); return new PyComplex(Math.log10(Math.hypot(z.re, z.im)), Math.atan2(z.im, z.re) / Math.LN10); });
-  F('sin', a => { const z = cx(a[0]); return new PyComplex(Math.sin(z.re) * Math.cosh(z.im), Math.cos(z.re) * Math.sinh(z.im)); });
-  F('cos', a => { const z = cx(a[0]); return new PyComplex(Math.cos(z.re) * Math.cosh(z.im), -Math.sin(z.re) * Math.sinh(z.im)); });
-  F('isclose', (a, kw) => {
-    const x = cx(a[0]), y = cx(a[1]), rel = kw && kw.rel_tol !== undefined ? fnum(kw.rel_tol) : 1e-9, abs = kw && kw.abs_tol !== undefined ? fnum(kw.abs_tol) : 0;
-    const d = Math.hypot(x.re - y.re, x.im - y.im);
-    return d <= rel * Math.hypot(x.re, x.im) || d <= rel * Math.hypot(y.re, y.im) || d <= abs;
-  });
-  F('isfinite', a => { const z = cx(a[0]); return Number.isFinite(z.re) && Number.isFinite(z.im); });
-  F('isnan', a => { const z = cx(a[0]); return Number.isNaN(z.re) || Number.isNaN(z.im); });
-  F('isinf', a => { const z = cx(a[0]); return Math.abs(z.re) === Infinity || Math.abs(z.im) === Infinity; });
+  F('isfinite', 1, v => { const z = cx(v); return Number.isFinite(z.re) && Number.isFinite(z.im); });
+  F('isnan', 1, v => { const z = cx(v); return Number.isNaN(z.re) || Number.isNaN(z.im); });
+  F('isinf', 1, v => { const z = cx(v); return Math.abs(z.re) === Infinity || Math.abs(z.im) === Infinity; });
 });
 nativeModule('time', ns => {
   const F = (name, fn) => { ns[name] = SB(name, fn); };

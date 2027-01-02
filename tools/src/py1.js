@@ -18,7 +18,19 @@ NS.prototype = Object.create(null);
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 let NEXT_ID = 1;
 const IDS = new WeakMap();
-function objId(o) { let i = IDS.get(o); if (i === undefined) { i = NEXT_ID++; IDS.set(o, i); } return i; }
+const PRIM_IDS = new Map(); // numbers, texts and None have no place of their own: equal ones share a number
+function primId(v) {
+  const key = typeof v + ':' + String(v);
+  let i = PRIM_IDS.get(key);
+  if (i === undefined) { i = NEXT_ID++; PRIM_IDS.set(key, i); }
+  return i;
+}
+function objId(o) {
+  if (o === null || (typeof o !== 'object' && typeof o !== 'function')) return primId(o);
+  let i = IDS.get(o);
+  if (i === undefined) { i = NEXT_ID++; IDS.set(o, i); }
+  return i;
+}
 const addrOf = o => '0x' + (0x7f3a5c000000 + objId(o) * 48).toString(16);
 const T = Object.create(null); // the built-in types, filled in by py4.js
 
@@ -89,7 +101,7 @@ class PyClass {
   constructor(name, bases, d, meta) {
     this.name = name; this.qualname = name; this.module = 'builtins'; this.bases = bases; this.d = d || new NS();
     this.meta = meta || null; this.mro = [this]; this.user = false; this.layout = 'object'; this.fast = null;
-    this.doc = null; this.ann = null;
+    this.doc = null; this.ann = null; this.tp = null; // tp: its name in errors, if that is another one
   }
   typ() { return this.meta || T.type; }
   // A class whose metaclass is written in Python behaves like an instance of that metaclass.
@@ -112,7 +124,16 @@ class PySingleton { constructor(name, type) { this.name = name; this.type = type
 const ELLIPSIS = new PySingleton('Ellipsis', 'ellipsis');
 const NOTIMPL = new PySingleton('NotImplemented', 'NotImplementedType');
 const ITER_TYPES = Object.create(null);
-function iterType(name) { return ITER_TYPES[name] || (ITER_TYPES[name] = new PyClass(name, [T.object])); }
+function iterType(name) { // of 'list_iterator' or 'itertools.count'
+  let c = ITER_TYPES[name];
+  if (c === undefined) {
+    const dot = name.indexOf('.');
+    c = ITER_TYPES[name] = new PyClass(name.slice(dot + 1), [T.object]);
+    c.iter = true;
+    if (dot > 0) { c.module = name.slice(0, dot); c.tp = name; }
+  }
+  return c;
+}
 
 let CTX = null;
 const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
@@ -140,7 +161,7 @@ function typeOf(v) {
   if (Array.isArray(v)) return v.cls || T.list;
   return v.typ();
 }
-const typeName = v => typeOf(v).name;
+const typeName = v => { const t = typeOf(v); return t.tp || t.name; }; // as in errors: 'collections.deque'
 // Objects whose type may define its own dunder methods: instances of classes, and built-ins of a subclass.
 const userish = v => typeof v === 'object' && v !== null && !!v.cls;
 
@@ -265,9 +286,9 @@ function reprCall(f, v, name) {
 }
 const shortRepr = x => (Number.isInteger(x) && Math.abs(x) < 1e16 ? String(x) : floatRepr(x));
 function complexRepr(c) {
-  const im = shortRepr(c.im) + 'j';
+  const text = v => (Object.is(v, -0) ? '-0' : shortRepr(v)), im = text(c.im) + 'j';
   if (c.re === 0 && !Object.is(c.re, -0)) return im;
-  return '(' + shortRepr(c.re) + (c.im >= 0 || Number.isNaN(c.im) || Object.is(c.im, 0) ? '+' : '') + im + ')';
+  return '(' + text(c.re) + (im[0] === '-' ? '' : '+') + im + ')';
 }
 function reprOf(v) {
   if (v instanceof PyTuple) return reprNested(v, '(', ')', () => v.items.map(pyRepr).join(', ') + (v.items.length === 1 ? ',' : ''));
@@ -288,6 +309,11 @@ function reprOf(v) {
   if (v instanceof PyMethod) return `<bound method ${v.f.qualname || v.f.name} of ${pyRepr(v.self)}>`;
   if (v instanceof PyModule) return `<module '${v.name}' (built-in)>`;
   if (v instanceof PyClass) return v.module === 'builtins' ? `<class '${v.qualname}'>` : `<class '${v.module}.${v.qualname}'>`;
+  if (v instanceof PyGen) {
+    let p = v.within; // the function around a generator expression
+    while (p && !p.f) p = p.parent;
+    return `<${typeName(v)} object ${v.f ? v.f.qualname : (p ? p.f.qualname + '.<locals>.' : '') + v.name} at ${addrOf(v)}>`;
+  }
   if (v instanceof PyIter) return v.rep ? v.rep() : `<${v.name} object at ${addrOf(v)}>`;
   if (v instanceof PyDictView) return reprNested(v, `dict_${v.kind}([`, '])', () => toArray(v).map(pyRepr).join(', '));
   if (v instanceof PyProperty) return `<property object at ${addrOf(v)}>`;
@@ -348,63 +374,99 @@ function intTrueDiv(a, b) {
 function intPow(a, b) {
   if (b < 0n) {
     if (a === 0n) throw err('ZeroDivisionError', 'zero to a negative power');
-    return Math.pow(toFloat(a), Number(b));
+    return powOf(toFloat(a), Number(b));
   }
   if (a === 0n || a === 1n) return b === 0n ? 1n : a;
   if (a === -1n) return b % 2n === 0n ? 1n : -1n;
   if (BigInt(bitLen(a)) * b > 4000000n) throw err('MemoryError', 'this number would be gigantic (more than a million digits)!');
   return a ** b;
 }
+const tooBig = () => err('OverflowError', "cannot fit 'int' into an index-sized integer");
 function repeatSeq(s, n) {
+  if (n > 9223372036854775807n || n < -9223372036854775808n) throw tooBig();
   const k = n < 0n ? 0 : Number(n);
   const len = typeof s === 'string' ? s.length : (Array.isArray(s) ? s.length : s instanceof PyBytes ? s.a.length : s.items.length);
   if (len * k > 4e6) throw err('MemoryError', 'that would be way too long!');
   if (typeof s === 'string') return s.repeat(k);
   const src = Array.isArray(s) ? s : s instanceof PyBytes ? s.a : s.items, out = [];
-  for (let i = 0; i < k; i++) for (const x of src) out.push(x);
+  if (len) for (let i = 0; i < k; i++) for (const x of src) out.push(x);
   if (s instanceof PyBytes) return new PyBytes(out, s.mut);
   return Array.isArray(s) ? out : new PyTuple(out);
 }
 // ----- complex numbers (CPython's algorithms) -----
 const cplx = v => (v instanceof PyComplex ? v : new PyComplex(toFloat(v), 0));
-function cMul(a, b) { return new PyComplex(a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re); }
-function cDiv(a, b) {
-  const ar = Math.abs(b.re), ai = Math.abs(b.im);
-  if (ar >= ai) {
-    if (ar === 0) throw err('ZeroDivisionError', 'division by zero');
-    const ratio = b.im / b.re, den = b.re + b.im * ratio;
-    return new PyComplex((a.re + a.im * ratio) / den, (a.im - a.re * ratio) / den);
+const isNeg = v => v < 0 || Object.is(v, -0);
+const signAs = (v, s) => (isNeg(v) === isNeg(s) ? v : -v); // C's copysign
+const unitOf = v => signAs(Math.abs(v) === Infinity ? 1 : 0, v);
+const noNaN = v => (Number.isNaN(v) ? 0 : v);
+function cMul(z, w) {
+  let a = z.re, b = z.im, c = w.re, d = w.im;
+  const ac = a * c, bd = b * d, ad = a * d, bc = b * c, re = ac - bd, im = ad + bc, inf = (x, y) => Math.abs(x) === Infinity || Math.abs(y) === Infinity;
+  if (Number.isNaN(re) && Number.isNaN(im)) { // an infinity that got lost
+    let again = false;
+    if (inf(a, b)) { a = unitOf(a); b = unitOf(b); c = noNaN(c); d = noNaN(d); again = true; }
+    if (inf(c, d)) { c = unitOf(c); d = unitOf(d); a = noNaN(a); b = noNaN(b); again = true; }
+    if (!again && (inf(ac, bd) || inf(ad, bc))) { a = noNaN(a); b = noNaN(b); c = noNaN(c); d = noNaN(d); again = true; }
+    if (again) return new PyComplex(Infinity * (a * c - b * d), Infinity * (a * d + b * c));
   }
-  if (ai >= ar) {
-    const ratio = b.re / b.im, den = b.re * ratio + b.im;
-    return new PyComplex((a.re * ratio + a.im) / den, (a.im * ratio - a.re) / den);
-  }
-  return new PyComplex(NaN, NaN);
+  return new PyComplex(re, im);
 }
+// z / w; z is a real number when im is undefined
+function cQuot(re, im, w) {
+  const br = Math.abs(w.re), bi = Math.abs(w.im), ai = im === undefined ? 0 : im;
+  let x = NaN, y = NaN;
+  if (br >= bi) {
+    if (br === 0) throw err('ZeroDivisionError', 'division by zero');
+    const ratio = w.im / w.re, den = w.re + w.im * ratio;
+    if (im === undefined) { x = re / den; y = -re * ratio / den; } else { x = (re + im * ratio) / den; y = (im - re * ratio) / den; }
+  } else if (bi >= br) {
+    const ratio = w.re / w.im, den = w.re * ratio + w.im;
+    if (im === undefined) { x = re * ratio / den; y = -re / den; } else { x = (re * ratio + im) / den; y = (im * ratio - re) / den; }
+  }
+  if (Number.isNaN(x) && Number.isNaN(y)) {
+    if ((Math.abs(re) === Infinity || Math.abs(ai) === Infinity) && Number.isFinite(br) && Number.isFinite(bi)) {
+      const p = unitOf(re), q = unitOf(ai);
+      x = Infinity * (p * w.re + q * w.im); y = Infinity * (q * w.re - p * w.im);
+    } else if ((br === Infinity || bi === Infinity) && Number.isFinite(re) && Number.isFinite(ai)) {
+      const p = unitOf(w.re), q = unitOf(w.im);
+      x = 0 * (re * p + ai * q); y = 0 * (ai * p - re * q);
+    }
+  }
+  return new PyComplex(x, y);
+}
+const cDiv = (a, b) => cQuot(a.re, a.im, b);
 function cPow(a, b) {
+  let r;
   if (b.im === 0 && Number.isInteger(b.re) && Math.abs(b.re) <= 100) {
-    let n = Math.abs(b.re), r = new PyComplex(1, 0), p = a;
+    let n = Math.abs(b.re), p = a;
+    r = new PyComplex(1, 0);
     while (n > 0) { if (n & 1) r = cMul(r, p); n >>= 1; if (n) p = cMul(p, p); }
-    return b.re < 0 ? cDiv(new PyComplex(1, 0), r) : r;
+    if (b.re <= 0) { if (r.re === 0 && r.im === 0) throw err('ZeroDivisionError', 'zero to a negative or complex power'); r = cDiv(new PyComplex(1, 0), r); }
+  } else {
+    if (a.re === 0 && a.im === 0) {
+      if (b.im !== 0 || b.re < 0) throw err('ZeroDivisionError', 'zero to a negative or complex power');
+      return new PyComplex(0, 0);
+    }
+    const vabs = hypotOf([a.re, a.im]), at = atan2Of(a.im, a.re);
+    let len = powOf(vabs, b.re), phase = at * b.re;
+    if (b.im !== 0) { len *= expOf(-at * b.im); phase += b.im * logOf(vabs); }
+    r = new PyComplex(len * cosOf(phase), len * sinOf(phase));
   }
-  if (b.re === 0 && b.im === 0) return new PyComplex(1, 0);
-  if (a.re === 0 && a.im === 0) {
-    if (b.im !== 0 || b.re < 0) throw err('ZeroDivisionError', 'zero to a negative or complex power');
-    return new PyComplex(0, 0);
-  }
-  const vabs = Math.hypot(a.re, a.im), at = Math.atan2(a.im, a.re);
-  let len = Math.pow(vabs, b.re), phase = at * b.re;
-  if (b.im !== 0) { len /= Math.exp(at * b.im); phase += b.im * Math.log(vabs); }
-  return new PyComplex(len * Math.cos(phase), len * Math.sin(phase));
+  if (Math.abs(r.re) === Infinity || Math.abs(r.im) === Infinity) throw err('OverflowError', 'complex exponentiation');
+  return r;
 }
-function complexOp(op, a, b) {
-  const x = cplx(a), y = cplx(b);
+function complexOp(op, a, b) { // one of them may be a real number: then there is no imaginary part at all
+  const ca = a instanceof PyComplex, cb = b instanceof PyComplex, x = ca ? a : toFloat(a), y = cb ? b : toFloat(b);
   switch (op) {
-    case '+': return new PyComplex(x.re + y.re, x.im + y.im);
-    case '-': return new PyComplex(x.re - y.re, x.im - y.im);
-    case '*': return cMul(x, y);
-    case '/': return cDiv(x, y);
-    case '**': return cPow(x, y);
+    case '+': return ca && cb ? new PyComplex(x.re + y.re, x.im + y.im) : ca ? new PyComplex(x.re + y, x.im) : new PyComplex(x + y.re, y.im);
+    case '-': return ca && cb ? new PyComplex(x.re - y.re, x.im - y.im) : ca ? new PyComplex(x.re - y, x.im) : new PyComplex(x - y.re, -y.im);
+    case '*': return ca && cb ? cMul(x, y) : ca ? new PyComplex(x.re * y, x.im * y) : new PyComplex(x * y.re, x * y.im);
+    case '/':
+      if (!ca) return cQuot(x, undefined, y);
+      if (cb) return cDiv(x, y);
+      if (y === 0) throw err('ZeroDivisionError', 'division by zero');
+      return new PyComplex(x.re / y, x.im / y);
+    case '**': return cPow(cplx(a), cplx(b));
   }
   return NOTIMPL;
 }
@@ -443,9 +505,9 @@ function binop(op, a, b) {
       case '**': {
         if (x === 0 && y < 0) throw err('ZeroDivisionError', 'zero to a negative power');
         if (x < 0 && !Number.isInteger(y) && Number.isFinite(y)) return cPow(new PyComplex(x, 0), new PyComplex(y, 0));
-        const r = Math.pow(x, y);
+        const r = powOf(x, y);
         if (!Number.isFinite(r) && Number.isFinite(x) && Number.isFinite(y)) throw err('OverflowError', "(34, 'Numerical result out of range')");
-        return x === 1 || (y === 0) ? 1 : r;
+        return r;
       }
     }
   } else if (ta === 'string' && tb === 'string' && op === '+') return a + b;
@@ -469,6 +531,7 @@ function binopSlow(op, a, b) {
       if (ta === 'string') throw err('TypeError', `can only concatenate str (not "${typeName(b)}") to str`);
       if (Array.isArray(a)) throw err('TypeError', `can only concatenate list (not "${typeName(b)}") to list`);
       if (a instanceof PyTuple) throw err('TypeError', `can only concatenate tuple (not "${typeName(b)}") to tuple`);
+      if (a instanceof PyBytes) throw err('TypeError', `can't concat ${typeName(b)} to ${typeName(a)}`);
       break;
     case '*': {
       const seqA = ta === 'string' || Array.isArray(a) || a instanceof PyTuple || a instanceof PyBytes;
@@ -486,8 +549,13 @@ function binopSlow(op, a, b) {
     case '|': case '&': case '-': case '^': {
       const sa = setLike(a), sb = setLike(b);
       if (sa && sb) return setBinop(op, sa, sb, a instanceof PySet ? a.frozen : false);
+      if ((sa && a instanceof PyDictView) || (sb && b instanceof PyDictView)) { // {1: 2}.keys() | [3]: the other side is anything to loop over
+        const x = new PySet(false), y = new PySet(false);
+        setUpdate(x, a); setUpdate(y, b);
+        return setBinop(op, x, y, false);
+      }
       if (op === '|' && a instanceof PyDict && b instanceof PyDict) { const d = dictCopy(a); for (const e of b.m.values()) dictSet(d, e[0], e[1]); return d; }
-      if (op === '|' && isTypeLike(a) && isTypeLike(b)) return new PyUnion([...(a instanceof PyUnion ? a.args : [a]), ...(b instanceof PyUnion ? b.args : [b])]);
+      if (op === '|' && isTypeLike(a) && isTypeLike(b) && (a !== null || b !== null)) return new PyUnion([...(a instanceof PyUnion ? a.args : [a]), ...(b instanceof PyUnion ? b.args : [b])]);
       break;
     }
   }
@@ -592,9 +660,8 @@ function objEq(a, b) {
     return la === 0n || (a.start === b.start && (la === 1n || a.step === b.step));
   }
   if (a instanceof PyComplex || b instanceof PyComplex) {
-    const x = a instanceof PyComplex ? a : isNumber(a) ? new PyComplex(toFloat(a), 0) : null;
-    const y = b instanceof PyComplex ? b : isNumber(b) ? new PyComplex(toFloat(b), 0) : null;
-    return !!x && !!y && x.re === y.re && x.im === y.im;
+    const [x, y] = a instanceof PyComplex ? [a, b] : [b, a];
+    return y instanceof PyComplex ? x.re === y.re && x.im === y.im : isNumber(y) && x.im === 0 && pyEq(x.re, y);
   }
   if (a instanceof PyBytes) return b instanceof PyBytes && seqEq(a.a, b.a);
   if (a instanceof PySlice) return b instanceof PySlice && pyEq(a.start, b.start) && pyEq(a.stop, b.stop) && pyEq(a.step, b.step);
@@ -682,6 +749,7 @@ function contains(c, x) {
   }
   if (c !== null && typeof c === 'object' && c.cls) {
     const f = userLookup(c.cls, '__contains__');
+    if (f === null) throw err('TypeError', `'${typeName(c)}' object is not a container`);
     if (f !== undefined) return truthy(callDunder(f, c, [x]));
     if (c instanceof PyBoxed && typeof c.v === 'string') return contains(c.v, x);
     if (userLookup(c.cls, '__iter__') !== undefined || (c instanceof PyInstance && !(c instanceof PyBoxed))) return iterContains(c, x);
@@ -722,7 +790,9 @@ function seqHas(a, x) {
   return false;
 }
 function iterContains(c, x) {
-  const next = getIter(c);
+  let next;
+  try { next = getIter(c); }
+  catch (e) { throw e instanceof PyError && e.pyType === 'TypeError' ? err('TypeError', `argument of type '${typeName(c)}' is not a container or iterable`) : e; }
   for (let y = next(); y !== DONE; y = next()) { tick(); if (y === x || pyEq(x, y)) return true; }
   return false;
 }
@@ -870,7 +940,7 @@ function pyHash(v) {
     if (v instanceof PyBoxed) return pyHash(v.v);
     if (v instanceof PyTuple) { hashTupleInto(v.items); return hashBig(); }
   }
-  if (Array.isArray(v) || v instanceof PyDict || (v instanceof PySet && !v.frozen) || (v instanceof PyBytes && v.mut) || v instanceof PySlice)
+  if (Array.isArray(v) || v instanceof PyDict || (v instanceof PySet && !v.frozen) || (v instanceof PyBytes && v.mut))
     throw err('TypeError', `unhashable type: '${typeName(v)}'`);
   if (v instanceof PySet) return frozensetHash(v);
   if (v instanceof PyComplex) {
@@ -881,6 +951,7 @@ function pyHash(v) {
   }
   if (v instanceof PyBytes) { hashStrInto(latin1(v.a)); return hashBig(); }
   if (v instanceof PyRange) { hashTupleInto([v.length, v.start, v.step]); return hashBig(); }
+  if (v instanceof PySlice) { hashTupleInto([v.start, v.stop, v.step]); return hashBig(); }
   return BigInt(objId(v)) * 1000003n % 2305843009213693951n;
 }
 
@@ -918,7 +989,7 @@ function objKey(k) {
     if (k instanceof PyBoxed) return keyOf(k.v);
     if (!(k instanceof PyBytes || k instanceof PyComplex)) return '\0o' + objId(k);
   }
-  if (Array.isArray(k) || k instanceof PyDict || (k instanceof PySet && !k.frozen) || (k instanceof PyBytes && k.mut) || k instanceof PySlice)
+  if (Array.isArray(k) || k instanceof PyDict || (k instanceof PySet && !k.frozen) || (k instanceof PyBytes && k.mut))
     throw err('TypeError', `unhashable type: '${typeName(k)}'`);
   if (k instanceof PySet) {
     const ks = [];
@@ -929,6 +1000,7 @@ function objKey(k) {
   if (k instanceof PyBytes) return '\0b' + latin1(k.a);
   if (k instanceof PyRange) { const n = k.length; return '\0r' + n + (n === 0n ? '' : n === 1n ? ',' + k.start : ',' + k.start + ',' + k.step); }
   if (k instanceof PyMethod) return '\0m' + objId(k.self) + ',' + objId(k.f);
+  if (k instanceof PySlice) { const key = tupleKey([k.start, k.stop, k.step]); return key === CUSTOM ? key : '\0l' + key.slice(2); }
   return '\0o' + objId(k);
 }
 // Keys with their own __eq__ and __hash__: probe 'hash#0', 'hash#1', ... comparing with ==.
@@ -1019,10 +1091,12 @@ function setAddEntry(s, e) { // e: an entry of another set
   setInsert(s, e[0], key, e[1], e[2]);
   return true;
 }
-const setHas = (s, k) => s.m.has(skey(s.m, k, false));
+// A set stands for a frozenset when it is looked for in another set: {1} in {frozenset({1})}
+const setKey = (s, k) => skey(s.m, k instanceof PySet && !k.frozen && !k.cls ? setCopy(k, true) : k, false);
+const setHas = (s, k) => s.m.has(setKey(s, k));
 function setHasEntry(s, e) { return s.m.has(typeof e[4] === 'string' && e[4].startsWith('\0h') ? skey(s.m, e[0], false) : e[4]); }
 function setDiscardEntry(s, key) { const e = s.m.get(key); if (e === undefined) return false; s.t[e[3]] = DUMMY; s.m.delete(key); return true; }
-const setDiscard = (s, k) => setDiscardEntry(s, skey(s.m, k, false));
+const setDiscard = (s, k) => setDiscardEntry(s, setKey(s, k));
 function setClear(s) { s.m.clear(); s.t = [null, null, null, null, null, null, null, null]; s.mask = 7; s.fill = 0; }
 function setEntries(s) { const out = []; for (const e of s.t) if (e !== null && e !== DUMMY) out.push(e); return out; }
 const setItems = s => setEntries(s).map(e => e[0]);
@@ -1054,6 +1128,10 @@ function setUpdate(s, it) {
 function setCopy(s, frozen) { const r = new PySet(frozen); setMerge(r, s); return r; }
 function setFrom(it, frozen) { const s = new PySet(frozen); setUpdate(s, it); return s; }
 function setSubset(a, b) { for (const e of a.m.values()) if (!setHasEntry(b, e)) return false; return true; }
+function plainKey(s, x) { // here the error does not say what the value was meant for
+  const key = keyOf(x);
+  return key === CUSTOM ? customKey(s.m, x, false) : key;
+}
 function setIntersect(so, other, frozen) {
   const r = new PySet(frozen);
   if (so === other) return setCopy(so, frozen);
@@ -1065,7 +1143,7 @@ function setIntersect(so, other, frozen) {
   }
   const next = getIter(other);
   for (let x = next(); x !== DONE; x = next()) {
-    if (setHas(so, x)) { setAdd(r, x); if (r.m.size >= so.m.size) break; }
+    if (so.m.has(plainKey(so, x))) { setAdd(r, x); if (r.m.size >= so.m.size) break; }
   }
   return r;
 }
@@ -1076,7 +1154,7 @@ function setDiffUpdate(so, other) {
     for (const e of setEntries(o)) setDiscardEntry(so, typeof e[4] === 'string' && e[4].startsWith('\0h') ? skey(so.m, e[0], false) : e[4]);
   } else {
     const next = getIter(other);
-    for (let x = next(); x !== DONE; x = next()) setDiscard(so, x);
+    for (let x = next(); x !== DONE; x = next()) setDiscardEntry(so, skey(so.m, x, false));
   }
   if (so.fill - so.m.size > so.mask >> 2) setResize(so, so.m.size > 50000 ? so.m.size * 2 : so.m.size * 4);
 }

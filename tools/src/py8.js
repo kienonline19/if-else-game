@@ -102,7 +102,7 @@ function dqIndex(q, i, what) {
   if (b === null) throw err('TypeError', `sequence index must be integer, not '${typeName(i)}'`);
   let k = Number(b);
   if (k < 0) k += q.n;
-  if (k < 0 || k >= q.n) throw err('IndexError', `deque ${what}index out of range`);
+  if (k < 0 || k >= q.n) throw isHuge(b) ? badIndex(i, b, '') : err('IndexError', `deque ${what}index out of range`);
   return k;
 }
 const dqOf = v => { if (!(v instanceof PyInstance && v.q)) throw err('TypeError', `descriptor requires a 'collections.deque' object but received '${typeName(v)}'`); return v.q; };
@@ -110,16 +110,16 @@ const DequeCls = nativeClass('deque', 'collections', {
   __init__: (a, kw) => {
     const [src, ml] = getArgs('deque', a.slice(1), kw || EMPTY_KW, ['iterable', 'maxlen']);
     let maxlen = null;
-    if (ml !== undefined && ml !== null) { maxlen = idxArg(ml); if (maxlen < 0) throw err('ValueError', 'maxlen must be non-negative'); }
+    if (ml !== undefined && ml !== null) { if (toIndex(ml) === null) throw err('TypeError', 'an integer is required'); maxlen = idxArg(ml); if (maxlen < 0) throw err('ValueError', 'maxlen must be non-negative'); }
     const q = { buf: new Array(8), h: 0, n: 0, maxlen, state: 0 };
     a[0].q = q;
     if (src !== undefined) { const next = getIter(src); for (let x = next(); x !== DONE; x = next()) { tick(); dqPush(q, x); } }
     return null;
   },
-  append: a => { nargs('append', a, 2, 2); dqPush(dqOf(a[0]), a[1]); return null; },
-  appendleft: a => { nargs('appendleft', a, 2, 2); dqUnshift(dqOf(a[0]), a[1]); return null; },
-  pop: a => { nargs('pop', a, 1, 1); return dqPop(dqOf(a[0])); },
-  popleft: a => { nargs('popleft', a, 1, 1); return dqShift(dqOf(a[0])); },
+  append: a => { dqPush(dqOf(a[0]), a[1]); return null; },
+  appendleft: a => { dqUnshift(dqOf(a[0]), a[1]); return null; },
+  pop: a => dqPop(dqOf(a[0])),
+  popleft: a => dqShift(dqOf(a[0])),
   extend: a => { const q = dqOf(a[0]); const items = a[1] === a[0] ? dqItems(q) : toArray(a[1]); for (const x of items) dqPush(q, x); return null; },
   extendleft: a => { const q = dqOf(a[0]); const items = a[1] === a[0] ? dqItems(q) : toArray(a[1]); for (const x of items) dqUnshift(q, x); return null; },
   clear: a => { dqSet(dqOf(a[0]), []); return null; },
@@ -128,7 +128,7 @@ const DequeCls = nativeClass('deque', 'collections', {
   count: a => { const q = dqOf(a[0]); let c = 0n; for (let i = 0; i < q.n; i++) if (itemEq(dqAt(q, i), a[1])) c++; return c; },
   index: a => {
     const q = dqOf(a[0]);
-    const [st, en] = spanArgs(q.n, a.slice(1), 1);
+    const [st, en] = spanArgs(q.n, a.slice(1), 1, '');
     for (let i = st; i < Math.min(en, q.n); i++) if (itemEq(dqAt(q, i), a[1])) return BigInt(i);
     throw err('ValueError', 'deque.index(x): x not in deque');
   },
@@ -160,8 +160,8 @@ const DequeCls = nativeClass('deque', 'collections', {
   __len__: a => BigInt(dqOf(a[0]).n),
   __bool__: a => dqOf(a[0]).n > 0,
   __getitem__: a => { const q = dqOf(a[0]); if (a[1] instanceof PySlice) throw err('TypeError', "sequence index must be integer, not 'slice'"); return dqAt(q, dqIndex(q, a[1], '')); },
-  __setitem__: a => { const q = dqOf(a[0]); q.buf[(q.h + dqIndex(q, a[1], 'assignment ')) & (q.buf.length - 1)] = a[2]; return null; },
-  __delitem__: a => { const q = dqOf(a[0]), items = dqItems(q); items.splice(dqIndex(q, a[1], 'assignment '), 1); dqSet(q, items); return null; },
+  __setitem__: a => { const q = dqOf(a[0]); q.buf[(q.h + dqIndex(q, a[1], '')) & (q.buf.length - 1)] = a[2]; return null; },
+  __delitem__: a => { const q = dqOf(a[0]), items = dqItems(q); items.splice(dqIndex(q, a[1], ''), 1); dqSet(q, items); return null; },
   __contains__: a => { const q = dqOf(a[0]); for (let i = 0; i < q.n; i++) if (itemEq(dqAt(q, i), a[1])) return true; return false; },
   __iter__: a => {
     const q = dqOf(a[0]), st = q.state;
@@ -181,15 +181,18 @@ const DequeCls = nativeClass('deque', 'collections', {
   __ge__: a => (a[1] instanceof PyInstance && a[1].q ? cmpSeq('>=', dqItems(a[0].q), dqItems(a[1].q)) : NOTIMPL),
   __add__: a => { if (!(a[1] instanceof PyInstance && a[1].q)) throw err('TypeError', `can only concatenate deque (not "${typeName(a[1])}") to deque`); const r = callMethod(a[0], 'copy', [], null); for (const x of dqItems(a[1].q)) dqPush(r.q, x); return r; },
   __iadd__: a => { callMethod(a[0], 'extend', [a[1]], null); return a[0]; },
-  __mul__: a => { const items = dqItems(a[0].q), r = callMethod(a[0], 'copy', [], null); dqSet(r.q, []); const k = idxArg(a[1]); for (let i = 0; i < k; i++) for (const x of items) dqPush(r.q, x); return r; },
+  __mul__: a => { const items = dqItems(a[0].q), r = callMethod(a[0], 'copy', [], null), most = r.q.maxlen; dqSet(r.q, []); if (toIndex(a[1]) === null) throw err('TypeError', `can't multiply sequence by non-int of type '${typeName(a[1])}'`); let k = Math.max(0, sizeArg(a[1])); if (most !== null && items.length) k = Math.min(k, Math.ceil(most / items.length)); if (items.length * k > 4e6) throw err('MemoryError', 'that would be way too long!'); if (items.length) for (let i = 0; i < k; i++) for (const x of items) dqPush(r.q, x); return r; },
   __class_getitem__: new PyClassMethod(SB('__class_getitem__', a => new PyGenericAlias(a[0], [a[1]]))),
-});
+  __imul__: a => { const r = callMethod(a[0], '__mul__', [a[1]], null); dqSet(a[0].q, dqItems(r.q)); return a[0]; },
+}, null, '0 clear copy pop popleft reverse,1 append appendleft count extend extendleft remove,0-1 rotate,1-3 index,2 insert');
+DequeCls.d.__rmul__ = MB('__rmul__', a => callMethod(a[0], '__mul__', [a[1]], null));
+guardClass(DequeCls);
 DequeCls.d.__hash__ = null;
 DequeCls.seqMatch = true;
 const DefaultDictCls = nativeClass('defaultdict', 'collections', {
   __init__: (a, kw) => {
     const self = a[0], f = a.length > 1 ? a[1] : null;
-    if (f !== null && !truthy(callValue(BUILTINS.callable, [f], null))) throw err('TypeError', 'first argument must be callable or None');
+    if (f !== null && !isCallable(f)) throw err('TypeError', 'first argument must be callable or None');
     self.factory = f;
     dictUpdate(self, a.slice(2), kw || EMPTY_KW, 'defaultdict');
     return null;
@@ -206,7 +209,8 @@ const DefaultDictCls = nativeClass('defaultdict', 'collections', {
   __copy__: a => callMethod(a[0], 'copy', [], null),
   __or__: a => { if (!(a[1] instanceof PyDict)) return NOTIMPL; const d = callMethod(a[0], 'copy', [], null); mergeMapping(d, a[1]); return d; },
   default_factory: prop('default_factory', o => (o.factory === undefined ? null : o.factory), (o, v) => { o.factory = v; }),
-}, [T.dict]);
+}, [T.dict], '0 copy');
+DefaultDictCls.d.default_factory.fdel = SB('default_factory', a => { a[0].factory = null; return null; });
 const OrderedDictCls = nativeClass('OrderedDict', 'collections', {
   move_to_end: (a, kw) => {
     const [key, last] = getArgs('move_to_end', a.slice(1), kw || EMPTY_KW, ['key', 'last'], 1);
@@ -238,7 +242,7 @@ const OrderedDictCls = nativeClass('OrderedDict', 'collections', {
   __copy__: a => callMethod(a[0], 'copy', [], null),
   __reversed__: a => DICT_M.__reversed__(a[0]),
   __or__: a => { if (!(a[1] instanceof PyDict)) return NOTIMPL; const d = callMethod(a[0], 'copy', [], null); mergeMapping(d, a[1]); return d; },
-}, [T.dict]);
+}, [T.dict], '0 copy');
 OrderedDictCls.d.__hash__ = null;
 nativeModule('_collections', ns => {
   ns.deque = DequeCls;
@@ -687,7 +691,9 @@ const flagNames = f => {
   for (const [v, nm] of [[RE_I, 'IGNORECASE'], [RE_L, 'LOCALE'], [RE_M, 'MULTILINE'], [RE_S, 'DOTALL'], [RE_U, 'UNICODE'], [RE_X, 'VERBOSE'], [RE_A, 'ASCII']]) if (f & v) parts.push('re.' + nm);
   return parts.join('|');
 };
+const notMade = name => new PyStaticMethod(SB('__new__', () => { throw err('TypeError', `cannot create '${name}' instances`); }));
 PatternCls = nativeClass('Pattern', 're', {
+  __new__: notMade('re.Pattern'),
   match: (a, kw) => { const [s, p0, e0] = getArgs('match', a.slice(1), kw || EMPTY_KW, ['string', 'pos', 'endpos'], 1); return reExec(a[0], 'match', s, p0, e0); },
   fullmatch: (a, kw) => { const [s, p0, e0] = getArgs('fullmatch', a.slice(1), kw || EMPTY_KW, ['string', 'pos', 'endpos'], 1); return reExec(a[0], 'full', s, p0, e0); },
   search: (a, kw) => { const [s, p0, e0] = getArgs('search', a.slice(1), kw || EMPTY_KW, ['string', 'pos', 'endpos'], 1); return reExec(a[0], 'search', s, p0, e0); },
@@ -705,6 +711,7 @@ PatternCls = nativeClass('Pattern', 're', {
   __hash__: a => pyHash(new PyTuple([a[0].src, BigInt(a[0].t.flags)])),
 });
 MatchCls = nativeClass('Match', 're', {
+  __new__: notMade('re.Match'),
   group: a => {
     const M = a[0];
     if (a.length <= 1) return mGroup(M, 0);
@@ -735,7 +742,7 @@ MatchCls = nativeClass('Match', 're', {
   }),
   __repr__: a => { const [s, e] = mSpan(a[0], 0); return `<re.Match object; span=(${s}, ${e}), match=${pyRepr(mGroup(a[0], 0))}>`; },
   __bool__: () => true,
-});
+}, null, '0-1 start end span');
 nativeModule('re', ns => {
   Object.assign(ns, { I: BigInt(RE_I), IGNORECASE: BigInt(RE_I), M: BigInt(RE_M), MULTILINE: BigInt(RE_M), S: BigInt(RE_S), DOTALL: BigInt(RE_S),
     X: BigInt(RE_X), VERBOSE: BigInt(RE_X), A: BigInt(RE_A), ASCII: BigInt(RE_A), U: BigInt(RE_U), UNICODE: BigInt(RE_U), L: BigInt(RE_L), LOCALE: BigInt(RE_L), NOFLAG: 0n, DEBUG: 128n });
@@ -743,20 +750,19 @@ nativeModule('re', ns => {
   ns.error = RE_ERR; ns.PatternError = RE_ERR;
   ns.Pattern = PatternCls; ns.Match = MatchCls;
   const fl = v => (v === undefined || v === null ? 0 : Number(toBig(v)));
-  defn(ns, 'compile', (a, kw) => { const [p, f] = getArgs('compile', a, kw || EMPTY_KW, ['pattern', 'flags'], 1); return reCompile(p, fl(f)); });
+  defn(ns, 'compile', named('compile(pattern, flags=)', ([p, f]) => reCompile(p, fl(f))));
   for (const [name, kind] of [['match', 'match'], ['fullmatch', 'full'], ['search', 'search']]) {
-    defn(ns, name, (a, kw) => { const [p, s, f] = getArgs(name, a, kw || EMPTY_KW, ['pattern', 'string', 'flags'], 2); return reExec(reCompile(p, fl(f)), kind, s); });
+    defn(ns, name, named(name + '(pattern, string, flags=)', ([p, s, f]) => reExec(reCompile(p, fl(f)), kind, s)));
   }
-  defn(ns, 'findall', (a, kw) => { const [p, s, f] = getArgs('findall', a, kw || EMPTY_KW, ['pattern', 'string', 'flags'], 2); return reFindall(reCompile(p, fl(f)), s); });
-  defn(ns, 'finditer', (a, kw) => { const [p, s, f] = getArgs('finditer', a, kw || EMPTY_KW, ['pattern', 'string', 'flags'], 2); return reFinditer(reCompile(p, fl(f)), s); });
-  defn(ns, 'sub', (a, kw) => { const [p, r, s, c, f] = getArgs('sub', a, kw || EMPTY_KW, ['pattern', 'repl', 'string', 'count', 'flags'], 3); return reSub(reCompile(p, fl(f)), r, s, c === undefined ? 0 : idxArg(c), false); });
-  defn(ns, 'subn', (a, kw) => { const [p, r, s, c, f] = getArgs('subn', a, kw || EMPTY_KW, ['pattern', 'repl', 'string', 'count', 'flags'], 3); return reSub(reCompile(p, fl(f)), r, s, c === undefined ? 0 : idxArg(c), true); });
-  defn(ns, 'split', (a, kw) => { const [p, s, m, f] = getArgs('split', a, kw || EMPTY_KW, ['pattern', 'string', 'maxsplit', 'flags'], 2); return reSplit(reCompile(p, fl(f)), s, m === undefined ? 0 : idxArg(m)); });
+  defn(ns, 'findall', named('findall(pattern, string, flags=)', ([p, s, f]) => reFindall(reCompile(p, fl(f)), s)));
+  defn(ns, 'finditer', named('finditer(pattern, string, flags=)', ([p, s, f]) => reFinditer(reCompile(p, fl(f)), s)));
+  for (const [name, many] of [['sub', false], ['subn', true]]) defn(ns, name, named(name + '(pattern, repl, string, count=, flags=)', ([p, r, s, c, f]) => reSub(reCompile(p, fl(f)), r, s, c === undefined ? 0 : idxArg(c), many)));
+  defn(ns, 'split', named('split(pattern, string, maxsplit=, flags=)', ([p, s, m, f]) => reSplit(reCompile(p, fl(f)), s, m === undefined ? 0 : idxArg(m))));
   defn(ns, 'escape', named('escape(pattern)', a => {
     const e = s => s.replace(/[()[\]{}?*+\-|^$\\.&~# \t\n\r\v\f]/g, ch => '\\' + ch);
     return a[0] instanceof PyBytes ? fromLatin(e(latin1(a[0].a)), false) : e(reqStr(a[0], 'pattern'));
   }));
-  defn(ns, 'purge', () => { RE_CACHE.clear(); return null; });
+  defn(ns, 'purge', a => { if (a.length) throw err('TypeError', `purge() takes 0 positional arguments but ${a.length} ${a.length > 1 ? 'were' : 'was'} given`); RE_CACHE.clear(); return null; });
 });
 
 // ----- json -----
@@ -770,9 +776,9 @@ function jsonError(msg, doc, pos) {
   Object.assign(pe.exc.d, { msg, doc, pos: BigInt(pos), lineno: BigInt(lineno), colno: BigInt(colno) });
   return pe;
 }
-function jsonParse(doc, opts) {
+function jsonParse(doc, opts, from) { // from: read one value from there on, and say where it ends
   const s = doc, n = s.length;
-  let i = 0;
+  let i = from || 0;
   const ws = () => { while (i < n && (s[i] === ' ' || s[i] === '\t' || s[i] === '\n' || s[i] === '\r')) i++; };
   const str = () => { // s[i] is the opening quote
     const start = i++;
@@ -850,9 +856,10 @@ function jsonParse(doc, opts) {
     for (const [k, v] of pairs) dictSet(d, k, v);
     return opts.hook ? callValue(opts.hook, [d], null) : d;
   };
-  ws();
+  if (from === undefined) ws();
   if (i >= n) throw jsonError('Expecting value', s, i);
   const v = value(0);
+  if (from !== undefined) return [v, BigInt(i)];
   ws();
   if (i < n) throw jsonError('Extra data', s, i);
   return v;
@@ -928,12 +935,13 @@ function jsonDump(obj, o) {
       active.delete(v);
       return r;
     }
-    throw err('TypeError', `Object of type ${typeName(v)} is not JSON serializable`);
+    throw noJson(v);
   };
   return enc(obj, 0);
 }
-function jsonOpts(fname, kw) {
-  const o = kwOnly(fname, kw, ['skipkeys', 'ensure_ascii', 'check_circular', 'allow_nan', 'cls', 'indent', 'separators', 'default', 'sort_keys']);
+const noJson = v => err('TypeError', `Object of type ${typeOf(v).name} is not JSON serializable`);
+function jsonOpts(kw) {
+  const o = kwOnly('JSONEncoder.__init__', kw, ['skipkeys', 'ensure_ascii', 'check_circular', 'allow_nan', 'indent', 'separators', 'default', 'sort_keys']);
   let indent = o.indent === undefined || o.indent === null ? null : typeof o.indent === 'string' ? o.indent : ' '.repeat(Math.max(0, idxArg(o.indent)));
   let itemSep = indent === null ? ', ' : ',', keySep = ': ';
   if (o.separators !== undefined && o.separators !== null) { const sp = toArray(o.separators); itemSep = reqStr(sp[0], 'separator'); keySep = reqStr(sp[1], 'separator'); }
@@ -942,19 +950,39 @@ function jsonOpts(fname, kw) {
     allowNan: o.allow_nan === undefined || truthy(o.allow_nan), dflt: o.default === undefined ? null : o.default, sortKeys: o.sort_keys !== undefined && truthy(o.sort_keys),
   };
 }
-function jsonLoadOpts(fname, kw) {
-  const o = kwOnly(fname, kw, ['cls', 'object_hook', 'parse_float', 'parse_int', 'parse_constant', 'object_pairs_hook', 'strict']);
+function jsonLoadOpts(kw) {
+  const o = kwOnly('JSONDecoder.__init__', kw, ['object_hook', 'parse_float', 'parse_int', 'parse_constant', 'object_pairs_hook', 'strict']);
   const g = k => (o[k] === undefined ? null : o[k]);
   return { hook: g('object_hook'), parseFloat: g('parse_float'), parseInt: g('parse_int'), parseConstant: g('parse_constant'), pairsHook: g('object_pairs_hook') };
 }
 nativeModule('json', ns => {
   jsonError('', '', 0);
   ns.JSONDecodeError = JSON_ERR;
-  defn(ns, 'dumps', (a, kw) => { nargs('dumps', a, 1, 1); return jsonDump(a[0], jsonOpts('dumps', kw)); });
-  defn(ns, 'dump', (a, kw) => { nargs('dump', a, 2, 2); callMethod(a[1], 'write', [jsonDump(a[0], jsonOpts('dump', kw))], null); return null; });
+  ns.JSONEncoder = nativeClass('JSONEncoder', 'json.encoder', {
+    __init__: (a, kw) => { onlySelf('JSONEncoder', a); a[0].opts = jsonOpts(kw); return null; },
+    default: named('JSONEncoder.default(self, o)', a => { throw noJson(a[1]); }),
+    encode: named('JSONEncoder.encode(self, o)', a => jsonDump(a[1], { ...a[0].opts, dflt: a[0].opts.dflt || getAttr(a[0], 'default') })),
+    iterencode: named('JSONEncoder.iterencode(self, o)', a => iterOf([callMethod(a[0], 'encode', [a[1]], null)])),
+  });
+  ns.JSONDecoder = nativeClass('JSONDecoder', 'json.decoder', {
+    __init__: (a, kw) => { onlySelf('JSONDecoder', a); a[0].opts = jsonLoadOpts(kw); return null; },
+    decode: named('JSONDecoder.decode(self, s)', a => jsonParse(docOf(a[1]), a[0].opts)),
+    raw_decode: named('JSONDecoder.raw_decode(self, s, idx=)', a => new PyTuple(jsonParse(docOf(a[1]), a[0].opts, a[2] === undefined ? 0 : idxArg(a[2])))),
+  });
+  const onlySelf = (name, a) => { if (a.length > 1) throw err('TypeError', `${name}.__init__() takes 1 positional argument but ${a.length} were given`); };
+  // json.dumps(obj, *, ...): the options go to an encoder, or to the class given as cls.
+  const split = (sig, kw) => { const f = named(sig, a => a), own = {}, rest = {}; for (const k in kw || {}) (new RegExp(`\\b${k}\\b`).test(sig) ? own : rest)[k] = kw[k]; return [a => f(a, own), rest]; };
+  const withClass = (rest, method, arg, usual) => {
+    const cls = rest.cls;
+    delete rest.cls;
+    return cls === undefined || cls === null ? usual(rest) : callMethod(callValue(cls, [], rest), method, [arg], null);
+  };
+  const text = (obj, rest) => withClass(rest, 'encode', obj, r => jsonDump(obj, jsonOpts(r))), value = (s, rest) => { s = docOf(s); return withClass(rest, 'decode', s, r => jsonParse(s, jsonLoadOpts(r))); };
+  defn(ns, 'dumps', (a, kw) => { const [f, rest] = split('dumps(obj)', kw); return text(f(a)[0], rest); });
+  defn(ns, 'dump', (a, kw) => { const [f, rest] = split('dump(obj, fp)', kw), [obj, fp] = f(a); callMethod(fp, 'write', [text(obj, rest)], null); return null; });
   const docOf = v => (typeof v === 'string' ? v : v instanceof PyBytes ? decodeBytes(v.a, 'utf-8') : (() => { throw err('TypeError', `the JSON object must be str, bytes or bytearray, not ${typeName(v)}`); })());
-  defn(ns, 'loads', (a, kw) => { nargs('loads', a, 1, 1); return jsonParse(docOf(a[0]), jsonLoadOpts('loads', kw)); });
-  defn(ns, 'load', (a, kw) => { nargs('load', a, 1, 1); return jsonParse(docOf(callMethod(a[0], 'read', [], null)), jsonLoadOpts('load', kw)); });
+  defn(ns, 'loads', (a, kw) => { const [f, rest] = split('loads(s)', kw); return value(f(a)[0], rest); });
+  defn(ns, 'load', (a, kw) => { const [f, rest] = split('load(fp)', kw); return value(callMethod(f(a)[0], 'read', [], null), rest); });
 });
 
 // ----- copy -----
@@ -1035,12 +1063,16 @@ nativeModule('io', ns => {
   ns.StringIO = strIOClass('StringIO', '_io', false);
   ns.BytesIO = strIOClass('BytesIO', '_io', true);
   ns.TextIOWrapper = TextIO;
-  ns.UnsupportedOperation = T.OSError;
+  ns.UnsupportedOperation = T.UnsupportedOperation;
   ns.SEEK_SET = 0n; ns.SEEK_CUR = 1n; ns.SEEK_END = 2n;
   defn(ns, 'open', (a, kw) => callValue(BUILTINS.open, a, kw));
 });
 nativeModule('os.path', ns => {
-  defn(ns, 'join', a => a.map(x => pyStr(x)).reduce((p, q) => (q.startsWith('/') ? q : p === '' || p.endsWith('/') ? p + q : p + '/' + q)));
+  defn(ns, 'join', a => {
+    if (!a.length) throw err('TypeError', "join() missing 1 required positional argument: 'path'");
+    a.forEach((x, i) => { if (typeof plain(x) !== 'string') throw err('TypeError', i ? `join() argument must be str, bytes, or os.PathLike object, not '${typeName(x)}'` : `expected str, bytes or os.PathLike object, not ${typeName(x)}`); });
+    return a.map(x => pyStr(x)).reduce((p, q) => (q.startsWith('/') ? q : p === '' || p.endsWith('/') ? p + q : p + '/' + q));
+  });
   defn(ns, 'exists', named('exists(path)', a => CTX.files.has(pyStr(a[0]))));
   defn(ns, 'isfile', named('isfile(path)', a => CTX.files.has(pyStr(a[0]))));
   defn(ns, 'isdir', named('isdir(s)', a => pyStr(a[0]) === '/' || pyStr(a[0]) === '.'));
@@ -1153,7 +1185,7 @@ nativeModule('typing', ns => {
   defn(ns, 'runtime_checkable', a => a[0]);
   defn(ns, 'assert_never', a => { throw err('AssertionError', `Expected code to be unreachable, but got: ${pyRepr(a[0])}`); });
   defn(ns, 'assert_type', a => a[0]);
-  defn(ns, 'reveal_type', a => { CTX.errOut.push(`Runtime type is ${strRepr(typeName(a[0]))}\n`); return a[0]; });
+  defn(ns, 'reveal_type', a => { CTX.errOut.push(`Runtime type is ${strRepr(typeOf(a[0]).name)}\n`); return a[0]; });
   defn(ns, 'get_type_hints', named('get_type_hints(obj, globalns=, localns=, include_extras=)', a => (a[0] instanceof PyClass ? classAnnotations(a[0]) : new PyDict())));
   defn(ns, 'get_origin', a => (a[0] instanceof PyGenericAlias ? a[0].origin : null));
   defn(ns, 'get_args', a => new PyTuple(a[0] instanceof PyGenericAlias ? a[0].args : a[0] instanceof PyUnion ? a[0].args : []));

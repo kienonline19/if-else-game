@@ -37,6 +37,18 @@ async function run(P) {
   await P.until('!running && !!runSum', 30000);
   return P.eval("({ sum: $('#runSum').innerText, exp: $('#expOut').innerText, out: $('#console').innerText, note: $('#runNote').innerText, cases: runs.map(r => r && r.ok) })");
 }
+// Press Run, do something while the program runs, and return what the page shows then. A run can be over in a moment, so the page
+// itself looks out for the right one.
+const duringRun = (P, when, js) => P.eval(`await new Promise(done => {
+  const end = Date.now() + 30000, look = setInterval(() => {
+    const now = running && (${when});
+    if (!now && Date.now() < end) return;
+    clearInterval(look);
+    if (now) { ${js} }
+    done(now ? $('#console').innerText : 'not seen: ' + ${J(when)});
+  }, 5);
+  $('#runBtn').click();
+})`);
 async function submit(P) {
   await P.click('#submitBtn');
   await P.until("!judging && (judgeView === 'pass' || judgeView === 'test' || judgeView === 'compile')", 40000);
@@ -408,10 +420,7 @@ test('second thread: leaving a page while a program runs', { motion: false }, as
   eq(await P.eval("[S.solved.x310, $('#starCount').innerText, $('#modal').hidden]"), [1, '2 / 752', true], 'to the list: the judge goes on, and the list shows the result');
   await go(P, '#/problems/129', '129');
   await code(P, 'while True:\n    pass\n');
-  await P.click('#runBtn');
-  await P.until("running && /Running/.test($('#console').innerText)");
-  await P.click('#langBtn');
-  has(await P.eval("$('#console').innerText"), /Đang chạy/, 'another language during a run');
+  has(await duringRun(P, "/Running/.test($('#console').innerText)", "$('#langBtn').click();"), /Đang chạy/, 'another language during a run');
   await P.until('!running && !!runSum', 30000);
   has(await P.eval("$('#console').innerText"), /12 triệu bước/, 'too slow');
   eq(await P.eval("[$('#runBtn').disabled, runs.map(x => !!x.skip)]"), [false, [false, true, true]], 'the other cases are skipped');
@@ -429,9 +438,8 @@ test('second thread: deep calls, one endless step, changes during a run', { moti
   ok(/tle|re/.test(r.status) && Date.now() - t0 < 15000, 'one endless step is stopped');
   eq([(await py('print(1)')).stdout, await P.eval('!!pyW && !pyOff')], ['1\n', true], 'and the next program runs');
   await code(P, 'import sys\ns = 0\nfor i in range(1500000):\n    s += i\ndata = sys.stdin.read().split()\nprint(*data[1:])\n');
-  await P.click('#runBtn');
-  await P.until('running');
-  await change(P, '#stdin', '1 5', 'input');
+  const shown = await duringRun(P, 'true', "const e = $('#stdin'); e.value = '1 5'; e.dispatchEvent(new Event('input', { bubbles: true }));");
+  ok(!/^not seen/.test(shown), shown);
   await P.until('!running && !!runSum', 30000);
   eq(await P.eval('[runs[0], runs[1].ok, cases[0]]'), [null, true, '1 5'], 'an input that changed during the run has no result');
 });
@@ -1044,18 +1052,20 @@ test('an island page goes on with the next level', {}, async (P, U) => {
 });
 // The next puzzle is written into the hidden level page ahead (rehearse in ui4.js). Nothing of it may stay, or get into a real one.
 test('the next puzzle is drawn ahead, out of sight', {}, async (P, U) => {
-  const watch = "window.__n = 0; new MutationObserver(l => { window.__n += l.reduce((a, m) => a + m.addedNodes.length, 0); }).observe($('#prob'), { childList: true }); 1";
+  // It counts what is drawn from the start: on a busy computer the page may be at it before this script gets to ask.
+  await P.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__n = 0; addEventListener('DOMContentLoaded', () => {
+    const box = document.querySelector('#prob');
+    if (box) new MutationObserver(l => { window.__n += l.reduce((a, m) => a + m.addedNodes.length, 0); }).observe(box, { childList: true });
+  });` });
   for (const [hash, x, want] of [['#/', false, 8], ['#/problems', true, 10]]) {
     await open(P, U, hash);
-    await P.eval(watch);
     await P.until(`rehearsed[${x}] && __n >= ${want}`, 45000); // each part waits up to 2.5 s for a quiet moment, and a busy computer has few
     await sleep(500);
     eq(await P.eval("[$('#prob').children.length, $('#levelView').hidden]"), [0, true], 'nothing is left of it: ' + hash);
   }
   // a level opens in the middle of it
   await open(P, U, '#/');
-  await P.eval(watch);
-  await P.until('__n >= 2', 15000);
+  await P.until('__n >= 2', 45000);
   await P.eval('openLevel(1)');
   await P.until(READY);
   const text = await P.eval("$('#prob').innerHTML"), n = await P.eval('__n');

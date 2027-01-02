@@ -1,6 +1,15 @@
 
 // ===================== Native modules, part 2 =====================
-const defn = (ns, name, fn) => { ns[name] = SB(name, fn); if (ns.__name__) ns[name].of = ns.__name__ + '.'; };
+const C_MODULE = { operator: '_operator.', heapq: '_heapq.', bisect: '_bisect.', itertools: '', _functools: '' }; // as errors call them (itertools.count is a type)
+const defn = (ns, name, fn) => { ns[name] = SB(name, fn); const m = ns.__name__; if (m) ns[name].of = C_MODULE[m] !== undefined ? C_MODULE[m] : m + '.'; };
+// The functions of a module that take so many arguments: sized(ns, '1 neg pos,2 is_ concat').
+function sized(ns, text) {
+  const sizes = callSizes(text);
+  for (const k in sizes) {
+    const b = ns[k], fn = b.fn, [lo, hi] = sizes[k], check = a => { if (a.length < lo || a.length > hi) nargs(b.of + k, a, lo, hi); };
+    b.fn = fn.length < 2 ? a => { check(a); return fn(a); } : (a, kw) => { check(a); return fn(a, kw); };
+  }
+}
 const lt2 = (a, b) => ((typeof a === 'bigint' && typeof b === 'bigint') || (typeof a === 'number' && typeof b === 'number') ? a < b : lessOp('<', a, b));
 const optKey = v => (v === undefined || v === null ? null : v);
 const kwOnly = (fname, kw, names) => {
@@ -78,10 +87,18 @@ function mtNext(st) {
   return y >>> 0;
 }
 const mtRandom = st => ((mtNext(st) >>> 5) * 67108864 + (mtNext(st) >>> 6)) / 9007199254740992;
+// k random bits as numbers of 32 bits, the lowest first.
+function mtWords(st, k) {
+  if (k > 4e7) throw err('MemoryError', 'that would be way too long!');
+  const out = [];
+  for (; k > 0; k -= 32) out.push(k < 32 ? mtNext(st) >>> (32 - k) : mtNext(st));
+  return out;
+}
+const bitCount = v => { const k = sizeArg(v, 'Python int too large for C uint64_t'); if (k < 0) throw err('ValueError', 'Cannot convert negative int'); return k; };
 function mtBits(st, k) {
-  if (k < 0) throw err('ValueError', 'number of bits must be non-negative');
   if (k === 0) return 0n;
   if (k <= 32) return BigInt(mtNext(st) >>> (32 - k));
+  if (k > 512) return BigInt('0x' + mtWords(st, k).reverse().map(w => w.toString(16).padStart(8, '0')).join(''));
   let r = 0n, shift = 0n;
   for (let left = k; left > 0; left -= 32, shift += 32n) {
     let w = mtNext(st);
@@ -137,11 +154,11 @@ function randrange(st, a) {
 }
 function bisectRight(arr, x, lo, hi) { while (lo < hi) { const mid = (lo + hi) >> 1; if (lt2(x, arr[mid])) hi = mid; else lo = mid + 1; } return lo; }
 const RandomCls = nativeClass('Random', 'random', {
-  __init__: a => { a[0].st = newMT(); mtSeed(a[0].st, a.length > 1 ? a[1] : null); return null; },
-  seed: (a, kw) => { const [x] = getArgs('seed', a.slice(1), kw || EMPTY_KW, ['a', 'version']); mtSeed(a[0].st, x === undefined ? null : x); return null; },
+  __init__: named('Random.__init__(self, x=)', a => { a[0].st = newMT(); mtSeed(a[0].st, a[1] === undefined ? null : a[1]); return null; }),
+  seed: named('Random.seed(self, a=, version=)', a => { mtSeed(a[0].st, a[1] === undefined ? null : a[1]); return null; }),
   random: a => { if (a.length > 1) nargs('Random.random', a.slice(1), 0, 0); return mtRandom(a[0].st); },
-  getrandbits: a => { nargs('Random.getrandbits', a.slice(1), 1, 1); return mtBits(a[0].st, idxArg(a[1])); },
-  randbytes: named('Random.randbytes(self, n)', a => { const n = idxArg(a[1]); let v = mtBits(a[0].st, n * 8); const out = []; for (let i = 0; i < n; i++) { out.push(Number(v & 255n)); v >>= 8n; } return new PyBytes(out, false); }),
+  getrandbits: a => { nargs('Random.getrandbits', a.slice(1), 1, 1); return mtBits(a[0].st, bitCount(a[1])); },
+  randbytes: named('Random.randbytes(self, n)', a => { const n = bitCount(a[1]), w = mtWords(a[0].st, n * 8), out = []; for (let i = 0; i < n; i++) out.push((w[i >> 2] >>> (8 * (i & 3))) & 255); return new PyBytes(out, false); }),
   randrange: named('Random.randrange(self, start, stop=, step=)', a => randrange(a[0].st, a.slice(1))),
   randint: named('Random.randint(self, a, b)', a => {
     const [x, y] = a.slice(1).map(v => { const b = toIndex(v); if (b === null) throw err('TypeError', `'${typeName(v)}' object cannot be interpreted as an integer`); return b; });
@@ -247,27 +264,27 @@ const RandomCls = nativeClass('Random', 'random', {
     let z = st.gauss;
     st.gauss = null;
     if (z === null) {
-      const x2pi = mtRandom(st) * 2 * Math.PI, g2rad = Math.sqrt(-2 * Math.log(1 - mtRandom(st)));
-      z = Math.cos(x2pi) * g2rad;
-      st.gauss = Math.sin(x2pi) * g2rad;
+      const x2pi = mtRandom(st) * 2 * Math.PI, g2rad = Math.sqrt(-2 * logOf(1 - mtRandom(st)));
+      z = cosOf(x2pi) * g2rad;
+      st.gauss = sinOf(x2pi) * g2rad;
     }
     return (mu === undefined ? 0 : fnum(mu)) + z * (sigma === undefined ? 1 : fnum(sigma));
   }),
   normalvariate: named('Random.normalvariate(self, mu=, sigma=)', a => {
     const [, mu, sigma] = a;
-    const st = a[0].st, NV = 4 * Math.exp(-0.5) / Math.sqrt(2);
+    const st = a[0].st, NV = 4 * expOf(-0.5) / Math.sqrt(2);
     let z;
     for (;;) {
       const u1 = mtRandom(st), u2 = 1 - mtRandom(st);
       z = NV * (u1 - 0.5) / u2;
-      if (z * z / 4 <= -Math.log(u2)) break;
+      if (z * z / 4 <= -logOf(u2)) break;
     }
     return (mu === undefined ? 0 : fnum(mu)) + z * (sigma === undefined ? 1 : fnum(sigma));
   }),
-  lognormvariate: named('Random.lognormvariate(self, mu=, sigma=)', a => Math.exp(callMethod(a[0], 'normalvariate', a.slice(1).filter(x => x !== undefined), null))),
-  expovariate: named('Random.expovariate(self, lambd=)', a => -Math.log(1 - mtRandom(a[0].st)) / (a[1] === undefined ? 1 : fnum(a[1]))),
-  paretovariate: named('Random.paretovariate(self, alpha)', a => 1 / Math.pow(1 - mtRandom(a[0].st), 1 / fnum(a[1]))),
-  weibullvariate: named('Random.weibullvariate(self, alpha, beta)', a => fnum(a[1]) * Math.pow(-Math.log(1 - mtRandom(a[0].st)), 1 / fnum(a[2]))),
+  lognormvariate: named('Random.lognormvariate(self, mu, sigma)', a => expOf(callMethod(a[0], 'normalvariate', a.slice(1).filter(x => x !== undefined), null))),
+  expovariate: named('Random.expovariate(self, lambd=)', a => -logOf(1 - mtRandom(a[0].st)) / (a[1] === undefined ? 1 : fnum(a[1]))),
+  paretovariate: named('Random.paretovariate(self, alpha)', a => powOf(1 - mtRandom(a[0].st), -1 / fnum(a[1]))),
+  weibullvariate: named('Random.weibullvariate(self, alpha, beta)', a => fnum(a[1]) * powOf(-logOf(1 - mtRandom(a[0].st)), 1 / fnum(a[2]))),
   getstate: named('Random.getstate(self)', a => new PyTuple([3n, new PyTuple([...a[0].st.mt].map(BigInt).concat([BigInt(a[0].st.i)])), a[0].st.gauss])),
   setstate: named('Random.setstate(self, state)', a => {
     const s = toArray(a[1]), inner = toArray(s[1]), st = a[0].st;
@@ -310,9 +327,9 @@ function siftUp(h, pos, less) {
 const gt2 = (a, b) => lt2(b, a);
 nativeModule('heapq', ns => {
   for (const [sfx, less] of [['', lt2], ['_max', gt2]]) {
-    defn(ns, 'heappush' + sfx, a => { nargs('heappush' + sfx, a, 2, 2); const h = asList(a[0], 'heappush' + sfx); h.push(a[1]); siftDown(h, 0, h.length - 1, less); return null; });
+    defn(ns, 'heappush' + sfx, a => { nargs('_heapq.heappush' + sfx, a, 2, 2); const h = asList(a[0], 'heappush' + sfx); h.push(a[1]); siftDown(h, 0, h.length - 1, less); return null; });
     defn(ns, 'heappop' + sfx, a => {
-      nargs('heappop' + sfx, a, 1, 1);
+      nargs('_heapq.heappop' + sfx, a, 1, 1);
       const h = asList(a[0], 'heappop' + sfx);
       if (!h.length) throw err('IndexError', 'index out of range');
       const last = h.pop();
@@ -321,19 +338,19 @@ nativeModule('heapq', ns => {
       return r;
     });
     defn(ns, 'heapreplace' + sfx, a => {
-      nargs('heapreplace' + sfx, a, 2, 2);
+      nargs('_heapq.heapreplace' + sfx, a, 2, 2);
       const h = asList(a[0], 'heapreplace' + sfx);
       if (!h.length) throw err('IndexError', 'index out of range');
       const r = h[0]; h[0] = a[1]; siftUp(h, 0, less);
       return r;
     });
     defn(ns, 'heappushpop' + sfx, a => {
-      nargs('heappushpop' + sfx, a, 2, 2);
+      nargs('_heapq.heappushpop' + sfx, a, 2, 2);
       const h = asList(a[0], 'heappushpop' + sfx);
       if (h.length && less(h[0], a[1])) { const r = h[0]; h[0] = a[1]; siftUp(h, 0, less); return r; }
       return a[1];
     });
-    defn(ns, 'heapify' + sfx, a => { nargs('heapify' + sfx, a, 1, 1); const h = asList(a[0], 'heapify' + sfx); for (let i = (h.length >> 1) - 1; i >= 0; i--) { tick(); siftUp(h, i, less); } return null; });
+    defn(ns, 'heapify' + sfx, a => { nargs('_heapq.heapify' + sfx, a, 1, 1); const h = asList(a[0], 'heapify' + sfx); for (let i = (h.length >> 1) - 1; i >= 0; i--) { tick(); siftUp(h, i, less); } return null; });
   }
   for (const k of ['heappop_max', 'heapreplace_max', 'heapify_max', 'heappush_max', 'heappushpop_max']) ns['_' + k] = ns[k];
   const nbest = (name, rev) => named(name + '(n, iterable, key=)', a => {
@@ -346,11 +363,11 @@ nativeModule('heapq', ns => {
   defn(ns, 'nlargest', nbest('nlargest', true));
   defn(ns, 'merge', (a, kw) => {
     const o = kwOnly('merge', kw, ['key', 'reverse']), key = optKey(o.key), rev = o.reverse !== undefined && truthy(o.reverse);
-    const its = a.map(getIter), heads = its.map(() => DONE), keys = [];
-    let started = false;
+    const heads = a.map(() => DONE), keys = [];
+    let its = null;
     const pull = i => { heads[i] = its[i](); if (heads[i] !== DONE) keys[i] = key === null ? heads[i] : callValue(key, [heads[i]], null); };
     return new PyIter(() => {
-      if (!started) { started = true; for (let i = 0; i < its.length; i++) pull(i); }
+      if (its === null) { its = a.map(getIter); for (let i = 0; i < its.length; i++) pull(i); }
       let best = -1;
       for (let i = 0; i < its.length; i++) {
         if (heads[i] === DONE) continue;
@@ -369,22 +386,26 @@ nativeModule('bisect', ns => {
   const span = (fname, a, kw) => {
     const [arr, x, lo0, hi, key] = getArgs(fname, a, kw || EMPTY_KW, ['a', 'x', 'lo', 'hi', 'key'], 2, 0, 4), lo = lo0 === undefined ? 0 : idxArg(lo0);
     if (lo < 0) throw err('ValueError', 'lo must be non-negative');
-    return [arr, x, lo, hi === undefined || hi === null ? Number(lenOf(arr)) : idxArg(hi), optKey(key)];
+    const to = hi === undefined || hi === null ? Number(lenOf(arr)) : idxArg(hi), d = plain(arr);
+    if (d instanceof PyDict) throw err('TypeError', `${typeName(arr)} is not a sequence`);
+    if (!(typeof d === 'string' || Array.isArray(d) || d instanceof PyTuple || d instanceof PyRange || d instanceof PyBytes) && !hasAttr(arr, '__getitem__')) throw err('TypeError', `'${typeName(arr)}' object does not support indexing`);
+    return [arr, x, lo, to, optKey(key)];
   };
   const search = (arr, x, lo, hi, key, right) => {
     const fast = Array.isArray(arr) && !arr.cls;
     while (lo < hi) {
       const mid = Math.floor((lo + hi) / 2);
+      if (fast && mid >= arr.length) throw err('IndexError', 'list index out of range');
       let v = fast ? arr[mid] : getItem(arr, BigInt(mid));
       if (key !== null) v = callValue(key, [v], null);
       if (right ? lt2(x, v) : lt2(v, x)) { if (right) hi = mid; else lo = mid + 1; } else if (right) lo = mid + 1; else hi = mid;
     }
     return lo;
   };
-  for (const [name, right] of [['bisect_left', false], ['bisect_right', true], ['bisect', true]]) {
+  for (const [name, right] of [['bisect_left', false], ['bisect_right', true]]) {
     defn(ns, name, (a, kw) => { const [arr, x, lo, hi, key] = span(name, a, kw); return BigInt(search(arr, x, lo, hi, key, right)); });
   }
-  for (const [name, right] of [['insort_left', false], ['insort_right', true], ['insort', true]]) {
+  for (const [name, right] of [['insort_left', false], ['insort_right', true]]) {
     defn(ns, name, (a, kw) => {
       const [arr, x, lo, hi, key] = span(name, a, kw);
       const i = search(arr, key === null ? x : callValue(key, [x], null), lo, hi, key, right);
@@ -392,6 +413,7 @@ nativeModule('bisect', ns => {
       return null;
     });
   }
+  ns.bisect = ns.bisect_right; ns.insort = ns.insort_right;
 });
 
 // ----- itertools -----
@@ -407,7 +429,7 @@ nativeModule('itertools', ns => {
     return o;
   });
   defn(ns, 'cycle', a => {
-    nargs('cycle', a, 1, 1);
+    nargs('cycle', a, 1, 1, true);
     const next = getIter(a[0]), saved = [];
     let i = -1;
     return it('cycle', () => {
@@ -545,7 +567,7 @@ nativeModule('itertools', ns => {
     });
   });
   defn(ns, 'pairwise', a => {
-    nargs('pairwise', a, 1, 1);
+    nargs('pairwise', a, 1, 1, true);
     const next = getIter(a[0]);
     let prev = DONE, started = false;
     return it('pairwise', () => {
@@ -581,6 +603,7 @@ nativeModule('itertools', ns => {
     }
     return new PyTuple(out);
   });
+  ns.tee.of = 'itertools.'; // the only function here
   defn(ns, 'zip_longest', (a, kw) => {
     const { fillvalue } = kwOnly('zip_longest', kw, ['fillvalue']);
     const fill = fillvalue === undefined ? null : fillvalue, its = a.map(getIter), live = its.map(() => true);
@@ -690,6 +713,7 @@ const PartialCls = nativeClass('partial', 'functools', {
   keywords: prop('keywords', o => nsToDict(o.kw)),
 });
 function makePartial(func, args, kw) {
+  if (!isCallable(func)) throw err('TypeError', 'the first argument must be callable');
   if (func instanceof PyInstance && func.cls === PartialCls) { args = func.args.concat(args); const k = Object.assign(new NS(), func.kw); if (kw) Object.assign(k, kw); kw = k; func = func.func; }
   return nativeObj(PartialCls, { func, args, kw: kw || new NS() });
 }
@@ -704,6 +728,7 @@ for (const [op, nm] of [['<', '__lt__'], ['>', '__gt__'], ['<=', '__le__'], ['>=
 }
 KeyCls.d.__hash__ = null;
 function makeLru(func, maxsize, typed) {
+  if (!isCallable(func)) throw err('TypeError', 'the first argument must be callable');
   const cache = new PyDict();
   let hits = 0n, misses = 0n;
   const keyOfCall = (args, kw) => {
@@ -743,11 +768,31 @@ const makeCacheInfo = (h, m, mx, cur) => {
   if (!CacheInfoCls) CacheInfoCls = makeNamedTuple('CacheInfo', ['hits', 'misses', 'maxsize', 'currsize'], [], 'functools');
   const t = new PyTuple([h, m, mx, cur]); t.cls = CacheInfoCls; return t;
 };
+// For the modules decimal and fractions: they work out the digits, and this lays them out as a format spec asks.
+nativeModule('_numtext', ns => {
+  // (fill, align, sign, z, #, 0, width, separator, precision, separator after the point, letter), or None for a wrong spec
+  defn(ns, 'parse', ([spec]) => {
+    const m = SPEC_RE.exec(bare(spec));
+    if (!m || (m[9] === '' && !m[10])) return null;
+    if ((m[7] || '').length > 18 || (m[9] || '').length > 18) throw err('OverflowError', "cannot fit 'int' into an index-sized integer");
+    return new PyTuple([m[1] || null, m[2] || null, m[3] || '', !!m[4], !!m[5], !!m[6], BigInt(m[7] || 0), m[8] || '', m[9] ? BigInt(m[9]) : null, m[10] || '', m[11] || '']);
+  });
+  defn(ns, 'layout', ([p, minus, whole, frac, tail]) => {
+    const [fill, al, sg, , alt, zero, width, group, , fgroup] = p.items, digits = /^\d/.test(whole); // not for NaN and Infinity
+    const f = { fill: fill || (zero && digits ? '0' : ' '), sign: sg, width: Number(width) }, align = al || (zero && digits ? '=' : '>'), sign = signOf(truthy(minus), f);
+    if (f.width > 4000000) throw err('MemoryError', '');
+    if (fgroup) frac = frac.replace(/(\d{3})(?=\d)/g, '$1' + fgroup);
+    const rest = (frac || (alt && digits) ? '.' : '') + frac + tail;
+    if (group && digits) whole = groupDigits(whole, group, 3, zero && align === '=' ? f.width - sign.length - rest.length : 0);
+    return numPad(f, sign, '', whole, rest, align);
+  });
+});
 nativeModule('_functools', ns => {
-  defn(ns, 'reduce', a => {
-    nargs('reduce', a, 2, 3);
-    const next = getIter(a[1]);
-    let acc = a.length > 2 ? a[2] : next();
+  defn(ns, 'reduce', (args, kw) => {
+    const a = getArgs('reduce', args, kw || EMPTY_KW, ['', '', 'initial'], 2, 2);
+    let next;
+    try { next = getIter(a[1]); } catch (x) { throw x instanceof PyError && x.pyType === 'TypeError' ? err('TypeError', 'reduce() arg 2 must support iteration') : x; }
+    let acc = a[2] !== undefined ? a[2] : next();
     if (acc === DONE) throw err('TypeError', 'reduce() of empty iterable with no initial value');
     for (let x = next(); x !== DONE; x = next()) { tick(); acc = callValue(a[0], [acc, x], null); }
     return acc;
@@ -759,17 +804,16 @@ nativeModule('_functools', ns => {
     const cmp = a[0];
     return new PyBuiltin('K', b => nativeObj(KeyCls, { cmp, obj: b[0] }));
   });
-  defn(ns, 'lru_cache', (a, kw) => {
-    let [mx, typed] = getArgs('lru_cache', a, kw || EMPTY_KW, ['maxsize', 'typed']);
+  defn(ns, 'lru_cache', named('lru_cache(maxsize=, typed=)', ([mx, typed]) => {
     if (mx !== undefined && mx !== null && !isIntLike(mx)) {
-      if (callValue(BUILTINS.callable, [mx], null)) return makeLru(mx, 128, false);
+      if (isCallable(mx)) return makeLru(mx, 128, false);
       throw err('TypeError', 'Expected first argument to be an integer, a callable, or None');
     }
     const maxsize = mx === undefined ? 128 : mx === null ? null : Math.max(0, idxArg(mx));
     typed = typed !== undefined && truthy(typed);
     return SB('decorating_function', b => makeLru(b[0], maxsize, typed));
-  });
-  defn(ns, 'cache', a => { nargs('cache', a, 1, 1); return makeLru(a[0], null, false); });
+  }));
+  defn(ns, 'cache', named('cache(user_function)', a => makeLru(a[0], null, false)));
 });
 
 // ----- operator -----
@@ -786,7 +830,6 @@ nativeModule('operator', ns => {
   defn(ns, 'neg', a => unaryOp('-', a[0]));
   defn(ns, 'pos', a => unaryOp('+', a[0]));
   defn(ns, 'invert', a => unaryOp('~', a[0]));
-  ns.inv = ns.invert;
   defn(ns, 'not_', a => !truthy(a[0]));
   defn(ns, 'truth', a => truthy(a[0]));
   defn(ns, 'abs', a => callValue(BUILTINS.abs, a, null));
@@ -798,7 +841,8 @@ nativeModule('operator', ns => {
   defn(ns, 'contains', a => contains(a[0], a[1]));
   defn(ns, 'countOf', a => { let c = 0n; const next = getIter(a[0]); for (let x = next(); x !== DONE; x = next()) if (itemEq(x, a[1])) c++; return c; });
   defn(ns, 'indexOf', a => { let i = 0n; const next = getIter(a[0]); for (let x = next(); x !== DONE; x = next(), i++) if (itemEq(x, a[1])) return i; throw err('ValueError', 'sequence.index(x): x not in sequence'); });
-  defn(ns, 'concat', a => binop('+', a[0], a[1]));
+  const joins = v => { v = plain(v); return typeof v === 'string' || Array.isArray(v) || v instanceof PyTuple || v instanceof PyBytes || (userish(v) && hasAttr(v, '__getitem__') && !(v instanceof PyDict)); };
+  defn(ns, 'concat', a => { if (!joins(a[0])) throw err('TypeError', `'${typeName(a[0])}' object can't be concatenated`); return binop('+', a[0], a[1]); });
   defn(ns, 'getitem', a => getItem(a[0], a[1]));
   defn(ns, 'setitem', a => { setItem(a[0], a[1], a[2]); return null; });
   defn(ns, 'delitem', a => { delItem(a[0], a[1]); return null; });
@@ -821,4 +865,7 @@ nativeModule('operator', ns => {
     const name = reqStr(a[0], 'method name'), args = a.slice(1);
     return new PyBuiltin('methodcaller', b => callMethod(b[0], name, args, kw));
   });
+  for (const k of ['itemgetter', 'attrgetter', 'methodcaller']) ns[k].of = ''; // types
+  sized(ns, '1 neg pos invert not_ truth abs index is_none is_not_none,2 is_ is_not contains countOf indexOf concat getitem delitem,3 setitem,1-2 length_hint');
+  ns.inv = SB('inv', ns.invert.fn); ns.inv.of = ns.invert.of;
 });

@@ -1,9 +1,9 @@
 
 // ===================== Formatting: format(), f-strings, str.format() and the % operator =====================
 const SPEC_RE = /^(?:([\s\S])?([<>=^]))?([-+ ])?(z)?(#)?(0)?(\d+)?([_,])?(?:\.(\d*)([_,])?)?([bcdeEfFgGnosxX%])?$/u;
-function specOf(spec, tname) {
+function specOf(spec, tname, usual) { // usual: the type letter when none is given
   const m = SPEC_RE.exec(spec);
-  if (!m) throw err('ValueError', `Invalid format specifier '${spec}' for object of type '${tname}'`);
+  if (!m) throw badSpec(spec, tname);
   const f = {
     fill: m[1] === undefined ? null : m[1], align: m[2] || null, sign: m[3] || null, z: !!m[4], alt: !!m[5], zero: !!m[6],
     width: m[7] ? +m[7] : 0, group: m[8] || null, prec: m[9] === undefined ? null : m[9] === '' ? -1 : +m[9], fgroup: m[10] || null, type: m[11] || '',
@@ -12,7 +12,31 @@ function specOf(spec, tname) {
   if (f.zero && f.fill === null) f.fill = '0';
   if (f.fill === null) f.fill = ' ';
   if (f.width > 4000000 || (f.prec !== null && f.prec > 4000000)) throw err('ValueError', 'Too many decimal digits in format string');
+  if (f.group) groupFits(f.group, f.type || usual || 'd');
+  if (f.fgroup && f.type === 'n') throw err('ValueError', `Cannot specify '${f.fgroup}' with 'n'.`);
   return f;
+}
+const typeText = t => (t > ' ' && t <= '~' ? t : '\\x' + t.codePointAt(0).toString(16)); // a type letter in an error
+function groupFits(group, t) { if (!'defgEG%F'.includes(t) && !('boxX'.includes(t) && group === '_')) throw err('ValueError', `Cannot specify '${group}' with '${typeText(t)}'.`); }
+// A spec that does not fit: read as CPython reads it, for the same error.
+function badSpec(spec, tname) {
+  const s = Array.from(spec), is = (i, set) => i < s.length && set.includes(s[i]);
+  let i = is(1, '<>=^') ? 2 : is(0, '<>=^') ? 1 : 0;
+  for (const c of ['-+ ', 'z', '#']) if (is(i, c)) i++;
+  const digits = () => { const st = i; while (is(i, '0123456789')) i++; return i - st; };
+  const separator = () => {
+    let c = '';
+    if (is(i, ',')) c = s[i++];
+    if (is(i, '_')) { if (c) throw err('ValueError', "Cannot specify both ',' and '_'."); c = s[i++]; }
+    if (c === '_' && is(i, ',')) throw err('ValueError', "Cannot specify both ',' and '_'.");
+    return c;
+  };
+  digits();
+  const group = separator();
+  if (is(i, '.')) { i++; const n = digits(); if (!separator() && !n) return err('ValueError', 'Format specifier missing precision'); }
+  if (s.length - i !== 1) return err('ValueError', `Invalid format specifier '${spec}' for object of type '${tname}'`);
+  if (group) groupFits(group, s[i]);
+  return err('ValueError', `Unknown format code '${typeText(s[i])}' for object of type '${tname}'`);
 }
 function padTo(body, width, fill, align) {
   const n = strLen(body);
@@ -99,6 +123,7 @@ function gStr(ax, p, alt, addDot0) {
   return ds.slice(0, decpt) + '.' + ds.slice(decpt);
 }
 function formatValue(v, spec) {
+  if (typeof spec !== 'string') spec = formatArg(spec);
   if (v !== null && typeof v === 'object' && v.cls) {
     const f = classLookup(v.cls, '__format__');
     if (f !== undefined && !f.dflt) {
@@ -119,13 +144,12 @@ function formatValue(v, spec) {
   throw err('TypeError', `unsupported format string passed to ${typeName(v)}.__format__`);
 }
 function formatStr(s, spec) {
-  const f = specOf(spec, 'str');
+  const f = specOf(spec, 'str', 's');
   if (f.type && f.type !== 's') throw err('ValueError', `Unknown format code '${f.type}' for object of type 'str'`);
-  if (f.sign) throw err('ValueError', 'Sign not allowed in string format specifier');
+  if (f.sign) throw err('ValueError', `${f.sign === ' ' ? 'Space' : 'Sign'} not allowed in string format specifier`);
   if (f.alt) throw err('ValueError', 'Alternate form (#) not allowed in string format specifier');
   if (f.z) throw err('ValueError', 'Negative zero coercion (z) not allowed in format specifier');
   if (f.align === '=') throw err('ValueError', "'=' alignment not allowed in string format specifier");
-  if (f.group) throw err('ValueError', `Cannot specify '${f.group}' with 's'.`);
   return padTo(f.prec !== null ? cpSlice(s, 0, f.prec) : s, f.width, f.fill, f.align || '<');
 }
 const INT_BASES = { b: 2, o: 8, x: 16, X: 16, d: 10, n: 10, '': 10 };
@@ -135,11 +159,11 @@ function formatInt(x, spec, tname) {
   if (t === 's') throw err('ValueError', `Unknown format code 's' for object of type '${tname}'`);
   if (f.prec !== null) throw err('ValueError', 'Precision not allowed in integer format specifier');
   if (f.z) throw err('ValueError', 'Negative zero coercion (z) not allowed in integer format specifier');
-  if (f.group && (t === 'c' || t === 'n' || (f.group === ',' && t && 'boxX'.includes(t)))) throw err('ValueError', `Cannot specify '${f.group}' with '${t}'.`);
   const align = f.align || (f.zero ? '=' : '>');
   if (t === 'c') {
     if (f.sign) throw err('ValueError', "Sign not allowed with integer format specifier 'c'");
     if (f.alt) throw err('ValueError', "Alternate form (#) not allowed with integer format specifier 'c'");
+    if (isHuge(x)) throw err('OverflowError', 'Python int too large to convert to C long');
     if (x < 0n || x > 0x10ffffn) throw err('OverflowError', '%c arg not in range(0x110000)');
     return padTo(String.fromCodePoint(Number(x)), f.width, f.fill, align === '=' ? '>' : align);
   }
@@ -153,10 +177,9 @@ function formatInt(x, spec, tname) {
 function formatFloatSpec(x, f) {
   const t = f.type, p = f.prec;
   if (t && 'bcdoxXs'.includes(t)) throw err('ValueError', `Unknown format code '${t}' for object of type 'float'`);
-  if (f.group && t === 'n') throw err('ValueError', `Cannot specify '${f.group}' with 'n'.`);
   let neg = x < 0 || Object.is(x, -0), body;
-  const ax = Math.abs(x);
-  if (!Number.isFinite(x)) {
+  const ax = Math.abs(t === '%' ? x * 100 : x);
+  if (!Number.isFinite(ax)) {
     body = Number.isNaN(x) ? 'nan' : 'inf';
     if (Number.isNaN(x)) neg = false;
     if (t === 'E' || t === 'F' || t === 'G') body = body.toUpperCase();
@@ -164,7 +187,7 @@ function formatFloatSpec(x, f) {
   } else {
     switch (t) {
       case 'f': case 'F': body = fixedStr(ax, p === null ? 6 : p, f.alt); break;
-      case '%': body = fixedStr(ax * 100, p === null ? 6 : p, f.alt) + '%'; break;
+      case '%': body = fixedStr(ax, p === null ? 6 : p, f.alt) + '%'; break;
       case 'e': case 'E': body = expStr(ax, p === null ? 6 : p, f.alt); if (t === 'E') body = body.toUpperCase(); break;
       case 'g': case 'G': case 'n': body = gStr(ax, p === null ? 6 : p, f.alt, false); if (t === 'G') body = body.toUpperCase(); break;
       default: body = p === null ? floatRepr(ax) : gStr(ax, p, f.alt, true);
@@ -189,17 +212,17 @@ function formatComplex(c, spec) {
     const a = Math.abs(v);
     if (Number.isNaN(v)) return 'nan';
     if (a === Infinity) return 'inf';
-    if (!t) return f.prec === null ? shortRepr(a) : gStr(a, f.prec, f.alt, false);
+    if (!t) return f.prec !== null ? gStr(a, f.prec, f.alt, false) : f.alt ? shortRepr(a).replace(/^\d+(?=e|$)/, '$&.') : shortRepr(a);
     if (t === 'f' || t === 'F') return fixedStr(a, p, f.alt);
     if (t === 'e' || t === 'E') return expStr(a, p, f.alt);
     return gStr(a, p, f.alt, false);
   };
-  const isNeg = v => (v < 0 || Object.is(v, -0)) && !Number.isNaN(v);
-  const skipRe = !t && c.re === 0 && !Object.is(c.re, -0);
-  let s = skipRe ? '' : signOf(isNeg(c.re), f) + part(c.re);
-  s += (isNeg(c.im) ? '-' : skipRe ? signOf(false, f) : '+') + part(c.im) + 'j';
+  const re = part(c.re), im = part(c.im), skipRe = !t && c.re === 0 && !Object.is(c.re, -0);
+  const isNeg = (v, text) => (v < 0 || Object.is(v, -0)) && !(f.z && /^[0.e+]+$/.test(text)); // z: no minus before zeros
+  let s = skipRe ? '' : signOf(isNeg(c.re, re), f) + re;
+  s += (isNeg(c.im, im) ? '-' : skipRe ? signOf(false, f) : '+') + im + 'j';
   if (!t && !skipRe) s = '(' + s + ')';
-  if (t === 'E' || t === 'F' || t === 'G') s = s.toUpperCase();
+  if (t === 'E' || t === 'F' || t === 'G') s = s.toUpperCase().replace('J', 'j');
   return padTo(s, f.width, f.fill, f.align || '>');
 }
 // ----- printf-style formatting: '%5.2f' % x -----
@@ -220,6 +243,7 @@ function percentFormat(fmt, args, isBytes) {
     out += fmt.slice(i, j);
     i = j + 1;
     if (i >= n) throw err('ValueError', 'incomplete format');
+    if (fmt[i] === '%') { out += '%'; i++; continue; }
     let v, hasV = false;
     if (fmt[i] === '(') {
       if (!isMap) throw err('TypeError', 'format requires a mapping');
@@ -237,6 +261,7 @@ function percentFormat(fmt, args, isBytes) {
     if (fmt[i] === '*') {
       const w = plain(nextArg());
       if (!isIntLike(w)) throw err('TypeError', '* wants int');
+      if (isHuge(toBig(w))) throw err('OverflowError', 'Python int too large to convert to C ssize_t');
       width = Number(toBig(w));
       if (width < 0) { flags += '-'; width = -width; }
       i++;
@@ -247,6 +272,7 @@ function percentFormat(fmt, args, isBytes) {
       if (fmt[i] === '*') {
         const pv = plain(nextArg());
         if (!isIntLike(pv)) throw err('TypeError', '* wants int');
+        if (toBig(pv) > 2147483647n || toBig(pv) < -2147483648n) throw err('OverflowError', 'Python int too large to convert to C int');
         prec = Math.max(0, Number(toBig(pv)));
         i++;
       } else { const st = i; while (i < n && fmt[i] >= '0' && fmt[i] <= '9') i++; prec = i > st ? +fmt.slice(st, i) : 0; }
@@ -254,7 +280,6 @@ function percentFormat(fmt, args, isBytes) {
     while (i < n && 'hlL'.includes(fmt[i])) i++;
     if (i >= n) throw err('ValueError', 'incomplete format');
     const t = fmt[i++];
-    if (t === '%') { out += '%'; continue; }
     if (!hasV) v = nextArg();
     out += pctOne(t, v, flags, width, prec, isBytes, i - 1);
   }
@@ -331,99 +356,94 @@ function pctOne(t, v, flags, width, prec, isBytes, idx) {
   return ' '.repeat(width - len) + sign + prefix + body;
 }
 // ----- str.format() -----
-function strFormat(fmt, args, kw, mapping, depth) {
-  if (depth === undefined) depth = 2;
-  if (depth < 0) throw err('ValueError', 'Max string recursion exceeded');
-  const st = { auto: 0, mode: 0 }; // mode: 0 unknown, 1 automatic numbering, 2 manual
-  let out = '', i = 0;
+// str.format(), read as CPython reads it. map: the mapping of format_map(). num counts the fields without a name, those in a spec, too: '{:>{}}'
+const BRACE = /[{}]/g;
+function strFormat(fmt, args, kw, map, depth = 2, num = { next: 0, mode: 0 }) {
+  if (depth <= 0) throw err('ValueError', 'Max string recursion exceeded');
   const n = fmt.length;
+  let out = '', i = 0;
   while (i < n) {
-    const c = fmt[i];
-    if (c === '{') {
-      if (fmt[i + 1] === '{') { out += '{'; i += 2; continue; }
-      let j = i + 1, level = 1, inBr = false;
-      for (; j < n; j++) {
-        const d = fmt[j];
-        if (inBr) { if (d === ']') inBr = false; continue; }
-        if (d === '[') inBr = true;
-        else if (d === '{') level++;
-        else if (d === '}' && --level === 0) break;
-      }
-      if (j >= n) throw err('ValueError', "expected '}' before end of string");
-      out += formatField(fmt.slice(i + 1, j), args, kw, mapping, st, depth);
-      i = j + 1;
-    } else if (c === '}') {
-      if (fmt[i + 1] === '}') { out += '}'; i += 2; continue; }
-      throw err('ValueError', "Single '}' encountered in format string");
-    } else {
-      const k = fmt.slice(i).search(/[{}]/);
-      if (k < 0) { out += fmt.slice(i); break; }
-      out += fmt.slice(i, i + k);
-      i += k;
+    BRACE.lastIndex = i;
+    const m = BRACE.exec(fmt);
+    if (!m) return out + fmt.slice(i);
+    const c = m[0], from = m.index + 1;
+    if (fmt[from] === c) { out += fmt.slice(i, from); i = from + 1; continue; } // {{ or }}
+    if (c === '}' || from >= n) throw err('ValueError', `Single '${c}' encountered in format string`);
+    out += fmt.slice(i, from - 1);
+    let k = from, d = '', conv = '', spec = '', nested = false;
+    for (; k < n; k++) {
+      d = fmt[k];
+      if (d === '{') throw err('ValueError', "unexpected '{' in field name");
+      if (d === '[') while (k < n && fmt[k] !== ']') k++;
+      else if (d === '}' || d === ':' || d === '!') break;
     }
-  }
-  return out;
-}
-function formatField(field, args, kw, mapping, st, depth) {
-  let k = 0;
-  const n = field.length;
-  while (k < n && field[k] !== '!' && field[k] !== ':') { if (field[k] === '[') { while (k < n && field[k] !== ']') k++; } k++; }
-  const name = field.slice(0, Math.min(k, n));
-  let conv = null, spec = '';
-  if (k < n && field[k] === '!') {
-    if (k + 1 >= n) throw err('ValueError', 'end of string while looking for conversion specifier');
-    conv = field[k + 1];
-    if (k + 2 < n && field[k + 2] !== ':') throw err('ValueError', "expected ':' after conversion specifier");
-    k += 2;
-  }
-  if (k < n && field[k] === ':') spec = field.slice(k + 1);
-  const m = /^([^.[]*)([\s\S]*)$/.exec(name);
-  const first = m[1];
-  let v;
-  if (first === '') {
-    if (st.mode === 2) throw err('ValueError', 'cannot switch from manual field specification to automatic field numbering');
-    st.mode = 1;
-    const ix = st.auto++;
-    if (ix >= args.length) throw err('IndexError', `Replacement index ${ix} out of range for positional args tuple`);
-    v = args[ix];
-  } else if (/^\d+$/.test(first)) {
-    if (st.mode === 1) throw err('ValueError', 'cannot switch from automatic field numbering to manual field specification');
-    st.mode = 2;
-    const ix = +first;
-    if (ix >= args.length) throw err('IndexError', `Replacement index ${ix} out of range for positional args tuple`);
-    v = args[ix];
-  } else if (mapping !== null) v = getItem(mapping, first);
-  else {
-    v = kw !== null ? kw[first] : undefined;
-    if (v === undefined) throw keyError(first);
-  }
-  let rest = m[2];
-  while (rest) {
-    let mm;
-    if ((mm = /^\.([^.[]+)/.exec(rest))) v = getAttr(v, mm[1]);
-    else if ((mm = /^\[([^\]]+)\]/.exec(rest))) v = getItem(v, /^\d+$/.test(mm[1]) ? BigInt(mm[1]) : mm[1]);
-    else throw err('ValueError', rest[0] === '.' ? 'Empty attribute in format string' : "Missing ']' in format string");
-    rest = rest.slice(mm[0].length);
-  }
-  if (conv !== null) {
+    if (k >= n) throw err('ValueError', "expected '}' before end of string");
+    const name = fmt.slice(from, k);
+    if (d === '!') {
+      if (++k >= n) throw err('ValueError', 'end of string while looking for conversion specifier');
+      conv = String.fromCodePoint(fmt.codePointAt(k));
+      k += conv.length;
+      d = k < n ? fmt[k] : ':';
+      if (d !== '}' && d !== ':') throw err('ValueError', "expected ':' after conversion specifier");
+    }
+    if (d === ':') {
+      const at = ++k;
+      for (let level = 1; k < n; k++) { if (fmt[k] === '{') { nested = true; level++; } else if (fmt[k] === '}' && --level === 0) break; }
+      if (k >= n) throw err('ValueError', "unmatched '{' in format spec");
+      spec = fmt.slice(at, k);
+    }
+    i = k + 1;
+    let v = fieldValue(name, args, kw, map, num);
     if (conv === 'r') v = pyRepr(v);
     else if (conv === 's') v = pyStr(v);
     else if (conv === 'a') v = asciiRepr(v);
-    else throw err('ValueError', `Unknown conversion specifier ${conv}`);
+    else if (conv) throw err('ValueError', `Unknown conversion specifier ${typeText(conv)}`);
+    if (nested) spec = strFormat(spec, args, kw, map, depth - 1, num);
+    out += formatValue(v, spec);
   }
-  if (spec.includes('{')) spec = strFormat(spec, args, kw, mapping, depth - 1);
-  return formatValue(v, spec);
+  return out;
+}
+// The value of a field: {} {0} {name} {0.attribute} {name[key]}
+function fieldValue(name, args, kw, map, num) {
+  const at = name.search(/[.[]/), first = at < 0 ? name : name.slice(0, at), mode = first === '' ? 1 : /^\d+$/.test(first) ? 2 : 0;
+  let v;
+  if (mode) {
+    if (!num.mode) num.mode = mode;
+    if (num.mode !== mode) throw err('ValueError', mode === 1 ? 'cannot switch from manual field specification to automatic field numbering' : 'cannot switch from automatic field numbering to manual field specification');
+    const ix = mode === 1 ? num.next++ : +first;
+    if (!Number.isSafeInteger(ix)) throw err('ValueError', 'Too many decimal digits in format string');
+    if (map !== undefined) throw err('ValueError', 'Format string contains positional fields');
+    if (ix >= args.length) throw err('IndexError', `Replacement index ${ix} out of range for positional args tuple`);
+    v = args[ix];
+  } else if (map !== undefined) v = getItem(map, first);
+  else {
+    v = kw ? kw[first] : undefined;
+    if (v === undefined) throw keyError(first);
+  }
+  for (let rest = at < 0 ? '' : name.slice(at); rest;) {
+    const m = rest[0] === '.' ? /^\.([^.[]*)/.exec(rest) : rest[0] === '[' ? /^\[([^\]]*)\]/.exec(rest) : null;
+    if (!m) throw err('ValueError', rest[0] === '[' ? "Missing ']' in format string" : "Only '.' or '[' may follow ']' in format field specifier");
+    if (!m[1]) throw err('ValueError', 'Empty attribute in format string');
+    v = rest[0] === '.' ? getAttr(v, m[1]) : getItem(v, /^\d+$/.test(m[1]) ? BigInt(m[1]) : m[1]);
+    rest = rest.slice(m[0].length);
+  }
+  return v;
 }
 
 // ===================== Methods of the built-in types =====================
 // Each method is fn(self, args, kw); kw is a namespace (EMPTY_KW when there are none).
 // CPython names a function (not a type) with no or just one argument in full (str.upper), and the others by their own name alone.
-function nargs(name, a, min, max) {
+function nargs(name, a, min, max, type) { // type: it makes an object, like cycle([1, 2])
   const n = a.length;
   if (n >= min && n <= max) return;
-  if (min === max && max < 2 && !T[name]) throw err('TypeError', `${name}() takes ${min ? 'exactly one argument' : 'no arguments'} (${n} given)`);
+  if (min === max && max < 2 && !T[name] && !type) throw err('TypeError', `${name}() takes ${min ? 'exactly one argument' : 'no arguments'} (${n} given)`);
   const k = n < min ? min : max;
   throw err('TypeError', `${name.slice(name.lastIndexOf('.') + 1)} expected ${min === max ? '' : n < min ? 'at least ' : 'at most '}${k} argument${k > 1 ? 's' : ''}, got ${n}`);
+}
+// For functions whose other arguments go by name only: n arguments without a name, all with the others.
+function posOnly(name, a, n, all) {
+  if (a.length > all) throw err('TypeError', `${name}() takes at most ${all} arguments (${a.length} given)`);
+  if (a.length !== n) throw err('TypeError', `${name}() takes exactly ${n} positional argument${n > 1 ? 's' : ''} (${a.length} given)`);
 }
 // Positional and keyword arguments by name: [v0, v1, ...] (undefined when not given).
 // pos: how many of the first ones cannot be given by name; max: how many can be given without one.
@@ -445,7 +465,10 @@ function getArgs(fname, a, kw, names, minArgs, pos = 0, max = names.length) {
   if (wrong !== null) throw wrongKw(fname, wrong, names.slice(pos));
   return out;
 }
-const reqStr = (v, what) => { if (typeof v !== 'string') throw err('TypeError', `${what} must be str, not ${typeName(v)}`); return v; };
+// What an error calls a wrong argument: functions written in C say None, not NoneType.
+const argName = v => (v === null ? 'None' : typeName(v));
+const reqStr = (v, what) => { if (typeof v !== 'string') throw err('TypeError', `${what}${what ? ' ' : ''}must be str, not ${/\(\) argument/.test(what) ? argName(v) : typeName(v)}`); return v; };
+const formatArg = v => reqStr(bare(v), '__format__() argument');
 // An index-like argument as a JS number (big values are clamped, which is fine for positions).
 function idxArg(v) {
   if (typeof v === 'bigint') return v > 9007199254740991n ? 9007199254740991 : v < -9007199254740991n ? -9007199254740991 : Number(v);
@@ -454,6 +477,12 @@ function idxArg(v) {
   return idxArg(b);
 }
 const argInt = idxArg;
+// The same for a size: a number that fits no list is an error.
+function sizeArg(v, text = "cannot fit 'int' into an index-sized integer") {
+  const b = toIndex(v);
+  if (b !== null && (b > 9223372036854775807n || b < -9223372036854775808n)) throw err('OverflowError', text);
+  return idxArg(v);
+}
 // ----- strings, counting code points -----
 function cpSlice(s, a, b) {
   const arr = cpArr(s);
@@ -463,9 +492,10 @@ function cpSlice(s, a, b) {
 const toJs = (s, cp) => { const a = cpArr(s); return a ? a.slice(0, cp).join('').length : cp; };
 const toCp = (s, js) => (cpArr(s) ? Array.from(s.slice(0, js)).length : js);
 // [start, end] for s.find(sub, start, end) and friends, as code point positions.
-function spanArgs(len, a, i) {
-  let start = a.length > i && a[i] !== null ? idxArg(a[i]) : 0;
-  let end = a.length > i + 1 && a[i + 1] !== null ? idxArg(a[i + 1]) : len;
+function spanArgs(len, a, i, none = 'None or ') {
+  const at = v => { if (typeof v !== 'bigint' && toIndex(v) === null) throw err('TypeError', `slice indices must be integers or ${none}have an __index__ method`); return idxArg(v); };
+  let start = a.length > i && (a[i] !== null || !none) ? at(a[i]) : 0;
+  let end = a.length > i + 1 && (a[i + 1] !== null || !none) ? at(a[i + 1]) : len;
   if (end > len) end = len; else if (end < 0) { end += len; if (end < 0) end = 0; }
   if (start < 0) { start += len; if (start < 0) start = 0; }
   return [start, end];
@@ -473,7 +503,7 @@ function spanArgs(len, a, i) {
 function strFind(s, a, name, rev) {
   nargs(name, a, 1, 3);
   const sub = a[0];
-  if (typeof sub !== 'string') throw err('TypeError', `${name}() argument 1 must be str, not ${typeName(sub)}`);
+  if (typeof sub !== 'string') throw err('TypeError', `${name}() argument 1 must be str, not ${argName(sub)}`);
   const len = strLen(s), [start, end] = spanArgs(len, a, 1);
   if (start > len || end - start < strLen(sub)) return -1;
   const j0 = toJs(s, start), j1 = toJs(s, end);
@@ -484,7 +514,7 @@ function strFind(s, a, name, rev) {
 function strCount(s, a) {
   nargs('count', a, 1, 3);
   const sub = a[0];
-  if (typeof sub !== 'string') throw err('TypeError', `count() argument 1 must be str, not ${typeName(sub)}`);
+  if (typeof sub !== 'string') throw err('TypeError', `count() argument 1 must be str, not ${argName(sub)}`);
   const len = strLen(s), [st, en] = spanArgs(len, a, 1);
   if (st > len || en - st < strLen(sub)) return 0n;
   if (sub === '') return BigInt(en - st + 1);
@@ -534,7 +564,7 @@ function wsSplit(s, max, rev) {
 }
 function strSplit(s, a, kw, rev) {
   const [sep, ms] = getArgs(rev ? 'rsplit' : 'split', a, kw, ['sep', 'maxsplit']);
-  const max = ms === undefined || ms === null ? -1 : idxArg(ms);
+  const max = ms === undefined ? -1 : sizeArg(ms, 'Python int too large to convert to C ssize_t');
   if (sep === undefined || sep === null) return wsSplit(s, max, rev);
   if (typeof sep !== 'string') throw err('TypeError', `must be str or None, not ${typeName(sep)}`);
   if (sep === '') throw err('ValueError', 'empty separator');
@@ -551,12 +581,12 @@ function strSplit(s, a, kw, rev) {
   out.push(s.slice(0, i));
   return out.reverse();
 }
-function stripChars(s, chars, left, right) {
+function stripChars(s, chars, left, right, name) {
   if (chars === undefined || chars === null) {
     if (left && right) return s.replace(WS_EDGES, '');
     return left ? s.replace(new RegExp(`^[${WS_CLASS}]+`), '') : s.replace(new RegExp(`[${WS_CLASS}]+$`), '');
   }
-  if (typeof chars !== 'string') throw err('TypeError', `strip arg must be None or str`);
+  if (typeof chars !== 'string') throw err('TypeError', `${name} arg must be None or str`);
   const set = new Set(Array.from(chars)), a = Array.from(s);
   let i = 0, j = a.length;
   if (left) while (i < j && set.has(a[i])) i++;
@@ -588,6 +618,7 @@ function strReplace(s, old, nw, cnt) {
   while (cnt-- > 0) { const j = s.indexOf(old, i); if (j < 0) break; out += s.slice(i, j) + nw; i = j + old.length; }
   return out + s.slice(i);
 }
+function cInt(v) { const n = idxArg(v); if (n > 2147483647 || n < -2147483648) throw err('OverflowError', 'Python int too large to convert to C int'); return n; }
 function fillChar(v) {
   if (typeof v !== 'string') throw err('TypeError', `The fill character must be a unicode character, not ${typeName(v)}`);
   if (strLen(v) !== 1) throw err('TypeError', 'The fill character must be exactly one character long');
@@ -627,8 +658,9 @@ const RE_DIGIT = /^[\p{Nd}²³¹፩-፱᧚⁰⁴-⁹₀-₉①-⑨⑴-⑼⒈-⒐
 const RE_NUMERIC = /^[\p{N}〇一七万三九二五八六十千四百萬億兆零壹貳參肆伍陸柒捌玖拾佰仟]+$/u;
 const RE_IDENT = /^[\p{L}\p{Nl}_][\p{L}\p{Nl}\p{Mn}\p{Mc}\p{Nd}\p{Pc}··፩-፱᧚‌‍]*$/u;
 function encodeStr(s, enc, errors) {
-  if (enc && typeof enc !== 'string') throw err('TypeError', `encode() argument 'encoding' must be str, not ${typeName(enc)}`);
-  const e = (enc || 'utf-8').toLowerCase().replace(/[-_ ]/g, '');
+  if (enc !== undefined) reqStr(enc, "encode() argument 'encoding'");
+  if (errors !== undefined) reqStr(errors, "encode() argument 'errors'");
+  const e = (enc === undefined ? 'utf-8' : enc).toLowerCase().replace(/[-_ ]/g, '');
   const strict = !errors || errors === 'strict';
   if (e === 'utf8') {
     const out = [];
@@ -661,8 +693,9 @@ function encodeStr(s, enc, errors) {
   return out;
 }
 function decodeBytes(a, enc, errors) {
-  if (enc && typeof enc !== 'string') throw err('TypeError', `decode() argument 'encoding' must be str, not ${typeName(enc)}`);
-  const e = (enc || 'utf-8').toLowerCase().replace(/[-_ ]/g, '');
+  if (enc !== undefined) reqStr(enc, "decode() argument 'encoding'");
+  if (errors !== undefined) reqStr(errors, "decode() argument 'errors'");
+  const e = (enc === undefined ? 'utf-8' : enc).toLowerCase().replace(/[-_ ]/g, '');
   const strict = !errors || errors === 'strict';
   if (e === 'utf8' || e === 'utf8sig') {
     let s = '', i = e === 'utf8sig' && a[0] === 0xef && a[1] === 0xbb && a[2] === 0xbf ? 3 : 0;
@@ -702,7 +735,7 @@ function makeTrans(a) {
     if (!(a[0] instanceof PyDict)) throw err('TypeError', 'if you give only one argument to maketrans it must be a dict');
     for (const [key, v] of a[0].m.values()) {
       const k = plain(key);
-      if (typeof k === 'string') { if (strLen(k) !== 1) throw err('ValueError', 'string keys in translate table must be of length 1'); dictSet(d, BigInt(k.codePointAt(0)), v); }
+      if (typeof k === 'string') { if (strLen(k) !== 1) throw err('ValueError', 'string keys in translatetable must be of length 1'); dictSet(d, BigInt(k.codePointAt(0)), v); }
       else if (isIntLike(k)) dictSet(d, toBig(k), v);
       else throw err('TypeError', 'keys in translate table must be strings or integers');
     }
@@ -732,9 +765,9 @@ const STR_M = {
   split: (s, a, kw) => strSplit(s, a, kw, false),
   rsplit: (s, a, kw) => strSplit(s, a, kw, true),
   splitlines: (s, a, kw) => { const [k] = getArgs('splitlines', a, kw, ['keepends']); return splitLines(s, k !== undefined && truthy(k)); },
-  strip: (s, a) => { nargs('strip', a, 0, 1); return stripChars(s, a[0], true, true); },
-  lstrip: (s, a) => { nargs('lstrip', a, 0, 1); return stripChars(s, a[0], true, false); },
-  rstrip: (s, a) => { nargs('rstrip', a, 0, 1); return stripChars(s, a[0], false, true); },
+  strip: (s, a) => { nargs('strip', a, 0, 1); return stripChars(s, a[0], true, true, 'strip'); },
+  lstrip: (s, a) => { nargs('lstrip', a, 0, 1); return stripChars(s, a[0], true, false, 'lstrip'); },
+  rstrip: (s, a) => { nargs('rstrip', a, 0, 1); return stripChars(s, a[0], false, true, 'rstrip'); },
   lower: (s, a) => { nargs('str.lower', a, 0, 0); return s.toLowerCase(); },
   upper: (s, a) => { nargs('str.upper', a, 0, 0); return s.toUpperCase(); },
   casefold: (s, a) => { nargs('str.casefold', a, 0, 0); return /^[\x00-\x7f]*$/.test(s) ? s.toLowerCase() : s.toUpperCase().toLowerCase(); },
@@ -759,8 +792,8 @@ const STR_M = {
   removesuffix: (s, a) => { nargs('str.removesuffix', a, 1, 1); const p = reqStr(a[0], 'removesuffix() argument'); return p && s.endsWith(p) ? s.slice(0, s.length - p.length) : s; },
   replace: (s, a, kw) => {
     const [old, nw, cnt] = getArgs('replace', a, kw, ['old', 'new', 'count'], 2, 2);
-    if (typeof old !== 'string') throw err('TypeError', `replace() argument 1 must be str, not ${typeName(old)}`);
-    if (typeof nw !== 'string') throw err('TypeError', `replace() argument 2 must be str, not ${typeName(nw)}`);
+    if (typeof old !== 'string') throw err('TypeError', `replace() argument 1 must be str, not ${argName(old)}`);
+    if (typeof nw !== 'string') throw err('TypeError', `replace() argument 2 must be str, not ${argName(nw)}`);
     return strReplace(s, old, nw, cnt === undefined ? -1 : idxArg(cnt));
   },
   find: (s, a) => BigInt(strFind(s, a, 'find', false)),
@@ -778,37 +811,37 @@ const STR_M = {
   },
   partition: (s, a) => {
     nargs('str.partition', a, 1, 1);
-    const sep = reqStr(a[0], 'partition() argument');
+    const sep = reqStr(a[0], '');
     if (!sep) throw err('ValueError', 'empty separator');
     const i = s.indexOf(sep);
     return new PyTuple(i < 0 ? [s, '', ''] : [s.slice(0, i), sep, s.slice(i + sep.length)]);
   },
   rpartition: (s, a) => {
     nargs('str.rpartition', a, 1, 1);
-    const sep = reqStr(a[0], 'rpartition() argument');
+    const sep = reqStr(a[0], '');
     if (!sep) throw err('ValueError', 'empty separator');
     const i = s.lastIndexOf(sep);
     return new PyTuple(i < 0 ? ['', '', s] : [s.slice(0, i), sep, s.slice(i + sep.length)]);
   },
   zfill: (s, a) => {
     nargs('str.zfill', a, 1, 1);
-    const w = idxArg(a[0]), n = strLen(s);
+    const w = sizeArg(a[0], 'Python int too large to convert to C ssize_t'), n = strLen(s);
     if (n >= w) return s;
     const sg = s[0] === '+' || s[0] === '-' ? s[0] : '';
     return sg + '0'.repeat(w - n) + s.slice(sg.length);
   },
-  rjust: (s, a) => { nargs('rjust', a, 1, 2); const w = idxArg(a[0]), f = a.length > 1 ? fillChar(a[1]) : ' ', n = strLen(s); return n >= w ? s : f.repeat(w - n) + s; },
-  ljust: (s, a) => { nargs('ljust', a, 1, 2); const w = idxArg(a[0]), f = a.length > 1 ? fillChar(a[1]) : ' ', n = strLen(s); return n >= w ? s : s + f.repeat(w - n); },
+  rjust: (s, a) => { nargs('rjust', a, 1, 2); const w = sizeArg(a[0], 'Python int too large to convert to C ssize_t'), f = a.length > 1 ? fillChar(a[1]) : ' ', n = strLen(s); return n >= w ? s : f.repeat(w - n) + s; },
+  ljust: (s, a) => { nargs('ljust', a, 1, 2); const w = sizeArg(a[0], 'Python int too large to convert to C ssize_t'), f = a.length > 1 ? fillChar(a[1]) : ' ', n = strLen(s); return n >= w ? s : s + f.repeat(w - n); },
   center: (s, a) => {
     nargs('center', a, 1, 2);
-    const w = idxArg(a[0]), f = a.length > 1 ? fillChar(a[1]) : ' ', n = strLen(s);
+    const w = sizeArg(a[0], 'Python int too large to convert to C ssize_t'), f = a.length > 1 ? fillChar(a[1]) : ' ', n = strLen(s);
     if (n >= w) return s;
     const marg = w - n, left = (marg >> 1) + (marg & w & 1);
     return f.repeat(left) + s + f.repeat(marg - left);
   },
-  expandtabs: (s, a, kw) => { const [t] = getArgs('expandtabs', a, kw, ['tabsize']); return expandTabs(s, t === undefined ? 8 : idxArg(t)); },
+  expandtabs: (s, a, kw) => { const [t] = getArgs('expandtabs', a, kw, ['tabsize']); return expandTabs(s, t === undefined ? 8 : cInt(t)); },
   encode: (s, a, kw) => { const [enc, errs] = getArgs('encode', a, kw, ['encoding', 'errors']); return new PyBytes(encodeStr(s, enc, errs), false); },
-  format: (s, a, kw) => strFormat(s, a, kw, null),
+  format: (s, a, kw) => strFormat(s, a, kw),
   format_map: (s, a) => { nargs('str.format_map', a, 1, 1); return strFormat(s, [], null, a[0]); },
   translate: (s, a) => { nargs('str.translate', a, 1, 1); return translateStr(s, a[0]); },
   maketrans: (s, a) => makeTrans(a),
@@ -817,7 +850,7 @@ const STR_M = {
 function itemEq(item, x) { return item === x || pyEq(item, x); }
 function seqIndex(arr, a, what) {
   nargs('index', a, 1, 3);
-  const [st, en] = spanArgs(arr.length, a, 1);
+  const [st, en] = spanArgs(arr.length, a, 1, '');
   for (let i = st; i < en && i < arr.length; i++) if (itemEq(arr[i], a[0])) { ticks(i - st); return BigInt(i); }
   ticks(Math.max(0, Math.min(en, arr.length) - st));
   throw err('ValueError', `${what}.index(x): x not in ${what}`);
@@ -855,6 +888,8 @@ function sortList(l, key, reverse) {
   }
 }
 function sortArgs(name, a, kw) {
+  const all = a.length + Object.keys(kw || {}).length;
+  if (name === 'sort' && all > 2) throw err('TypeError', `sort() takes at most 2 ${a.length ? '' : 'keyword '}arguments (${all} given)`);
   if (a.length) throw err('TypeError', `${name}() takes no positional arguments`);
   let key = null, rev = false;
   for (const k in kw) {
@@ -876,9 +911,10 @@ const LIST_M = {
   },
   pop: (l, a) => {
     nargs('pop', a, 0, 1);
-    if (!l.length) throw err('IndexError', 'pop from empty list');
+    if (!l.length && !a.length) throw err('IndexError', 'pop from empty list');
     if (!a.length) return l.pop();
-    let i = idxArg(a[0]);
+    let i = sizeArg(a[0], 'Python int too large to convert to C ssize_t');
+    if (!l.length) throw err('IndexError', 'pop from empty list');
     if (i < 0) i += l.length;
     if (i < 0 || i >= l.length) throw err('IndexError', 'pop index out of range');
     return i === l.length - 1 ? l.pop() : l.splice(i, 1)[0];
@@ -911,7 +947,12 @@ function dictUpdate(d, a, kw, name) {
       let i = 0;
       for (let p = next(); p !== DONE; p = next(), i++) {
         let kv;
-        try { kv = unpackItems(p, 2); } catch (x) { if (x instanceof PyError && x.pyType === 'TypeError') throw err('TypeError', `cannot convert dictionary update sequence element #${i} to a sequence`); throw x; }
+        try { kv = unpackItems(p, 2); } catch (x) {
+          if (!(x instanceof PyError && x.pyType === 'TypeError')) throw x;
+          const e = err('TypeError', 'object is not iterable');
+          excOf(e).notes = [`Cannot convert dictionary update sequence element #${i} to a sequence`];
+          throw e;
+        }
         if (kv.length !== 2) throw err('ValueError', `dictionary update sequence element #${i} has length ${kv.length}; 2 is required`);
         dictSet(d, kv[0], kv[1]);
       }
@@ -992,11 +1033,11 @@ const SET_M = {
   difference_update: (s, a) => { for (const o of a) setDiffUpdate(s, o); return null; },
   symmetric_difference: (s, a) => { const r = setFrom(a[0], s.frozen); setSymDiffUpdate(r, s); return r; },
   symmetric_difference_update: (s, a) => { nargs('set.symmetric_difference_update', a, 1, 1); setSymDiffUpdate(s, a[0] instanceof PySet ? a[0] : setFrom(a[0], false)); return null; },
-  issubset: (s, a) => { const o = setArg(a[0]); return s.m.size <= o.m.size && setSubset(s, o); },
+  issubset: (s, a) => { const o = a[0] instanceof PySet ? a[0] : setIntersect(s, a[0], false); return s.m.size <= o.m.size && setSubset(s, o); },
   issuperset: (s, a) => { const o = setArg(a[0]); return setSubset(o, s); },
   isdisjoint: (s, a) => {
     const next = getIter(a[0]);
-    for (let x = next(); x !== DONE; x = next()) if (setHas(s, x)) return false;
+    for (let x = next(); x !== DONE; x = next()) if (s.m.has(skey(s.m, x, false))) return false;
     return true;
   },
 };
@@ -1009,7 +1050,9 @@ for (const [type, tbl] of [['set', SET_M], ['frozenset', FROZENSET_M]]) for (con
 // ----- numbers -----
 function intToBytes(v, a, kw) {
   const [lenA, order, signedA] = getArgs('to_bytes', a, kw, ['length', 'byteorder', 'signed']);
-  const len = lenA === undefined ? 1 : idxArg(lenA), little = order === 'little';
+  const len = lenA === undefined ? 1 : sizeArg(lenA, 'Python int too large to convert to C ssize_t'), little = order === 'little';
+  if (len < 0) throw err('ValueError', 'length argument must be non-negative');
+  if (len > 4e6) throw err('MemoryError', 'that would be way too long!');
   if (order !== undefined && order !== 'big' && order !== 'little') throw err('ValueError', "byteorder must be either 'little' or 'big'");
   const signed = signedA !== undefined && truthy(signedA);
   let x = toBig(v);
@@ -1022,7 +1065,11 @@ function intToBytes(v, a, kw) {
 }
 function intFromBytes(cls, a, kw) {
   const [b, order, signedA] = getArgs('from_bytes', a, kw, ['bytes', 'byteorder', 'signed'], 1);
-  const arr = bytesOf(b), little = order === 'little';
+  if (order !== undefined) reqStr(order, "from_bytes() argument 'byteorder'");
+  if (order !== undefined && order !== 'big' && order !== 'little') throw err('ValueError', "byteorder must be either 'little' or 'big'");
+  const raw = plain(b);
+  if (!(raw instanceof PyBytes || Array.isArray(raw) || raw instanceof PyTuple || (raw !== null && typeof raw === 'object' && hasAttr(raw, '__iter__')))) throw err('TypeError', `cannot convert '${typeName(b)}' object to bytes`);
+  const arr = bytesOf(raw instanceof PyBytes ? raw : toArray(raw)), little = order === 'little';
   let x = 0n;
   const seq = little ? arr.slice().reverse() : arr;
   for (const c of seq) x = (x << 8n) | BigInt(c);
@@ -1047,8 +1094,10 @@ function floatHex(x) {
   const e = be ? be - 1023 : -1022;
   return `${sign}0x${be ? 1 : 0}.${frac}p${e < 0 ? '' : '+'}${e}`;
 }
-function floatFromHex(s) {
-  const t = reqStr(s, 'fromhex() argument').trim().toLowerCase();
+function floatFromHex(a) {
+  nargs('float.fromhex', a, 1, 1);
+  if (typeof plain(a[0]) !== 'string') throw err('TypeError', 'bad argument type for built-in operation');
+  const t = plain(a[0]).trim().toLowerCase();
   const m = /^([+-])?(?:0x)?([0-9a-f]*)(?:\.([0-9a-f]*))?(?:p([+-]?\d+))?$/.exec(t);
   if (/^[+-]?inf(inity)?$/.test(t)) return t[0] === '-' ? -Infinity : Infinity;
   if (/^[+-]?nan$/.test(t)) return NaN;
@@ -1072,7 +1121,7 @@ const FLOAT_M = {
   is_integer: x => Number.isInteger(x),
   as_integer_ratio: x => new PyTuple(floatRatio(x)),
   hex: x => floatHex(x),
-  fromhex: (x, a) => floatFromHex(a[0]),
+  fromhex: (x, a) => floatFromHex(a),
   conjugate: x => x,
 };
 const COMPLEX_M = { conjugate: c => new PyComplex(c.re, -c.im) };
@@ -1137,8 +1186,11 @@ for (const k of ['split', 'rsplit', 'strip', 'lstrip', 'rstrip', 'replace', 'par
 for (const k of ['startswith', 'endswith']) BYTES_M[k] = bytesVia(k, false);
 for (const k in ASCII_PRED) BYTES_M[k] = b => ASCII_PRED[k].test(latin1(b.a));
 function bytesFromHex(s, mut) {
-  const t = reqStr(s, 'fromhex() argument').replace(/\s+/g, '');
-  if (!/^([0-9a-fA-F]{2})*$/.test(t)) throw err('ValueError', 'non-hexadecimal number found in fromhex() arg');
+  const text = plain(s);
+  if (typeof text !== 'string') throw err('TypeError', `fromhex() argument must be str or bytes-like, not ${typeName(s)}`);
+  const t = text.replace(/\s+/g, ''), wrong = /^(?:\s*[0-9a-fA-F]{2})*\s*(?:[0-9a-fA-F](?=[^]))?/.exec(text)[0].length;
+  if (/^[0-9a-fA-F]*$/.test(t) && t.length % 2) throw err('ValueError', 'fromhex() arg must contain an even number of hexadecimal digits');
+  if (!/^([0-9a-fA-F]{2})*$/.test(t)) throw err('ValueError', `non-hexadecimal number found in fromhex() arg at position ${wrong}`);
   const out = [];
   for (let i = 0; i < t.length; i += 2) out.push(parseInt(t.slice(i, i + 2), 16));
   return new PyBytes(out, mut);

@@ -1,29 +1,33 @@
 # Tiếng Việt cho Thế giới 6, Công Viên Đu Quay (màn f1-f13). Xem vi() trong core.py.
 from math import factorial
-from core import vi, plus, seq
+from core import vi, plus, seq, par
 
 
 @vi('f1', 'Cuộn vé', 'for · range()',
     story='Chào mừng bạn đến Công Viên Đu Quay! Máy in vé ở cổng in ra những tấm vé mang số 1, 2, 3 và cứ thế tiếp tục.',
-    task='Đọc <var>n</var>. In ra số của <var>n</var> tấm vé đầu tiên, từ 1 đến <var>n</var>.',
-    inp='Một số nguyên <var>n</var>.', out='Các số 1, 2, …, <var>n</var>, mỗi số trên một dòng.', lim='1 ≤ n ≤ 100',
+    task='Đọc <var>n</var>. In ra số của <var>n</var> tấm vé đầu tiên, từ 1 đến <var>n</var>. '
+         'Nếu <var>n</var> bằng 0 hoặc là số âm thì máy không in tấm vé nào: hãy in <b>NONE</b>.',
+    inp='Một số nguyên <var>n</var>.', out='Các số 1, 2, …, <var>n</var>, mỗi số trên một dòng, hoặc NONE.', lim='−100 ≤ n ≤ 100',
     hints=['Vòng lặp <code>for</code> chạy đi chạy lại các dòng nằm bên trong nó. Trong <code>for i in range(5):</code> biến <code>i</code> lần lượt là '
            '0, 1, 2, 3 và 4: nó bắt đầu từ 0 và dừng <b>trước</b> 5.',
+           'Khi <var>n</var> bằng 0 hoặc âm, <code>range(1, n + 1)</code> rỗng: vòng lặp không chạy lần nào, và Python cũng không báo lỗi. Chỉ có NONE là cần một câu <code>if</code>.',
            ('<code>range(a, b)</code> bắt đầu từ <var>a</var> và dừng trước <var>b</var>. Vậy điểm cuối phải là bao nhiêu để <var>n</var> là số cuối cùng?',)],
-    notes=['chỉ một tấm vé', 'hai tấm vé', 'mười tấm vé', 'một số lẻ', 'cuộn vé dài nhất'])
+    notes=['chỉ một tấm vé', 'hai tấm vé', 'mười tấm vé', 'một số lẻ', 'cuộn vé dài nhất', 'không có vé nào', 'một số âm'])
 def _(n):
+    if n <= 0:
+        return 'NONE', f'Máy không thể in {n} tấm vé, nên không có vé nào: NONE.' if n else 'Không ai cần vé, nên không có vé nào được in: NONE.'
     return list(range(1, n + 1)), f'Vé đầu tiên mang số 1, vé cuối cùng mang số {n}: {seq(range(1, n + 1))}.' if n > 1 else 'Chỉ có một tấm vé: vé số 1.'
 
 
 @vi('f2', 'Đếm ngược phóng tên lửa', 'đếm ngược',
     story='Tàu tên lửa của công viên cất cánh sau một hồi đếm ngược, và hôm nay Bit được cầm micro!',
-    task='Đọc <var>n</var>. In ra các số đếm ngược từ <var>n</var> về 1, rồi đến chữ <b>GO</b>.',
-    inp='Một số nguyên <var>n</var>.', out='Các số <var>n</var>, …, 2, 1 rồi đến GO, mỗi thứ trên một dòng.', lim='0 ≤ n ≤ 100',
-    hints=['<code>range()</code> cũng biết đếm ngược: <code>range(a, b, -1)</code> bắt đầu từ <var>a</var>, mỗi lần giảm 1 và dừng trước <var>b</var>.',
+    task='Đọc <var>n</var>. In ra các số đếm ngược từ <var>n</var> về 1, rồi đến chữ <b>GO</b>. Nếu <var>n</var> bằng 0 hoặc âm thì không có gì để đếm: chỉ in <b>GO</b>.',
+    inp='Một số nguyên <var>n</var>.', out='Các số <var>n</var>, …, 2, 1 rồi đến GO, mỗi thứ trên một dòng.', lim='−100 ≤ n ≤ 100',
+    hints=['<code>range()</code> cũng biết đếm ngược: <code>range(a, b, -1)</code> bắt đầu từ <var>a</var>, mỗi lần giảm 1 và dừng trước <var>b</var>. Nếu <var>a</var> không lớn hơn <var>b</var> thì nó không cho ra số nào.',
            ('Số cuối cùng là 1, nên vòng lặp phải dừng trước 0. GO chỉ xuất hiện một lần, sau vòng lặp: dòng đó không thụt vào.',)],
-    notes=['đếm ngược rất ngắn', 'không có gì để đếm', 'kiểu đếm quen thuộc', 'hai số', 'lần đếm dài nhất'])
+    notes=['đếm ngược rất ngắn', 'không có gì để đếm', 'kiểu đếm quen thuộc', 'hai số', 'lần đếm dài nhất', 'dưới 0', 'rất xa dưới 0'])
 def _(n):
-    if n == 0:
+    if n <= 0:
         return 'GO', 'Không có gì để đếm, nên tên lửa cất cánh ngay: GO.'
     return list(range(n, 0, -1)) + ['GO'], f'{seq(range(n, 0, -1))} rồi đến GO.'
 
@@ -80,15 +84,16 @@ def _(h, n, *a):
 
 @vi('f6', 'Trò chơi Bùm 7', 'if trong vòng lặp',
     story='Các bạn nhỏ xếp hàng chơi trò Bùm 7. Các bạn đếm số, nhưng gặp một vài số thì phải hô BOOM thay cho số đó.',
-    task='Các bạn đếm từ <var>a</var> đến <var>b</var>. Nếu một số chia hết cho 7 hoặc có chữ số cuối là 7, các bạn hô <b>BOOM</b> thay cho số đó. '
+    task='Các bạn đếm từ <var>a</var> đến <var>b</var>, và có thể bắt đầu từ số âm. Nếu một số chia hết cho 7 hoặc có chữ số cuối là 7, các bạn hô <b>BOOM</b> thay cho số đó. (0 chia hết cho 7, và chữ số cuối của −17 là 7.) '
          'In ra tất cả những gì các bạn hô.',
-    inp='Hai dòng: <var>a</var>, rồi đến <var>b</var>.', out='Các số và các chữ BOOM theo thứ tự, mỗi thứ trên một dòng.', lim='1 ≤ a ≤ b ≤ 1000, và các bạn hô không quá 100 lần',
-    hints=['Một số có hai cách để thành BOOM: <code>x % 7 == 0</code> (chia hết cho 7) hoặc <code>x % 10 == 7</code> (chữ số cuối là 7).',
+    inp='Hai dòng: <var>a</var>, rồi đến <var>b</var>.', out='Các số và các chữ BOOM theo thứ tự, mỗi thứ trên một dòng.', lim='−1000 ≤ a ≤ b ≤ 1000, và các bạn hô không quá 100 lần',
+    hints=['Một số có hai cách để thành BOOM: <code>x % 7 == 0</code> (chia hết cho 7) hoặc <code>abs(x) % 10 == 7</code> (chữ số cuối là 7). <code>abs()</code> bỏ dấu trừ đi. Bạn cần nó, vì trong Python <code>-3 % 10</code> bằng 7!',
            ('Chỉ cần một chữ <code>or</code> là kiểm tra được cả hai.',)],
-    notes=['chỉ có số 7', 'hai tiếng BOOM liền nhau', 'không có tiếng BOOM nào', 'các số bảy mươi mấy', 'từ 1 đến 100', 'đến tận một nghìn', 'một số, không BOOM'])
+    notes=['chỉ có số 7', 'hai tiếng BOOM liền nhau', 'không có tiếng BOOM nào', 'các số bảy mươi mấy', 'từ 1 đến 100', 'đến tận một nghìn', 'một số, không BOOM',
+           'quanh số 0', 'dưới 0', 'chỉ có số 0', 'trừ bảy', 'rất xa dưới 0'])
 def _(a, b):
-    ans = ['BOOM' if x % 7 == 0 or x % 10 == 7 else x for x in range(a, b + 1)]
-    div, end = [x for x in range(a, b + 1) if x % 7 == 0], [x for x in range(a, b + 1) if x % 10 == 7 and x % 7]
+    ans = ['BOOM' if x % 7 == 0 or abs(x) % 10 == 7 else x for x in range(a, b + 1)]
+    div, end = [x for x in range(a, b + 1) if x % 7 == 0], [x for x in range(a, b + 1) if abs(x) % 10 == 7 and x % 7]
     if not div and not end:
         return ans, f'Từ {a} đến {b} không có số nào chia hết cho 7 hay tận cùng là 7, nên không ai hô BOOM.' if a < b else f'{a} không chia hết cho 7 và cũng không tận cùng là 7.'
     parts = ([f'{seq(div, 4)} chia hết cho 7'] if div else []) + ([f'{seq(end, 4)} tận cùng là 7'] if end else [])
@@ -173,11 +178,13 @@ def _(n, *a):
 @vi('f11', 'Tàu sâu bướm', 'tổng theo quy luật',
     story='Ở tàu sâu bướm, toa 1 có 1 hàng, mỗi hàng 2 ghế; toa 2 có 2 hàng, mỗi hàng 3 ghế; toa 3 có 3 hàng, mỗi hàng 4 ghế, và cứ thế.',
     task='Đọc số toa <var>n</var>. In ra tổng số ghế của cả đoàn tàu: 1 × 2 + 2 × 3 + 3 × 4 + … + <var>n</var> × (<var>n</var> + 1).',
-    inp='Một số nguyên <var>n</var>.', out='Một số nguyên.', lim='1 ≤ n ≤ 10⁵',
+    inp='Một số nguyên <var>n</var>.', out='Một số nguyên.', lim='0 ≤ n ≤ 10⁵',
     hints=['Toa thứ <var>i</var> có <code>i * (i + 1)</code> ghế. Cho <var>i</var> chạy từ 1 đến <var>n</var> và cộng tất cả lại.', ('Viết bằng code:',)],
-    notes=['hai toa', 'năm toa', 'mười toa', 'một trăm toa', 'số toa là số lẻ', 'đoàn tàu dài nhất'])
+    notes=['hai toa', 'năm toa', 'mười toa', 'một trăm toa', 'số toa là số lẻ', 'đoàn tàu dài nhất', 'không có toa nào'])
 def _(n):
     s = n * (n + 1) * (n + 2) // 3
+    if n == 0:
+        return 0, 'Đoàn tàu không có toa nào thì không có ghế nào: 0.'
     if n == 1:
         return s, 'Toa 1 có 1 × 2 = 2 ghế, và đó là toa duy nhất.'
     if n <= 4:
@@ -186,16 +193,16 @@ def _(n):
 
 
 @vi('f12', 'Giám khảo công bằng', 'nhỏ nhất và lớn nhất trong một vòng lặp',
-    story='Trong cuộc thi tài năng, giám khảo nào cũng cho điểm. Để công bằng, điểm cao nhất và điểm thấp nhất không được tính.',
+    story='Trong cuộc thi tài năng, giám khảo nào cũng cho điểm, kể cả điểm âm. Để công bằng, điểm cao nhất và điểm thấp nhất không được tính.',
     task='Đọc số giám khảo <var>n</var>, rồi đọc <var>n</var> điểm số. Bỏ đi một điểm cao nhất và một điểm thấp nhất. In ra tổng các điểm còn lại.',
-    inp='Đầu tiên là <var>n</var>, rồi đến <var>n</var> điểm số, mỗi số trên một dòng.', out='Một số nguyên.', lim='3 ≤ n ≤ 100, 0 ≤ mỗi điểm ≤ 1000',
-    hints=['Trong cùng một vòng lặp bạn có thể tìm ba thứ: tổng, điểm nhỏ nhất và điểm lớn nhất. Cuối cùng chỉ cần một phép trừ.',
+    inp='Đầu tiên là <var>n</var>, rồi đến <var>n</var> điểm số, mỗi số trên một dòng.', out='Một số nguyên.', lim='3 ≤ n ≤ 100, −1000 ≤ mỗi điểm ≤ 1000',
+    hints=['Trong cùng một vòng lặp bạn có thể tìm ba thứ: tổng, điểm nhỏ nhất và điểm lớn nhất. Cuối cùng chỉ cần một phép trừ. Cả ba nên bắt đầu bằng điểm đầu tiên, không phải bằng 0: có thể mọi điểm đều âm.',
            ('Nếu hai giám khảo cùng cho điểm cao nhất thì chỉ bỏ một trong hai. Trừ nó một lần khỏi tổng là vừa đúng.',)],
     notes=['chỉ tính điểm ở giữa', 'giám khảo nào cũng cho điểm như nhau', 'một tiết mục rất tệ', 'có hai điểm thấp nhất', 'từ cao xuống thấp', 'từ thấp lên cao',
-           'một ban giám khảo đông người'])
+           'một ban giám khảo đông người', 'toàn điểm âm', 'có điểm âm, 0 và dương', 'số 0 ở giữa'])
 def _(n, *a):
     s, lo, hi = sum(a), min(a), max(a)
-    return s - lo - hi, f'Tất cả các điểm cộng lại là {s}. Bỏ điểm thấp nhất ({lo}) và cao nhất ({hi}): {s} − {lo} − {hi} = {s - lo - hi}.'
+    return s - lo - hi, f'Tất cả các điểm cộng lại là {s}. Bỏ điểm thấp nhất ({lo}) và cao nhất ({hi}): {s} − {par(lo)} − {par(hi)} = {s - lo - hi}.'
 
 
 @vi('f13', 'Ghế trống', 'một tổng thông minh',

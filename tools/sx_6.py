@@ -3,26 +3,30 @@ from sx import ways
 
 ways('f1',
      ('Counting with while', 'Đếm bằng while', 'best', 'O(n)',
-      'The variable <code>i</code> starts at 1. The loop prints it and makes it 1 bigger, as long as it is not greater than n. If you forget the last line, the loop never ends!',
-      'Biến <code>i</code> bắt đầu từ 1. Vòng lặp in nó ra rồi tăng nó thêm 1, chừng nào nó chưa lớn hơn n. Nếu quên dòng cuối cùng, vòng lặp sẽ chạy mãi!', '''
+      'The variable <code>i</code> starts at 1. The loop prints it and makes it 1 bigger, as long as it is not greater than n. If you forget the last line, the loop never ends! When n is 0 or negative, the loop does not run at all.',
+      'Biến <code>i</code> bắt đầu từ 1. Vòng lặp in nó ra rồi tăng nó thêm 1, chừng nào nó chưa lớn hơn n. Nếu quên dòng cuối cùng, vòng lặp sẽ chạy mãi! Khi n bằng 0 hoặc âm, vòng lặp không chạy lần nào.', '''
 n = int(input())
+if n <= 0:
+    print("NONE")
 i = 1
 while i <= n:
     print(i)
     i = i + 1
 '''),
      ('for with range', 'for với range', 'best', 'O(n)',
-      'A <code>for</code> loop does the counting for you. <code>range(1, n + 1)</code> gives 1, 2, …, n: the second number itself is no longer part of it.',
-      'Vòng lặp <code>for</code> đếm giúp bạn. <code>range(1, n + 1)</code> cho ra 1, 2, …, n: chính số thứ hai thì không còn được tính.', '''
+      'A <code>for</code> loop does the counting for you. <code>range(1, n + 1)</code> gives 1, 2, …, n: the second number itself is no longer part of it. When n is 0 or negative, the range is empty.',
+      'Vòng lặp <code>for</code> đếm giúp bạn. <code>range(1, n + 1)</code> cho ra 1, 2, …, n: chính số thứ hai thì không còn được tính. Khi n bằng 0 hoặc âm, dãy số này rỗng.', '''
 n = int(input())
+if n <= 0:
+    print("NONE")
 for i in range(1, n + 1):
     print(i)
 '''))
 
 ways('f2',
      ('while goes down', 'while đi xuống', 'best', 'O(n)',
-      'Print n and take away 1, until it reaches 0. For n = 0 the loop does not run at all, and only GO is printed.',
-      'In n rồi bớt đi 1, cho đến khi nó bằng 0. Với n = 0, vòng lặp không chạy lần nào, và chỉ in GO.', '''
+      'Print n and take away 1, until it reaches 0. For n = 0 or a negative n the loop does not run at all, and only GO is printed. (With <code>while n != 0</code> a negative n would count down forever!)',
+      'In n rồi bớt đi 1, cho đến khi nó bằng 0. Với n = 0 hoặc n âm, vòng lặp không chạy lần nào, và chỉ in GO. (Nếu viết <code>while n != 0</code> thì số n âm sẽ bị đếm ngược mãi mãi!)', '''
 n = int(input())
 while n > 0:
     print(n)
@@ -101,8 +105,8 @@ print(sum(int(input()) >= h for i in range(n)))
 
 ways('f6',
      ('Look at the text of the number', 'Nhìn số như một chuỗi', 'best', 'O(b − a)',
-      '<code>str(x)[-1]</code> is the last character of the number. If it is a 7, or if x divides by 7, it is a BOOM.',
-      '<code>str(x)[-1]</code> là ký tự cuối cùng của số. Nếu đó là 7, hoặc nếu x chia hết cho 7, thì là BOOM.', '''
+      '<code>str(x)[-1]</code> is the last character of the number. If it is a 7, or if x divides by 7, it is a BOOM. A minus sign stands at the front, so it does not get in the way.',
+      '<code>str(x)[-1]</code> là ký tự cuối cùng của số. Nếu đó là 7, hoặc nếu x chia hết cho 7, thì là BOOM. Dấu trừ đứng ở đầu, nên không gây phiền gì.', '''
 a = int(input())
 b = int(input())
 for x in range(a, b + 1):
@@ -112,12 +116,12 @@ for x in range(a, b + 1):
         print(x)
 '''),
      ('Two remainders', 'Hai số dư', 'best', 'O(b − a)',
-      '<code>x % 10</code> is the last digit. Join both conditions with <code>or</code>: one of them is enough, and 7 itself still says BOOM only once.',
-      '<code>x % 10</code> là chữ số cuối cùng. Nối hai điều kiện bằng <code>or</code>: chỉ cần một điều kiện đúng, và chính số 7 cũng chỉ hô BOOM một lần.', '''
+      '<code>abs(x) % 10</code> is the last digit, also below 0: without <code>abs</code>, −3 would be a BOOM, because <code>-3 % 10</code> is 7. Join both conditions with <code>or</code>: one of them is enough, and 7 itself still says BOOM only once.',
+      '<code>abs(x) % 10</code> là chữ số cuối cùng, kể cả với số âm: nếu thiếu <code>abs</code>, −3 sẽ thành BOOM, vì <code>-3 % 10</code> bằng 7. Nối hai điều kiện bằng <code>or</code>: chỉ cần một điều kiện đúng, và chính số 7 cũng chỉ hô BOOM một lần.', '''
 a = int(input())
 b = int(input())
 for x in range(a, b + 1):
-    if x % 7 == 0 or x % 10 == 7:
+    if x % 7 == 0 or abs(x) % 10 == 7:
         print("BOOM")
     else:
         print(x)

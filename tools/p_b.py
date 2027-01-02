@@ -57,10 +57,10 @@ def _(s, p):
 
 
 @prob('b3', 'Watermelon Split', 'even, with a catch',
-      story='Two brothers bought a watermelon weighing <var>w</var> kilos. They both love even numbers.',
+      story='Two brothers bought a watermelon weighing <var>w</var> kilos. They both love even numbers. (If <var>w</var> is 0, somebody has already eaten it.)',
       task='Read <var>w</var>. Print <b>YES</b> if the watermelon can be cut into two parts that both weigh an even number of kilos '
            '(each part must weigh more than 0). Otherwise print <b>NO</b>.',
-      inp='One integer <var>w</var>.', out='YES or NO.', lim='1 ≤ w ≤ 100',
+      inp='One integer <var>w</var>.', out='YES or NO.', lim='0 ≤ w ≤ 100',
       hints=['Even + even is always even. So an odd <var>w</var> can never work.',
              ('Does every even weight work? Try <var>w</var> = 2: the only split is 1 + 1.',
               'if w % 2 == 0 and w > ...:\n    print("YES")\nelse:\n    print("NO")')],
@@ -73,9 +73,12 @@ else:
     print("NO")
 ''',
       samples=['8', '7'],
-      hidden=[('2', 'two kilos'), ('4', 'four kilos'), ('1', 'one kilo'), ('100', 'a giant melon'), ('99', 'odd and big'), ('6', 'six kilos')],
-      bugs=['w=int(input())\nprint("YES" if w%2==0 else "NO")'])
+      hidden=[('2', 'two kilos'), ('4', 'four kilos'), ('1', 'one kilo'), ('100', 'a giant melon'), ('99', 'odd and big'), ('6', 'six kilos'),
+              ('0', 'nothing left of the melon')],
+      bugs=['w=int(input())\nprint("YES" if w%2==0 else "NO")', 'w=int(input())\nprint("YES" if w%2==0 and w!=2 else "NO")'])
 def _(w):
+    if w == 0:
+        return 'NO', '0 is even, but each part must weigh more than 0, and there is nothing to cut: NO.'
     if w % 2:
         return 'NO', f'{w} is odd, but two even parts always add up to an even number: NO.'
     if w == 2:
@@ -84,12 +87,14 @@ def _(w):
 
 
 @prob('b4', 'Round to Tens', '% 10',
-      story='The desert market only has coins worth 10, so every price is rounded to the nearest ten.',
-      task='Read a price <var>n</var> and round it to the nearest multiple of 10. A price ending in 5 is rounded <b>up</b> '
-           '(25 becomes 30). Print the rounded price.',
-      inp='One integer <var>n</var>.', out='One integer.', lim='0 ≤ n ≤ 10000',
+      story='The desert market only has coins worth 10, so every price is rounded to the nearest ten. A negative price means that you get money back.',
+      task='Read a price <var>n</var> and round it to the nearest multiple of 10. A price ending in 5 is rounded <b>up</b>, '
+           'to the bigger number (25 becomes 30, and −25 becomes −20). Print the rounded price.',
+      inp='One integer <var>n</var>.', out='One integer.', lim='−10000 ≤ n ≤ 10000',
       hints=['Look at the last digit: <code>n % 10</code>. Below 5 you round down, 5 or more you round up.',
-             ('Rounding down just removes the last digit. Rounding up goes on to the next ten.',
+             'In Python, <code>n % 10</code> tells how far <var>n</var> is above the ten below it, even for negative numbers: '
+             '<code>-43 % 10</code> is 7, because −43 is 7 above −50. So the same rule works for them!',
+             ('Rounding down takes the <code>r</code> away. Rounding up goes on to the next ten.',
               'r = n % 10\nif r < 5:\n    print(n - r)\nelse:\n    print(...)')],
       code='n = int(input())\n',
       sol='''
@@ -102,12 +107,17 @@ else:
 ''',
       samples=['43', '67'],
       hidden=[('25', 'ends in 5'), ('40', 'already round'), ('0', 'zero'), ('5', 'just five'), ('4', 'just four'),
-              ('9995', 'rounds up to 10000'), ('1234', 'a big price')],
-      bugs=['n=int(input())\nprint(round(n, -1))', 'n=int(input())\nr=n%10\nprint(n-r if r<=5 else n-r+10)'])
+              ('9995', 'rounds up to 10000'), ('1234', 'a big price'), ('-43', 'a negative price'), ('-67', 'negative, rounded down'),
+              ('-25', 'negative, ends in 5'), ('-5', 'up to 0'), ('-40', 'negative and already round')],
+      bugs=['n=int(input())\nprint(round(n, -1))', 'n=int(input())\nr=n%10\nprint(n-r if r<=5 else n-r+10)',
+            'n=int(input())\nr=abs(n)%10\nprint(n-r if r<5 else n-r+10)', 'n=int(input())\nprint(int((n+5)/10)*10)'])
 def _(n):
     r = n % 10
     if r == 0:
         return n, f'{n} already ends in 0, so it stays {n}.'
+    if n < 0:
+        s = f'{n} lies between {n - r} and {n - r + 10}. It is {r} above {n - r}'
+        return (n - r, s + f', which is less than 5: round down to {n - r}.') if r < 5 else (n - r + 10, s + f', which is 5 or more: round up to {n - r + 10}.')
     if r < 5:
         return n - r, f'{n} ends in {r}, which is less than 5: round down to {n - r}.'
     return n - r + 10, f'{n} ends in {r}, which is 5 or more: round up to {n - r + 10}.'
@@ -116,28 +126,38 @@ def _(n):
 @prob('b5', 'Genie’s Mirror', 'digits with // and %',
       story='A desert genie reads every number backwards. Help Bit speak the genie’s language.',
       task='Read a three-digit number <var>n</var> and print its digits in reverse order, as a number. '
-           'Zeros that end up in front disappear: 120 backwards is 21.',
-      inp='One integer <var>n</var>.', out='One integer.', lim='100 ≤ n ≤ 999',
+           'Zeros that end up in front disappear: 120 backwards is 21. A minus sign stays in front: −123 becomes −321.',
+      inp='One integer <var>n</var>.', out='One integer.', lim='100 ≤ n ≤ 999 or −999 ≤ n ≤ −100',
       hints=['Get the digits: hundreds <code>n // 100</code>, tens <code>n // 10 % 10</code>, ones <code>n % 10</code>.',
+             'With a negative number, <code>//</code> and <code>%</code> do something else: <code>-123 % 10</code> is 7 in Python. '
+             'So take the digits from <code>abs(n)</code> and put the minus back at the end.',
              ('Build the new number from the digits. The ones digit is now worth hundreds!',
-              'h = n // 100\nt = n // 10 % 10\no = n % 10\nprint(o * 100 + ...)')],
+              'm = abs(n)\nh = m // 100\nt = m // 10 % 10\no = m % 10\nback = o * 100 + ...\nif n < 0:\n    back = -back\nprint(back)')],
       code='n = int(input())\n',
       sol='''
 n = int(input())
-h = n // 100
-t = n // 10 % 10
-o = n % 10
-print(o * 100 + t * 10 + h)
+m = abs(n)
+h = m // 100
+t = m // 10 % 10
+o = m % 10
+back = o * 100 + t * 10 + h
+if n < 0:
+    back = -back
+print(back)
 ''',
       samples=['123', '120'],
       hidden=[('100', 'ends with two zeros'), ('999', 'all nines'), ('505', 'the same both ways'), ('907', 'a zero in the middle'),
-              ('310', 'ends with a zero'), ('481', 'mixed digits')],
-      bugs=['n=int(input())\nprint(str(n)[::-1])', 'n=int(input())\nprint(n%10, n//10%10, n//100)'])
+              ('310', 'ends with a zero'), ('481', 'mixed digits'), ('-123', 'a negative number'), ('-120', 'negative, ends with a zero'),
+              ('-505', 'negative, the same both ways'), ('-100', 'negative, two zeros')],
+      bugs=['n=int(input())\nprint(str(n)[::-1])', 'n=int(input())\nprint(n%10, n//10%10, n//100)',
+            'n=int(input())\nprint(n%10*100 + n//10%10*10 + n//100)', 'n=int(input())\nprint(int(str(abs(n))[::-1]))'])
 def _(n):
-    h, t, o = n // 100, n // 10 % 10, n % 10
+    m = abs(n)
+    h, t, o = m // 100, m // 10 % 10, m % 10
     v = o * 100 + t * 10 + h
     s = f'The digits are {h}, {t}, {o}. Backwards: {o} × 100 + {t} × 10 + {h} = {v}.'
-    return v, s + (' The zero in front disappears.' if o == 0 else '')
+    s += ' The zero in front disappears.' if o == 0 else ''
+    return (v, s) if n > 0 else (-v, s + f' The minus sign stays: {-v}.')
 
 
 @prob('b6', 'Fewest Coins', '// and % step by step',

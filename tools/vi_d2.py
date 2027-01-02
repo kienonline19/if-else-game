@@ -6,14 +6,16 @@ from core import vi, chain
     story='Trên một trạm vũ trụ, Bit kể một tin đồn vào phút thứ 0. Mỗi phút, mỗi phi hành gia vừa nghe tin đồn trong phút trước '
           'lại kể cho <var>q</var> phi hành gia chưa biết.',
     task='Đọc <var>q</var> và <var>n</var>. In ra số phi hành gia biết tin đồn sau <var>n</var> phút. Tính cả Bit nữa!',
-    inp='Hai dòng: <var>q</var>, rồi đến <var>n</var>.', out='Một số nguyên.', lim='1 ≤ q ≤ 10, 0 ≤ n ≤ 30',
+    inp='Hai dòng: <var>q</var>, rồi đến <var>n</var>.', out='Một số nguyên.', lim='0 ≤ q ≤ 10, 0 ≤ n ≤ 30',
     hints=['Phút 1 có thêm q phi hành gia mới, phút 2 có thêm q × q, phút 3 có thêm q × q × q …',
            ('Giữ hai số: nhóm mới nhất và tổng đến lúc này.',)],
     notes=['mỗi người kể cho một bạn', 'một phút', 'một trạm vũ trụ rất đông đúc', 'ba mươi phút', 'mỗi người kể cho năm bạn',
-           'chưa có thời gian trôi qua'])
+           'chưa có thời gian trôi qua', 'không ai kể lại', 'chưa có thời gian, cũng không kể cho ai'])
 def _(q, n):
     if n == 0:
         return 1, 'Chưa có phút nào trôi qua, nên chỉ mình Bit biết: 1.'
+    if q == 0:
+        return 1, 'Không ai kể lại tin đồn, nên chỉ mình Bit biết: 1.'
     if q == 1:
         return n + 1, f'Mỗi phút chỉ có 1 phi hành gia mới nghe được: Bit + {n} = {n + 1}.'
     terms = [q ** i for i in range(n + 1)]
@@ -39,37 +41,43 @@ def _(n):
 @vi('d13', 'Chữ số cuối của 2ⁿ', 'quy luật lặp lại',
     story='Bit muốn biết chữ số cuối cùng của 2<sup>n</sup>. Nhưng <var>n</var> có thể lên tới một tỉ, và 2 ** 1000000000 có khoảng 300 triệu chữ số!',
     task='Đọc <var>n</var> và in ra chữ số cuối cùng của 2<sup>n</sup>.',
-    inp='Một số nguyên <var>n</var>.', out='Một chữ số.', lim='1 ≤ n ≤ 10⁹',
+    inp='Một số nguyên <var>n</var>.', out='Một chữ số.', lim='0 ≤ n ≤ 10⁹',
     hints=['Viết ra các lũy thừa đầu tiên của 2: 2, 4, 8, 16, 32, 64, 128, 256, … Chỉ nhìn vào chữ số cuối cùng. Bạn thấy gì?',
            'Các chữ số cuối lần lượt là 2, 4, 8, 6, 2, 4, 8, 6, … Quy luật lặp lại sau mỗi 4 bước, nên <code>n % 4</code> cho biết '
-           'bạn đang ở đâu trong quy luật.',
+           'bạn đang ở đâu trong quy luật. Chỉ có 2<sup>0</sup> = 1 là khác: nó đứng trước quy luật.',
            ('Ghép mỗi số dư với chữ số của nó. Cẩn thận: số dư 0 nghĩa là vị trí thứ 4 của quy luật.',)],
-    notes=['lũy thừa thứ nhất', 'lũy thừa thứ hai', 'lũy thừa thứ ba', '2 mũ 10', 'một tỉ', 'một tỉ trừ một'])
+    notes=['lũy thừa thứ nhất', 'lũy thừa thứ hai', 'lũy thừa thứ ba', '2 mũ 10', 'một tỉ', 'một tỉ trừ một', '2 mũ 0'])
 def _(n):
     r = n % 4
-    d = {1: 2, 2: 4, 3: 8, 0: 6}[r]
+    d = {1: 2, 2: 4, 3: 8, 0: 6}[r] if n else 1
     if n <= 10:
         return d, f'2 ** {n} = {2 ** n}, có chữ số cuối là {d}.'
     return d, f'Các chữ số cuối lặp lại 2, 4, 8, 6. {n} % 4 = {r}, nên ta đang ở vị trí {r if r else 4} của quy luật: {d}.'
 
 
 @vi('d14', 'Dấu của ngôi sao', 'lũy thừa chẵn và lẻ',
-    story='Năng lượng của một ngôi sao kỳ lạ tuân theo một cấp số nhân có số hạng đầu <var>a</var> và công bội <var>q</var>. Cả hai đều có thể âm!',
+    story='Năng lượng của một ngôi sao kỳ lạ tuân theo một cấp số nhân có số hạng đầu <var>a</var> và công bội <var>q</var>. Cả hai đều có thể âm, và cả hai đều có thể bằng 0!',
     task='Đọc <var>a</var>, <var>q</var> và <var>n</var>. Số hạng thứ <var>n</var> là a × q<sup>n−1</sup>. In ra <b>POSITIVE</b> nếu nó dương, '
-         'hoặc <b>NEGATIVE</b> nếu nó âm.',
-    inp='Ba dòng: <var>a</var>, <var>q</var>, <var>n</var>.', out='POSITIVE hoặc NEGATIVE.',
-    lim='−1000 ≤ a, q ≤ 1000, a ≠ 0, q ≠ 0, 1 ≤ n ≤ 10⁹',
+         '<b>NEGATIVE</b> nếu nó âm, hoặc <b>ZERO</b> nếu nó bằng 0.',
+    inp='Ba dòng: <var>a</var>, <var>q</var>, <var>n</var>.', out='POSITIVE, NEGATIVE hoặc ZERO.',
+    lim='−1000 ≤ a, q ≤ 1000, 1 ≤ n ≤ 10⁹',
     hints=['Khi <var>n</var> là một tỉ, số hạng đó quá lớn để tính ra. Nhưng bạn chỉ cần biết dấu của nó!',
            'Nhân với một số dương thì giữ nguyên dấu. Nhân với một số âm thì đổi dấu. Từ số hạng 1 đến số hạng <var>n</var>, '
            'bạn nhân với <var>q</var> đúng <code>n - 1</code> lần.',
-           ('Bắt đầu từ dấu của <var>a</var>. Đổi dấu nếu <var>q</var> âm và số lần đổi dấu là số lẻ.',)],
+           'Nếu <var>a</var> bằng 0 thì mọi số hạng đều bằng 0. Nếu <var>q</var> bằng 0 thì mọi số hạng <b>sau số hạng đầu</b> đều bằng 0. '
+           'Số hạng 1 luôn là chính <var>a</var>!',
+           ('Khi đã xử lý xong các số 0, hãy bắt đầu từ dấu của <var>a</var>. Đổi dấu nếu <var>q</var> âm và số lần đổi dấu là số lẻ.',)],
     notes=['số lần đổi dấu là số chẵn', 'toàn số dương', 'đổi dấu rất nhiều lần', 'đổi dấu một số chẵn lần', 'số hạng đầu tiên',
-           'số hạng đầu tiên âm'])
+           'số hạng đầu tiên âm', 'a bằng 0', 'q bằng 0', 'q bằng 0, nhưng đây là số hạng 1', '0 nhân với số âm', 'bằng 0 rất lâu'])
 def _(a, q, n):
     def word(neg):
         return 'NEGATIVE' if neg else 'POSITIVE'
+    if a == 0:
+        return 'ZERO', f'{a} nhân với số nào cũng bằng 0, nên mọi số hạng đều bằng 0: ZERO.'
     if n == 1:
         return word(a < 0), f'Số hạng 1 chính là {a}: {word(a < 0)}.'
+    if q == 0:
+        return 'ZERO', f'Công bội bằng 0, nên mọi số hạng sau số hạng đầu đều bằng 0, và đây là số hạng {n}: ZERO.'
     sa = 'âm' if a < 0 else 'dương'
     if q > 0:
         return word(a < 0), f'{a} là số {sa}, và nhân với công bội dương {q} không bao giờ làm đổi dấu: {word(a < 0)}.'
@@ -123,12 +131,14 @@ def _(a, b):
           'Khi độ cao đó bằng 0, nó dừng lại.',
     task='Đọc <var>h</var>. In ra số lần nảy đạt độ cao ít nhất 1 mét, và tổng quãng đường quả bóng đi được, cả lên lẫn xuống, '
          'cho đến khi dừng lại.',
-    inp='Một số nguyên <var>h</var>.', out='Hai số nguyên trên một dòng.', lim='1 ≤ h ≤ 10¹⁸',
+    inp='Một số nguyên <var>h</var>.', out='Hai số nguyên trên một dòng.', lim='0 ≤ h ≤ 10¹⁸',
     hints=['Với h = 10, quả bóng rơi 10, nảy lên 5 rồi rơi 5, nảy lên 2 rồi rơi 2, nảy lên 1 rồi rơi 1. '
            'Đó là 3 lần nảy và 10 + 2 × (5 + 2 + 1) = 26 mét.',
            ('Mỗi lần nảy được tính hai lần vào quãng đường: một lần lên và một lần xuống.',)],
-    notes=['hai mét', 'ba mét', 'một trăm mét', 'một lũy thừa của 2', 'thả từ ngoài vũ trụ'])
+    notes=['hai mét', 'ba mét', 'một trăm mét', 'một lũy thừa của 2', 'thả từ ngoài vũ trụ', 'đã nằm trên mặt đất'])
 def _(h):
+    if h == 0:
+        return [0, 0], 'Quả bóng đã nằm trên mặt đất, nên nó không chuyển động chút nào: 0 lần nảy và 0 mét.'
     bs, b = [], h // 2
     while b > 0:
         bs.append(b)
@@ -146,10 +156,11 @@ def _(h):
           'Nó có trong danh sách không?',
     task='Đọc <var>a</var>, <var>q</var> và <var>x</var>. Nếu <var>x</var> là một số hạng của cấp số, in ra vị trí của nó '
          '(số hạng đầu tiên ở vị trí 1). Nếu không, in ra <b>NO</b>.',
-    inp='Ba dòng: <var>a</var>, <var>q</var>, <var>x</var>.', out='Một số chỉ vị trí, hoặc NO.', lim='1 ≤ a ≤ 1000, 2 ≤ q ≤ 10, 1 ≤ x ≤ 10¹⁸',
+    inp='Ba dòng: <var>a</var>, <var>q</var>, <var>x</var>.', out='Một số chỉ vị trí, hoặc NO.', lim='1 ≤ a ≤ 1000, 2 ≤ q ≤ 10, −10¹⁸ ≤ x ≤ 10¹⁸',
     hints=['Đi dọc theo cấp số: bắt đầu từ <var>a</var> và nhân với <var>q</var> cho đến khi đạt tới <var>x</var> hoặc nhảy vượt qua nó.',
            ('Sau vòng lặp, kiểm tra xem bạn có đáp đúng vào <var>x</var> không.',)],
-    notes=['số hạng đầu tiên', 'nhỏ hơn số hạng đầu tiên', 'lũy thừa của 10', 'nhân ba', 'thừa một', 'số hạng thứ hai'])
+    notes=['số hạng đầu tiên', 'nhỏ hơn số hạng đầu tiên', 'lũy thừa của 10', 'nhân ba', 'thừa một', 'số hạng thứ hai',
+           'số 0 không bao giờ có trong danh sách', 'một số âm'])
 def _(a, q, x):
     st, t = [a], a
     while t < x:
@@ -168,14 +179,16 @@ def _(a, q, x):
     story='Ngân hàng thiên hà dùng các đồng xu mệnh giá 1, 2, 4, 8, 16, … (mọi lũy thừa của 2). Bit muốn trả đúng <var>n</var> '
           'với ít đồng xu nhất có thể.',
     task='Đọc <var>n</var> và in ra số đồng xu ít nhất cộng lại vừa đúng <var>n</var>.',
-    inp='Một số nguyên <var>n</var>.', out='Một số nguyên.', lim='1 ≤ n ≤ 10⁹',
+    inp='Một số nguyên <var>n</var>.', out='Một số nguyên.', lim='0 ≤ n ≤ 10⁹',
     hints=['Hãy tham lam: luôn trả bằng đồng xu lớn nhất còn vừa, rồi làm tương tự với phần còn lại.',
            'Một đường tắt: <code>n % 2</code> cho biết có cần một đồng 1 hay không. Sau đó, <code>n // 2</code> là cùng câu đố đó '
            'nhưng mọi đồng xu đều có giá trị gấp đôi.',
            ('Dùng đường tắt trong một vòng lặp:',)],
-    notes=['một', 'bảy', 'một tỉ', 'đủ mọi đồng xu nhỏ', 'một trăm'])
+    notes=['một', 'bảy', 'một tỉ', 'đủ mọi đồng xu nhỏ', 'một trăm', 'không phải trả gì'])
 def _(n):
     parts = [1 << i for i in range(n.bit_length()) if n >> i & 1][::-1]
+    if n == 0:
+        return 0, 'Không phải trả gì cả, nên không cần đồng xu nào: 0.'
     if len(parts) == 1:
         return 1, f'{n} là một lũy thừa của 2, nên chỉ cần một đồng xu là trả được.'
     shown = ' + '.join(map(str, parts)) if len(parts) <= 6 else ' + '.join(map(str, parts[:3])) + ' + … + ' + str(parts[-1])

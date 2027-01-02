@@ -9,7 +9,7 @@ if min(nums) < -10**4 or max(nums) > 10**4:
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,t:[["A single cell belongs to one row and one column",`1 1
-0`,"0"],["Only one row, with no cells above or below",`1 3
+0`,"0","zero"],["Only one row, with no cells above or below",`1 3
 3 1 -2`,"3 1 -2"],["The row and column counts differ",`2 3
 2 -3 2
 0 4 -1`,`2 -3 2
@@ -64,7 +64,16 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -8`,`2
 -7
 1
--8`,"one"],["Everything on one line","2 3 2 -3 2 0 4 -1",`2 -3 2
+-8`,"one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,`-4 7 0
+0 3 -2`,"neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,`0 0 0
+0 0 0`,"zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,`5 0 -2
+0 0 0`,"zero"],["Everything on one line","2 3 2 -3 2 0 4 -1",`2 -3 2
 0 4 -1`,"layout"],["One value on each line",`2
 3
 2
@@ -84,7 +93,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10001 -3 2
 0 4 -1`,0,"out"],["A number just above the limits",`2 3
 2 -3 2
-0 4 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+0 4 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,304,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,304⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 3
 2 -3 2
@@ -104,7 +113,7 @@ if not all(-10**4 <= v <= 10**4 for v in nums):
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,real:1e-6,t:[["One zero entry",`1 1
-0`,"0"],["No entry is zero or positive",`1 3
+0`,"0","zero"],["No entry is zero or positive",`1 3
 -1.5 -2 -1.5`,"-1.5 -2 -1.5"],["Positive and negative values occur together",`2 3
 2.5 0 -1
 1 -3.5 2.5`,`2.5 0 -1
@@ -162,7 +171,16 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -8`,`2
 -7
 1
--8`,"one"],["Everything on one line","2 3 2.5 0 -1 1 -3.5 2.5",`2.5 0 -1
+-8`,"one"],["Negative values, zeros and positive values",`2 3
+-4.5 7.5 0
+0 3.5 -2.5`,`-4.5 7.5 0
+0 3.5 -2.5`,"neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,`0 0 0
+0 0 0`,"zero"],["A row and a column of zeros",`2 3
+5.5 0 -2.5
+0 0 0`,`5.5 0 -2.5
+0 0 0`,"zero"],["Everything on one line","2 3 2.5 0 -1 1 -3.5 2.5",`2.5 0 -1
 1 -3.5 2.5`,"layout"],["One value on each line",`2
 3
 2.5
@@ -182,7 +200,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10000.01 0 -1
 1 -3.5 2.5`,0,"out"],["A number just above the limits",`2 3
 2.5 0 -1
-1 -3.5 10000.01`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+1 -3.5 10000.01`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,305,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,305⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 3
 2.5 0 -1
@@ -204,7 +222,7 @@ if min(nums) < -10**4 or max(nums) > 10**4:
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,t:[["A single cell belongs to one row and one column",`1 1
-0`,"0"],["Only one row, with no cells above or below",`1 3
+0`,"0","zero"],["Only one row, with no cells above or below",`1 3
 3 1 -2`,"3 1 -2"],["The row and column counts differ",`2 3
 2 -3 2
 0 4 -1`,`2 -3 2
@@ -259,7 +277,16 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -8`,`2
 -7
 1
--8`,"one"],["Everything on one line","2 3 2 -3 2 0 4 -1",`2 -3 2
+-8`,"one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,`-4 7 0
+0 3 -2`,"neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,`0 0 0
+0 0 0`,"zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,`5 0 -2
+0 0 0`,"zero"],["Everything on one line","2 3 2 -3 2 0 4 -1",`2 -3 2
 0 4 -1`,"layout"],["One value on each line",`2
 3
 2
@@ -279,7 +306,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10001 -3 2
 0 4 -1`,0,"out"],["A number just above the limits",`2 3
 2 -3 2
-0 4 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+0 4 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,306,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,306⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 3
 2 -3 2
@@ -299,7 +326,7 @@ if not all(-10**4 <= v <= 10**4 for v in nums):
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,real:1e-6,t:[["One zero entry",`1 1
-0`,"0"],["No entry is zero or positive",`1 3
+0`,"0","zero"],["No entry is zero or positive",`1 3
 -1.5 -2 -1.5`,"-1.5 -2 -1.5"],["Positive and negative values occur together",`2 3
 2.5 0 -1
 1 -3.5 2.5`,`2.5 0 -1
@@ -357,7 +384,16 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -8`,`2
 -7
 1
--8`,"one"],["Everything on one line","2 3 2.5 0 -1 1 -3.5 2.5",`2.5 0 -1
+-8`,"one"],["Negative values, zeros and positive values",`2 3
+-4.5 7.5 0
+0 3.5 -2.5`,`-4.5 7.5 0
+0 3.5 -2.5`,"neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,`0 0 0
+0 0 0`,"zero"],["A row and a column of zeros",`2 3
+5.5 0 -2.5
+0 0 0`,`5.5 0 -2.5
+0 0 0`,"zero"],["Everything on one line","2 3 2.5 0 -1 1 -3.5 2.5",`2.5 0 -1
 1 -3.5 2.5`,"layout"],["One value on each line",`2
 3
 2.5
@@ -377,7 +413,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10000.01 0 -1
 1 -3.5 2.5`,0,"out"],["A number just above the limits",`2 3
 2.5 0 -1
-1 -3.5 10000.01`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+1 -3.5 10000.01`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,307,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,307⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 3
 2.5 0 -1
@@ -399,7 +435,7 @@ if not all(-10**4 <= v <= 10**4 for v in nums):
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,real:1e-6,t:[["One zero entry",`1 1
-0`,"0"],["No entry is zero or positive",`1 3
+0`,"0","zero"],["No entry is zero or positive",`1 3
 -1.5 -2 -1.5`,"-1.5"],["Positive and negative values occur together",`2 3
 2.5 0 -1
 1 -3.5 2.5`,"2.5"],["One positive entry",`1 1
@@ -441,7 +477,13 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2
 -7
 1
--8`,"2","one"],["Everything on one line","2 3 2.5 0 -1 1 -3.5 2.5","2.5","layout"],["One value on each line",`2
+-8`,"2","one"],["Negative values, zeros and positive values",`2 3
+-4.5 7.5 0
+0 3.5 -2.5`,"7.5","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,"0","zero"],["A row and a column of zeros",`2 3
+5.5 0 -2.5
+0 0 0`,"5.5","zero"],["Everything on one line","2 3 2.5 0 -1 1 -3.5 2.5","2.5","layout"],["One value on each line",`2
 3
 2.5
 0
@@ -458,7 +500,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10000.01 0 -1
 1 -3.5 2.5`,0,"out"],["A number just above the limits",`2 3
 2.5 0 -1
-1 -3.5 10000.01`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+1 -3.5 10000.01`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,308,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,308⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 3
 2.5 0 -1
@@ -521,7 +563,14 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2
 -7
 1
--8`,"1","one"],["Everything on one line","2 2 0 -1 -2 9","1","layout"],["One value on each line",`2
+-8`,"1","one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,"1","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,"1","zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,"1","zero"],["A single zero",`1 1
+0`,"1","zero"],["Everything on one line","2 2 0 -1 -2 9","1","layout"],["One value on each line",`2
 2
 0
 -1
@@ -536,7 +585,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10001 -1
 -2 9`,0,"out"],["A number just above the limits",`2 2
 0 -1
--2 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+-2 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,309,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,309⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 2
 0 -1
@@ -592,7 +641,14 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2
 -7
 1
--8`,"1","one"],["Everything on one line","2 3 9 3 4 7 11 -5","3","layout"],["One value on each line",`2
+-8`,"1","one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,"2","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,"0","zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,"1","zero"],["A single zero",`1 1
+0`,"0","zero"],["Everything on one line","2 3 9 3 4 7 11 -5","3","layout"],["One value on each line",`2
 3
 9
 3
@@ -609,7 +665,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10001 3 4
 7 11 -5`,0,"out"],["A number just above the limits",`2 3
 9 3 4
-7 11 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+7 11 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,310,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,310⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 3
 9 3 4
@@ -629,7 +685,7 @@ if not all(-10**4 <= v <= 10**4 for v in nums):
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,real:1e-6,t:[["One zero entry",`1 1
-0`,"0"],["No entry is zero or positive",`1 3
+0`,"0","zero"],["No entry is zero or positive",`1 3
 -1.5 -2 -1.5`,"-5"],["Positive and negative values occur together",`2 3
 2.5 0 -1
 1 -3.5 2.5`,"-4.5"],["One positive entry",`1 1
@@ -668,7 +724,13 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2
 -7
 1
--8`,"-15","one"],["Everything on one line","2 3 2.5 0 -1 1 -3.5 2.5","-4.5","layout"],["One value on each line",`2
+-8`,"-15","one"],["Negative values, zeros and positive values",`2 3
+-4.5 7.5 0
+0 3.5 -2.5`,"-7","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,"0","zero"],["A row and a column of zeros",`2 3
+5.5 0 -2.5
+0 0 0`,"-2.5","zero"],["Everything on one line","2 3 2.5 0 -1 1 -3.5 2.5","-4.5","layout"],["One value on each line",`2
 3
 2.5
 0
@@ -685,7 +747,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10000.01 0 -1
 1 -3.5 2.5`,0,"out"],["A number just above the limits",`2 3
 2.5 0 -1
-1 -3.5 10000.01`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+1 -3.5 10000.01`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,311,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,311⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 3
 2.5 0 -1
@@ -707,7 +769,7 @@ if not all(-10**4 <= v <= 10**4 for v in nums):
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,real:1e-6,t:[["One zero entry",`1 1
-0`,"0"],["No entry is zero or positive",`1 3
+0`,"0","zero"],["No entry is zero or positive",`1 3
 -1.5 -2 -1.5`,"-2 -1.5 -1.5"],["Positive and negative values occur together",`2 3
 2.5 0 -1
 1 -3.5 2.5`,`-3.5 -1 0
@@ -770,7 +832,16 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -8`,`-8
 -7
 1
-2`,"one"],["Everything on one line","2 3 2.5 0 -1 1 -3.5 2.5",`-3.5 -1 0
+2`,"one"],["Negative values, zeros and positive values",`2 3
+-4.5 7.5 0
+0 3.5 -2.5`,`-4.5 -2.5 0
+0 3.5 7.5`,"neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,`0 0 0
+0 0 0`,"zero"],["A row and a column of zeros",`2 3
+5.5 0 -2.5
+0 0 0`,`-2.5 0 0
+0 0 5.5`,"zero"],["Everything on one line","2 3 2.5 0 -1 1 -3.5 2.5",`-3.5 -1 0
 1 2.5 2.5`,"layout"],["One value on each line",`2
 3
 2.5
@@ -790,7 +861,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10000.01 0 -1
 1 -3.5 2.5`,0,"out"],["A number just above the limits",`2 3
 2.5 0 -1
-1 -3.5 10000.01`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+1 -3.5 10000.01`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,312,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,312⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 3
 2.5 0 -1
@@ -812,7 +883,7 @@ if not all(-10**4 <= v <= 10**4 for v in nums):
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,real:1e-6,t:[["One zero entry",`1 1
-0`,"0"],["No entry is zero or positive",`1 3
+0`,"0","zero"],["No entry is zero or positive",`1 3
 -1.5 -2 -1.5`,"0"],["Positive and negative values occur together",`2 3
 2.5 0 -1
 1 -3.5 2.5`,"6"],["One positive entry",`1 1
@@ -851,7 +922,13 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2
 -7
 1
--8`,"3","one"],["Everything on one line","2 3 2.5 0 -1 1 -3.5 2.5","6","layout"],["One value on each line",`2
+-8`,"3","one"],["Negative values, zeros and positive values",`2 3
+-4.5 7.5 0
+0 3.5 -2.5`,"11","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,"0","zero"],["A row and a column of zeros",`2 3
+5.5 0 -2.5
+0 0 0`,"5.5","zero"],["Everything on one line","2 3 2.5 0 -1 1 -3.5 2.5","6","layout"],["One value on each line",`2
 3
 2.5
 0
@@ -868,7 +945,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10000.01 0 -1
 1 -3.5 2.5`,0,"out"],["A number just above the limits",`2 3
 2.5 0 -1
-1 -3.5 10000.01`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+1 -3.5 10000.01`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,313,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,313⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 3
 2.5 0 -1
@@ -926,7 +1003,14 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2
 -7
 1
--8`,"-7","one"],["Everything on one line","2 3 3 4 5 6 -4 2","15","layout"],["One value on each line",`2
+-8`,"-7","one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,"21","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,"1","zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,"5","zero"],["A single zero",`1 1
+0`,"1","zero"],["Everything on one line","2 3 3 4 5 6 -4 2","15","layout"],["One value on each line",`2
 3
 3
 4
@@ -943,7 +1027,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10001 4 5
 6 -4 2`,0,"out"],["A number just above the limits",`2 3
 3 4 5
-6 -4 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`31 1
+6 -4 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`31 1
 ⟦i,31,1,9,314,1⟧`,0,"out"],["One column more than the limits allow",`1 31
 ⟦i,31,1,9,314⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 3
 3 4 5
@@ -965,7 +1049,7 @@ if not all(-10**4 <= v <= 10**4 for v in nums):
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,real:1e-6,t:[["A single cell belongs to one row and one column",`1 1
 0
-1`,"0"],["Negative row",`1 3
+1`,"0","zero"],["Negative row",`1 3
 -1.5 -2 -1.5
 1`,"-5"],["Mixed row",`2 3
 2.5 0 -1
@@ -1024,7 +1108,16 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -7
 1
 -8
-4`,"-8","one"],["Everything on one line","2 3 2.5 0 -1 1 -3.5 2.5 2","0","layout"],["One value on each line",`2
+4`,"-8","one"],["Negative values, zeros and positive values",`2 3
+-4.5 7.5 0
+0 3.5 -2.5
+1`,"3","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0
+2`,"0","zero"],["A row and a column of zeros",`2 3
+5.5 0 -2.5
+0 0 0
+2`,"0","zero"],["Everything on one line","2 3 2.5 0 -1 1 -3.5 2.5 2","0","layout"],["One value on each line",`2
 3
 2.5
 0
@@ -1053,8 +1146,13 @@ hello`,0,"bad"],["Almost a number",`2 3
 0`,0,"out"],["k is just above its limits",`2 3
 2.5 0 -1
 1 -3.5 2.5
-3`,0,"out"],["A matrix without rows",`0 3
+3`,0,"out"],["k is negative",`2 3
+2.5 0 -1
+1 -3.5 2.5
+-3`,0,"out"],["A matrix without rows",`0 3
 2`,0,"out"],["A matrix without columns",`3 0
+2`,0,"out"],["A negative number of rows",`-2 3
+2`,0,"out"],["A negative number of columns",`3 -2
 2`,0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,315,1⟧
 2`,0,"out"],["One column more than the limits allow",`1 101
@@ -1088,7 +1186,7 @@ if not all(-10**4 <= v <= 10**4 for v in nums):
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,real:1e-6,t:[["No positive entry",`1 1
 0
-1`,"1"],["One factor",`1 2
+1`,"1","zero"],["One factor",`1 2
 -2 1.5
 2`,"1.5"],["Several factors",`3 2
 0 2
@@ -1148,7 +1246,16 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -7
 1
 -8
-1`,"2","one"],["Everything on one line","3 2 0 2 4 -1 0 3 2","6","layout"],["One value on each line",`3
+1`,"2","one"],["Negative values, zeros and positive values",`2 3
+-4.5 7.5 0
+0 3.5 -2.5
+1`,"1","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0
+2`,"1","zero"],["A row and a column of zeros",`2 3
+5.5 0 -2.5
+0 0 0
+2`,"1","zero"],["Everything on one line","3 2 0 2 4 -1 0 3 2","6","layout"],["One value on each line",`3
 2
 0
 2
@@ -1184,8 +1291,14 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 0 2
 4 -1
 0 3
-3`,0,"out"],["A matrix without rows",`0 3
+3`,0,"out"],["k is negative",`3 2
+0 2
+4 -1
+0 3
+-3`,0,"out"],["A matrix without rows",`0 3
 2`,0,"out"],["A matrix without columns",`3 0
+2`,0,"out"],["A negative number of rows",`-2 3
+2`,0,"out"],["A negative number of columns",`3 -2
 2`,0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,316,1⟧
 2`,0,"out"],["One column more than the limits allow",`1 101
@@ -1224,7 +1337,7 @@ if not all(-10**4 <= v <= 10**4 for v in nums):
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,real:1e-6,t:[["A single cell belongs to one row and one column",`1 1
 0
-1`,"0"],["Negative row",`1 3
+1`,"0","zero"],["Negative row",`1 3
 -1.5 -2 -1.5
 1`,"0"],["Mixed row",`2 3
 2.5 0 -1
@@ -1283,7 +1396,16 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -7
 1
 -8
-4`,"0","one"],["Everything on one line","2 3 2.5 0 -1 1 -3.5 2.5 2","3.5","layout"],["One value on each line",`2
+4`,"0","one"],["Negative values, zeros and positive values",`2 3
+-4.5 7.5 0
+0 3.5 -2.5
+1`,"7.5","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0
+2`,"0","zero"],["A row and a column of zeros",`2 3
+5.5 0 -2.5
+0 0 0
+2`,"0","zero"],["Everything on one line","2 3 2.5 0 -1 1 -3.5 2.5 2","3.5","layout"],["One value on each line",`2
 3
 2.5
 0
@@ -1312,8 +1434,13 @@ ten`,0,"bad"],["Almost a number",`2 3
 0`,0,"out"],["k is just above its limits",`2 3
 2.5 0 -1
 1 -3.5 2.5
-3`,0,"out"],["A matrix without rows",`0 3
+3`,0,"out"],["k is negative",`2 3
+2.5 0 -1
+1 -3.5 2.5
+-3`,0,"out"],["A matrix without rows",`0 3
 2`,0,"out"],["A matrix without columns",`3 0
+2`,0,"out"],["A negative number of rows",`-2 3
+2`,0,"out"],["A negative number of columns",`3 -2
 2`,0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,317,1⟧
 2`,0,"out"],["One column more than the limits allow",`1 101
@@ -1401,7 +1528,18 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -7
 1
 -8
-1`,"-16","one"],["Everything on one line","2 2 -1 -4 0 2 2","-8","layout"],["One value on each line",`2
+1`,"-16","one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2
+1`,"0","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0
+2`,"0","zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0
+2`,"0","zero"],["A single zero",`1 1
+0
+1`,"0","zero"],["Everything on one line","2 2 -1 -4 0 2 2","-8","layout"],["One value on each line",`2
 2
 -1
 -4
@@ -1428,8 +1566,13 @@ abc`,0,"bad"],["Almost a number",`2 2
 0`,0,"out"],["k is just above its limits",`2 2
 -1 -4
 0 2
-3`,0,"out"],["A matrix without rows",`0 3
+3`,0,"out"],["k is negative",`2 2
+-1 -4
+0 2
+-3`,0,"out"],["A matrix without rows",`0 3
 2`,0,"out"],["A matrix without columns",`3 0
+2`,0,"out"],["A negative number of rows",`-2 3
+2`,0,"out"],["A negative number of columns",`3 -2
 2`,0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,318,1⟧
 2`,0,"out"],["One column more than the limits allow",`1 101
@@ -1458,7 +1601,7 @@ if not all(-10**4 <= v <= 10**4 for v in nums):
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,m:'<math display="block"><mrow><mi>A</mi><mo>=</mo><mfrac><mrow><msub><mi>v</mi><mn>1</mn></msub><mo>+</mo><msub><mi>v</mi><mn>2</mn></msub><mo>+</mo><mi>⋯</mi><mo>+</mo><msub><mi>v</mi><mi>k</mi></msub></mrow><mi>k</mi></mfrac></mrow></math>',real:1e-6,t:[["One zero entry",`1 1
-0`,"NONE"],["No entry is zero or positive",`1 3
+0`,"NONE","zero"],["No entry is zero or positive",`1 3
 -1.5 -2 -1.5`,"NONE"],["Positive and negative values occur together",`2 3
 2.5 0 -1
 1 -3.5 2.5`,"2"],["One positive entry",`1 1
@@ -1497,7 +1640,13 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2
 -7
 1
--8`,"1.5","one"],["Everything on one line","2 3 2.5 0 -1 1 -3.5 2.5","2","layout"],["One value on each line",`2
+-8`,"1.5","one"],["Negative values, zeros and positive values",`2 3
+-4.5 7.5 0
+0 3.5 -2.5`,"5.5","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,"NONE","zero"],["A row and a column of zeros",`2 3
+5.5 0 -2.5
+0 0 0`,"5.5","zero"],["Everything on one line","2 3 2.5 0 -1 1 -3.5 2.5","2","layout"],["One value on each line",`2
 3
 2.5
 0
@@ -1514,7 +1663,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10000.01 0 -1
 1 -3.5 2.5`,0,"out"],["A number just above the limits",`2 3
 2.5 0 -1
-1 -3.5 10000.01`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+1 -3.5 10000.01`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,319,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,319⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 3
 2.5 0 -1
@@ -1536,7 +1685,7 @@ if not all(-10**4 <= v <= 10**4 for v in nums):
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,real:1e-6,t:[["The single cell counts once",`1 1
-0`,"0"],["A one-row border has no duplicates",`1 3
+0`,"0","zero"],["A one-row border has no duplicates",`1 3
 1 2 3`,"6"],["The center lies outside the border",`3 3
 1 2 3
 4 5 6
@@ -1579,7 +1728,13 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2
 -7
 1
--8`,"-12","one"],["Everything on one line","3 3 1 2 3 4 5 6 7 8 9","40","layout"],["One value on each line",`3
+-8`,"-12","one"],["Negative values, zeros and positive values",`2 3
+-4.5 7.5 0
+0 3.5 -2.5`,"4","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,"0","zero"],["A row and a column of zeros",`2 3
+5.5 0 -2.5
+0 0 0`,"3","zero"],["Everything on one line","3 3 1 2 3 4 5 6 7 8 9","40","layout"],["One value on each line",`3
 3
 1
 2
@@ -1604,7 +1759,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 7 8 9`,0,"out"],["A number just above the limits",`3 3
 1 2 3
 4 5 6
-7 8 10000.01`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+7 8 10000.01`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,320,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,320⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3 3
 1 2 3
@@ -1630,7 +1785,7 @@ if not all(-10**4 <= v <= 10**4 for v in nums):
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,m:'<math display="block"><mrow><mi>G</mi><mo>=</mo><mroot><mrow><msub><mi>v</mi><mn>1</mn></msub><mo>·</mo><msub><mi>v</mi><mn>2</mn></msub><mi>⋯</mi><msub><mi>v</mi><mi>k</mi></msub></mrow><mi>k</mi></mroot></mrow></math>',real:1e-6,t:[["One zero entry",`1 1
-0`,"NONE"],["No entry is zero or positive",`1 3
+0`,"NONE","zero"],["No entry is zero or positive",`1 3
 -1.5 -2 -1.5`,"NONE"],["Positive and negative values occur together",`2 3
 2.5 0 -1
 1 -3.5 2.5`,"1.842016"],["One positive entry",`1 1
@@ -1669,7 +1824,13 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2
 -7
 1
--8`,"1.414214","one"],["Everything on one line","2 3 2.5 0 -1 1 -3.5 2.5","1.842016","layout"],["One value on each line",`2
+-8`,"1.414214","one"],["Negative values, zeros and positive values",`2 3
+-4.5 7.5 0
+0 3.5 -2.5`,"5.123475","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,"NONE","zero"],["A row and a column of zeros",`2 3
+5.5 0 -2.5
+0 0 0`,"5.5","zero"],["Everything on one line","2 3 2.5 0 -1 1 -3.5 2.5","1.842016","layout"],["One value on each line",`2
 3
 2.5
 0
@@ -1686,7 +1847,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10000.01 0 -1
 1 -3.5 2.5`,0,"out"],["A number just above the limits",`2 3
 2.5 0 -1
-1 -3.5 10000.01`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+1 -3.5 10000.01`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,321,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,321⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 3
 2.5 0 -1
@@ -1708,7 +1869,7 @@ if not all(-10**4 <= v <= 10**4 for v in nums):
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,real:1e-6,t:[["One zero entry",`1 1
-0`,"0"],["No entry is zero or positive",`1 3
+0`,"0","zero"],["No entry is zero or positive",`1 3
 -1.5 -2 -1.5`,"1.5 2 1.5"],["Positive and negative values occur together",`2 3
 2.5 0 -1
 1 -3.5 2.5`,`2.5 0 1
@@ -1766,7 +1927,16 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -8`,`2
 7
 1
-8`,"one"],["Everything on one line","2 3 2.5 0 -1 1 -3.5 2.5",`2.5 0 1
+8`,"one"],["Negative values, zeros and positive values",`2 3
+-4.5 7.5 0
+0 3.5 -2.5`,`4.5 7.5 0
+0 3.5 2.5`,"neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,`0 0 0
+0 0 0`,"zero"],["A row and a column of zeros",`2 3
+5.5 0 -2.5
+0 0 0`,`5.5 0 2.5
+0 0 0`,"zero"],["Everything on one line","2 3 2.5 0 -1 1 -3.5 2.5",`2.5 0 1
 1 3.5 2.5`,"layout"],["One value on each line",`2
 3
 2.5
@@ -1786,7 +1956,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10000.01 0 -1
 1 -3.5 2.5`,0,"out"],["A number just above the limits",`2 3
 2.5 0 -1
-1 -3.5 10000.01`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+1 -3.5 10000.01`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,322,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,322⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 3
 2.5 0 -1
@@ -1808,7 +1978,7 @@ if not all(-10**4 <= v <= 10**4 for v in nums):
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,real:1e-6,t:[["A single zero",`1 1
-0`,"0"],["Both signs at a half-unit tie",`1 2
+0`,"0","zero"],["Both signs at a half-unit tie",`1 2
 1.5 -1.5`,"2 -2"],["Either side",`2 2
 0.49 0.51
 -2.7 3`,`0 1
@@ -1870,7 +2040,16 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -8`,"one"],["Halves on both sides of zero",`2 3
 0.5 -0.5 2.5
 -2.5 3.5 -0.49`,`1 -1 3
--3 4 0`,"neg"],["Everything on one line","2 2 0.49 0.51 -2.7 3",`0 1
+-3 4 0`,"neg"],["Negative values, zeros and positive values",`2 3
+-4.5 7.5 0
+0 3.5 -2.5`,`-5 8 0
+0 4 -3`,"neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,`0 0 0
+0 0 0`,"zero"],["A row and a column of zeros",`2 3
+5.5 0 -2.5
+0 0 0`,`6 0 -3
+0 0 0`,"zero"],["Everything on one line","2 2 0.49 0.51 -2.7 3",`0 1
 -3 3`,"layout"],["One value on each line",`2
 2
 0.49
@@ -1888,7 +2067,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10000.01 0.51
 -2.7 3`,0,"out"],["A number just above the limits",`2 2
 0.49 0.51
--2.7 10000.01`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+-2.7 10000.01`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,323,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,323⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 2
 0.49 0.51
@@ -1912,7 +2091,7 @@ if not all(-10**4 <= v <= 10**4 for v in nums):
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,real:1e-6,t:[["A single cell belongs to one row and one column",`1 1
 0
-1`,"0"],["Negative row",`1 3
+1`,"0","zero"],["Negative row",`1 3
 -1.5 -2 -1.5
 1`,"-5"],["Mixed row",`2 3
 2.5 0 -1
@@ -1971,7 +2150,16 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -7
 1
 -8
-4`,"-8","one"],["Everything on one line","2 3 2.5 0 -1 1 -3.5 2.5 2","0","layout"],["One value on each line",`2
+4`,"-8","one"],["Negative values, zeros and positive values",`2 3
+-4.5 7.5 0
+0 3.5 -2.5
+1`,"3","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0
+2`,"0","zero"],["A row and a column of zeros",`2 3
+5.5 0 -2.5
+0 0 0
+2`,"0","zero"],["Everything on one line","2 3 2.5 0 -1 1 -3.5 2.5 2","0","layout"],["One value on each line",`2
 3
 2.5
 0
@@ -2000,8 +2188,13 @@ abc`,0,"bad"],["Almost a number",`2 3
 0`,0,"out"],["k is just above its limits",`2 3
 2.5 0 -1
 1 -3.5 2.5
-3`,0,"out"],["A matrix without rows",`0 3
+3`,0,"out"],["k is negative",`2 3
+2.5 0 -1
+1 -3.5 2.5
+-3`,0,"out"],["A matrix without rows",`0 3
 2`,0,"out"],["A matrix without columns",`3 0
+2`,0,"out"],["A negative number of rows",`-2 3
+2`,0,"out"],["A negative number of columns",`3 -2
 2`,0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,324,1⟧
 2`,0,"out"],["One column more than the limits allow",`1 101
@@ -2089,7 +2282,18 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -7
 1
 -8
-1`,"-6","one"],["Everything on one line","2 3 3 4 5 6 -4 2 2","0","layout"],["One value on each line",`2
+1`,"-6","one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2
+1`,"0","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0
+2`,"0","zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0
+2`,"0","zero"],["A single zero",`1 1
+0
+1`,"0","zero"],["Everything on one line","2 3 3 4 5 6 -4 2 2","0","layout"],["One value on each line",`2
 3
 3
 4
@@ -2118,8 +2322,13 @@ x`,0,"bad"],["Almost a number",`2 3
 0`,0,"out"],["k is just above its limits",`2 3
 3 4 5
 6 -4 2
-4`,0,"out"],["A matrix without rows",`0 3
+4`,0,"out"],["k is negative",`2 3
+3 4 5
+6 -4 2
+-3`,0,"out"],["A matrix without rows",`0 3
 2`,0,"out"],["A matrix without columns",`3 0
+2`,0,"out"],["A negative number of rows",`-2 3
+2`,0,"out"],["A negative number of columns",`3 -2
 2`,0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,325,1⟧
 2`,0,"out"],["One column more than the limits allow",`1 101
@@ -2184,7 +2393,14 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2
 -7
 1
--8`,"0","one"],["Everything on one line","2 2 28 0 6 -1","34","layout"],["One value on each line",`2
+-8`,"0","one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,"0","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,"0","zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,"0","zero"],["A single zero",`1 1
+0`,"0","zero"],["Everything on one line","2 2 28 0 6 -1","34","layout"],["One value on each line",`2
 2
 28
 0
@@ -2199,7 +2415,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10001 0
 6 -1`,0,"out"],["A number just above the limits",`2 2
 28 0
-6 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+6 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,326,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,326⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 2
 28 0
@@ -2219,7 +2435,7 @@ if not all(-10**4 <= v <= 10**4 for v in nums):
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,real:1e-6,t:[["One zero entry",`1 1
-0`,"0"],["No entry is zero or positive",`1 3
+0`,"0","zero"],["No entry is zero or positive",`1 3
 -1.5 -2 -1.5`,"0"],["Positive and negative values occur together",`2 3
 2.5 0 -1
 1 -3.5 2.5`,"3"],["One positive entry",`1 1
@@ -2258,7 +2474,13 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2
 -7
 1
--8`,"2","one"],["Everything on one line","2 3 2.5 0 -1 1 -3.5 2.5","3","layout"],["One value on each line",`2
+-8`,"2","one"],["Negative values, zeros and positive values",`2 3
+-4.5 7.5 0
+0 3.5 -2.5`,"2","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,"0","zero"],["A row and a column of zeros",`2 3
+5.5 0 -2.5
+0 0 0`,"1","zero"],["Everything on one line","2 3 2.5 0 -1 1 -3.5 2.5","3","layout"],["One value on each line",`2
 3
 2.5
 0
@@ -2275,7 +2497,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10000.01 0 -1
 1 -3.5 2.5`,0,"out"],["A number just above the limits",`2 3
 2.5 0 -1
-1 -3.5 10000.01`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+1 -3.5 10000.01`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,327,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,327⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 3
 2.5 0 -1
@@ -2333,7 +2555,14 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2
 -7
 1
--8`,"1","one"],["Everything on one line","2 3 9 3 4 7 11 -5","3","layout"],["One value on each line",`2
+-8`,"1","one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,"2","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,"0","zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,"1","zero"],["A single zero",`1 1
+0`,"0","zero"],["Everything on one line","2 3 9 3 4 7 11 -5","3","layout"],["One value on each line",`2
 3
 9
 3
@@ -2350,7 +2579,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10001 3 4
 7 11 -5`,0,"out"],["A number just above the limits",`2 3
 9 3 4
-7 11 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+7 11 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,328,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,328⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 3
 9 3 4
@@ -2431,7 +2660,18 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -7
 1
 -8
--10000`,"0","one"],["Everything on one line","2 3 2.5 0 -1 1 -3.5 2.5 2.5","2","layout"],["One value on each line",`2
+-10000`,"0","one"],["Negative values, zeros and positive values",`2 3
+-4.5 7.5 0
+0 3.5 -2.5
+-4`,"0","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0
+0`,"6","zero"],["A row and a column of zeros",`2 3
+5.5 0 -2.5
+0 0 0
+0`,"4","zero"],["A single zero",`1 1
+0
+0`,"1","zero"],["Everything on one line","2 3 2.5 0 -1 1 -3.5 2.5 2.5","2","layout"],["One value on each line",`2
 3
 2.5
 0
@@ -2456,6 +2696,8 @@ ten`,0,"bad"],["Almost a number",`2 3
 1 -3.5 2.5
 10000.01`,0,"out"],["A matrix without rows",`0 3
 2.5`,0,"out"],["A matrix without columns",`3 0
+2.5`,0,"out"],["A negative number of rows",`-2 3
+2.5`,0,"out"],["A negative number of columns",`3 -2
 2.5`,0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,329,1⟧
 2.5`,0,"out"],["One column more than the limits allow",`1 101
@@ -2531,7 +2773,9 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 0 999
 1 10000`,0,"out"],["A number just above the limits",`2 2
 123 999
-1 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+1 10001`,0,"out"],["A value is negative",`2 2
+-3 999
+1 10000`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,330,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,330⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 2
 123 999
@@ -2553,7 +2797,7 @@ if not all(-10**4 <= v <= 10**4 for v in nums):
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,real:1e-6,t:[["A single cell belongs to one row and one column",`1 1
 0
-1`,"0"],["Negative row",`1 3
+1`,"0","zero"],["Negative row",`1 3
 -1.5 -2 -1.5
 1`,"0"],["Mixed row",`2 3
 2.5 0 -1
@@ -2612,7 +2856,16 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -7
 1
 -8
-4`,"0","one"],["Everything on one line","2 3 2.5 0 -1 1 -3.5 2.5 2","2","layout"],["One value on each line",`2
+4`,"0","one"],["Negative values, zeros and positive values",`2 3
+-4.5 7.5 0
+0 3.5 -2.5
+1`,"1","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0
+2`,"0","zero"],["A row and a column of zeros",`2 3
+5.5 0 -2.5
+0 0 0
+2`,"0","zero"],["Everything on one line","2 3 2.5 0 -1 1 -3.5 2.5 2","2","layout"],["One value on each line",`2
 3
 2.5
 0
@@ -2641,8 +2894,13 @@ x`,0,"bad"],["Almost a number",`2 3
 0`,0,"out"],["k is just above its limits",`2 3
 2.5 0 -1
 1 -3.5 2.5
-3`,0,"out"],["A matrix without rows",`0 3
+3`,0,"out"],["k is negative",`2 3
+2.5 0 -1
+1 -3.5 2.5
+-3`,0,"out"],["A matrix without rows",`0 3
 2`,0,"out"],["A matrix without columns",`3 0
+2`,0,"out"],["A negative number of rows",`-2 3
+2`,0,"out"],["A negative number of columns",`3 -2
 2`,0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,331,1⟧
 2`,0,"out"],["One column more than the limits allow",`1 101
@@ -2730,7 +2988,18 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -7
 1
 -8
-4`,"0","one"],["Everything on one line","2 2 28 0 6 -1 2","1","layout"],["One value on each line",`2
+4`,"0","one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2
+1`,"0","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0
+2`,"0","zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0
+2`,"0","zero"],["A single zero",`1 1
+0
+1`,"0","zero"],["Everything on one line","2 2 28 0 6 -1 2","1","layout"],["One value on each line",`2
 2
 28
 0
@@ -2757,8 +3026,13 @@ two`,0,"bad"],["Almost a number",`2 2
 0`,0,"out"],["k is just above its limits",`2 2
 28 0
 6 -1
-3`,0,"out"],["A matrix without rows",`0 3
+3`,0,"out"],["k is negative",`2 2
+28 0
+6 -1
+-3`,0,"out"],["A matrix without rows",`0 3
 2`,0,"out"],["A matrix without columns",`3 0
+2`,0,"out"],["A negative number of rows",`-2 3
+2`,0,"out"],["A negative number of columns",`3 -2
 2`,0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,332,1⟧
 2`,0,"out"],["One column more than the limits allow",`1 101
@@ -2789,7 +3063,7 @@ if not all(-10**4 <= v <= 10**4 for v in nums):
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,real:1e-6,t:[["Zero",`1 1
 0
-1`,"0"],["One negative entry",`1 3
+1`,"0","zero"],["One negative entry",`1 3
 -1.5 -2 -1.5
 2`,"1"],["Zero and negative",`2 3
 2.5 0 -1
@@ -2848,7 +3122,16 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -7
 1
 -8
-1`,"2","one"],["Everything on one line","2 3 2.5 0 -1 1 -3.5 2.5 2","1","layout"],["One value on each line",`2
+1`,"2","one"],["Negative values, zeros and positive values",`2 3
+-4.5 7.5 0
+0 3.5 -2.5
+1`,"1","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0
+2`,"0","zero"],["A row and a column of zeros",`2 3
+5.5 0 -2.5
+0 0 0
+2`,"0","zero"],["Everything on one line","2 3 2.5 0 -1 1 -3.5 2.5 2","1","layout"],["One value on each line",`2
 3
 2.5
 0
@@ -2877,8 +3160,13 @@ hello`,0,"bad"],["Almost a number",`2 3
 0`,0,"out"],["k is just above its limits",`2 3
 2.5 0 -1
 1 -3.5 2.5
-4`,0,"out"],["A matrix without rows",`0 3
+4`,0,"out"],["k is negative",`2 3
+2.5 0 -1
+1 -3.5 2.5
+-3`,0,"out"],["A matrix without rows",`0 3
 2`,0,"out"],["A matrix without columns",`3 0
+2`,0,"out"],["A negative number of rows",`-2 3
+2`,0,"out"],["A negative number of columns",`3 -2
 2`,0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,333,1⟧
 2`,0,"out"],["One column more than the limits allow",`1 101
@@ -2910,7 +3198,7 @@ if not all(-10**4 <= v <= 10**4 for v in nums):
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,real:1e-6,t:[["A single cell belongs to one row and one column",`1 1
-0`,"0"],["Only one row, with no cells above or below",`1 3
+0`,"0","zero"],["Only one row, with no cells above or below",`1 3
 1 2 3`,"3"],["Interior excluded",`3 3
 1 2 3
 4 5 6
@@ -2953,7 +3241,13 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2
 -7
 1
--8`,"2","one"],["Everything on one line","3 3 1 2 3 4 5 6 7 8 9","8","layout"],["One value on each line",`3
+-8`,"2","one"],["Negative values, zeros and positive values",`2 3
+-4.5 7.5 0
+0 3.5 -2.5`,"2","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,"0","zero"],["A row and a column of zeros",`2 3
+5.5 0 -2.5
+0 0 0`,"1","zero"],["Everything on one line","3 3 1 2 3 4 5 6 7 8 9","8","layout"],["One value on each line",`3
 3
 1
 2
@@ -2978,7 +3272,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 7 8 9`,0,"out"],["A number just above the limits",`3 3
 1 2 3
 4 5 6
-7 8 10000.01`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+7 8 10000.01`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,334,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,334⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3 3
 1 2 3
@@ -3004,7 +3298,7 @@ if not all(-10**4 <= v <= 10**4 for v in nums):
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,real:1e-6,t:[["No neighbors",`1 1
-0`,"0"],["Equal neighbors",`1 3
+0`,"0","zero"],["Equal neighbors",`1 3
 1 1 1`,"0"],["Several peaks",`3 3
 4 1 5
 0 -1 2
@@ -3047,7 +3341,13 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2
 -7
 1
--8`,"2","one"],["Everything on one line","3 3 4 1 5 0 -1 2 3 1 1","3","layout"],["One value on each line",`3
+-8`,"2","one"],["Negative values, zeros and positive values",`2 3
+-4.5 7.5 0
+0 3.5 -2.5`,"1","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,"0","zero"],["A row and a column of zeros",`2 3
+5.5 0 -2.5
+0 0 0`,"1","zero"],["Everything on one line","3 3 4 1 5 0 -1 2 3 1 1","3","layout"],["One value on each line",`3
 3
 4
 1
@@ -3072,7 +3372,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 3 1 1`,0,"out"],["A number just above the limits",`3 3
 4 1 5
 0 -1 2
-3 1 10000.01`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+3 1 10000.01`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,335,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,335⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3 3
 4 1 5
@@ -3098,7 +3398,7 @@ if not all(-10**4 <= v <= 10**4 for v in nums):
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,real:1e-6,t:[["An isolated cell has no neighbors",`1 1
-0`,"0"],["Plateau",`1 3
+0`,"0","zero"],["Plateau",`1 3
 1 1 1`,"0"],["Unequal neighbors",`3 3
 1 2 1
 0 -1 0
@@ -3141,7 +3441,13 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2
 -7
 1
--8`,"4","one"],["Everything on one line","3 3 1 2 1 0 -1 0 3 3 1","2","layout"],["One value on each line",`3
+-8`,"4","one"],["Negative values, zeros and positive values",`2 3
+-4.5 7.5 0
+0 3.5 -2.5`,"3","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,"0","zero"],["A row and a column of zeros",`2 3
+5.5 0 -2.5
+0 0 0`,"2","zero"],["Everything on one line","3 3 1 2 1 0 -1 0 3 3 1","2","layout"],["One value on each line",`3
 3
 1
 2
@@ -3166,7 +3472,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 3 3 1`,0,"out"],["A number just above the limits",`3 3
 1 2 1
 0 -1 0
-3 3 10000.01`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+3 3 10000.01`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,336,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,336⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3 3
 1 2 1
@@ -3192,7 +3498,7 @@ if not all(-10**4 <= v <= 10**4 for v in nums):
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,real:1e-6,t:[["One zero entry",`1 1
-0`,"1"],["No entry is zero or positive",`1 3
+0`,"1","zero"],["No entry is zero or positive",`1 3
 -1.5 -2 -1.5`,"2"],["Positive and negative values occur together",`2 3
 2.5 0 -1
 1 -3.5 2.5`,"5"],["One positive entry",`1 1
@@ -3231,7 +3537,13 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2
 -7
 1
--8`,"4","one"],["Everything on one line","2 3 2.5 0 -1 1 -3.5 2.5","5","layout"],["One value on each line",`2
+-8`,"4","one"],["Negative values, zeros and positive values",`2 3
+-4.5 7.5 0
+0 3.5 -2.5`,"5","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,"1","zero"],["A row and a column of zeros",`2 3
+5.5 0 -2.5
+0 0 0`,"3","zero"],["Everything on one line","2 3 2.5 0 -1 1 -3.5 2.5","5","layout"],["One value on each line",`2
 3
 2.5
 0
@@ -3248,7 +3560,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10000.01 0 -1
 1 -3.5 2.5`,0,"out"],["A number just above the limits",`2 3
 2.5 0 -1
-1 -3.5 10000.01`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+1 -3.5 10000.01`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,337,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,337⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 3
 2.5 0 -1
@@ -3270,7 +3582,7 @@ if not all(-10**4 <= v <= 10**4 for v in nums):
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,real:1e-6,t:[["An isolated cell has no neighbors",`1 1
-0`,"0"],["Plateau",`1 3
+0`,"0","zero"],["Plateau",`1 3
 1 1 1`,"0"],["Unequal neighbors",`3 3
 1 2 1
 0 -1 0
@@ -3313,7 +3625,13 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2
 -7
 1
--8`,"-12","one"],["Everything on one line","3 3 1 2 1 0 -1 0 3 3 1","1","layout"],["One value on each line",`3
+-8`,"-12","one"],["Negative values, zeros and positive values",`2 3
+-4.5 7.5 0
+0 3.5 -2.5`,"0.5","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,"0","zero"],["A row and a column of zeros",`2 3
+5.5 0 -2.5
+0 0 0`,"3","zero"],["Everything on one line","3 3 1 2 1 0 -1 0 3 3 1","1","layout"],["One value on each line",`3
 3
 1
 2
@@ -3338,7 +3656,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 3 3 1`,0,"out"],["A number just above the limits",`3 3
 1 2 1
 0 -1 0
-3 3 10000.01`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+3 3 10000.01`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,338,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,338⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3 3
 1 2 1
@@ -3364,7 +3682,7 @@ if min(nums) < -10**4 or max(nums) > 10**4:
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,t:[["No other cell competes with this one",`1 1
-0`,"1"],["Tied maxima all qualify",`1 3
+0`,"1","zero"],["Tied maxima all qualify",`1 3
 1 1 1`,"3"],["Several lines pass through a candidate",`3 3
 1 2 1
 0 -1 0
@@ -3405,7 +3723,13 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2
 -7
 1
--8`,"1","one"],["Everything on one line","3 3 1 2 1 0 -1 0 3 3 1","2","layout"],["One value on each line",`3
+-8`,"1","one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,"1","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,"6","zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,"2","zero"],["Everything on one line","3 3 1 2 1 0 -1 0 3 3 1","2","layout"],["One value on each line",`3
 3
 1
 2
@@ -3430,7 +3754,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 3 3 1`,0,"out"],["A number just above the limits",`3 3
 1 2 1
 0 -1 0
-3 3 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+3 3 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,339,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,339⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3 3
 1 2 1
@@ -3453,7 +3777,7 @@ if min(nums) < -10**4 or max(nums) > 10**4:
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,t:[["A single cell belongs to one row and one column",`1 1
-0`,"1"],["Plateau",`1 3
+0`,"1","zero"],["Plateau",`1 3
 1 1 1`,"3"],["Unequal neighbors",`3 3
 1 2 1
 0 -1 0
@@ -3494,7 +3818,13 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2
 -7
 1
--8`,"1","one"],["Everything on one line","3 3 1 2 1 0 -1 0 3 3 1","2","layout"],["One value on each line",`3
+-8`,"1","one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,"1","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,"6","zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,"2","zero"],["Everything on one line","3 3 1 2 1 0 -1 0 3 3 1","2","layout"],["One value on each line",`3
 3
 1
 2
@@ -3519,7 +3849,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 3 3 1`,0,"out"],["A number just above the limits",`3 3
 1 2 1
 0 -1 0
-3 3 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+3 3 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,340,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,340⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3 3
 1 2 1
@@ -3542,7 +3872,7 @@ if not all(-10**4 <= v <= 10**4 for v in nums):
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,real:1e-6,t:[["One zero entry",`1 1
-0`,"0"],["No entry is zero or positive",`1 3
+0`,"0","zero"],["No entry is zero or positive",`1 3
 -1.5 -2 -1.5`,"0"],["Positive and negative values occur together",`2 3
 2.5 0 -1
 1 -3.5 2.5`,"1"],["One positive entry",`1 1
@@ -3581,7 +3911,13 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2
 -7
 1
--8`,"1","one"],["Everything on one line","2 3 2.5 0 -1 1 -3.5 2.5","1","layout"],["One value on each line",`2
+-8`,"1","one"],["Negative values, zeros and positive values",`2 3
+-4.5 7.5 0
+0 3.5 -2.5`,"1","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,"0","zero"],["A row and a column of zeros",`2 3
+5.5 0 -2.5
+0 0 0`,"1","zero"],["Everything on one line","2 3 2.5 0 -1 1 -3.5 2.5","1","layout"],["One value on each line",`2
 3
 2.5
 0
@@ -3598,7 +3934,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10000.01 0 -1
 1 -3.5 2.5`,0,"out"],["A number just above the limits",`2 3
 2.5 0 -1
-1 -3.5 10000.01`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+1 -3.5 10000.01`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,341,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,341⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 3
 2.5 0 -1
@@ -3656,7 +3992,14 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2
 -7
 1
--8`,"0","one"],["Everything on one line","2 2 28 0 6 -1","1","layout"],["One value on each line",`2
+-8`,"0","one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,"0","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,"0","zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,"0","zero"],["A single zero",`1 1
+0`,"0","zero"],["Everything on one line","2 2 28 0 6 -1","1","layout"],["One value on each line",`2
 2
 28
 0
@@ -3671,7 +4014,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10001 0
 6 -1`,0,"out"],["A number just above the limits",`2 2
 28 0
-6 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+6 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,342,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,342⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 2
 28 0
@@ -3727,7 +4070,14 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2
 -7
 1
--8`,"1","one"],["Everything on one line","2 3 3 4 5 6 -4 2","1","layout"],["One value on each line",`2
+-8`,"1","one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,"1","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,"0","zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,"1","zero"],["A single zero",`1 1
+0`,"0","zero"],["Everything on one line","2 3 3 4 5 6 -4 2","1","layout"],["One value on each line",`2
 3
 3
 4
@@ -3744,7 +4094,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10001 4 5
 6 -4 2`,0,"out"],["A number just above the limits",`2 3
 3 4 5
-6 -4 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+6 -4 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,343,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,343⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 3
 3 4 5
@@ -3764,7 +4114,7 @@ if not all(-10**4 <= v <= 10**4 for v in nums):
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,real:1e-6,t:[["A single zero",`1 1
-0`,"0"],["All positive",`1 2
+0`,"0","zero"],["All positive",`1 2
 2 3`,"1"],["Positive and negative values occur together",`2 2
 1 0
 -1 4`,"0"],["One positive entry",`1 1
@@ -3803,7 +4153,13 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2
 -7
 1
--8`,"0","one"],["Everything on one line","2 2 1 0 -1 4","0","layout"],["One value on each line",`2
+-8`,"0","one"],["Negative values, zeros and positive values",`2 3
+-4.5 7.5 0
+0 3.5 -2.5`,"0","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,"0","zero"],["A row and a column of zeros",`2 3
+5.5 0 -2.5
+0 0 0`,"0","zero"],["Everything on one line","2 2 1 0 -1 4","0","layout"],["One value on each line",`2
 2
 1
 0
@@ -3818,7 +4174,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10000.01 0
 -1 4`,0,"out"],["A number just above the limits",`2 2
 1 0
--1 10000.01`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+-1 10000.01`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,344,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,344⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 2
 1 0
@@ -3898,7 +4254,18 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -7
 1
 -8
-4`,"1","one"],["Everything on one line","2 2 2 3 2 1 2","0","layout"],["One value on each line",`2
+4`,"1","one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2
+1`,"0","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0
+2`,"0","zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0
+2`,"0","zero"],["A single zero",`1 1
+0
+1`,"1","zero"],["Everything on one line","2 2 2 3 2 1 2","0","layout"],["One value on each line",`2
 2
 2
 3
@@ -3925,8 +4292,13 @@ hello`,0,"bad"],["Almost a number",`2 2
 0`,0,"out"],["k is just above its limits",`2 2
 2 3
 2 1
-3`,0,"out"],["A matrix without rows",`0 3
+3`,0,"out"],["k is negative",`2 2
+2 3
+2 1
+-3`,0,"out"],["A matrix without rows",`0 3
 2`,0,"out"],["A matrix without columns",`3 0
+2`,0,"out"],["A negative number of rows",`-2 3
+2`,0,"out"],["A negative number of columns",`3 -2
 2`,0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,345,1⟧
 2`,0,"out"],["One column more than the limits allow",`1 101
@@ -4015,7 +4387,18 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -7
 1
 -8
-1`,"0","one"],["Everything on one line","2 2 2 3 2 3 2","0","layout"],["One value on each line",`2
+1`,"0","one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2
+1`,"0","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0
+2`,"0","zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0
+2`,"0","zero"],["A single zero",`1 1
+0
+1`,"1","zero"],["Everything on one line","2 2 2 3 2 3 2","0","layout"],["One value on each line",`2
 2
 2
 3
@@ -4042,8 +4425,13 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 0`,0,"out"],["k is just above its limits",`2 2
 2 3
 2 3
-3`,0,"out"],["A matrix without rows",`0 3
+3`,0,"out"],["k is negative",`2 2
+2 3
+2 3
+-3`,0,"out"],["A matrix without rows",`0 3
 2`,0,"out"],["A matrix without columns",`3 0
+2`,0,"out"],["A negative number of rows",`-2 3
+2`,0,"out"],["A negative number of columns",`3 -2
 2`,0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,346,1⟧
 2`,0,"out"],["One column more than the limits allow",`1 101
@@ -4112,7 +4500,14 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2
 -7
 1
--8`,"0","one"],["Everything on one line","2 2 3 2 2 1","1","layout"],["One value on each line",`2
+-8`,"0","one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,"0","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,"0","zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,"0","zero"],["A single zero",`1 1
+0`,"1","zero"],["Everything on one line","2 2 3 2 2 1","1","layout"],["One value on each line",`2
 2
 3
 2
@@ -4127,7 +4522,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10001 2
 2 1`,0,"out"],["A number just above the limits",`2 2
 3 2
-2 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+2 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,347,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,347⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 2
 3 2
@@ -4147,7 +4542,7 @@ if not all(-10**4 <= v <= 10**4 for v in nums):
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,real:1e-6,t:[["One zero entry",`1 1
-0`,"EMPTY"],["No entry is zero or positive",`1 3
+0`,"EMPTY","zero"],["No entry is zero or positive",`1 3
 -1.5 -2 -1.5`,"1"],["Positive and negative values occur together",`2 3
 2.5 0 -1
 1 -3.5 2.5`,"EMPTY"],["One positive entry",`1 1
@@ -4186,7 +4581,13 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2
 -7
 1
--8`,"2 4","one"],["Everything on one line","2 3 2.5 0 -1 1 -3.5 2.5","EMPTY","layout"],["One value on each line",`2
+-8`,"2 4","one"],["Negative values, zeros and positive values",`2 3
+-4.5 7.5 0
+0 3.5 -2.5`,"EMPTY","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,"EMPTY","zero"],["A row and a column of zeros",`2 3
+5.5 0 -2.5
+0 0 0`,"EMPTY","zero"],["Everything on one line","2 3 2.5 0 -1 1 -3.5 2.5","EMPTY","layout"],["One value on each line",`2
 3
 2.5
 0
@@ -4203,7 +4604,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10000.01 0 -1
 1 -3.5 2.5`,0,"out"],["A number just above the limits",`2 3
 2.5 0 -1
-1 -3.5 10000.01`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+1 -3.5 10000.01`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,348,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,348⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 3
 2.5 0 -1
@@ -4261,7 +4662,14 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2
 -7
 1
--8`,"1 4","one"],["Everything on one line","2 3 3 4 5 6 -4 2","2","layout"],["One value on each line",`2
+-8`,"1 4","one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,"EMPTY","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,"1 2","zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,"2","zero"],["A single zero",`1 1
+0`,"1","zero"],["Everything on one line","2 3 3 4 5 6 -4 2","2","layout"],["One value on each line",`2
 3
 3
 4
@@ -4278,7 +4686,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10001 4 5
 6 -4 2`,0,"out"],["A number just above the limits",`2 3
 3 4 5
-6 -4 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+6 -4 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,349,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,349⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 3
 3 4 5
@@ -4334,7 +4742,14 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2
 -7
 1
--8`,"1","one"],["Everything on one line","2 3 9 3 4 7 11 -5","1 2","layout"],["One value on each line",`2
+-8`,"1","one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,"1 2","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,"EMPTY","zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,"1","zero"],["A single zero",`1 1
+0`,"EMPTY","zero"],["Everything on one line","2 3 9 3 4 7 11 -5","1 2","layout"],["One value on each line",`2
 3
 9
 3
@@ -4351,7 +4766,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10001 3 4
 7 11 -5`,0,"out"],["A number just above the limits",`2 3
 9 3 4
-7 11 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+7 11 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,350,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,350⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 3
 9 3 4
@@ -4407,7 +4822,14 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2
 -7
 1
--8`,"1 4","one"],["Everything on one line","2 3 3 4 5 6 -4 2","1 2","layout"],["One value on each line",`2
+-8`,"1 4","one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,"1 2","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,"1 2","zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,"1 2","zero"],["A single zero",`1 1
+0`,"1","zero"],["Everything on one line","2 3 3 4 5 6 -4 2","1 2","layout"],["One value on each line",`2
 3
 3
 4
@@ -4424,7 +4846,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10001 4 5
 6 -4 2`,0,"out"],["A number just above the limits",`2 3
 3 4 5
-6 -4 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+6 -4 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,351,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,351⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 3
 3 4 5
@@ -4444,7 +4866,7 @@ if not all(-10**4 <= v <= 10**4 for v in nums):
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,real:1e-6,t:[["One zero entry",`1 1
-0`,"EMPTY"],["No entry is zero or positive",`1 3
+0`,"EMPTY","zero"],["No entry is zero or positive",`1 3
 -1.5 -2 -1.5`,"1"],["Positive and negative values occur together",`2 3
 2.5 0 -1
 1 -3.5 2.5`,"1 2"],["One positive entry",`1 1
@@ -4483,7 +4905,13 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2
 -7
 1
--8`,"2 4","one"],["Everything on one line","2 3 2.5 0 -1 1 -3.5 2.5","1 2","layout"],["One value on each line",`2
+-8`,"2 4","one"],["Negative values, zeros and positive values",`2 3
+-4.5 7.5 0
+0 3.5 -2.5`,"1 2","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,"EMPTY","zero"],["A row and a column of zeros",`2 3
+5.5 0 -2.5
+0 0 0`,"1","zero"],["Everything on one line","2 3 2.5 0 -1 1 -3.5 2.5","1 2","layout"],["One value on each line",`2
 3
 2.5
 0
@@ -4500,7 +4928,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10000.01 0 -1
 1 -3.5 2.5`,0,"out"],["A number just above the limits",`2 3
 2.5 0 -1
-1 -3.5 10000.01`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+1 -3.5 10000.01`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,352,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,352⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 3
 2.5 0 -1
@@ -4559,7 +4987,14 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2
 -7
 1
--8`,"1","one"],["Everything on one line","2 2 2 4 9 8","1 2","layout"],["One value on each line",`2
+-8`,"1","one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,"1 3","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,"1 2 3","zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,"1 2 3","zero"],["A single zero",`1 1
+0`,"1","zero"],["Everything on one line","2 2 2 4 9 8","1 2","layout"],["One value on each line",`2
 2
 2
 4
@@ -4574,7 +5009,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10001 4
 9 8`,0,"out"],["A number just above the limits",`2 2
 2 4
-9 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+9 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,353,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,353⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 2
 2 4
@@ -4594,7 +5029,7 @@ if not all(-10**4 <= v <= 10**4 for v in nums):
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,real:1e-6,t:[["Zero alone",`1 1
-0`,"EMPTY"],["One row",`1 3
+0`,"EMPTY","zero"],["One row",`1 3
 0 1 -1`,"1"],["Two matches",`2 3
 -2 0 1
 0 -1 5`,"1 2"],["One positive entry",`1 1
@@ -4633,7 +5068,16 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2
 -7
 1
--8`,"EMPTY","one"],["Everything on one line","2 3 -2 0 1 0 -1 5","1 2","layout"],["One value on each line",`2
+-8`,"EMPTY","one"],["In two rows, one of the three signs is missing",`3 3
+-1 0 -2
+0 4 0
+6 0 -3`,"3","zero"],["Negative values, zeros and positive values",`2 3
+-4.5 7.5 0
+0 3.5 -2.5`,"1 2","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,"EMPTY","zero"],["A row and a column of zeros",`2 3
+5.5 0 -2.5
+0 0 0`,"1","zero"],["Everything on one line","2 3 -2 0 1 0 -1 5","1 2","layout"],["One value on each line",`2
 3
 -2
 0
@@ -4650,7 +5094,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10000.01 0 1
 0 -1 5`,0,"out"],["A number just above the limits",`2 3
 -2 0 1
-0 -1 10000.01`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+0 -1 10000.01`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,354,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,354⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 3
 -2 0 1
@@ -4708,7 +5152,14 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2
 -7
 1
--8`,"1 2 3 4","one"],["Everything on one line","2 2 2 1 3 4","1","layout"],["One value on each line",`2
+-8`,"1 2 3 4","one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,"EMPTY","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,"EMPTY","zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,"1","zero"],["A single zero",`1 1
+0`,"1","zero"],["Everything on one line","2 2 2 1 3 4","1","layout"],["One value on each line",`2
 2
 2
 1
@@ -4723,7 +5174,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10001 1
 3 4`,0,"out"],["A number just above the limits",`2 2
 2 1
-3 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+3 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,355,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,355⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 2
 2 1
@@ -4780,7 +5231,14 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2
 -7
 1
--8`,"EMPTY","one"],["Everything on one line","2 2 2 1 3 0","1","layout"],["One value on each line",`2
+-8`,"EMPTY","one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,"1","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,"EMPTY","zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,"3","zero"],["A single zero",`1 1
+0`,"1","zero"],["Everything on one line","2 2 2 1 3 0","1","layout"],["One value on each line",`2
 2
 2
 1
@@ -4795,7 +5253,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10001 1
 3 0`,0,"out"],["A number just above the limits",`2 2
 2 1
-3 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+3 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,356,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,356⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 2
 2 1
@@ -4864,7 +5322,15 @@ b, data = matrix(data)
 -1
 2 2
 -1 0
-0 -1`,"1"],["Every place matches",`2 2
+0 -1`,"1"],["Only zeros",`1 2
+0 0
+2 3
+0 0 0
+0 0 0`,"1","zero"],["The same numbers with other signs",`1 2
+-1 2
+2 2
+1 2
+-1 -2`,"0","neg"],["Every place matches",`2 2
 5 5
 5 5
 4 5
@@ -4919,7 +5385,12 @@ b, data = matrix(data)
 6`,0,"out"],["The second matrix has no columns",`2 1
 5
 6
-1 0`,0,"out"],["One row more than the limits allow",`41 1
+1 0`,0,"out"],["A negative number of rows",`-2 1
+1 1
+5`,0,"out"],["The second matrix has a negative number of columns",`2 1
+5
+6
+1 -2`,0,"out"],["One row more than the limits allow",`41 1
 ⟦i,41,1,9,7,1⟧
 1 1
 5`,0,"out"],["One column more than the limits allow",`1 1
@@ -5009,7 +5480,15 @@ b, data = matrix(data)
 -1
 2 2
 -1 0
-0 -1`,"2"],["Every place matches",`2 2
+0 -1`,"2"],["Only zeros",`1 2
+0 0
+2 3
+0 0 0
+0 0 0`,"4","zero"],["The same numbers with other signs",`1 2
+-1 2
+2 2
+1 2
+-1 -2`,"0","neg"],["Every place matches",`2 2
 5 5
 5 5
 4 5
@@ -5064,7 +5543,12 @@ b, data = matrix(data)
 6`,0,"out"],["The second matrix has no columns",`2 1
 5
 6
-1 0`,0,"out"],["One row more than the limits allow",`41 1
+1 0`,0,"out"],["A negative number of rows",`-2 1
+1 1
+5`,0,"out"],["The second matrix has a negative number of columns",`2 1
+5
+6
+1 -2`,0,"out"],["One row more than the limits allow",`41 1
 ⟦i,41,1,9,7,1⟧
 1 1
 5`,0,"out"],["One column more than the limits allow",`1 1
@@ -5141,7 +5625,14 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2
 -7
 1
--8`,"2","one"],["Everything on one line","2 3 3 4 5 6 -4 2","4","layout"],["One value on each line",`2
+-8`,"2","one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,"-4","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,"0","zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,"0","zero"],["A single zero",`1 1
+0`,"0","zero"],["Everything on one line","2 3 3 4 5 6 -4 2","4","layout"],["One value on each line",`2
 3
 3
 4
@@ -5158,7 +5649,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10001 4 5
 6 -4 2`,0,"out"],["A number just above the limits",`2 3
 3 4 5
-6 -4 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+6 -4 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,359,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,359⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 3
 3 4 5
@@ -5178,7 +5669,7 @@ if min(nums) < -10**4 or max(nums) > 10**4:
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,t:[["A single cell belongs to one row and one column",`1 1
-0`,"0"],["Only one row, with no cells above or below",`1 3
+0`,"0","zero"],["Only one row, with no cells above or below",`1 3
 3 1 -2`,"3"],["The row and column counts differ",`2 3
 2 -3 2
 0 4 -1`,"4"],["One positive entry",`1 1
@@ -5215,7 +5706,13 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2
 -7
 1
--8`,"2","one"],["Everything on one line","2 3 2 -3 2 0 4 -1","4","layout"],["One value on each line",`2
+-8`,"2","one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,"7","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,"0","zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,"5","zero"],["Everything on one line","2 3 2 -3 2 0 4 -1","4","layout"],["One value on each line",`2
 3
 2
 -3
@@ -5232,7 +5729,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10001 -3 2
 0 4 -1`,0,"out"],["A number just above the limits",`2 3
 2 -3 2
-0 4 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+0 4 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,360,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,360⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 3
 2 -3 2
@@ -5252,7 +5749,7 @@ if min(nums) < -10**4 or max(nums) > 10**4:
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,t:[["A single cell belongs to one row and one column",`1 1
-0`,"NONE"],["Only one row, with no cells above or below",`1 3
+0`,"NONE","zero"],["Only one row, with no cells above or below",`1 3
 3 1 -2`,"1"],["The row and column counts differ",`2 3
 2 -3 2
 0 4 -1`,"2"],["One positive entry",`1 1
@@ -5289,7 +5786,13 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2
 -7
 1
--8`,"1","one"],["Everything on one line","2 3 2 -3 2 0 4 -1","2","layout"],["One value on each line",`2
+-8`,"1","one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,"3","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,"NONE","zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,"0","zero"],["Everything on one line","2 3 2 -3 2 0 4 -1","2","layout"],["One value on each line",`2
 3
 2
 -3
@@ -5306,7 +5809,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10001 -3 2
 0 4 -1`,0,"out"],["A number just above the limits",`2 3
 2 -3 2
-0 4 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+0 4 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,361,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,361⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 3
 2 -3 2
@@ -5326,7 +5829,7 @@ if not all(-10**4 <= v <= 10**4 for v in nums):
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,real:1e-6,t:[["One zero entry",`1 1
-0`,"NONE"],["No entry is zero or positive",`1 3
+0`,"NONE","zero"],["No entry is zero or positive",`1 3
 -1.5 -2 -1.5`,"NONE"],["Positive and negative values occur together",`2 3
 2.5 0 -1
 1 -3.5 2.5`,"2.5"],["One positive entry",`1 1
@@ -5365,7 +5868,13 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2
 -7
 1
--8`,"2","one"],["Everything on one line","2 3 2.5 0 -1 1 -3.5 2.5","2.5","layout"],["One value on each line",`2
+-8`,"2","one"],["Negative values, zeros and positive values",`2 3
+-4.5 7.5 0
+0 3.5 -2.5`,"7.5","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,"NONE","zero"],["A row and a column of zeros",`2 3
+5.5 0 -2.5
+0 0 0`,"5.5","zero"],["Everything on one line","2 3 2.5 0 -1 1 -3.5 2.5","2.5","layout"],["One value on each line",`2
 3
 2.5
 0
@@ -5382,7 +5891,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10000.01 0 -1
 1 -3.5 2.5`,0,"out"],["A number just above the limits",`2 3
 2.5 0 -1
-1 -3.5 10000.01`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+1 -3.5 10000.01`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,362,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,362⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 3
 2.5 0 -1
@@ -5404,7 +5913,7 @@ if not all(-10**4 <= v <= 10**4 for v in nums):
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,real:1e-6,t:[["One zero entry",`1 1
-0`,"NONE"],["No entry is zero or positive",`1 3
+0`,"NONE","zero"],["No entry is zero or positive",`1 3
 -1.5 -2 -1.5`,"-1.5"],["Positive and negative values occur together",`2 3
 2.5 0 -1
 1 -3.5 2.5`,"-1"],["One positive entry",`1 1
@@ -5443,7 +5952,13 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2
 -7
 1
--8`,"-7","one"],["Everything on one line","2 3 2.5 0 -1 1 -3.5 2.5","-1","layout"],["One value on each line",`2
+-8`,"-7","one"],["Negative values, zeros and positive values",`2 3
+-4.5 7.5 0
+0 3.5 -2.5`,"-2.5","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,"NONE","zero"],["A row and a column of zeros",`2 3
+5.5 0 -2.5
+0 0 0`,"-2.5","zero"],["Everything on one line","2 3 2.5 0 -1 1 -3.5 2.5","-1","layout"],["One value on each line",`2
 3
 2.5
 0
@@ -5460,7 +5975,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10000.01 0 -1
 1 -3.5 2.5`,0,"out"],["A number just above the limits",`2 3
 2.5 0 -1
-1 -3.5 10000.01`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+1 -3.5 10000.01`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,363,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,363⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 3
 2.5 0 -1
@@ -5482,7 +5997,7 @@ if min(nums) < -10**4 or max(nums) > 10**4:
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,t:[["A single cell belongs to one row and one column",`1 1
-0`,"1"],["Plateau",`1 3
+0`,"1","zero"],["Plateau",`1 3
 1 1 1`,"1"],["Unequal neighbors",`3 3
 1 2 1
 0 -1 0
@@ -5520,7 +6035,13 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2
 -7
 1
--8`,"1","one"],["Everything on one line","3 3 1 2 1 0 -1 0 3 3 1","3","layout"],["One value on each line",`3
+-8`,"1","one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,"1","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,"1 2","zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,"1","zero"],["Everything on one line","3 3 1 2 1 0 -1 0 3 3 1","3","layout"],["One value on each line",`3
 3
 1
 2
@@ -5545,7 +6066,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 3 3 1`,0,"out"],["A number just above the limits",`3 3
 1 2 1
 0 -1 0
-3 3 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+3 3 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,364,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,364⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3 3
 1 2 1
@@ -5570,7 +6091,7 @@ if not all(-10**4 <= v <= 10**4 for v in nums):
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,real:1e-6,t:[["A single cell belongs to one row and one column",`1 1
 0
-1`,"0"],["Negative row",`1 3
+1`,"0","zero"],["Negative row",`1 3
 -1.5 -2 -1.5
 1`,"-1.5"],["Mixed row",`2 3
 2.5 0 -1
@@ -5629,7 +6150,16 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -7
 1
 -8
-4`,"-8","one"],["Everything on one line","2 3 2.5 0 -1 1 -3.5 2.5 2","2.5","layout"],["One value on each line",`2
+4`,"-8","one"],["Negative values, zeros and positive values",`2 3
+-4.5 7.5 0
+0 3.5 -2.5
+1`,"7.5","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0
+2`,"0","zero"],["A row and a column of zeros",`2 3
+5.5 0 -2.5
+0 0 0
+2`,"0","zero"],["Everything on one line","2 3 2.5 0 -1 1 -3.5 2.5 2","2.5","layout"],["One value on each line",`2
 3
 2.5
 0
@@ -5658,8 +6188,13 @@ ten`,0,"bad"],["Almost a number",`2 3
 0`,0,"out"],["k is just above its limits",`2 3
 2.5 0 -1
 1 -3.5 2.5
-3`,0,"out"],["A matrix without rows",`0 3
+3`,0,"out"],["k is negative",`2 3
+2.5 0 -1
+1 -3.5 2.5
+-3`,0,"out"],["A matrix without rows",`0 3
 2`,0,"out"],["A matrix without columns",`3 0
+2`,0,"out"],["A negative number of rows",`-2 3
+2`,0,"out"],["A negative number of columns",`3 -2
 2`,0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,365,1⟧
 2`,0,"out"],["One column more than the limits allow",`1 101
@@ -5693,7 +6228,7 @@ if not all(-10**4 <= v <= 10**4 for v in nums):
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,real:1e-6,t:[["Zero",`1 1
 0
-1`,"0"],["One negative entry",`1 3
+1`,"0","zero"],["One negative entry",`1 3
 -1.5 -2 -1.5
 2`,"-2"],["Zero and negative",`2 3
 2.5 0 -1
@@ -5752,7 +6287,16 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -7
 1
 -8
-1`,"-8","one"],["Everything on one line","2 3 2.5 0 -1 1 -3.5 2.5 2","-3.5","layout"],["One value on each line",`2
+1`,"-8","one"],["Negative values, zeros and positive values",`2 3
+-4.5 7.5 0
+0 3.5 -2.5
+1`,"-4.5","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0
+2`,"0","zero"],["A row and a column of zeros",`2 3
+5.5 0 -2.5
+0 0 0
+2`,"0","zero"],["Everything on one line","2 3 2.5 0 -1 1 -3.5 2.5 2","-3.5","layout"],["One value on each line",`2
 3
 2.5
 0
@@ -5781,8 +6325,13 @@ abc`,0,"bad"],["Almost a number",`2 3
 0`,0,"out"],["k is just above its limits",`2 3
 2.5 0 -1
 1 -3.5 2.5
-4`,0,"out"],["A matrix without rows",`0 3
+4`,0,"out"],["k is negative",`2 3
+2.5 0 -1
+1 -3.5 2.5
+-3`,0,"out"],["A matrix without rows",`0 3
 2`,0,"out"],["A matrix without columns",`3 0
+2`,0,"out"],["A negative number of rows",`-2 3
+2`,0,"out"],["A negative number of columns",`3 -2
 2`,0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,366,1⟧
 2`,0,"out"],["One column more than the limits allow",`1 101
@@ -5850,7 +6399,14 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2
 -7
 1
--8`,"2","one"],["Everything on one line","2 3 9 3 4 7 11 -5","3","layout"],["One value on each line",`2
+-8`,"2","one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,"7","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,"NONE","zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,"5","zero"],["A single zero",`1 1
+0`,"NONE","zero"],["Everything on one line","2 3 9 3 4 7 11 -5","3","layout"],["One value on each line",`2
 3
 9
 3
@@ -5867,7 +6423,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10001 3 4
 7 11 -5`,0,"out"],["A number just above the limits",`2 3
 9 3 4
-7 11 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+7 11 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,367,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,367⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 3
 9 3 4
@@ -5923,7 +6479,14 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2
 -7
 1
--8`,"2","one"],["Everything on one line","2 3 3 4 5 6 -4 2","6","layout"],["One value on each line",`2
+-8`,"2","one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,"0","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,"0","zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,"0","zero"],["A single zero",`1 1
+0`,"0","zero"],["Everything on one line","2 3 3 4 5 6 -4 2","6","layout"],["One value on each line",`2
 3
 3
 4
@@ -5940,7 +6503,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10001 4 5
 6 -4 2`,0,"out"],["A number just above the limits",`2 3
 3 4 5
-6 -4 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+6 -4 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,368,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,368⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 3
 3 4 5
@@ -5960,7 +6523,7 @@ if not all(-10**4 <= v <= 10**4 for v in nums):
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,real:1e-6,t:[["One zero entry",`1 1
-0`,"NONE"],["No entry is zero or positive",`1 3
+0`,"NONE","zero"],["No entry is zero or positive",`1 3
 -1.5 -2 -1.5`,"NONE"],["Positive and negative values occur together",`2 3
 2.5 0 -1
 1 -3.5 2.5`,"1"],["One positive entry",`1 1
@@ -5999,7 +6562,13 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2
 -7
 1
--8`,"1","one"],["Everything on one line","2 3 2.5 0 -1 1 -3.5 2.5","1","layout"],["One value on each line",`2
+-8`,"1","one"],["Negative values, zeros and positive values",`2 3
+-4.5 7.5 0
+0 3.5 -2.5`,"3.5","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,"NONE","zero"],["A row and a column of zeros",`2 3
+5.5 0 -2.5
+0 0 0`,"5.5","zero"],["Everything on one line","2 3 2.5 0 -1 1 -3.5 2.5","1","layout"],["One value on each line",`2
 3
 2.5
 0
@@ -6016,7 +6585,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10000.01 0 -1
 1 -3.5 2.5`,0,"out"],["A number just above the limits",`2 3
 2.5 0 -1
-1 -3.5 10000.01`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+1 -3.5 10000.01`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,369,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,369⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 3
 2.5 0 -1
@@ -6074,7 +6643,14 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2
 -7
 1
--8`,"2","one"],["Everything on one line","2 3 9 3 4 7 11 -5","11","layout"],["One value on each line",`2
+-8`,"2","one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,"7","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,"NONE","zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,"5","zero"],["A single zero",`1 1
+0`,"NONE","zero"],["Everything on one line","2 3 9 3 4 7 11 -5","11","layout"],["One value on each line",`2
 3
 9
 3
@@ -6091,7 +6667,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10001 3 4
 7 11 -5`,0,"out"],["A number just above the limits",`2 3
 9 3 4
-7 11 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+7 11 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,370,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,370⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 3
 9 3 4
@@ -6111,7 +6687,7 @@ if min(nums) < -10**4 or max(nums) > 10**4:
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,t:[["A single zero",`1 1
-0`,"0"],["Tie",`1 2
+0`,"0","zero"],["Tie",`1 2
 12 21`,"1"],["Several repeats",`2 2
 12 12
 -2 0`,"2"],["One positive entry",`1 1
@@ -6148,7 +6724,13 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2
 -7
 1
--8`,"1","one"],["Everything on one line","2 2 12 12 -2 0","2","layout"],["One value on each line",`2
+-8`,"1","one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,"0","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,"0","zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,"0","zero"],["Everything on one line","2 2 12 12 -2 0","2","layout"],["One value on each line",`2
 2
 12
 12
@@ -6163,7 +6745,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10001 12
 -2 0`,0,"out"],["A number just above the limits",`2 2
 12 12
--2 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+-2 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,371,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,371⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 2
 12 12
@@ -6183,7 +6765,7 @@ if min(nums) < -10**4 or max(nums) > 10**4:
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,t:[["A single cell belongs to one row and one column",`1 1
-0`,"1"],["Tied minimum",`2 2
+0`,"1","zero"],["Tied minimum",`2 2
 1 -2
 -2 0`,"2"],["All positions hold the same value",`1 3
 7 7 7`,"3"],["One positive entry",`1 1
@@ -6220,7 +6802,13 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2
 -7
 1
--8`,"1","one"],["Everything on one line","2 2 1 -2 -2 0","2","layout"],["One value on each line",`2
+-8`,"1","one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,"1","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,"6","zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,"1","zero"],["Everything on one line","2 2 1 -2 -2 0","2","layout"],["One value on each line",`2
 2
 1
 -2
@@ -6235,7 +6823,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10001 -2
 -2 0`,0,"out"],["A number just above the limits",`2 2
 1 -2
--2 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+-2 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,372,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,372⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 2
 1 -2
@@ -6291,7 +6879,14 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2
 -7
 1
--8`,"1","one"],["Everything on one line","2 2 -2 4 6 -2","2","layout"],["One value on each line",`2
+-8`,"1","one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,"1","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,"6","zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,"1","zero"],["A single zero",`1 1
+0`,"1","zero"],["Everything on one line","2 2 -2 4 6 -2","2","layout"],["One value on each line",`2
 2
 -2
 4
@@ -6306,7 +6901,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10001 4
 6 -2`,0,"out"],["A number just above the limits",`2 2
 -2 4
-6 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+6 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,373,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,373⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 2
 -2 4
@@ -6326,7 +6921,7 @@ if min(nums) < -10**4 or max(nums) > 10**4:
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,t:[["A single zero",`1 1
-0`,"0"],["Tie",`1 2
+0`,"0","zero"],["Tie",`1 2
 12 21`,"12"],["Several repeats",`2 2
 12 12
 -2 0`,"12"],["One positive entry",`1 1
@@ -6363,7 +6958,13 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2
 -7
 1
--8`,"-8","one"],["Everything on one line","2 2 12 12 -2 0","12","layout"],["One value on each line",`2
+-8`,"-8","one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,"0","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,"0","zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,"0","zero"],["Everything on one line","2 2 12 12 -2 0","12","layout"],["One value on each line",`2
 2
 12
 12
@@ -6378,7 +6979,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10001 12
 -2 0`,0,"out"],["A number just above the limits",`2 2
 12 12
--2 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+-2 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,374,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,374⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 2
 12 12
@@ -6434,7 +7035,14 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2
 -7
 1
--8`,"1","one"],["Everything on one line","2 2 2 4 9 16","16","layout"],["One value on each line",`2
+-8`,"1","one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,"0","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,"0","zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,"0","zero"],["A single zero",`1 1
+0`,"0","zero"],["Everything on one line","2 2 2 4 9 16","16","layout"],["One value on each line",`2
 2
 2
 4
@@ -6449,7 +7057,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10001 4
 9 16`,0,"out"],["A number just above the limits",`2 2
 2 4
-9 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+9 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,375,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,375⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 2
 2 4
@@ -6505,7 +7113,14 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2
 -7
 1
--8`,"NONE","one"],["Everything on one line","2 2 28 0 6 -1","6","layout"],["One value on each line",`2
+-8`,"NONE","one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,"NONE","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,"NONE","zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,"NONE","zero"],["A single zero",`1 1
+0`,"NONE","zero"],["Everything on one line","2 2 28 0 6 -1","6","layout"],["One value on each line",`2
 2
 28
 0
@@ -6520,7 +7135,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10001 0
 6 -1`,0,"out"],["A number just above the limits",`2 2
 28 0
-6 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+6 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,376,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,376⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 2
 28 0
@@ -6540,7 +7155,7 @@ if min(nums) < -10**4 or max(nums) > 10**4:
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,t:[["A single zero",`1 1
-0`,"0"],["Tie",`1 2
+0`,"0","zero"],["Tie",`1 2
 12 21`,"1 2"],["Several repeats",`2 2
 12 12
 -2 0`,"2"],["One positive entry",`1 1
@@ -6577,7 +7192,13 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2
 -7
 1
--8`,"1 2 7 8","one"],["Everything on one line","2 2 12 12 -2 0","2","layout"],["One value on each line",`2
+-8`,"1 2 7 8","one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,"0","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,"0","zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,"0","zero"],["Everything on one line","2 2 12 12 -2 0","2","layout"],["One value on each line",`2
 2
 12
 12
@@ -6592,7 +7213,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10001 12
 -2 0`,0,"out"],["A number just above the limits",`2 2
 12 12
--2 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+-2 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,377,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,377⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 2
 12 12
@@ -6612,7 +7233,7 @@ if min(nums) < -10**4 or max(nums) > 10**4:
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,t:[["A single cell belongs to one row and one column",`1 1
-0`,"1"],["Only one row, with no cells above or below",`1 3
+0`,"1","zero"],["Only one row, with no cells above or below",`1 3
 3 1 -2`,"1"],["The row and column counts differ",`2 3
 2 -3 2
 0 4 -1`,"2"],["One positive entry",`1 1
@@ -6649,7 +7270,13 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2
 -7
 1
--8`,"1","one"],["Everything on one line","2 3 2 -3 2 0 4 -1","2","layout"],["One value on each line",`2
+-8`,"1","one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,"1","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,"1 2","zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,"1","zero"],["Everything on one line","2 3 2 -3 2 0 4 -1","2","layout"],["One value on each line",`2
 3
 2
 -3
@@ -6666,7 +7293,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10001 -3 2
 0 4 -1`,0,"out"],["A number just above the limits",`2 3
 2 -3 2
-0 4 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+0 4 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,378,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,378⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 3
 2 -3 2
@@ -6686,7 +7313,7 @@ if min(nums) < -10**4 or max(nums) > 10**4:
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,t:[["A single cell belongs to one row and one column",`1 1
-0`,"1"],["Only one row, with no cells above or below",`1 3
+0`,"1","zero"],["Only one row, with no cells above or below",`1 3
 3 1 -2`,"3"],["The row and column counts differ",`2 3
 2 -3 2
 0 4 -1`,"2 3"],["One positive entry",`1 1
@@ -6723,7 +7350,13 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2
 -7
 1
--8`,"1","one"],["Everything on one line","2 3 2 -3 2 0 4 -1","2 3","layout"],["One value on each line",`2
+-8`,"1","one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,"1","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,"1 2 3","zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,"3","zero"],["Everything on one line","2 3 2 -3 2 0 4 -1","2 3","layout"],["One value on each line",`2
 3
 2
 -3
@@ -6740,7 +7373,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10001 -3 2
 0 4 -1`,0,"out"],["A number just above the limits",`2 3
 2 -3 2
-0 4 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+0 4 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,379,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,379⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 3
 2 -3 2
@@ -6796,7 +7429,14 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2
 -7
 1
--8`,"1 4","one"],["Everything on one line","2 3 3 4 5 6 -4 2","2","layout"],["One value on each line",`2
+-8`,"1 4","one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,"1 2","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,"1 2","zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,"2","zero"],["A single zero",`1 1
+0`,"1","zero"],["Everything on one line","2 3 3 4 5 6 -4 2","2","layout"],["One value on each line",`2
 3
 3
 4
@@ -6813,7 +7453,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10001 4 5
 6 -4 2`,0,"out"],["A number just above the limits",`2 3
 3 4 5
-6 -4 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+6 -4 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,380,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,380⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 3
 3 4 5
@@ -6869,7 +7509,14 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2
 -7
 1
--8`,"1","one"],["Everything on one line","2 3 9 3 4 7 11 -5","2","layout"],["One value on each line",`2
+-8`,"1","one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,"1 2","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,"1 2","zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,"1","zero"],["A single zero",`1 1
+0`,"1","zero"],["Everything on one line","2 3 9 3 4 7 11 -5","2","layout"],["One value on each line",`2
 3
 9
 3
@@ -6886,7 +7533,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10001 3 4
 7 11 -5`,0,"out"],["A number just above the limits",`2 3
 9 3 4
-7 11 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+7 11 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,381,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,381⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 3
 9 3 4
@@ -6942,7 +7589,14 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2
 -7
 1
--8`,"1 2 3 4","one"],["Everything on one line","2 2 28 0 6 -1","1 2","layout"],["One value on each line",`2
+-8`,"1 2 3 4","one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,"1 2","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,"1 2","zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,"1 2","zero"],["A single zero",`1 1
+0`,"1","zero"],["Everything on one line","2 2 28 0 6 -1","1 2","layout"],["One value on each line",`2
 2
 28
 0
@@ -6957,7 +7611,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10001 0
 6 -1`,0,"out"],["A number just above the limits",`2 2
 28 0
-6 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+6 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,382,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,382⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 2
 28 0
@@ -6977,7 +7631,7 @@ if min(nums) < -10**4 or max(nums) > 10**4:
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,t:[["A single zero",`1 1
-0`,"1"],["Only one row, with no cells above or below",`1 3
+0`,"1","zero"],["Only one row, with no cells above or below",`1 3
 12 3 11`,"1 3"],["Tied totals",`2 2
 12 222
 10 1`,"1 2"],["One positive entry",`1 1
@@ -7014,7 +7668,13 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2
 -7
 1
--8`,"1","one"],["Everything on one line","2 2 12 222 10 1","1 2","layout"],["One value on each line",`2
+-8`,"1","one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,"1 2 3","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,"1 2 3","zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,"1 2 3","zero"],["Everything on one line","2 2 12 222 10 1","1 2","layout"],["One value on each line",`2
 2
 12
 222
@@ -7029,7 +7689,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10001 222
 10 1`,0,"out"],["A number just above the limits",`2 2
 12 222
-10 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+10 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,383,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,383⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 2
 12 222
@@ -7096,7 +7756,14 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -1 1 -1`,"1 1 1 1 1","one"],["Zeros around the best cell",`3 3
 0 0 0
 0 7 0
-0 0 0`,"7 1 1 2 2","one"],["Everything on one line","2 3 1 -2 3 4 -1 4","9 1 1 2 3","layout"],["One value on each line",`2
+0 0 0`,"7 1 1 2 2","one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,"10 1 2 2 2","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,"0 1 1 1 1","zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,"5 1 1 1 1","zero"],["A single zero",`1 1
+0`,"0 1 1 1 1","zero"],["Everything on one line","2 3 1 -2 3 4 -1 4","9 1 1 2 3","layout"],["One value on each line",`2
 3
 1
 -2
@@ -7113,7 +7780,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10001 -2 3
 4 -1 4`,0,"out"],["A number just above the limits",`2 3
 1 -2 3
-4 -1 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+4 -1 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,384,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,384⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 3
 1 -2 3
@@ -7209,7 +7876,21 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 1 4`,`-8
 -7
 1
-2`,"one"],["Everything on one line","2 3 1 2 3 4 5 6 1 2",`4 5 6
+2`,"one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2
+1 2`,`0 3 -2
+-4 7 0`,"neg"],["Only zeros",`2 3
+0 0 0
+0 0 0
+1 2`,`0 0 0
+0 0 0`,"zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0
+1 2`,`0 0 0
+5 0 -2`,"zero"],["A single zero",`1 1
+0
+1 1`,"0","zero"],["Everything on one line","2 3 1 2 3 4 5 6 1 2",`4 5 6
 1 2 3`,"layout"],["One value on each line",`2
 3
 1
@@ -7242,8 +7923,19 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 0 2`,0,"out"],["q is just above its limits",`2 3
 1 2 3
 4 5 6
-1 3`,0,"out"],["A matrix without rows",`0 3
+1 3`,0,"out"],["p is negative",`2 3
+1 2 3
+4 5 6
+-3 2`,0,"out"],["q is 0",`2 3
+1 2 3
+4 5 6
+1 0`,0,"out"],["q is negative",`2 3
+1 2 3
+4 5 6
+1 -3`,0,"out"],["A matrix without rows",`0 3
 1 2`,0,"out"],["A matrix without columns",`3 0
+1 2`,0,"out"],["A negative number of rows",`-2 3
+1 2`,0,"out"],["A negative number of columns",`3 -2
 1 2`,0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,385,1⟧
 1 2`,0,"out"],["One column more than the limits allow",`1 101
@@ -7346,7 +8038,21 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 1 1`,`2
 -7
 1
--8`,"one"],["Everything on one line","2 3 1 2 3 4 5 6 1 3",`3 2 1
+-8`,"one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2
+1 3`,`0 7 -4
+-2 3 0`,"neg"],["Only zeros",`2 3
+0 0 0
+0 0 0
+1 3`,`0 0 0
+0 0 0`,"zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0
+1 3`,`-2 0 5
+0 0 0`,"zero"],["A single zero",`1 1
+0
+1 1`,"0","zero"],["Everything on one line","2 3 1 2 3 4 5 6 1 3",`3 2 1
 6 5 4`,"layout"],["One value on each line",`2
 3
 1
@@ -7379,8 +8085,19 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 0 3`,0,"out"],["q is just above its limits",`2 3
 1 2 3
 4 5 6
-1 4`,0,"out"],["A matrix without rows",`0 3
+1 4`,0,"out"],["p is negative",`2 3
+1 2 3
+4 5 6
+-3 3`,0,"out"],["q is 0",`2 3
+1 2 3
+4 5 6
+1 0`,0,"out"],["q is negative",`2 3
+1 2 3
+4 5 6
+1 -3`,0,"out"],["A matrix without rows",`0 3
 1 3`,0,"out"],["A matrix without columns",`3 0
+1 3`,0,"out"],["A negative number of rows",`-2 3
+1 3`,0,"out"],["A negative number of columns",`3 -2
 1 3`,0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,386,1⟧
 1 3`,0,"out"],["One column more than the limits allow",`1 101
@@ -7465,7 +8182,17 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -8`,`-8
 2
 -7
-1`,"one"],["Everything on one line","3 2 1 2 3 4 5 6",`5 6
+1`,"one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,`0 3 -2
+-4 7 0`,"neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,`0 0 0
+0 0 0`,"zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,`0 0 0
+5 0 -2`,"zero"],["A single zero",`1 1
+0`,"0","zero"],["Everything on one line","3 2 1 2 3 4 5 6",`5 6
 1 2
 3 4`,"layout"],["One value on each line",`3
 2
@@ -7493,7 +8220,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 5 6`,0,"out"],["A number just above the limits",`3 2
 1 2
 3 4
-5 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+5 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,387,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,387⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3 2
 1 2
@@ -7572,7 +8299,17 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -8`,`-7
 1
 -8
-2`,"one"],["Everything on one line","3 2 1 2 3 4 5 6",`3 4
+2`,"one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,`0 3 -2
+-4 7 0`,"neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,`0 0 0
+0 0 0`,"zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,`0 0 0
+5 0 -2`,"zero"],["A single zero",`1 1
+0`,"0","zero"],["Everything on one line","3 2 1 2 3 4 5 6",`3 4
 5 6
 1 2`,"layout"],["One value on each line",`3
 2
@@ -7600,7 +8337,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 5 6`,0,"out"],["A number just above the limits",`3 2
 1 2
 3 4
-5 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+5 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,388,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,388⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3 2
 1 2
@@ -7679,7 +8416,17 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -8`,`2
 -7
 1
--8`,"one"],["Everything on one line","3 2 1 2 3 4 5 6",`2 1
+-8`,"one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,`7 0 -4
+3 -2 0`,"neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,`0 0 0
+0 0 0`,"zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,`0 -2 5
+0 0 0`,"zero"],["A single zero",`1 1
+0`,"0","zero"],["Everything on one line","3 2 1 2 3 4 5 6",`2 1
 4 3
 6 5`,"layout"],["One value on each line",`3
 2
@@ -7707,7 +8454,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 5 6`,0,"out"],["A number just above the limits",`3 2
 1 2
 3 4
-5 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+5 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,389,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,389⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3 2
 1 2
@@ -7786,7 +8533,17 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -8`,`2
 -7
 1
--8`,"one"],["Everything on one line","3 2 1 2 3 4 5 6",`2 1
+-8`,"one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,`0 -4 7
+-2 0 3`,"neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,`0 0 0
+0 0 0`,"zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,`-2 5 0
+0 0 0`,"zero"],["A single zero",`1 1
+0`,"0","zero"],["Everything on one line","3 2 1 2 3 4 5 6",`2 1
 4 3
 6 5`,"layout"],["One value on each line",`3
 2
@@ -7814,7 +8571,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 5 6`,0,"out"],["A number just above the limits",`3 2
 1 2
 3 4
-5 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+5 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,390,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,390⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3 2
 1 2
@@ -7837,7 +8594,7 @@ if min(nums) < -10**4 or max(nums) > 10**4:
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,t:[["A single cell belongs to one row and one column",`1 1
-0`,"0"],["Only one row, with no cells above or below",`1 3
+0`,"0","zero"],["Only one row, with no cells above or below",`1 3
 1 2 3`,"3 1 2"],["Interior excluded",`3 3
 1 2 3
 4 5 6
@@ -7899,7 +8656,16 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -8`,`-8
 2
 -7
-1`,"one"],["Everything on one line","3 3 1 2 3 4 5 6 7 8 9",`4 1 2
+1`,"one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,`0 -4 7
+3 -2 0`,"neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,`0 0 0
+0 0 0`,"zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,`0 5 0
+0 0 -2`,"zero"],["Everything on one line","3 3 1 2 3 4 5 6 7 8 9",`4 1 2
 7 5 3
 8 9 6`,"layout"],["One value on each line",`3
 3
@@ -7930,7 +8696,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 7 8 9`,0,"out"],["A number just above the limits",`3 3
 1 2 3
 4 5 6
-7 8 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+7 8 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,391,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,391⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3 3
 1 2 3
@@ -7953,7 +8719,7 @@ if min(nums) < -10**4 or max(nums) > 10**4:
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,t:[["A single cell belongs to one row and one column",`1 1
-0`,"0"],["Only one row, with no cells above or below",`1 3
+0`,"0","zero"],["Only one row, with no cells above or below",`1 3
 1 2 3`,"2 3 1"],["Interior excluded",`3 3
 1 2 3
 4 5 6
@@ -8015,7 +8781,16 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -8`,`-7
 1
 -8
-2`,"one"],["Everything on one line","3 3 1 2 3 4 5 6 7 8 9",`2 3 6
+2`,"one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,`7 0 -2
+-4 0 3`,"neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,`0 0 0
+0 0 0`,"zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,`0 -2 0
+5 0 0`,"zero"],["Everything on one line","3 3 1 2 3 4 5 6 7 8 9",`2 3 6
 1 5 9
 4 7 8`,"layout"],["One value on each line",`3
 3
@@ -8046,7 +8821,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 7 8 9`,0,"out"],["A number just above the limits",`3 3
 1 2 3
 4 5 6
-7 8 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+7 8 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,392,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,392⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3 3
 1 2 3
@@ -8133,7 +8908,18 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -8
 4`,`2
 -7
-1`,"one"],["Everything on one line","2 3 1 2 3 4 5 6 2","1 2 3","layout"],["One value on each line",`2
+1`,"one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2
+1`,"0 3 -2","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0
+2`,"0 0 0","zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0
+2`,"5 0 -2","zero"],["A single zero",`1 1
+0
+1`,"EMPTY","zero"],["Everything on one line","2 3 1 2 3 4 5 6 2","1 2 3","layout"],["One value on each line",`2
 3
 1
 2
@@ -8162,8 +8948,13 @@ hello`,0,"bad"],["Almost a number",`2 3
 0`,0,"out"],["k is just above its limits",`2 3
 1 2 3
 4 5 6
-3`,0,"out"],["A matrix without rows",`0 3
+3`,0,"out"],["k is negative",`2 3
+1 2 3
+4 5 6
+-3`,0,"out"],["A matrix without rows",`0 3
 2`,0,"out"],["A matrix without columns",`3 0
+2`,0,"out"],["A negative number of rows",`-2 3
+2`,0,"out"],["A negative number of columns",`3 -2
 2`,0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,393,1⟧
 2`,0,"out"],["One column more than the limits allow",`1 101
@@ -8261,7 +9052,21 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -7
 1
 -8
-1`,"EMPTY","one"],["Everything on one line","2 3 1 2 3 4 5 6 2",`1 3
+1`,"EMPTY","one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2
+1`,`7 0
+3 -2`,"neg"],["Only zeros",`2 3
+0 0 0
+0 0 0
+2`,`0 0
+0 0`,"zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0
+2`,`5 -2
+0 0`,"zero"],["A single zero",`1 1
+0
+1`,"EMPTY","zero"],["Everything on one line","2 3 1 2 3 4 5 6 2",`1 3
 4 6`,"layout"],["One value on each line",`2
 3
 1
@@ -8293,8 +9098,13 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 0`,0,"out"],["k is just above its limits",`2 3
 1 2 3
 4 5 6
-4`,0,"out"],["A matrix without rows",`0 3
+4`,0,"out"],["k is negative",`2 3
+1 2 3
+4 5 6
+-3`,0,"out"],["A matrix without rows",`0 3
 2`,0,"out"],["A matrix without columns",`3 0
+2`,0,"out"],["A negative number of rows",`-2 3
+2`,0,"out"],["A negative number of columns",`3 -2
 2`,0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,394,1⟧
 2`,0,"out"],["One column more than the limits allow",`1 101
@@ -8385,7 +9195,20 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2
 -7
 1
--8`,"-8 1 -7 2","one"],["Everything on one line","2 3 1 2 3 4 5 6",`4 1
+-8`,"-8 1 -7 2","one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,`0 -4
+3 7
+-2 0`,"neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,`0 0
+0 0
+0 0`,"zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,`0 5
+0 0
+0 -2`,"zero"],["A single zero",`1 1
+0`,"0","zero"],["Everything on one line","2 3 1 2 3 4 5 6",`4 1
 5 2
 6 3`,"layout"],["One value on each line",`2
 3
@@ -8408,7 +9231,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10001 2 3
 4 5 6`,0,"out"],["A number just above the limits",`2 3
 1 2 3
-4 5 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+4 5 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,395,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,395⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 3
 1 2 3
@@ -8482,7 +9305,17 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -8`,`-8
 1
 -7
-2`,"one"],["Everything on one line","2 3 1 2 3 4 5 6",`6 5 4
+2`,"one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,`-2 3 0
+0 7 -4`,"neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,`0 0 0
+0 0 0`,"zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,`0 0 0
+-2 0 5`,"zero"],["A single zero",`1 1
+0`,"0","zero"],["Everything on one line","2 3 1 2 3 4 5 6",`6 5 4
 3 2 1`,"layout"],["One value on each line",`2
 3
 1
@@ -8502,7 +9335,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10001 2 3
 4 5 6`,0,"out"],["A number just above the limits",`2 3
 1 2 3
-4 5 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+4 5 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,396,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,396⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 3
 1 2 3
@@ -8584,7 +9417,20 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2
 -7
 1
--8`,"2 -7 1 -8","one"],["Everything on one line","2 3 1 2 3 4 5 6",`3 6
+-8`,"2 -7 1 -8","one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,`0 -2
+7 3
+-4 0`,"neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,`0 0
+0 0
+0 0`,"zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,`-2 0
+0 0
+5 0`,"zero"],["A single zero",`1 1
+0`,"0","zero"],["Everything on one line","2 3 1 2 3 4 5 6",`3 6
 2 5
 1 4`,"layout"],["One value on each line",`2
 3
@@ -8607,7 +9453,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10001 2 3
 4 5 6`,0,"out"],["A number just above the limits",`2 3
 1 2 3
-4 5 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+4 5 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,397,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,397⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 3
 1 2 3
@@ -8681,7 +9527,17 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -8`,`2
 -7
 1
--8`,"one"],["Everything on one line","2 3 1 2 3 4 5 6",`3 2 1
+-8`,"one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,`0 7 -4
+-2 3 0`,"neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,`0 0 0
+0 0 0`,"zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,`-2 0 5
+0 0 0`,"zero"],["A single zero",`1 1
+0`,"0","zero"],["Everything on one line","2 3 1 2 3 4 5 6",`3 2 1
 6 5 4`,"layout"],["One value on each line",`2
 3
 1
@@ -8701,7 +9557,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10001 2 3
 4 5 6`,0,"out"],["A number just above the limits",`2 3
 1 2 3
-4 5 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+4 5 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,398,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,398⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 3
 1 2 3
@@ -8775,7 +9631,17 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -8`,`-8
 1
 -7
-2`,"one"],["Everything on one line","2 3 1 2 3 4 5 6",`4 5 6
+2`,"one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,`0 3 -2
+-4 7 0`,"neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,`0 0 0
+0 0 0`,"zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,`0 0 0
+5 0 -2`,"zero"],["A single zero",`1 1
+0`,"0","zero"],["Everything on one line","2 3 1 2 3 4 5 6",`4 5 6
 1 2 3`,"layout"],["One value on each line",`2
 3
 1
@@ -8795,7 +9661,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10001 2 3
 4 5 6`,0,"out"],["A number just above the limits",`2 3
 1 2 3
-4 5 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+4 5 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,399,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,399⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 3
 1 2 3
@@ -8817,7 +9683,7 @@ if min(nums) < -10**4 or max(nums) > 10**4:
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,t:[["A single cell belongs to one row and one column",`1 1
 0
-1`,"0"],["Equal entries occupy different positions",`1 3
+1`,"0","zero"],["Equal entries occupy different positions",`1 3
 3 1 3
 1`,"1 3 3"],["Middle row",`3 3
 9 4 1
@@ -8893,7 +9759,19 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 4`,`2
 -7
 1
--8`,"one"],["Everything on one line","3 3 9 4 1 5 3 8 2 7 6 2",`9 4 1
+-8`,"one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2
+1`,`-4 0 7
+0 3 -2`,"neg"],["Only zeros",`2 3
+0 0 0
+0 0 0
+2`,`0 0 0
+0 0 0`,"zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0
+2`,`5 0 -2
+0 0 0`,"zero"],["Everything on one line","3 3 9 4 1 5 3 8 2 7 6 2",`9 4 1
 3 5 8
 2 7 6`,"layout"],["One value on each line",`3
 3
@@ -8938,8 +9816,14 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 9 4 1
 5 3 8
 2 7 6
-4`,0,"out"],["A matrix without rows",`0 3
+4`,0,"out"],["k is negative",`3 3
+9 4 1
+5 3 8
+2 7 6
+-3`,0,"out"],["A matrix without rows",`0 3
 2`,0,"out"],["A matrix without columns",`3 0
+2`,0,"out"],["A negative number of rows",`-2 3
+2`,0,"out"],["A negative number of columns",`3 -2
 2`,0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,400,1⟧
 2`,0,"out"],["One column more than the limits allow",`1 101
@@ -8974,7 +9858,7 @@ if min(nums) < -10**4 or max(nums) > 10**4:
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,t:[["A single cell belongs to one row and one column",`1 1
 0
-1`,"0"],["Equal entries occupy different positions",`1 3
+1`,"0","zero"],["Equal entries occupy different positions",`1 3
 3 1 3
 1`,"3 3 1"],["Middle row",`3 3
 9 4 1
@@ -9050,7 +9934,19 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 4`,`2
 -7
 1
--8`,"one"],["Everything on one line","3 3 9 4 1 5 3 8 2 7 6 2",`9 4 1
+-8`,"one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2
+1`,`7 0 -4
+0 3 -2`,"neg"],["Only zeros",`2 3
+0 0 0
+0 0 0
+2`,`0 0 0
+0 0 0`,"zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0
+2`,`5 0 -2
+0 0 0`,"zero"],["Everything on one line","3 3 9 4 1 5 3 8 2 7 6 2",`9 4 1
 8 5 3
 2 7 6`,"layout"],["One value on each line",`3
 3
@@ -9095,8 +9991,14 @@ five`,0,"bad"],["Almost a number",`3 3
 9 4 1
 5 3 8
 2 7 6
-4`,0,"out"],["A matrix without rows",`0 3
+4`,0,"out"],["k is negative",`3 3
+9 4 1
+5 3 8
+2 7 6
+-3`,0,"out"],["A matrix without rows",`0 3
 2`,0,"out"],["A matrix without columns",`3 0
+2`,0,"out"],["A negative number of rows",`-2 3
+2`,0,"out"],["A negative number of columns",`3 -2
 2`,0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,401,1⟧
 2`,0,"out"],["One column more than the limits allow",`1 101
@@ -9207,7 +10109,21 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 1`,`-8
 -7
 1
-2`,"one"],["Everything on one line","3 2 4 2 3 1 1 3 2",`4 1
+2`,"one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2
+1`,`-4 7 0
+0 3 -2`,"neg"],["Only zeros",`2 3
+0 0 0
+0 0 0
+2`,`0 0 0
+0 0 0`,"zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0
+2`,`5 0 -2
+0 0 0`,"zero"],["A single zero",`1 1
+0
+1`,"0","zero"],["Everything on one line","3 2 4 2 3 1 1 3 2",`4 1
 3 2
 1 3`,"layout"],["One value on each line",`3
 2
@@ -9249,8 +10165,14 @@ abc`,0,"bad"],["Almost a number",`3 2
 4 2
 3 1
 1 3
-3`,0,"out"],["A matrix without rows",`0 3
+3`,0,"out"],["k is negative",`3 2
+4 2
+3 1
+1 3
+-3`,0,"out"],["A matrix without rows",`0 3
 2`,0,"out"],["A matrix without columns",`3 0
+2`,0,"out"],["A negative number of rows",`-2 3
+2`,0,"out"],["A negative number of columns",`3 -2
 2`,0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,402,1⟧
 2`,0,"out"],["One column more than the limits allow",`1 101
@@ -9361,7 +10283,21 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 1`,`2
 1
 -7
--8`,"one"],["Everything on one line","3 2 4 2 3 1 1 3 2",`4 3
+-8`,"one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2
+1`,`0 7 0
+-4 3 -2`,"neg"],["Only zeros",`2 3
+0 0 0
+0 0 0
+2`,`0 0 0
+0 0 0`,"zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0
+2`,`5 0 -2
+0 0 0`,"zero"],["A single zero",`1 1
+0
+1`,"0","zero"],["Everything on one line","3 2 4 2 3 1 1 3 2",`4 3
 3 2
 1 1`,"layout"],["One value on each line",`3
 2
@@ -9403,8 +10339,14 @@ x`,0,"bad"],["Almost a number",`3 2
 4 2
 3 1
 1 3
-3`,0,"out"],["A matrix without rows",`0 3
+3`,0,"out"],["k is negative",`3 2
+4 2
+3 1
+1 3
+-3`,0,"out"],["A matrix without rows",`0 3
 2`,0,"out"],["A matrix without columns",`3 0
+2`,0,"out"],["A negative number of rows",`-2 3
+2`,0,"out"],["A negative number of columns",`3 -2
 2`,0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,403,1⟧
 2`,0,"out"],["One column more than the limits allow",`1 101
@@ -9473,7 +10415,14 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2
 -7
 1
--8`,"2 -8","one"],["Everything on one line","2 3 3 4 5 6 -4 2","6 4 2 -4","layout"],["One value on each line",`2
+-8`,"2 -8","one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,"0 0 -2 -4","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,"0 0 0 0 0 0","zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,"0 0 0 0 -2","zero"],["A single zero",`1 1
+0`,"0","zero"],["Everything on one line","2 3 3 4 5 6 -4 2","6 4 2 -4","layout"],["One value on each line",`2
 3
 3
 4
@@ -9490,7 +10439,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10001 4 5
 6 -4 2`,0,"out"],["A number just above the limits",`2 3
 3 4 5
-6 -4 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+6 -4 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,404,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,404⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 3
 3 4 5
@@ -9546,7 +10495,14 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2
 -7
 1
--8`,"2","one"],["Everything on one line","2 3 9 3 4 7 11 -5","3 7 11","layout"],["One value on each line",`2
+-8`,"2","one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,"3 7","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,"EMPTY","zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,"5","zero"],["A single zero",`1 1
+0`,"EMPTY","zero"],["Everything on one line","2 3 9 3 4 7 11 -5","3 7 11","layout"],["One value on each line",`2
 3
 9
 3
@@ -9563,7 +10519,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10001 3 4
 7 11 -5`,0,"out"],["A number just above the limits",`2 3
 9 3 4
-7 11 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+7 11 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,405,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,405⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 3
 9 3 4
@@ -9583,7 +10539,7 @@ if min(nums) < -10**4 or max(nums) > 10**4:
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,t:[["A single cell belongs to one row and one column",`1 1
-0`,"0"],["Equal entries occupy different positions",`1 3
+0`,"0","zero"],["Equal entries occupy different positions",`1 3
 3 1 3`,"3 3 1"],["Interior cell",`3 3
 9 4 1
 5 3 8
@@ -9640,7 +10596,16 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -8`,`2
 -7
 1
--8`,"one"],["Everything on one line","3 3 9 4 1 5 3 8 2 7 6",`9 4 1
+-8`,"one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,`7 0 -4
+-2 0 3`,"neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,`0 0 0
+0 0 0`,"zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,`5 0 -2
+0 0 0`,"zero"],["Everything on one line","3 3 9 4 1 5 3 8 2 7 6",`9 4 1
 3 5 8
 7 6 2`,"layout"],["One value on each line",`3
 3
@@ -9671,7 +10636,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2 7 6`,0,"out"],["A number just above the limits",`3 3
 9 4 1
 5 3 8
-2 7 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+2 7 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,406,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,406⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3 3
 9 4 1
@@ -9694,7 +10659,7 @@ if min(nums) < -10**4 or max(nums) > 10**4:
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,t:[["A single cell belongs to one row and one column",`1 1
-0`,"0"],["Equal entries occupy different positions",`1 3
+0`,"0","zero"],["Equal entries occupy different positions",`1 3
 3 1 3`,"3 1 3"],["Interior cell",`3 3
 9 4 1
 5 3 8
@@ -9751,7 +10716,16 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -8`,`-8
 -7
 1
-2`,"one"],["Everything on one line","3 3 9 4 1 5 3 8 2 7 6",`2 7 1
+2`,"one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,`-4 7 -2
+0 3 0`,"neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,`0 0 0
+0 0 0`,"zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,`0 0 -2
+5 0 0`,"zero"],["Everything on one line","3 3 9 4 1 5 3 8 2 7 6",`2 7 1
 5 4 6
 9 3 8`,"layout"],["One value on each line",`3
 3
@@ -9782,7 +10756,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2 7 6`,0,"out"],["A number just above the limits",`3 3
 9 4 1
 5 3 8
-2 7 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+2 7 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,407,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,407⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3 3
 9 4 1
@@ -9807,7 +10781,7 @@ if min(nums) < -10**4 or max(nums) > 10**4:
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,t:[["A single cell belongs to one row and one column",`1 1
 0
-I`,"0"],["Buffer mode",`1 3
+I`,"0","zero"],["Buffer mode",`1 3
 4 2 2
 B`,"2 2 4"],["In place",`2 3
 3 -2 4
@@ -9881,7 +10855,23 @@ I`,"-1 -1 3 4 5","one"],["A single column",`4 1
 I`,`-8
 -7
 1
-2`,"one"],["Everything on one line","2 3 3 -2 4 2 0 9 I",`-2 0 2
+2`,"one"],["Buffer mode, with zeros and negative values",`2 3
+-4 7 0
+0 3 -2
+B`,`-4 -2 0
+0 3 7`,"zero"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2
+I`,`-4 -2 0
+0 3 7`,"neg"],["Only zeros",`2 3
+0 0 0
+0 0 0
+I`,`0 0 0
+0 0 0`,"zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0
+I`,`-2 0 0
+0 0 5`,"zero"],["Everything on one line","2 3 3 -2 4 2 0 9 I",`-2 0 2
 3 4 9`,"layout"],["One value on each line",`2
 3
 3
@@ -9909,6 +10899,8 @@ I`,0,"out"],["A number just above the limits",`2 3
 2 0 10001
 I`,0,"out"],["A matrix without rows",`0 3
 I`,0,"out"],["A matrix without columns",`3 0
+I`,0,"out"],["A negative number of rows",`-2 3
+I`,0,"out"],["A negative number of columns",`3 -2
 I`,0,"out"],["One row more than the limits allow",`31 1
 ⟦i,31,1,9,408,1⟧
 I`,0,"out"],["One column more than the limits allow",`1 31
@@ -9942,7 +10934,7 @@ if min(nums) < -10**4 or max(nums) > 10**4:
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,t:[["A single cell belongs to one row and one column",`1 1
 0
-I`,"0"],["Buffer mode",`1 3
+I`,"0","zero"],["Buffer mode",`1 3
 4 2 2
 B`,"2 2 4"],["In place",`2 3
 3 -2 4
@@ -10016,7 +11008,23 @@ I`,"3 -1 4 -1 5","one"],["A single column",`4 1
 I`,`1
 -7
 2
--8`,"one"],["Everything on one line","2 3 3 -2 4 2 0 9 I",`2 -2 3
+-8`,"one"],["Buffer mode, with zeros and negative values",`2 3
+-4 7 0
+0 3 -2
+B`,`-4 3 0
+0 7 -2`,"zero"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2
+I`,`-4 3 0
+0 7 -2`,"neg"],["Only zeros",`2 3
+0 0 0
+0 0 0
+I`,`0 0 0
+0 0 0`,"zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0
+I`,`5 0 -2
+0 0 0`,"zero"],["Everything on one line","2 3 3 -2 4 2 0 9 I",`2 -2 3
 4 0 9`,"layout"],["One value on each line",`2
 3
 3
@@ -10044,6 +11052,8 @@ I`,0,"out"],["A number just above the limits",`2 3
 2 0 10001
 I`,0,"out"],["A matrix without rows",`0 3
 I`,0,"out"],["A matrix without columns",`3 0
+I`,0,"out"],["A negative number of rows",`-2 3
+I`,0,"out"],["A negative number of columns",`3 -2
 I`,0,"out"],["One row more than the limits allow",`31 1
 ⟦i,31,1,9,409,1⟧
 I`,0,"out"],["One column more than the limits allow",`1 31
@@ -10077,7 +11087,7 @@ if min(nums) < -10**4 or max(nums) > 10**4:
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,t:[["A single cell belongs to one row and one column",`1 1
 0
-I`,"0"],["Buffer mode",`1 3
+I`,"0","zero"],["Buffer mode",`1 3
 4 2 2
 B`,"4 2 2"],["In place",`2 3
 3 -2 4
@@ -10151,7 +11161,23 @@ I`,"3 -1 4 -1 5","one"],["A single column",`4 1
 I`,`2
 -7
 1
--8`,"one"],["Everything on one line","2 3 3 -2 4 2 0 9 I",`3 4 2
+-8`,"one"],["Buffer mode, with zeros and negative values",`2 3
+-4 7 0
+0 3 -2
+B`,`0 7 0
+-2 3 -4`,"zero"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2
+I`,`0 7 0
+-2 3 -4`,"neg"],["Only zeros",`2 3
+0 0 0
+0 0 0
+I`,`0 0 0
+0 0 0`,"zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0
+I`,`5 0 0
+0 0 -2`,"zero"],["Everything on one line","2 3 3 -2 4 2 0 9 I",`3 4 2
 0 -2 9`,"layout"],["One value on each line",`2
 3
 3
@@ -10179,6 +11205,8 @@ I`,0,"out"],["A number just above the limits",`2 3
 2 0 10001
 I`,0,"out"],["A matrix without rows",`0 3
 I`,0,"out"],["A matrix without columns",`3 0
+I`,0,"out"],["A negative number of rows",`-2 3
+I`,0,"out"],["A negative number of columns",`3 -2
 I`,0,"out"],["One row more than the limits allow",`31 1
 ⟦i,31,1,9,410,1⟧
 I`,0,"out"],["One column more than the limits allow",`1 31
@@ -10210,7 +11238,7 @@ if min(nums) < -10**4 or max(nums) > 10**4:
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,t:[["A single cell belongs to one row and one column",`1 1
-0`,"0"],["Equal entries occupy different positions",`1 3
+0`,"0","zero"],["Equal entries occupy different positions",`1 3
 2 2 1`,"2 2 1"],["Positive and negative values occur together",`2 3
 3 -1 2
 4 -2 0`,`4 -2 3
@@ -10265,7 +11293,16 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -8`,`2
 -8
 1
--7`,"one"],["Everything on one line","2 3 3 -1 2 4 -2 0",`4 -2 3
+-7`,"one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,`-4 7 0
+0 3 -2`,"neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,`0 0 0
+0 0 0`,"zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,`5 0 -2
+0 0 0`,"zero"],["Everything on one line","2 3 3 -1 2 4 -2 0",`4 -2 3
 2 -1 0`,"layout"],["One value on each line",`2
 3
 3
@@ -10285,7 +11322,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10001 -1 2
 4 -2 0`,0,"out"],["A number just above the limits",`2 3
 3 -1 2
-4 -2 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+4 -2 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,411,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,411⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 3
 3 -1 2
@@ -10305,7 +11342,7 @@ if min(nums) < -10**4 or max(nums) > 10**4:
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,t:[["A single cell belongs to one row and one column",`1 1
-0`,"0"],["Equal entries occupy different positions",`1 3
+0`,"0","zero"],["Equal entries occupy different positions",`1 3
 2 2 1`,"2 2 1"],["Positive and negative values occur together",`2 3
 3 -1 2
 4 -2 0`,`3 -1 -2
@@ -10360,7 +11397,16 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -8`,`-8
 1
 -7
-2`,"one"],["Everything on one line","2 3 3 -1 2 4 -2 0",`3 -1 -2
+2`,"one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,`-4 7 -2
+0 3 0`,"neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,`0 0 0
+0 0 0`,"zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,`5 -2 0
+0 0 0`,"zero"],["Everything on one line","2 3 3 -1 2 4 -2 0",`3 -1 -2
 0 2 4`,"layout"],["One value on each line",`2
 3
 3
@@ -10380,7 +11426,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10001 -1 2
 4 -2 0`,0,"out"],["A number just above the limits",`2 3
 3 -1 2
-4 -2 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+4 -2 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,412,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,412⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 3
 3 -1 2
@@ -10400,7 +11446,7 @@ if min(nums) < -10**4 or max(nums) > 10**4:
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,t:[["A single cell belongs to one row and one column",`1 1
-0`,"0"],["Equal entries occupy different positions",`1 3
+0`,"0","zero"],["Equal entries occupy different positions",`1 3
 3 1 3`,"1 3 3"],["Interior cell",`3 3
 9 4 1
 5 3 8
@@ -10462,7 +11508,16 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -8`,`-8
 -7
 1
-2`,"one"],["Everything on one line","3 3 9 4 1 5 3 8 2 7 6",`1 2 4
+2`,"one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,`-4 -2 0
+7 3 0`,"neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,`0 0 0
+0 0 0`,"zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,`-2 0 0
+5 0 0`,"zero"],["Everything on one line","3 3 9 4 1 5 3 8 2 7 6",`1 2 4
 9 3 5
 8 7 6`,"layout"],["One value on each line",`3
 3
@@ -10493,7 +11548,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2 7 6`,0,"out"],["A number just above the limits",`3 3
 9 4 1
 5 3 8
-2 7 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+2 7 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,413,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,413⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3 3
 9 4 1
@@ -10516,7 +11571,7 @@ if min(nums) < -10**4 or max(nums) > 10**4:
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,t:[["No entry is strictly positive",`1 1
-0`,"0"],["Negative fixed",`1 3
+0`,"0","zero"],["Negative fixed",`1 3
 2 -1 1`,"1 -1 2"],["Interior fixed",`3 3
 3 0 2
 -1 4 5
@@ -10578,7 +11633,16 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -8`,`1
 -7
 2
--8`,"one"],["Everything on one line","3 3 3 0 2 -1 4 5 9 7 8",`2 0 3
+-8`,"one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,`-4 3 0
+0 7 -2`,"neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,`0 0 0
+0 0 0`,"zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,`5 0 -2
+0 0 0`,"zero"],["Everything on one line","3 3 3 0 2 -1 4 5 9 7 8",`2 0 3
 -1 4 5
 9 8 7`,"layout"],["One value on each line",`3
 3
@@ -10609,7 +11673,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 9 7 8`,0,"out"],["A number just above the limits",`3 3
 3 0 2
 -1 4 5
-9 7 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+9 7 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,414,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,414⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3 3
 3 0 2
@@ -10632,7 +11696,7 @@ if min(nums) < -10**4 or max(nums) > 10**4:
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,t:[["A single cell belongs to one row and one column",`1 1
-0`,"0"],["Tied sums",`2 2
+0`,"0","zero"],["Tied sums",`2 2
 2 1
 1 2`,`2 1
 1 2`],["Negative entries",`3 2
@@ -10691,7 +11755,16 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -8`,`-8
 -7
 1
-2`,"one"],["Everything on one line","3 2 3 2 1 0 -1 1",`-1 1
+2`,"one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,`0 3 -2
+-4 7 0`,"neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,`0 0 0
+0 0 0`,"zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,`0 0 0
+5 0 -2`,"zero"],["Everything on one line","3 2 3 2 1 0 -1 1",`-1 1
 1 0
 3 2`,"layout"],["One value on each line",`3
 2
@@ -10719,7 +11792,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -1 1`,0,"out"],["A number just above the limits",`3 2
 3 2
 1 0
--1 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+-1 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,415,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,415⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3 2
 3 2
@@ -10742,7 +11815,7 @@ if min(nums) < -10**4 or max(nums) > 10**4:
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,t:[["A single cell belongs to one row and one column",`1 1
-0`,"0"],["Equal entries occupy different positions",`1 3
+0`,"0","zero"],["Equal entries occupy different positions",`1 3
 3 1 3`,"1 3 3"],["Interior cell",`3 3
 9 4 1
 5 3 8
@@ -10804,7 +11877,16 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -8`,`-8
 -7
 1
-2`,"one"],["Everything on one line","3 3 9 4 1 5 3 8 2 7 6",`1 2 3
+2`,"one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,`-4 -2 0
+7 3 0`,"neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,`0 0 0
+0 0 0`,"zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,`-2 0 0
+5 0 0`,"zero"],["Everything on one line","3 3 9 4 1 5 3 8 2 7 6",`1 2 3
 8 9 4
 7 6 5`,"layout"],["One value on each line",`3
 3
@@ -10835,7 +11917,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2 7 6`,0,"out"],["A number just above the limits",`3 3
 9 4 1
 5 3 8
-2 7 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+2 7 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,416,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,416⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3 3
 9 4 1
@@ -10858,7 +11940,7 @@ if min(nums) < -10**4 or max(nums) > 10**4:
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,t:[["A single cell belongs to one row and one column",`1 1
-0`,"0"],["Equal entries occupy different positions",`1 3
+0`,"0","zero"],["Equal entries occupy different positions",`1 3
 3 1 3`,"1 3 3"],["Interior cell",`3 3
 9 4 1
 5 3 8
@@ -10920,7 +12002,16 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -8`,`-8
 -7
 1
-2`,"one"],["Everything on one line","3 3 9 4 1 5 3 8 2 7 6",`1 2 3
+2`,"one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,`-4 -2 0
+7 3 0`,"neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,`0 0 0
+0 0 0`,"zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,`-2 0 0
+5 0 0`,"zero"],["Everything on one line","3 3 9 4 1 5 3 8 2 7 6",`1 2 3
 6 5 4
 7 8 9`,"layout"],["One value on each line",`3
 3
@@ -10951,7 +12042,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2 7 6`,0,"out"],["A number just above the limits",`3 3
 9 4 1
 5 3 8
-2 7 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+2 7 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,417,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,417⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3 3
 9 4 1
@@ -10974,7 +12065,7 @@ if not all(-10**4 <= v <= 10**4 for v in nums):
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,real:1e-6,t:[["One zero entry",`1 1
-0`,"EMPTY"],["No entry is zero or positive",`1 3
+0`,"EMPTY","zero"],["No entry is zero or positive",`1 3
 -1.5 -2 -1.5`,"-1.5 -1.5 -2"],["Positive and negative values occur together",`2 3
 2.5 0 -1
 1 -3.5 2.5`,"-1 -3.5"],["One positive entry",`1 1
@@ -11013,7 +12104,13 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2
 -7
 1
--8`,"-7 -8","one"],["Everything on one line","2 3 2.5 0 -1 1 -3.5 2.5","-1 -3.5","layout"],["One value on each line",`2
+-8`,"-7 -8","one"],["Negative values, zeros and positive values",`2 3
+-4.5 7.5 0
+0 3.5 -2.5`,"-2.5 -4.5","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,"EMPTY","zero"],["A row and a column of zeros",`2 3
+5.5 0 -2.5
+0 0 0`,"-2.5","zero"],["Everything on one line","2 3 2.5 0 -1 1 -3.5 2.5","-1 -3.5","layout"],["One value on each line",`2
 3
 2.5
 0
@@ -11030,7 +12127,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10000.01 0 -1
 1 -3.5 2.5`,0,"out"],["A number just above the limits",`2 3
 2.5 0 -1
-1 -3.5 10000.01`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+1 -3.5 10000.01`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,418,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,418⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 3
 2.5 0 -1
@@ -11052,7 +12149,7 @@ if not all(-10**4 <= v <= 10**4 for v in nums):
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,real:1e-6,t:[["One zero entry",`1 1
-0`,"0"],["No entry is zero or positive",`1 3
+0`,"0","zero"],["No entry is zero or positive",`1 3
 -1.5 -2 -1.5`,"1.5 2 1.5"],["Positive and negative values occur together",`2 3
 2.5 0 -1
 1 -3.5 2.5`,`2.5 0 1
@@ -11110,7 +12207,16 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -8`,`2
 7
 1
-8`,"one"],["Everything on one line","2 3 2.5 0 -1 1 -3.5 2.5",`2.5 0 1
+8`,"one"],["Negative values, zeros and positive values",`2 3
+-4.5 7.5 0
+0 3.5 -2.5`,`4.5 7.5 0
+0 3.5 2.5`,"neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,`0 0 0
+0 0 0`,"zero"],["A row and a column of zeros",`2 3
+5.5 0 -2.5
+0 0 0`,`5.5 0 2.5
+0 0 0`,"zero"],["Everything on one line","2 3 2.5 0 -1 1 -3.5 2.5",`2.5 0 1
 1 3.5 2.5`,"layout"],["One value on each line",`2
 3
 2.5
@@ -11130,7 +12236,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10000.01 0 -1
 1 -3.5 2.5`,0,"out"],["A number just above the limits",`2 3
 2.5 0 -1
-1 -3.5 10000.01`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+1 -3.5 10000.01`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,419,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,419⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 3
 2.5 0 -1
@@ -11152,7 +12258,7 @@ if min(nums) < -10**4 or max(nums) > 10**4:
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,t:[["A single cell belongs to one row and one column",`1 1
-0`,"0"],["Only one row, with no cells above or below",`1 3
+0`,"0","zero"],["Only one row, with no cells above or below",`1 3
 3 1 -2`,"3 3 3"],["The row and column counts differ",`2 3
 2 -3 2
 0 4 -1`,`2 4 2
@@ -11212,7 +12318,16 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -8`,`2
 2
 2
-2`,"one"],["Everything on one line","2 3 2 -3 2 0 4 -1",`2 4 2
+2`,"one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,`7 7 7
+3 7 3`,"neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,`0 0 0
+0 0 0`,"zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,`5 5 5
+5 0 0`,"zero"],["Everything on one line","2 3 2 -3 2 0 4 -1",`2 4 2
 4 4 4`,"layout"],["One value on each line",`2
 3
 2
@@ -11232,7 +12347,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10001 -3 2
 0 4 -1`,0,"out"],["A number just above the limits",`2 3
 2 -3 2
-0 4 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+0 4 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,420,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,420⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 3
 2 -3 2
@@ -11252,7 +12367,7 @@ if min(nums) < -10**4 or max(nums) > 10**4:
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,t:[["An isolated cell has no neighbors",`1 1
-0`,"0"],["Plateau",`1 3
+0`,"0","zero"],["Plateau",`1 3
 1 1 1`,"1 2 1"],["Unequal neighbors",`3 3
 1 2 1
 0 -1 0
@@ -11314,7 +12429,16 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -8`,`0
 2
 0
-1`,"one"],["Everything on one line","3 3 1 2 1 0 -1 0 3 3 1",`1 2 1
+1`,"one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,`2 1 2
+2 1 2`,"neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,`0 0 0
+0 0 0`,"zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,`0 1 0
+1 1 0`,"zero"],["Everything on one line","3 3 1 2 1 0 -1 0 3 3 1",`1 2 1
 4 6 4
 1 2 1`,"layout"],["One value on each line",`3
 3
@@ -11345,7 +12469,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 3 3 1`,0,"out"],["A number just above the limits",`3 3
 1 2 1
 0 -1 0
-3 3 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+3 3 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,421,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,421⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3 3
 1 2 1

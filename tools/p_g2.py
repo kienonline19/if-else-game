@@ -6,69 +6,88 @@ from p_g import N1, digits
 @prob('g14', 'Lantern Code', 'binary numbers',
       story='At night the mill sends numbers down the valley with a row of lanterns. A lantern that is on means 1, and a dark one means 0.',
       task='The lanterns are worth 1, 2, 4, 8, 16 and so on, from right to left. Those that are on add up to the number. Read <var>n</var>, and print it as a row of 1s and 0s: '
-           'its <b>binary number</b>. The row starts with a lantern that is on. Only for 0 it is a single dark one.',
-      inp='One integer <var>n</var>.', out='The binary number.', lim='0 ≤ n ≤ 10¹⁸',
+           'its <b>binary number</b>. The row starts with a lantern that is on. Only for 0 it is a single dark one. '
+           'A negative number gets a minus sign in front: −5 is −101.',
+      inp='One integer <var>n</var>.', out='The binary number.', lim='−10¹⁸ ≤ n ≤ 10¹⁸',
       hints=['5 = 4 + 1, so the lanterns show 101. The last lantern is on only if the number is odd: that is <code>n % 2</code>.',
-             'Then <code>n // 2</code> takes this last lantern away. Repeat both until <var>n</var> is 0.',
+             'Then <code>n // 2</code> takes this last lantern away. Repeat both until the number is 0.',
+             'A negative number would never get to 0, because <code>-1 // 2</code> is -1 again. So work with <code>rest = abs(n)</code>, and put the minus sign in front at the end.',
              ('The digits come from right to left, so put each new digit <b>in front of</b> the text.',
-              'text = ""\nwhile n > 0:\n    text = str(n % 2) + ...\n    n = ...\nif text == "":\n    text = "0"\nprint(text)')],
+              'rest = abs(n)\ntext = ""\nwhile rest > 0:\n    text = str(rest % 2) + ...\n    rest = ...\nif text == "":\n    text = "0"\nif n < 0:\n    text = ...\nprint(text)')],
       code=N1,
       sol='''
 n = int(input())
+rest = abs(n)
 text = ""
-while n > 0:
-    text = str(n % 2) + text
-    n = n // 2
+while rest > 0:
+    text = str(rest % 2) + text
+    rest = rest // 2
 if text == "":
     text = "0"
+if n < 0:
+    text = "-" + text
 print(text)
 ''',
       samples=['5', '8'],
       hidden=[('0', 'one dark lantern'), ('1', 'one bright lantern'), ('2', 'two lanterns'), ('255', 'eight bright lanterns'), ('1024', 'only the first one is on'), ('1000000', 'a million'),
-              ('1000000000000000000', 'sixty lanterns')],
+              ('1000000000000000000', 'sixty lanterns'), ('-5', 'a negative number'), ('-1', 'minus one'),
+              ('-8', 'negative, only the first one is on'), ('-1000000000000000000', 'the smallest number')],
       bugs=['n=int(input())\nt=""\nwhile n>0:\n    t=t+str(n%2); n//=2\nprint(t or "0")', 'n=int(input())\nt=""\nwhile n>0:\n    t=str(n%2)+t; n//=2\nprint(t)',
-            'n=int(input())\nt=""\nwhile n>1:\n    t=str(n%2)+t; n//=2\nprint(t or "0")'])
+            'n=int(input())\nt=""\nwhile n>1:\n    t=str(n%2)+t; n//=2\nprint(t or "0")', 'n=int(input())\nprint(bin(n)[2:])',
+            'n=abs(int(input()))\nprint(bin(n)[2:])'])
 def _(n):
     if n == 0:
         return '0', 'No lantern is on, so one dark lantern shows the 0.'
-    on = [1 << i for i in range(n.bit_length() - 1, -1, -1) if n >> i & 1]
+    m = abs(n)
+    on = [1 << i for i in range(m.bit_length() - 1, -1, -1) if m >> i & 1]
+    end = ' The minus sign goes in front.' if n < 0 else ''
     if len(on) == 1:
-        return bin(n)[2:], f'{n} is the value of a single lantern, so only the first one is on.'
-    return bin(n)[2:], f'{n} = {plus(on)}. These lanterns are on, and all others are dark.'
+        return bin(n).replace('0b', ''), f'{m} is the value of a single lantern, so only the first one is on.{end}'
+    return bin(n).replace('0b', ''), f'{m} = {plus(on)}. These lanterns are on, and all others are dark.{end}'
 
 
 @prob('g15', 'Read the Lanterns', 'from binary to decimal',
       story='A message from the next valley! A long row of lanterns shines through the dark. Which number is it?',
-      task='Read a row of lanterns, written with the digits 1 (on) and 0 (off). From right to left they are worth 1, 2, 4, 8, 16 and so on. Print the number they show: the sum of all lanterns that are on.',
-      inp='One number that has only the digits 0 and 1.', out='One integer.', lim='1 to 60 digits',
+      task='Read a row of lanterns, written with the digits 1 (on) and 0 (off). From right to left they are worth 1, 2, 4, 8, 16 and so on. Print the number they show: the sum of all lanterns that are on. '
+           'A minus sign in front makes the number negative: −101 is −5.',
+      inp='One number that has only the digits 0 and 1, maybe with a minus sign.', out='One integer.', lim='1 to 60 digits',
       hints=['Even here, <code>n % 10</code> is the last digit: 1 or 0. And <code>n // 10</code> takes it away.',
+             'Read the row without its minus sign: <code>rest = abs(n)</code>. If <var>n</var> is negative, turn the total into a negative number at the end.',
              ('Every next lantern is worth twice as much as the one before.',
-              'value = 1\ntotal = 0\nwhile n > 0:\n    if n % 10 == 1:\n        total = ...\n    value = ...\n    n = n // 10\nprint(total)')],
+              'rest = abs(n)\nvalue = 1\ntotal = 0\nwhile rest > 0:\n    if rest % 10 == 1:\n        total = ...\n    value = ...\n    rest = rest // 10\nif n < 0:\n    total = ...\nprint(total)')],
       code=N1,
       sol='''
 n = int(input())
+rest = abs(n)
 value = 1
 total = 0
-while n > 0:
-    if n % 10 == 1:
+while rest > 0:
+    if rest % 10 == 1:
         total = total + value
     value = value * 2
-    n = n // 10
+    rest = rest // 10
+if n < 0:
+    total = -total
 print(total)
 ''',
       samples=['101', '1000'],
       hidden=[('0', 'all is dark'), ('1', 'one bright lantern'), ('10', 'not ten, but two'), ('11111111', 'eight bright lanterns'), ('110100', 'some are on, some are off'),
-              ('10000000000000000000000000000000', 'more than 32 bits can hold'), ('111111111111111111111111111111111111111111111111111111111111', 'sixty bright lanterns')],
+              ('10000000000000000000000000000000', 'more than 32 bits can hold'), ('111111111111111111111111111111111111111111111111111111111111', 'sixty bright lanterns'),
+              ('-101', 'a minus sign in front'), ('-1', 'minus one'), ('-10', 'not minus ten, but minus two'),
+              ('-11111111', 'negative, eight bright lanterns')],
       bugs=['n=int(input())\nv=t=0\nwhile n>0:\n    if n%10==1: t+=2*v\n    v+=1; n//=10\nprint(t)', 'n=int(input())\nv=2\nt=0\nwhile n>0:\n    if n%10==1: t+=v\n    v*=2; n//=10\nprint(t)',
-            'print(sum(int(c)*2**i for i,c in enumerate(input().strip())))'])
+            'print(sum(int(c)*2**i for i,c in enumerate(input().strip())))',
+            'n=int(input())\nv=1\nt=0\nwhile n>0:\n    if n%10==1: t+=v\n    v*=2; n//=10\nprint(t)', 'print(abs(int(input(),2)))'])
 def _(n):
     x = int(str(n), 2)
-    on = [1 << i for i in range(x.bit_length() - 1, -1, -1) if x >> i & 1]
+    m = abs(x)
+    on = [1 << i for i in range(m.bit_length() - 1, -1, -1) if m >> i & 1]
     if not on:
         return 0, 'No lantern is on, so the number is 0.'
+    end = f' With the minus sign that is {x}.' if x < 0 else ''
     if len(on) == 1:
-        return x, f'Only one lantern is on, and it is worth {x}.'
-    return x, f'The lanterns that are on are worth {plus(on)} = {x}.'
+        return x, f'Only one lantern is on, and it is worth {m}.{end}'
+    return x, f'The lanterns that are on are worth {plus(on)} = {m}.{end}'
 
 
 @prob('g16', 'Guess My Number', 'halving again and again',
@@ -101,9 +120,9 @@ def _(n):
 
 
 @prob('g17', 'All Different', 'try the next one',
-      story='The mills of the valley have house numbers, but Moe has a rule: all digits of a number must be different. The newest mill has the number <var>n</var>.',
-      task='Read <var>n</var>. Print the next number after <var>n</var> whose digits are all different.',
-      inp='One integer <var>n</var>.', out='One integer.', lim='1 ≤ n ≤ 10⁵',
+      story='The mills of the valley have house numbers, but Moe has a rule: all digits of a number must be different. The newest mill has the number <var>n</var>. (Across the river, the numbers are negative.)',
+      task='Read <var>n</var>. Print the next number after <var>n</var> whose digits are all different. After −3 comes −2, and a minus sign is not a digit.',
+      inp='One integer <var>n</var>.', out='One integer.', lim='−10⁵ ≤ n ≤ 10⁵',
       hints=['Simply try them all: <var>n</var> + 1, <var>n</var> + 2, … until a number is good.',
              'How do you check a number? Take its digits one by one, and remember the digits that you have seen in a list. If a digit is in the list already, the number is not good.',
              ('A shorter check: a <code>set</code> keeps every digit only once. If the set is as long as the text, all digits are different.',
@@ -118,14 +137,17 @@ print(n)
 ''',
       samples=['2013', '99'],
       hidden=[('1', 'one digit is always different'), ('9', 'the first number with two digits'), ('10', 'eleven has twins'), ('987', 'the last one with three digits'), ('2019', 'a long wait'), ('1233', 'the twins are at the end'),
-              ('98765', 'the longest search'), ('100000', 'the biggest number')],
-      bugs=['n=int(input())\nwhile len(set(str(n)))!=len(str(n)): n+=1\nprint(n)', 'n=int(input())+1\nwhile any(a==b for a,b in zip(str(n),str(n)[1:])): n+=1\nprint(n)', 'print(int(input())+1)'])
+              ('98765', 'the longest search'), ('100000', 'the biggest number'), ('-12', 'minus eleven has twins'), ('-1', 'from below 0 to 0'),
+              ('0', 'after zero'), ('-100', 'negative, from three digits to two'), ('-100000', 'the smallest number')],
+      bugs=['n=int(input())\nwhile len(set(str(n)))!=len(str(n)): n+=1\nprint(n)', 'n=int(input())+1\nwhile any(a==b for a,b in zip(str(n),str(n)[1:])): n+=1\nprint(n)', 'print(int(input())+1)',
+            'n=abs(int(input()))+1\nwhile len(set(str(n)))!=len(str(n)): n+=1\nprint(n)',
+            'n=int(input())\nd=1 if n>=0 else -1\nn+=d\nwhile len(set(str(n)))!=len(str(n)): n+=d\nprint(n)'])
 def _(n):
     x = n + 1
     while len(set(str(x))) < len(str(x)):
         x += 1
     if x == n + 1:
-        return x, f'{x} comes right after {n}, and ' + ('it has only one digit.' if x < 10 else 'all its digits are different.')
+        return x, f'{x} comes right after {n}, and ' + ('it has only one digit.' if abs(x) < 10 else 'all its digits are different.')
     return x, (f'{n + 1} has a digit twice.' if x == n + 2 else f'Every number from {n + 1} to {x - 1} has some digit more than once.') + f' {x} is the first one with different digits.'
 
 
@@ -163,7 +185,7 @@ def _(n):
       story='It is Moe’s birthday! The kids of the valley stand in a circle, and Moe gives away all his candies.',
       task='The first kid gets 1 candy, the second one 2, the third one 3, and so on. After the last kid Moe goes on with the first one: each gift is 1 bigger than the gift before. '
            'If there are not enough candies left, the next kid gets the rest. Read the number of candies <var>n</var> and of kids <var>k</var>. Print how many candies each kid has at the end.',
-      inp='Two lines: <var>n</var>, then <var>k</var>.', out='<var>k</var> integers, in the order of the kids.', lim='1 ≤ n ≤ 10⁹, 1 ≤ k ≤ 10',
+      inp='Two lines: <var>n</var>, then <var>k</var>.', out='<var>k</var> integers, in the order of the kids.', lim='0 ≤ n ≤ 10⁹, 1 ≤ k ≤ 10',
       hints=['A list holds the candies of each kid: <code>got = [0] * k</code>. The kids have the places 0 to <var>k</var> − 1.',
              'After place <var>k</var> − 1 comes place 0 again. The remainder <code>% k</code> does that by itself: with 3 kids, the gifts 0, 1, 2, 3, 4 go to the places 0, 1, 2, 0, 1.',
              ('A gift can never be bigger than the rest.',
@@ -183,7 +205,7 @@ print(*got)
 ''',
       samples=['7 4', '10 3'],
       hidden=[('1 1', 'one candy, one kid'), ('1 5', 'only one kid is lucky'), ('5 1', 'one kid gets everything'), ('6 3', 'nothing is left over'), ('100 7', 'a few rounds'), ('55 10', 'exactly one round'),
-              ('1000000000 10', 'a billion candies')],
+              ('1000000000 10', 'a billion candies'), ('0 3', 'no candies at all')],
       bugs=['n=int(input())\nk=int(input())\ng=[0]*k\ni=0\nwhile n>0:\n    x=min(i%k+1,n)\n    g[i%k]+=x; n-=x; i+=1\nprint(*g)',
             'n=int(input())\nk=int(input())\ng=[0]*k\ni=0\nwhile n>i:\n    g[i%k]+=i+1; n-=i+1; i+=1\nprint(*g)',
             'n=int(input())\nk=int(input())\ng=[0]*k\nfor i in range(k):\n    x=min(i+1,n)\n    g[i]+=x; n-=x\nprint(*g)'])
@@ -195,6 +217,8 @@ def _(n, k):
         gifts.append(x)
         m -= x
         i += 1
+    if n == 0:
+        return got, 'There are no candies, so every kid gets 0.'
     if k == 1:
         return got, f'There is only one kid, and it gets {"the only candy" if n == 1 else f"all {n} candies"}.'
     rest = gifts[-1] < len(gifts)
@@ -209,15 +233,16 @@ def _(n, k):
 @prob('g20', 'Happy Numbers', 'going round in circles',
       story='Some numbers make the old mill laugh with joy, and others make it creak. Moe calls them happy numbers and sad numbers.',
       task='Take a number, square each of its digits, and add the squares up: from 19 you get 1 + 81 = 82. Do the same with the result, again and again. If you reach 1, the number is happy. '
-           'All others run in a circle forever: they are sad. Read <var>n</var>. Print <b>HAPPY</b> or <b>SAD</b>.',
-      inp='One integer <var>n</var>.', out='HAPPY or SAD.', lim='1 ≤ n ≤ 10¹⁸',
+           'All others run in a circle forever: they are sad. Read <var>n</var>. Print <b>HAPPY</b> or <b>SAD</b>. (A minus sign is not a digit, so −19 is as happy as 19.)',
+      inp='One integer <var>n</var>.', out='HAPPY or SAD.', lim='−10¹⁸ ≤ n ≤ 10¹⁸',
       hints=['19 → 82 → 68 → 100 → 1 is happy. 4 → 16 → 37 → 58 → 89 → 145 → 42 → 20 → 4 is sad: from here on, everything comes again.',
-             'So stop if the number is 1, or if you have seen it before. Keep all numbers that you have seen in a list.',
+             'So stop if the number is 1, or if you have seen it before. Keep all numbers that you have seen in a list. Start with <code>n = abs(n)</code> to get rid of a minus sign.',
              ('The inner loop adds up the squares of the digits.',
-              'seen = []\nwhile n != 1 and n not in seen:\n    seen.append(n)\n    total = 0\n    while n > 0:\n        digit = n % 10\n        total = ...\n        n = n // 10\n    n = total\nif n == 1:\n    ...')],
+              'n = abs(n)\nseen = []\nwhile n != 1 and n not in seen:\n    seen.append(n)\n    total = 0\n    while n > 0:\n        digit = n % 10\n        total = ...\n        n = n // 10\n    n = total\nif n == 1:\n    ...')],
       code=N1,
       sol='''
 n = int(input())
+n = abs(n)
 seen = []
 while n != 1 and n not in seen:
     seen.append(n)
@@ -234,16 +259,19 @@ else:
 ''',
       samples=['19', '4'],
       hidden=[('1', 'happy from the start'), ('7', 'one digit can be happy, too'), ('2', 'it joins the circle later'), ('100', 'one step to 1'), ('89', 'inside the circle'), ('986543210', 'different digits, but happy'),
-              ('999999999999999999', 'eighteen nines'), ('1000000000000000000', 'the biggest number')],
+              ('999999999999999999', 'eighteen nines'), ('1000000000000000000', 'the biggest number'), ('0', 'zero stays zero'),
+              ('-19', 'negative and happy'), ('-4', 'negative and sad'), ('-1', 'minus one')],
       bugs=['n=int(input())\nfor i in range(50): n=sum(int(c) for c in str(n))\nprint("HAPPY" if n==1 else "SAD")', 'n=int(input())\nprint("HAPPY" if sum(int(c)**2 for c in str(n)) in (1,10,100) else "SAD")',
-            'n=int(input())\nwhile n>9: n=sum(int(c)**2 for c in str(n))\nprint("HAPPY" if n==1 else "SAD")'])
+            'n=int(input())\nwhile n>9: n=sum(int(c)**2 for c in str(n))\nprint("HAPPY" if n==1 else "SAD")',
+            'n=int(input())\nseen=[]\nwhile n!=1 and n not in seen:\n    seen.append(n)\n    t=0\n    while n>0:\n        t+=(n%10)**2; n//=10\n    n=t\nprint("HAPPY" if n==1 else "SAD")'])
 def _(n):
-    xs = [n]
+    xs = [abs(n)]
+    m = 'Without the minus sign: ' if n < 0 else ''
     while xs[-1] != 1 and xs[-1] not in xs[:-1]:
         xs.append(sum(d * d for d in digits(xs[-1])))
-    if n == 1:
-        return 'HAPPY', '1 is happy from the start.'
-    way = ' → '.join(map(str, xs)) if len(xs) < 11 else chain(xs, ' → ', 6)
+    if xs[0] == 1:
+        return 'HAPPY', f'{m}1 is happy from the start.'
+    way = m + (' → '.join(map(str, xs)) if len(xs) < 11 else chain(xs, ' → ', 6))
     if xs[-1] == 1:
         return 'HAPPY', f'{way}. It reaches 1, so {n} is happy.'
     return 'SAD', f'{way}. The {xs[-1]} was there before, so it runs in a circle and never reaches 1.'
@@ -253,7 +281,7 @@ def _(n):
       story='The mill pond has a new game: add a number to its mirror image, and do it again with the result. Sooner or later you get a number that reads the same from both sides. Or do you?',
       task='Read <var>n</var>. As long as the number does not read the same from both sides, add its mirror image to it. Print the number of steps and the number at the end. '
            'If it still does not read the same after 30 steps, print <b>NEVER</b>.',
-      inp='One integer <var>n</var>.', out='Two integers, or NEVER.', lim='1 ≤ n ≤ 10⁶',
+      inp='One integer <var>n</var>.', out='Two integers, or NEVER.', lim='0 ≤ n ≤ 10⁶',
       hints=['59 + 95 = 154, 154 + 451 = 605, 605 + 506 = 1111. That is 3 steps, and 1111 reads the same from both sides.',
              'You can build the mirror image as in Mirror Sum. With text it is shorter: <code>str(n)[::-1]</code> is the number backwards.',
              ('The loop has two reasons to stop.',
@@ -272,7 +300,7 @@ else:
 ''',
       samples=['59', '121'],
       hidden=[('5', 'one digit'), ('10', 'a zero at the front falls away'), ('56', 'one step'), ('86', 'three steps'), ('89', 'a surprisingly long way'), ('196', 'nobody knows if it ever ends'), ('187', 'twenty-three steps'),
-              ('1000000', 'a million')],
+              ('1000000', 'a million'), ('0', 'zero looks the same')],
       bugs=['n=int(input())\ns=0\nwhile str(n)!=str(n)[::-1] and s<10:\n    n+=int(str(n)[::-1]); s+=1\nprint(*(s,n) if str(n)==str(n)[::-1] else ["NEVER"])',
             'n=int(input())\ns=0\nwhile True:\n    n+=int(str(n)[::-1]); s+=1\n    if str(n)==str(n)[::-1]: print(s,n); break\n    if s==30: print("NEVER"); break',
             'n=int(input())\nprint(1,n+int(str(n)[::-1]))'])
@@ -357,7 +385,7 @@ def _(n):
 @prob('g24', 'Numbering the Pages', 'groups instead of single steps',
       story='The mill has a thick guest book, and Moe writes a number on every page: 1, 2, 3, … His pen has just enough ink. Or has it?',
       task='The book has the pages 1 to <var>n</var>. Read <var>n</var>. Print how many digits Moe has to write in total.',
-      inp='One integer <var>n</var>.', out='One integer.', lim='1 ≤ n ≤ 10⁹',
+      inp='One integer <var>n</var>.', out='One integer.', lim='0 ≤ n ≤ 10⁹',
       hints=['For 12 pages: the pages 1 to 9 need 1 digit each, and the pages 10, 11 and 12 need 2 digits each. That is 9 + 6 = 15.',
              'Going page by page is too slow for a billion pages. But all pages from 10 to 99 are alike: 90 pages with 2 digits. The next group is 100 to 999.',
              ('Each group starts at 10 times the start of the group before. The last group ends at <var>n</var>.',
@@ -377,9 +405,10 @@ print(total)
 ''',
       samples=['12', '5'],
       hidden=[('1', 'only one page'), ('9', 'the last page with one digit'), ('10', 'the first page with two digits'), ('99', 'just before three digits'), ('100', 'three digits for the first time'), ('365', 'a page for every day'),
-              ('1000000000', 'a billion pages')],
+              ('1000000000', 'a billion pages'), ('0', 'no pages')],
       bugs=['n=int(input())\nprint(n*len(str(n)))', 'n=int(input())\nt=0\ns=1\nd=1\nwhile s<n:\n    e=min(n,s*10-1)\n    t+=(e-s+1)*d; d+=1; s*=10\nprint(t)',
-            'n=int(input())\nt=0\ns=1\nd=1\nwhile s<=n:\n    e=min(n,s*10)\n    t+=(e-s)*d; d+=1; s*=10\nprint(t)'])
+            'n=int(input())\nt=0\ns=1\nd=1\nwhile s<=n:\n    e=min(n,s*10)\n    t+=(e-s)*d; d+=1; s*=10\nprint(t)',
+            'n=int(input())\nt=n\ns=10\nwhile s<=n:\n    t+=n-s+1; s*=10\nprint(max(t,1))'])
 def _(n):
     parts, s, d = [], 1, 1
     while s <= n:
@@ -387,6 +416,8 @@ def _(n):
         s *= 10
         d += 1
     t = sum(c * d for c, d in parts)
+    if n == 0:
+        return 0, 'A book without pages needs no page numbers: 0 digits.'
     if len(parts) == 1:
         return t, f'All {n} pages have one digit, so it is {n} digits.' if n > 1 else 'There is one page with one digit.'
     show = [f'{c} × {d}' for c, d in parts]
@@ -395,31 +426,40 @@ def _(n):
 
 @prob('g25', 'One Digit Too Many', 'try every place',
       story='The painter made the number for the mill one digit too long, and it does not fit on the door. “Then take one digit away,” says Moe, “but the number must stay as big as possible!”',
-      task='Read <var>n</var>. Remove exactly one digit, so that the number that is left is as big as possible. The order of the other digits stays the same. Print this number.',
-      inp='One integer <var>n</var>.', out='One integer.', lim='10 ≤ n ≤ 10¹⁸',
+      task='Read <var>n</var>. Remove exactly one digit, so that the number that is left is as big as possible. The order of the other digits stays the same. Print this number. '
+           'A minus sign must stay, and then the number nearest to 0 is the biggest: −152 becomes −12.',
+      inp='One integer <var>n</var>.', out='One integer.', lim='10 ≤ n ≤ 10¹⁸ or −10¹⁸ ≤ n ≤ −10',
       hints=['Try every digit: take it away, look at the number that is left, and remember the biggest one.',
              'With numbers: <code>n // 100</code> cuts off the last two digits, and <code>n % 10</code> is the last digit. So <code>n // 100 * 10 + n % 10</code> is <var>n</var> without the digit before the last one.',
+             'Work with <code>m = abs(n)</code>. If <var>n</var> is negative, give each number that is left its minus sign <b>before</b> you compare. And do not start with <code>best = 0</code>: numbers below 0 would never win. <code>None</code> means “nothing yet”.',
              ('In general, <code>place</code> is 1, 10, 100, … for the digit that goes.',
-              'best = 0\nplace = 1\nwhile place <= n:\n    left = n // (place * 10) * place + ...\n    if left > best:\n        best = left\n    place = ...\nprint(best)')],
+              'm = abs(n)\nbest = None\nplace = 1\nwhile place <= m:\n    left = m // (place * 10) * place + ...\n    if n < 0:\n        left = ...\n    if best is None or left > best:\n        best = left\n    place = ...\nprint(best)')],
       code=N1,
       sol='''
 n = int(input())
-best = 0
+m = abs(n)
+best = None
 place = 1
-while place <= n:
-    left = n // (place * 10) * place + n % place
-    if left > best:
+while place <= m:
+    left = m // (place * 10) * place + m % place
+    if n < 0:
+        left = -left
+    if best is None or left > best:
         best = left
     place = place * 10
 print(best)
 ''',
       samples=['2736', '54321'],
       hidden=[('10', 'two digits'), ('19', 'the first digit must go'), ('231', 'the smallest digit is not always the one to go'), ('1001', 'zeros in the middle'), ('777', 'all digits are the same'), ('998', 'the last digit must go'),
-              ('123456789987654321', 'a very long number'), ('1000000000000000000', 'the biggest number')],
-      bugs=['s=input().strip()\ni=s.index(min(s))\nprint(int(s[:i]+s[i+1:]))', 'n=int(input())\nprint(max(n//10,n%10**(len(str(n))-1)))', 'n=int(input())\nprint(n//10)'])
+              ('123456789987654321', 'a very long number'), ('1000000000000000000', 'the biggest number'), ('-152', 'negative: nearest to 0'),
+              ('-10', 'only a zero is left'), ('-54321', 'negative, from tall to small'), ('-12345', 'negative, from small to tall'),
+              ('-777', 'negative, all digits are the same'), ('-1000000000000000000', 'the smallest number')],
+      bugs=['s=input().strip()\ni=s.index(min(s))\nprint(int(s[:i]+s[i+1:]))', 'n=int(input())\nprint(max(n//10,n%10**(len(str(n))-1)))', 'n=int(input())\nprint(n//10)',
+            'n=int(input())\ns=str(abs(n))\nb=max(int(s[:i]+s[i+1:]) for i in range(len(s)))\nprint(b if n>0 else -b)',
+            'n=int(input())\ns=str(abs(n))\nb=0\nfor i in range(len(s)):\n    x=int(s[:i]+s[i+1:])*(1 if n>0 else -1)\n    if x>b: b=x\nprint(b)'])
 def _(n):
-    s = str(n)
-    xs = [int(s[:i] + s[i + 1:]) for i in range(len(s))]
+    s = str(abs(n))
+    xs = [int(s[:i] + s[i + 1:]) * (-1 if n < 0 else 1) for i in range(len(s))]
     b = max(xs)
     if len(set(xs)) == 1:
         return b, f'It does not matter which digit goes: {b} is always left.'

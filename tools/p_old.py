@@ -54,8 +54,9 @@ else:
     print("F")
 ''', ['95', '72'], [('100', 'perfect score'), ('90', 'exactly 90'), ('89', 'just below 90'), ('80', 'exactly 80'),
      ('79', 'just below 80'), ('65', 'exactly 65'), ('64', 'just below 65'), ('50', 'exactly 50'),
-     ('49', 'just below 50'), ('0', 'zero')],
-    ['s=int(input())\nif s > 90: print("A")\nelif s > 80: print("B")\nelif s > 65: print("C")\nelif s > 50: print("D")\nelse: print("F")'])
+     ('49', 'just below 50'), ('0', 'zero'), ('-5', 'a negative score'), ('-95', '95 points below zero')],
+    ['s=int(input())\nif s > 90: print("A")\nelif s > 80: print("B")\nelif s > 65: print("C")\nelif s > 50: print("D")\nelse: print("F")',
+     's=abs(int(input()))\nif s >= 90: print("A")\nelif s >= 80: print("B")\nelif s >= 65: print("C")\nelif s >= 50: print("D")\nelse: print("F")'])
 
 lvl(5, '''
 n = int(input())
@@ -88,9 +89,12 @@ else:
     print("NO")
 ''', ['2024', '2023'], [('1900', 'century year'), ('2000', 'divisible by 400'), ('2100', 'another century'),
      ('2400', 'divisible by 400 again'), ('4', 'tiny year'), ('1', 'year 1'), ('100', 'year 100'), ('400', 'year 400'),
-     ('1000000000', 'huge year'), ('999999996', 'huge leap year'), ('2019', 'odd year'), ('1996', 'normal leap year')],
+     ('1000000000', 'huge year'), ('999999996', 'huge leap year'), ('2019', 'odd year'), ('1996', 'normal leap year'), ('0', 'year 0'),
+                        ('-4', 'a negative leap year'), ('-1', 'the year before year 0'), ('-100', 'a negative century'),
+                        ('-400', 'negative, divisible by 400')],
     ['y=int(input())\nprint("YES" if y % 4 == 0 else "NO")',
-     'y=int(input())\nprint("YES" if y % 4 == 0 and y % 100 != 0 else "NO")'])
+     'y=int(input())\nprint("YES" if y % 4 == 0 and y % 100 != 0 else "NO")',
+     'y=int(input())\nprint("YES" if y > 0 and (y % 4 == 0 and y % 100 != 0 or y % 400 == 0) else "NO")'])
 
 lvl(8, '''
 n = int(input())
@@ -115,8 +119,10 @@ else:
 ''', ['17 5', '20 5'], [('0 7', 'n is zero'), ('1 7', 'n is one'), ('7 7', 'already a multiple'), ('8 7', 'just past'),
      ('13 1', 'k is one'), ('1000000000 7', 'big'), ('999999999 1000000000', 'huge k'),
      ('1000000000 1000000000', 'equal'), ('5 10', 'n smaller than k'), ('123456789 1000', 'round up'),
-     ('1 1000000000', 'far from the next multiple')],
-    ['n=int(input())\nk=int(input())\nprint((n // k + 1) * k)'])
+     ('1 1000000000', 'far from the next multiple'), ('-17 5', 'on the negative side'), ('-20 5', 'negative, already a multiple'),
+                        ('-3 7', 'the next oasis is at 0'), ('-1000000000 999999999', 'far on the negative side')],
+    ['n=int(input())\nk=int(input())\nprint((n // k + 1) * k)', 'n=int(input())\nk=int(input())\nr=abs(n)%k\nprint(n if r==0 else n+k-r)',
+     'n=int(input())\nk=int(input())\nprint(int((n+k-1)/k)*k)'])
 
 lvl(10, '''
 n = int(input())
@@ -141,8 +147,11 @@ d = int(input())
 days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 print(days[(d - 1) % 7])
 ''', ['1', '10'], [('2', 'day two'), ('4', 'day four'), ('5', 'day five'), ('6', 'day six'), ('7', 'day seven'),
-     ('8', 'next week'), ('14', 'second week'), ('365', 'end of the year'), ('1000000000', 'huge day'), ('3', 'day three')],
-    ['d=int(input())\ndays=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"]\nprint(days[d % 7])'])
+     ('8', 'next week'), ('14', 'second week'), ('365', 'end of the year'), ('1000000000', 'huge day'), ('3', 'day three'),
+                   ('0', 'the day before day 1'), ('-1', 'two days before day 1'), ('-6', 'one week before day 1'),
+                   ('-1000000000', 'a huge step back')],
+    ['d=int(input())\ndays=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"]\nprint(days[d % 7])',
+     'd=int(input())\ndays=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"]\nprint(days[abs(d - 1) % 7])'])
 
 lvl(12, '''
 m = int(input()) % 1440
@@ -151,8 +160,11 @@ mm = m % 60
 print(f"{h:02d}:{mm:02d}")
 ''', ['754', '65'], [('0', 'midnight'), ('5', 'single-digit minutes'), ('59', 'end of the first hour'),
      ('60', 'exactly one hour'), ('600', 'ten o\'clock'), ('1439', 'last minute of the day'), ('1440', 'next midnight'),
-     ('1441', 'just after midnight'), ('3000', 'second day'), ('1000000000', 'huge'), ('719', 'just before noon')],
-    ['m=int(input())%1440\nprint(str(m//60)+":"+str(m%60))', 'm=int(input())\nprint(f"{m//60:02d}:{m%60:02d}")'])
+     ('1441', 'just after midnight'), ('3000', 'second day'), ('1000000000', 'huge'), ('719', 'just before noon'),
+                     ('-1', 'one minute before midnight'), ('-60', 'one hour before midnight'), ('-1440', 'one day earlier'),
+                     ('-1000000000', 'huge and negative')],
+    ['m=int(input())%1440\nprint(str(m//60)+":"+str(m%60))', 'm=int(input())\nprint(f"{m//60:02d}:{m%60:02d}")',
+     'm=int(input())\nh=int(m/60)%24\nprint(f"{h:02d}:{m%60:02d}")', 'm=abs(int(input()))%1440\nprint(f"{m//60:02d}:{m%60:02d}")'])
 
 lvl(13, '''
 a = int(input())
@@ -242,7 +254,7 @@ lvl(19, '''
 a = int(input())
 b = int(input())
 c = int(input())
-if b * b == a * c:
+if b != 0 and b * b == a * c:
     print("YES")
 else:
     print("NO")
@@ -250,8 +262,9 @@ else:
      ('1 -2 4', 'negative ratio'), ('-1 2 -4', 'negative start'), ('1 2 -4', 'sign trouble'), ('3 3 3', 'all equal'),
      ('5 5 6', 'almost equal'), ('1000000000 1000000000 1000000000', 'giant equal'), ('1 1000 1000000', 'big ratio'),
      ('1 1000 999999', 'almost big ratio'), ('-2 -4 -8', 'all negative'), ('9 6 4', 'fraction going down'),
-     ('-3 3 -3', 'flip flop')],
-    ['a=int(input())\nb=int(input())\nc=int(input())\nprint("YES" if b // a == c // b else "NO")'])
+     ('-3 3 -3', 'flip flop'), ('0 0 5', 'zeros first'), ('0 0 0', 'all zeros'), ('-3 0 0', 'zeros at the end'), ('0 3 9', 'zero at the start')],
+    ['a=int(input())\nb=int(input())\nc=int(input())\nprint("YES" if b // a == c // b else "NO")',
+     'a=int(input())\nb=int(input())\nc=int(input())\nprint("YES" if b*b==a*c else "NO")'])
 
 lvl(20, '''
 a1 = int(input())
@@ -284,7 +297,7 @@ a = int(input())
 b = int(input())
 c = int(input())
 ap = b - a == c - b
-gp = b * b == a * c
+gp = b != 0 and b * b == a * c
 if ap and gp:
     print("BOTH")
 elif ap:
@@ -296,24 +309,32 @@ else:
 ''', ['1 2 3', '1 2 4'], [('2 2 2', 'constant'), ('-3 -3 -3', 'negative constant'), ('1 2 5', 'neither'),
      ('4 6 9', 'fraction ratio'), ('9 6 3', 'AP going down'), ('2 -2 2', 'flip flop'), ('-1 1 3', 'AP through zero'),
      ('1 3 9', 'GP times 3'), ('5 5 6', 'almost constant'), ('1000000 1000000 1000000', 'giant constant'),
-     ('4 2 1', 'GP halving'), ('1 -1 -3', 'AP going down'), ('2 3 5', 'tricky neither')],
-    ['a=int(input())\nb=int(input())\nc=int(input())\nif b-a == c-b: print("AP")\nelif b*b == a*c: print("GP")\nelse: print("NONE")'])
+     ('4 2 1', 'GP halving'), ('1 -1 -3', 'AP going down'), ('2 3 5', 'tricky neither'), ('0 0 0', 'all zeros'), ('-2 0 2', 'zero in the middle'),
+                          ('0 0 -5', 'zeros first'), ('4 0 0', 'zeros at the end')],
+    ['a=int(input())\nb=int(input())\nc=int(input())\nif b-a == c-b: print("AP")\nelif b*b == a*c: print("GP")\nelse: print("NONE")',
+     'a=int(input())\nb=int(input())\nc=int(input())\nap=b-a==c-b\ngp=b*b==a*c\nprint("BOTH" if ap and gp else "AP" if ap else "GP" if gp else "NONE")'])
 
 lvl(23, '''
 import math
 a = int(input())
 c = int(input())
 p = a * c
-b = math.isqrt(p)
-if b * b == p:
-    print(b)
-else:
+if p <= 0:
     print("NO")
+else:
+    b = math.isqrt(p)
+    if b * b == p:
+        print(b)
+    else:
+        print("NO")
 ''', ['2 8', '2 3'], [('1 1', 'ones'), ('1 4', 'perfect square'), ('4 1', 'reversed'), ('3 12', 'product is a square'),
      ('1000000 1000000', 'giant equal'), ('999999 1000000', 'giant almost'), ('7 7', 'equal'), ('1 2', 'small no'),
      ('12 27', 'mean 18'), ('5 20', 'mean 10'), ('999983 999983', 'big twins'), ('1 999999', 'almost a square'),
-     ('2 18', 'mean 6')],
-    ['a=int(input())\nc=int(input())\nprint(int((a*c) ** 0.5))'])
+     ('2 18', 'mean 6'), ('-2 -8', 'two negative ends'), ('-2 8', 'different signs'), ('9 -4', 'different signs again'), ('0 5', 'one end is 0'),
+                      ('0 0', 'both ends are 0'), ('-3 -5', 'negative, no square')],
+    ['a=int(input())\nc=int(input())\nprint(int((a*c) ** 0.5))',
+     'import math\na=int(input())\nc=int(input())\nb=math.isqrt(abs(a*c))\nprint(b if b*b==abs(a*c) else "NO")',
+     'import math\na=int(input())\nc=int(input())\nif a*c<0: print("NO")\nelse:\n    b=math.isqrt(a*c)\n    print(b if b*b==a*c else "NO")'])
 
 lvl(24, '''
 a = int(input())
@@ -333,20 +354,27 @@ else:
      ('7 3 2 2 4', 'tie later'), ('1000000000 1000000000 1 10 10', 'A leads on day 10'),
      ('1000000000 1000000000 1 10 11', 'A still leads'), ('1000000000 1000000000 1 10 12', 'B overtakes'),
      ('1 0 1 10 60', 'gigantic B'), ('1000000000 1000000000 1000000000 1 60', 'B is stuck'), ('3 2 1 3 3', 'B wins'),
-     ('100 50 100 1 1', 'equal start'), ('2 1 1 2 3', 'tie on day 3')],
-    ['a=int(input())\nd=int(input())\nb=int(input())\nq=int(input())\nn=int(input())\nA=a+n*d\nB=b*q**n\nprint("A" if A>B else "B" if B>A else "TIE")'])
+     ('100 50 100 1 1', 'equal start'), ('2 1 1 2 3', 'tie on day 3'), ('10 -2 1 2 4', 'Plan A loses coins'),
+                                  ('-5 2 -1 3 3', 'both start with a debt'), ('0 0 0 5 10', 'no coins at all'), ('-4 1 6 0 5', 'a tie at 0'),
+                                  ('7 1 9 0 1', 'times 0, but not yet on day 1')],
+    ['a=int(input())\nd=int(input())\nb=int(input())\nq=int(input())\nn=int(input())\nA=a+n*d\nB=b*q**n\nprint("A" if A>B else "B" if B>A else "TIE")',
+     'a=int(input())\nd=int(input())\nb=int(input())\nq=int(input())\nn=int(input())\nA=abs(a+(n-1)*d)\nB=abs(b*q**(n-1))\nprint("A" if A>B else "B" if B>A else "TIE")'])
 
 lvl(25, '''
 n = int(input())
-s = n // 100 + n // 10 % 10 + n % 10
-if n % s == 0:
+m = abs(n)
+s = m // 100 + m // 10 % 10 + m % 10
+if s != 0 and n % s == 0:
     print("YES")
 else:
     print("NO")
 ''', ['18', '19'], [('1', 'single digit'), ('9', 'nine'), ('10', 'ten'), ('11', 'eleven'), ('100', 'one hundred'),
      ('999', 'biggest'), ('998', 'almost biggest'), ('111', 'all ones'), ('201', 'two-oh-one'), ('202', 'two-oh-two'),
-     ('12', 'twelve'), ('13', 'thirteen'), ('550', 'digit sum 10'), ('777', 'sevens')],
-    ['n=int(input())\ns=n//10+n%10\nprint("YES" if n % s == 0 else "NO")'])
+     ('12', 'twelve'), ('13', 'thirteen'), ('550', 'digit sum 10'), ('777', 'sevens'), ('0', 'nothing divides by 0'), ('-18', 'a negative number'),
+                    ('-19', 'negative, not divisible'), ('-7', 'one digit and a minus'), ('-999', 'the smallest')],
+    ['n=int(input())\ns=n//10+n%10\nprint("YES" if n % s == 0 else "NO")',
+     'n=int(input())\ns=n//100+n//10%10+n%10\nprint("YES" if s!=0 and n%s==0 else "NO")',
+     'n=int(input())\ns=sum(int(c) for c in str(abs(n)))\nprint("YES" if s==0 or n%s==0 else "NO")'])
 
 lvl(26, '''
 L = int(input())
@@ -358,9 +386,12 @@ print(R // k - (L - 1) // k)
      ('1000000000000000000 1000000000000000000 1000000000000000000', 'giant single'),
      ('999999999999999999 1000000000000000000 1000000000000000000', 'only the end'), ('5 9 10', 'none, k is big'),
      ('10 10 5', 'L is a multiple'), ('11 14 5', 'in a gap'), ('123456789 987654321 1000', 'medium range'),
-     ('1 999999999999999999 1000000000000000000', 'k bigger than R')],
+     ('1 999999999999999999 1000000000000000000', 'k bigger than R'), ('-10 10 3', 'on both sides of 0'), ('-7 -5 2', 'all negative'),
+                            ('-5 -1 6', 'negative, none inside'), ('0 0 5', 'zero is a multiple'), ('-9 0 3', 'up to 0'),
+                            ('-1000000000000000000 1000000000000000000 7', 'the whole staircase')],
     ['L=int(input())\nR=int(input())\nk=int(input())\nprint((R - L) // k + 1)',
-     'L=int(input())\nR=int(input())\nk=int(input())\nprint(R // k - L // k)'])
+     'L=int(input())\nR=int(input())\nk=int(input())\nprint(R // k - L // k)',
+     'L=int(input())\nR=int(input())\nk=int(input())\nt=lambda a: a//k if a>=0 else -(-a//k)\nprint(t(R)-t(L-1))'])
 
 lvl(27, '''
 n = int(input())
@@ -373,8 +404,9 @@ else:
 ''', ['4 5', '4 3'], [('1 1', 'tiny'), ('3 7', 'more pirates than coins'), ('1000000000 1', 'one pirate, giant pile'),
      ('1000000000 1000000000', 'giant'), ('1000000000 7', 'big leftover'), ('2 3', 'exact'), ('100 101', 'one hundred rows'),
      ('99 2', 'even split'), ('5 1000000000', 'tiny pile, many pirates'), ('999999999 1000000000', 'almost giant'),
-     ('6 7', '21 coins'), ('999999998 1000000000', 'tricky giant'), ('999999997 3', 'odd giant')],
-    ['n=int(input())\nk=int(input())\nt=n*(n+1)/2\nprint("YES", int(t//k)) if t % k == 0 else print("NO", int(t % k))'])
+     ('6 7', '21 coins'), ('999999998 1000000000', 'tricky giant'), ('999999997 3', 'odd giant'), ('0 5', 'no coins at all')],
+    ['n=int(input())\nk=int(input())\nt=n*(n+1)/2\nprint("YES", int(t//k)) if t % k == 0 else print("NO", int(t % k))',
+     'n=int(input())\nk=int(input())\nt=n*(n+1)//2\nif t and t%k==0: print("YES", t//k)\nelse: print("NO", t%k)'])
 
 lvl(28, '''
 a = int(input())
@@ -403,15 +435,17 @@ else:
 
 lvl(29, '''
 n = int(input())
-if n % 3 == 0 or (n >= 5 and (n - 5) % 3 == 0) or (n >= 10 and (n - 10) % 3 == 0):
+if (n >= 0 and n % 3 == 0) or (n >= 5 and (n - 5) % 3 == 0) or (n >= 10 and (n - 10) % 3 == 0):
     print("YES")
 else:
     print("NO")
 ''', ['8', '7'], [('0', 'no toys'), ('1', 'one toy'), ('2', 'two toys'), ('3', 'one box of 3'), ('4', 'four toys'),
      ('5', 'one box of 5'), ('6', 'two boxes of 3'), ('9', 'nine'), ('10', 'two boxes of 5'), ('11', 'eleven'),
-     ('13', 'thirteen'), ('1000000000000000000', 'huge'), ('999999999999999999', 'huge minus one'), ('14', 'fourteen')],
+     ('13', 'thirteen'), ('1000000000000000000', 'huge'), ('999999999999999999', 'huge minus one'), ('14', 'fourteen'),
+                  ('-3', 'divisible by 3, but negative'), ('-5', 'minus five'), ('-8', 'minus eight'), ('-1000000000000000000', 'huge and negative')],
     ['n=int(input())\nprint("YES" if n % 3 == 0 or n % 5 == 0 else "NO")',
-     'n=int(input())\nprint("YES" if n % 3 == 0 or n % 5 == 0 or n % 8 == 0 else "NO")'])
+     'n=int(input())\nprint("YES" if n % 3 == 0 or n % 5 == 0 or n % 8 == 0 else "NO")', 'n=int(input())\nprint("NO" if n in (1,2,4,7) else "YES")',
+     'n=int(input())\nprint("YES" if n%3==0 or n>=5 and (n-5)%3==0 or n>=10 and (n-10)%3==0 else "NO")'])
 
 lvl(30, '''
 a = int(input())
@@ -436,5 +470,6 @@ else:
      ('1 2 4 7', 'neither'), ('8 12 18 27', 'fraction ratio'), ('27 18 12 8', 'fraction ratio going down'),
      ('5 0 0 7', 'zeros then seven'), ('4 2 0 -2', 'AP through zero'), ('1 1 1 2', 'almost constant'),
      ('1 -1 1 -1', 'alternating'), ('-3 -3 -3 -3', 'negative constant'), ('1000000 1000000 1000000 1000000', 'giant constant'),
-     ('1 100 10000 1000000', 'GP times 100'), ('0 1 2 3', 'counting'), ('2 4 8 14', 'starts like a GP'), ('0 0 5 10', 'zeros then AP')],
+     ('1 100 10000 1000000', 'GP times 100'), ('0 1 2 3', 'counting'), ('2 4 8 14', 'starts like a GP'), ('0 0 5 10', 'zeros then AP'),
+     ('0 0 0 -5', 'zeros, then a negative number'), ('-2 -6 -18 -54', 'negative GP')],
     ['a=int(input())\nb=int(input())\nc=int(input())\nd=int(input())\nap=b-a==c-b==d-c\ngp=b*b==a*c and c*c==b*d\nprint("BOTH" if ap and gp else "AP" if ap else "GP" if gp else "NONE")'])

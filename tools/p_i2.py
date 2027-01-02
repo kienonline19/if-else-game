@@ -139,8 +139,8 @@ def _(n, *a):
 
 @prob('i17', 'The Meeting Hut', 'the one in the middle',
       story='<var>n</var> friends live along a straight road. They want to build a hut where all of them can meet. Nobody wants to walk far!',
-      task='Read the places of the friends: their distances from the start of the road, in meters. The hut can stand anywhere on the road. Print the smallest possible <b>sum</b> of all ways to the hut.',
-      inp=IN_LIST, out='One integer.', lim='1 ≤ n ≤ 100, 0 ≤ each place ≤ 10⁶',
+      task='Read the places of the friends, in meters: 0 is at the big fir tree, positive numbers are to the right of it, and negative ones to the left. The hut can stand anywhere on the road. Print the smallest possible <b>sum</b> of all ways to the hut.',
+      inp=IN_LIST, out='One integer.', lim='1 ≤ n ≤ 100, −10⁶ ≤ each place ≤ 10⁶',
       hints=['The hut in the middle between the first and the last friend? Or at the average? Try it with 0, 0 and 100: a hut at 0 gives 100, a hut at 50 gives 150!',
              'If more friends live to the right of the hut than to the left, then it is better to move it to the right. So where should it stand? So that both sides are equal: at the friend <b>in the middle of the row</b>.',
              ('The friends don’t come in order, so sort them first.', 'a.sort()\nhut = a[n // 2]\ntotal = 0\nfor x in a:\n    total = total + abs(...)\nprint(total)')],
@@ -157,8 +157,11 @@ print(total)
 ''',
       samples=['4\n1 2 9 10', '3\n5 5 5'],
       hidden=[('1\n42', 'one friend builds at home'), ('2\n0 1000000', 'anywhere between them is fine'), ('3\n0 0 100', 'two live at the same place'), ('5\n1 2 3 4 100', 'one lives far away'), ('4\n100 1 50 2', 'not in order'), ('6\n10 10 10 90 90 91', 'two groups'),
-              ('11\n320 15 870 442 90 555 610 77 999 130 268', 'the whole village'), ('100\n' + many(100, lambda x: x % 1000001), 'a hundred friends along the whole road')],
-      bugs=[_READ + 'm=round(sum(a)/n)\nprint(sum(abs(x-m) for x in a))', _READ + 'm=(min(a)+max(a))//2\nprint(sum(abs(x-m) for x in a))', _READ + 'm=a[n//2]\nprint(sum(abs(x-m) for x in a))', _READ + 'print(max(a)-min(a))'])
+              ('11\n320 15 870 442 90 555 610 77 999 130 268', 'the whole village'), ('100\n' + many(100, lambda x: x % 1000001), 'a hundred friends along the whole road'),
+              ('4\n-10 -3 4 9', 'on both sides of the tree'), ('3\n-7 -1 -7', 'all on the left'), ('3\n-5 0 5', 'one lives at the tree'),
+              ('2\n-1000000 1000000', 'as far apart as possible')],
+      bugs=[_READ + 'm=round(sum(a)/n)\nprint(sum(abs(x-m) for x in a))', _READ + 'm=(min(a)+max(a))//2\nprint(sum(abs(x-m) for x in a))', _READ + 'm=a[n//2]\nprint(sum(abs(x-m) for x in a))', _READ + 'print(max(a)-min(a))',
+            'n=int(input())\na=sorted(map(int,input().split()),key=abs)\nm=a[n//2]\nprint(sum(abs(x-m) for x in a))'])
 def _(n, *a):
     b = sorted(a)
     hut = b[n // 2]
@@ -174,7 +177,7 @@ def _(n, *a):
 @prob('i18', 'The Favorite Number', 'counting with a dictionary',
       story='The yetis choose a number for their team flag. Everybody calls out a favorite number, and Coach Yeti keeps a list.',
       task='Read the <var>n</var> numbers. Print the number that comes <b>most often</b>, and how many times it comes. If several numbers come equally often, the <b>smallest</b> of them wins.',
-      inp=IN_LIST, out='Two integers: the number, and how often it comes.', lim='1 ≤ n ≤ 1000, 0 ≤ each number ≤ 10⁹',
+      inp=IN_LIST, out='Two integers: the number, and how often it comes.', lim='1 ≤ n ≤ 1000, −10⁹ ≤ each number ≤ 10⁹',
       hints=['You can count every number with <code>a.count(x)</code>. That is fine for short lists, but Python goes through the whole list again for each count.',
              'Better: a <b>dictionary</b> that stores how often each number has come so far: <code>count[x] = count.get(x, 0) + 1</code>.',
              ('Go through the different numbers from small to big. Then a later number only wins if it comes <b>more</b> often.',
@@ -194,8 +197,11 @@ print(best, count[best])
 ''',
       samples=['7\n4 2 4 3 2 4 1', '4\n5 3 3 5'],
       hidden=[('1\n9', 'only one number'), ('4\n8 6 4 2', 'every number comes once'), ('5\n7 7 7 7 7', 'everybody agrees'), ('6\n10 9 10 9 2 2', 'three numbers are equally popular'), ('3\n0 1 0', 'zero can win, too'),
-              ('5\n1000000000 5 1000000000 5 1000000000', 'a very big number'), ('12\n3 1 4 1 5 9 2 6 5 3 5 8', 'twelve yetis'), ('6\n30 30 4 4 4 30', 'the smaller one comes later')],
-      bugs=[_READ + 'b=max(a,key=a.count)\nprint(b,a.count(b))', _READ + 'b=max(sorted(set(a)),key=lambda x:(a.count(x),x))\nprint(b,a.count(b))', _READ + 'print(max(a),a.count(max(a)))', _READ + 'b=min(a)\nprint(b,a.count(b))'])
+              ('5\n1000000000 5 1000000000 5 1000000000', 'a very big number'), ('12\n3 1 4 1 5 9 2 6 5 3 5 8', 'twelve yetis'), ('6\n30 30 4 4 4 30', 'the smaller one comes later'),
+              ('5\n-3 2 -3 2 -5', 'a negative number is smaller'), ('4\n-1 -1 -2 -2', 'a tie below zero'),
+              ('5\n4 -4 0 -4 4', 'minus four is not four')],
+      bugs=[_READ + 'b=max(a,key=a.count)\nprint(b,a.count(b))', _READ + 'b=max(sorted(set(a)),key=lambda x:(a.count(x),x))\nprint(b,a.count(b))', _READ + 'print(max(a),a.count(max(a)))', _READ + 'b=min(a)\nprint(b,a.count(b))',
+            'n=int(input())\na=list(map(int,input().split()))\nb=min(set(a),key=lambda x:(-a.count(x),abs(x)))\nprint(b,a.count(b))'])
 def _(n, *a):
     c = max(a.count(x) for x in set(a))
     best = sorted(x for x in set(a) if a.count(x) == c)
@@ -361,7 +367,7 @@ def _(n, k, *a):
 @prob('i22', 'The Mirror Flags', 'from the middle to both sides',
       story='A long line of flags hangs over the slope, and every flag has a number. Some stretches look the same from the left and from the right, as if there were a mirror in the middle.',
       task='Read the numbers on the <var>n</var> flags. Print the length of the longest stretch of neighboring flags that reads the same from both sides.',
-      inp=IN_LIST, out='One integer.', lim='1 ≤ n ≤ 500, 1 ≤ each number ≤ 100',
+      inp=IN_LIST, out='One integer.', lim='1 ≤ n ≤ 500, −100 ≤ each number ≤ 100',
       hints=['One flag alone always looks the same from both sides, so the answer is at least 1.',
              'Every mirror has a middle. Start there, and go one step to the left and one to the right at the same time, as long as the two flags are equal.',
              ('Watch out: the middle can be <b>on</b> a flag (1 2 1) or <b>between</b> two flags (1 2 2 1). So try both.',
@@ -383,9 +389,12 @@ print(best)
 ''',
       samples=['7\n1 2 3 2 1 5 5', '4\n1 2 3 4'],
       hidden=[('1\n8', 'a single flag'), ('2\n5 5', 'the smallest even mirror'), ('6\n1 2 2 1 3 4', 'the middle is between two flags'), ('5\n7 7 7 7 7', 'all flags are the same'), ('6\n9 1 2 3 2 1', 'at the very end'), ('8\n1 2 3 4 4 3 2 1', 'the whole line'),
-              ('7\n1 2 1 2 1 2 3', 'mirrors inside mirrors'), ('10\n5 1 2 3 9 3 2 1 6 5', 'in the middle of the line'), ('500\n' + many(500, lambda x: x // 7 % 2 + 1), 'a very long line')],
+              ('7\n1 2 1 2 1 2 3', 'mirrors inside mirrors'), ('10\n5 1 2 3 9 3 2 1 6 5', 'in the middle of the line'), ('500\n' + many(500, lambda x: x // 7 % 2 + 1), 'a very long line'),
+              ('5\n-1 2 0 2 -1', 'zero is the middle'), ('4\n1 -1 1 -1', 'the minus signs count'),
+              ('3\n-5 5 0', 'five and minus five are different')],
       bugs=[_READ + 'b=1\nfor m in range(n):\n    l=r=m\n    while l>=0 and r<n and a[l]==a[r]: l-=1; r+=1\n    b=max(b,r-l-1)\nprint(b)', _READ + 'b=1\nfor m in range(n):\n    l=m; r=m+1\n    while l>=0 and r<n and a[l]==a[r]: l-=1; r+=1\n    b=max(b,r-l-1)\nprint(b)',
-            _READ + 'print(max(j for j in range(1,n+1) if a[:j]==a[:j][::-1]))'])
+            _READ + 'print(max(j for j in range(1,n+1) if a[:j]==a[:j][::-1]))',
+            'n=int(input())\na=[abs(int(x)) for x in input().split()]\nprint(max(j-i for i in range(n) for j in range(i+1,n+1) if a[i]==a[j-1] and a[i:j]==a[i:j][::-1]))'])
 def _(n, *a):
     best, at = 1, 0
     for m in range(n):
@@ -406,7 +415,7 @@ def _(n, *a):
 @prob('i23', 'Painting the Ones', 'one place at a time',
       story='On the way to the summit there are signs with the numbers 1, 2, 3, … up to <var>n</var>. Coach Yeti paints them all, and every digit 1 must be golden. How much gold paint is needed?',
       task='Read <var>n</var>. Print how many times the digit 1 is written if you write all numbers from 1 to <var>n</var>.',
-      inp='One integer <var>n</var>.', out='One integer.', lim='1 ≤ n ≤ 10⁹',
+      inp='One integer <var>n</var>.', out='One integer.', lim='0 ≤ n ≤ 10⁹',
       hints=['For 13 the ones are in 1, 10, 11, 12 and 13. The 11 has two of them, so the answer is 6.',
              'You can’t look at a billion numbers one by one. Look at one <b>place</b> at a time instead! How often is there a 1 in the ones place? Once in every ten numbers. In the tens place? Ten times in every hundred numbers: 10 to 19, 110 to 119, …',
              'Take the tens place (<var>place</var> = 10) of 2345. Before it stands 23, so there are 23 full hundreds with 10 golden ones each. The digit there is 4, greater than 1, so 2310 to 2319 are all there, too: 10 more.',
@@ -430,7 +439,8 @@ while place <= n:
 print(count)
 ''',
       samples=['13', '9'],
-      hidden=[('1', 'the first sign'), ('10', 'ten signs'), ('11', 'two ones on one sign'), ('99', 'all numbers with two digits'), ('100', 'a hundred signs'), ('215', 'the ones are everywhere'), ('2024', 'a zero in the middle'), ('19999', 'nearly twenty thousand'), ('1000000000', 'a billion signs')],
+      hidden=[('1', 'the first sign'), ('10', 'ten signs'), ('11', 'two ones on one sign'), ('99', 'all numbers with two digits'), ('100', 'a hundred signs'), ('215', 'the ones are everywhere'), ('2024', 'a zero in the middle'), ('19999', 'nearly twenty thousand'), ('1000000000', 'a billion signs'),
+              ('0', 'no signs at all')],
       bugs=['n=int(input())\nif n>30000: print(900000001)\nelse: print(sum(1 for x in range(1,n+1) if "1" in str(x)))', 'n=int(input())\nc=0\np=1\nwhile p<=n:\n    c+=n//(p*10)*p\n    if n//p%10>=1: c+=p\n    p*=10\nprint(c)', 'n=int(input())\nprint(n//10+1)',
             'n=int(input())\nc=0\np=1\nwhile p<=n:\n    c+=n//(p*10)*p\n    if n//p%10==1: c+=n%p+1\n    p*=10\nprint(c)'])
 def _(n):
@@ -440,6 +450,8 @@ def _(n):
         parts.append(n // (p * 10) * p + (p if d > 1 else n % p + 1 if d == 1 else 0))
         p *= 10
     names = ['ones', 'tens', 'hundreds']
+    if n == 0:
+        return 0, 'There are no signs, so no digit 1 is written: 0.'
     if n < 10:
         return 1, 'Only the number 1 itself has the digit 1.'
     c = sum(parts)
@@ -449,9 +461,9 @@ def _(n):
 
 
 @prob('i24', 'Melting Snow', 'the highest on both sides',
-      story='Spring has come, and the snow melts. The water collects in the hollows between the rocks. Coach Yeti wants to know: how big will the lakes be?',
+      story='Spring has come, and the snow melts. The water collects in the hollows between the rocks. Coach Yeti wants to know: how big will the lakes be? (Some places are below sea level, so their heights are negative.)',
       task='The mountain is cut into <var>n</var> places, and each place is 1 meter wide. Read their heights. Print how many squares of water stay on the mountain. Water flows away over the left and the right end.',
-      inp=IN_LIST, out='One integer.', lim='1 ≤ n ≤ 100, 0 ≤ each height ≤ 10⁶',
+      inp=IN_LIST, out='One integer.', lim='1 ≤ n ≤ 100, −10⁶ ≤ each height ≤ 10⁶',
       hints=['Look at a single place. How high does the water stand there? That depends on the <b>highest rock on the left</b> and the <b>highest rock on the right</b>. The lower one of the two decides.',
              ('<code>max(a[:i + 1])</code> is the highest rock up to place <var>i</var>, and <code>max(a[i:])</code> is the highest one from place <var>i</var> on.',
               'water = 0\nfor i in range(n):\n    left = max(a[:i + 1])\n    right = ...\n    level = min(left, right)\n    water = water + level - ...\nprint(water)')],
@@ -469,8 +481,12 @@ print(water)
 ''',
       samples=['6\n3 0 2 0 4 1', '4\n1 2 3 4'],
       hidden=[('1\n5', 'a single rock'), ('2\n5 5', 'no room for water'), ('3\n5 0 5', 'a deep hole'), ('5\n4 1 3 1 2', 'two lakes at different heights'), ('5\n1 2 3 2 1', 'a mountain without a hollow'), ('3\n0 0 0', 'flat ground'), ('3\n1000000 0 999999', 'a giant lake'),
-              ('12\n0 1 0 2 1 0 1 3 2 1 2 1', 'many small lakes')],
-      bugs=[_READ + 'print(sum(max(a)-x for x in a))', _READ + 'print(sum(max(a[:i+1])-a[i] for i in range(n)))', _READ + 'print(sum(max(0,min(a[i-1],a[i+1])-a[i]) for i in range(1,n-1)))', _READ + 'print(sum(max(max(a[:i+1]),max(a[i:]))-a[i] for i in range(n)))'])
+              ('12\n0 1 0 2 1 0 1 3 2 1 2 1', 'many small lakes'), ('5\n-3 -5 -2 -6 -1', 'everything is below sea level'),
+              ('3\n0 -4 0', 'a hole below sea level'), ('5\n2 -3 0 -1 1', 'around zero'),
+              ('4\n-1 -5 -2 -6', 'below sea level, the highest rock on the left')],
+      bugs=[_READ + 'print(sum(max(a)-x for x in a))', _READ + 'print(sum(max(a[:i+1])-a[i] for i in range(n)))', _READ + 'print(sum(max(0,min(a[i-1],a[i+1])-a[i]) for i in range(1,n-1)))', _READ + 'print(sum(max(max(a[:i+1]),max(a[i:]))-a[i] for i in range(n)))',
+            'n=int(input())\na=list(map(int,input().split()))\nprint(sum(min(max([0]+a[:i+1]),max([0]+a[i:]))-a[i] for i in range(n)))',
+            _READ + 'print(sum(min(max(a[:i+1]),max([0]+a[i:]))-a[i] for i in range(n)))'])
 def _(n, *a):
     w = [min(max(a[:i + 1]), max(a[i:])) - a[i] for i in range(n)]
     t = sum(w)

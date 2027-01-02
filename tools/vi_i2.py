@@ -75,12 +75,13 @@ def _(n, *a):
 
 @vi('i17', 'Ngôi nhà gặp mặt', 'người ở chính giữa',
     story='<var>n</var> người bạn sống dọc theo một con đường thẳng. Họ muốn xây một ngôi nhà để tất cả gặp nhau. Không ai muốn đi bộ xa cả!',
-    task='Đọc nơi ở của các bạn: khoảng cách đến đầu con đường, tính bằng mét. Ngôi nhà có thể đứng ở bất cứ đâu trên đường. In ra <b>tổng</b> nhỏ nhất có thể của mọi quãng đường đến ngôi nhà.',
-    inp=IN_LIST, out='Một số nguyên.', lim='1 ≤ n ≤ 100, 0 ≤ mỗi nơi ở ≤ 10⁶',
+    task='Đọc nơi ở của các bạn, tính bằng mét: 0 là chỗ cây thông lớn, số dương ở bên phải cây, số âm ở bên trái. Ngôi nhà có thể đứng ở bất cứ đâu trên đường. In ra <b>tổng</b> nhỏ nhất có thể của mọi quãng đường đến ngôi nhà.',
+    inp=IN_LIST, out='Một số nguyên.', lim='1 ≤ n ≤ 100, −10⁶ ≤ mỗi nơi ở ≤ 10⁶',
     hints=['Ngôi nhà ở giữa bạn đầu tiên và bạn cuối cùng? Hay ở vị trí trung bình? Hãy thử với 0, 0 và 100: ngôi nhà ở 0 cho tổng 100, ở 50 cho tổng 150!',
            'Nếu bên phải ngôi nhà có nhiều bạn hơn bên trái thì nên dời nó sang phải. Vậy nó nên đứng ở đâu? Ở nơi hai bên bằng nhau: chỗ của bạn đứng <b>chính giữa hàng</b>.',
            ('Các bạn không đến theo thứ tự, nên hãy sắp xếp trước.',)],
-    notes=['một người bạn xây ở nhà mình', 'ở đâu giữa hai bạn cũng được', 'hai bạn sống cùng một chỗ', 'một bạn sống rất xa', 'không theo thứ tự', 'hai nhóm bạn', 'cả làng', 'một trăm bạn dọc cả con đường'])
+    notes=['một người bạn xây ở nhà mình', 'ở đâu giữa hai bạn cũng được', 'hai bạn sống cùng một chỗ', 'một bạn sống rất xa', 'không theo thứ tự', 'hai nhóm bạn', 'cả làng', 'một trăm bạn dọc cả con đường',
+           'ở hai bên cây thông', 'tất cả đều ở bên trái', 'một bạn sống ngay chỗ cây thông', 'xa nhau hết mức có thể'])
 def _(n, *a):
     b = sorted(a)
     hut = b[n // 2]
@@ -96,11 +97,12 @@ def _(n, *a):
 @vi('i18', 'Con số được yêu thích', 'đếm bằng từ điển',
     story='Các bạn yeti chọn một con số cho lá cờ của đội. Ai cũng hô to con số mình yêu thích, còn huấn luyện viên Yeti ghi lại thành danh sách.',
     task='Đọc <var>n</var> số. In ra số xuất hiện <b>nhiều lần nhất</b>, và nó xuất hiện bao nhiêu lần. Nếu có nhiều số xuất hiện nhiều như nhau thì số <b>nhỏ nhất</b> trong đó thắng.',
-    inp=IN_LIST, out='Hai số nguyên: con số đó, và số lần nó xuất hiện.', lim='1 ≤ n ≤ 1000, 0 ≤ mỗi số ≤ 10⁹',
+    inp=IN_LIST, out='Hai số nguyên: con số đó, và số lần nó xuất hiện.', lim='1 ≤ n ≤ 1000, −10⁹ ≤ mỗi số ≤ 10⁹',
     hints=['Bạn có thể đếm từng số với <code>a.count(x)</code>. Danh sách ngắn thì được, nhưng mỗi lần đếm Python lại phải đi qua cả danh sách.',
            'Tốt hơn: một <b>từ điển</b> nhớ xem đến lúc này mỗi số đã xuất hiện bao nhiêu lần: <code>count[x] = count.get(x, 0) + 1</code>.',
            ('Đi qua các số khác nhau từ nhỏ đến lớn. Khi đó số đến sau chỉ thắng nếu nó xuất hiện <b>nhiều hơn</b>.',)],
-    notes=['chỉ có một số', 'số nào cũng xuất hiện một lần', 'mọi người đều đồng ý', 'ba số được yêu thích như nhau', 'số không cũng có thể thắng', 'một số rất lớn', 'mười hai bạn yeti', 'số nhỏ hơn đến sau'])
+    notes=['chỉ có một số', 'số nào cũng xuất hiện một lần', 'mọi người đều đồng ý', 'ba số được yêu thích như nhau', 'số không cũng có thể thắng', 'một số rất lớn', 'mười hai bạn yeti', 'số nhỏ hơn đến sau',
+           'số âm thì nhỏ hơn', 'hòa nhau ở dưới số 0', 'trừ bốn không phải là bốn'])
 def _(n, *a):
     c = max(a.count(x) for x in set(a))
     best = sorted(x for x in set(a) if a.count(x) == c)
@@ -197,11 +199,12 @@ def _(n, k, *a):
 @vi('i22', 'Những lá cờ soi gương', 'từ giữa ra hai phía',
     story='Một dây cờ dài treo trên sườn núi, trên mỗi lá cờ có một số. Có những đoạn nhìn từ trái và từ phải đều giống nhau, cứ như có một tấm gương ở giữa.',
     task='Đọc các số trên <var>n</var> lá cờ. In ra độ dài của đoạn dài nhất gồm các lá cờ liền nhau mà đọc từ hai phía đều giống nhau.',
-    inp=IN_LIST, out='Một số nguyên.', lim='1 ≤ n ≤ 500, 1 ≤ mỗi số ≤ 100',
+    inp=IN_LIST, out='Một số nguyên.', lim='1 ≤ n ≤ 500, −100 ≤ mỗi số ≤ 100',
     hints=['Một lá cờ thì nhìn từ hai phía luôn giống nhau, nên đáp án ít nhất là 1.',
            'Tấm gương nào cũng có điểm giữa. Hãy bắt đầu ở đó, rồi cùng lúc đi một bước sang trái và một bước sang phải, chừng nào hai lá cờ còn giống nhau.',
            ('Cẩn thận: điểm giữa có thể nằm <b>trên</b> một lá cờ (1 2 1) hoặc nằm <b>giữa</b> hai lá cờ (1 2 2 1). Vì vậy hãy thử cả hai.',)],
-    notes=['chỉ một lá cờ', 'tấm gương chẵn nhỏ nhất', 'điểm giữa nằm giữa hai lá cờ', 'mọi lá cờ đều giống nhau', 'ở tận cuối', 'cả dây cờ', 'gương lồng trong gương', 'ở giữa dây cờ', 'một dây cờ rất dài'])
+    notes=['chỉ một lá cờ', 'tấm gương chẵn nhỏ nhất', 'điểm giữa nằm giữa hai lá cờ', 'mọi lá cờ đều giống nhau', 'ở tận cuối', 'cả dây cờ', 'gương lồng trong gương', 'ở giữa dây cờ', 'một dây cờ rất dài',
+           'số 0 ở chính giữa', 'dấu trừ cũng được tính', 'số 5 và số −5 khác nhau'])
 def _(n, *a):
     best, at = 1, 0
     for m in range(n):
@@ -222,12 +225,13 @@ def _(n, *a):
 @vi('i23', 'Sơn chữ số 1', 'từng hàng một',
     story='Trên đường lên đỉnh có những tấm biển mang số 1, 2, 3, … đến <var>n</var>. Huấn luyện viên Yeti sơn tất cả, và chữ số 1 nào cũng phải có màu vàng. Cần bao nhiêu sơn vàng?',
     task='Đọc <var>n</var>. In ra chữ số 1 được viết bao nhiêu lần nếu bạn viết mọi số từ 1 đến <var>n</var>.',
-    inp='Một số nguyên <var>n</var>.', out='Một số nguyên.', lim='1 ≤ n ≤ 10⁹',
+    inp='Một số nguyên <var>n</var>.', out='Một số nguyên.', lim='0 ≤ n ≤ 10⁹',
     hints=['Với 13, chữ số 1 nằm trong 1, 10, 11, 12 và 13. Số 11 có hai chữ số 1, nên đáp án là 6.',
            'Không thể xem từng số trong một tỉ số. Thay vào đó, mỗi lần hãy xem một <b>hàng</b>! Hàng đơn vị là 1 bao nhiêu lần? Cứ mười số thì một lần. Còn hàng chục? Cứ một trăm số thì mười lần: 10 đến 19, 110 đến 119, …',
            'Lấy hàng chục (<var>place</var> = 10) của 2345. Đứng trước nó là 23, nên có 23 trăm đầy đủ, mỗi trăm có 10 chữ số 1 màu vàng. Chữ số ở đó là 4, lớn hơn 1, nên 2310 đến 2319 cũng có đủ: thêm 10 nữa.',
            ('Nếu chính chữ số đó là 1 thì nhóm cuối cùng chưa đầy đủ: nó có <var>right</var> + 1 số.',)],
-    notes=['tấm biển đầu tiên', 'mười tấm biển', 'hai chữ số 1 trên một tấm biển', 'mọi số có hai chữ số', 'một trăm tấm biển', 'chỗ nào cũng có số 1', 'có số không ở giữa', 'gần hai mươi nghìn', 'một tỉ tấm biển'])
+    notes=['tấm biển đầu tiên', 'mười tấm biển', 'hai chữ số 1 trên một tấm biển', 'mọi số có hai chữ số', 'một trăm tấm biển', 'chỗ nào cũng có số 1', 'có số không ở giữa', 'gần hai mươi nghìn', 'một tỉ tấm biển',
+           'không có tấm biển nào'])
 def _(n):
     parts, p = [], 1
     while p <= n:
@@ -235,6 +239,8 @@ def _(n):
         parts.append(n // (p * 10) * p + (p if d > 1 else n % p + 1 if d == 1 else 0))
         p *= 10
     names = ['đơn vị', 'chục', 'trăm']
+    if n == 0:
+        return 0, 'Không có tấm biển nào, nên không có chữ số 1 nào được viết: 0.'
     if n < 10:
         return 1, 'Chỉ có chính số 1 là có chữ số 1.'
     c = sum(parts)
@@ -244,12 +250,14 @@ def _(n):
 
 
 @vi('i24', 'Tuyết tan', 'chỗ cao nhất ở hai phía',
-    story='Mùa xuân đến, tuyết tan. Nước đọng lại trong những chỗ trũng giữa các tảng đá. Huấn luyện viên Yeti muốn biết: các hồ nước sẽ lớn đến đâu?',
+    story='Mùa xuân đến, tuyết tan. Nước đọng lại trong những chỗ trũng giữa các tảng đá. Huấn luyện viên Yeti muốn biết: các hồ nước sẽ lớn đến đâu? (Có chỗ nằm dưới mực nước biển, nên độ cao của nó là số âm.)',
     task='Ngọn núi được chia thành <var>n</var> chỗ, mỗi chỗ rộng 1 mét. Đọc độ cao của chúng. In ra có bao nhiêu ô nước đọng lại trên núi. Ở đầu bên trái và đầu bên phải, nước chảy đi mất.',
-    inp=IN_LIST, out='Một số nguyên.', lim='1 ≤ n ≤ 100, 0 ≤ mỗi độ cao ≤ 10⁶',
+    inp=IN_LIST, out='Một số nguyên.', lim='1 ≤ n ≤ 100, −10⁶ ≤ mỗi độ cao ≤ 10⁶',
     hints=['Hãy nhìn vào một chỗ duy nhất. Nước ở đó dâng cao đến đâu? Điều đó phụ thuộc vào <b>tảng đá cao nhất bên trái</b> và <b>tảng đá cao nhất bên phải</b>. Tảng thấp hơn trong hai tảng quyết định.',
            ('<code>max(a[:i + 1])</code> là tảng đá cao nhất tính đến chỗ <var>i</var>, còn <code>max(a[i:])</code> là tảng cao nhất kể từ chỗ <var>i</var>.',)],
-    notes=['chỉ một tảng đá', 'không có chỗ cho nước', 'một cái hố sâu', 'hai hồ nước ở độ cao khác nhau', 'ngọn núi không có chỗ trũng', 'mặt đất bằng phẳng', 'một hồ nước khổng lồ', 'nhiều hồ nước nhỏ'])
+    notes=['chỉ một tảng đá', 'không có chỗ cho nước', 'một cái hố sâu', 'hai hồ nước ở độ cao khác nhau', 'ngọn núi không có chỗ trũng', 'mặt đất bằng phẳng', 'một hồ nước khổng lồ', 'nhiều hồ nước nhỏ',
+           'tất cả đều dưới mực nước biển', 'một cái hố dưới mực nước biển', 'quanh số 0',
+           'dưới mực nước biển, tảng đá cao nhất ở bên trái'])
 def _(n, *a):
     w = [min(max(a[:i + 1]), max(a[i:])) - a[i] for i in range(n)]
     t = sum(w)

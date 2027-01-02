@@ -27,7 +27,7 @@ def _(a, b):
 @prob('c2', 'Fence Posts', 'counting an AP',
       story='Bit builds a fence along a beach that is <var>L</var> metres long. Posts go at 0, <var>d</var>, 2d, 3d, … metres, and there is always a post at the very end too.',
       task='Read <var>L</var> and <var>d</var>. Print how many posts Bit needs.',
-      inp='Two lines: <var>L</var>, then <var>d</var>.', out='One integer.', lim='1 ≤ L ≤ 10⁹, 1 ≤ d ≤ 10⁹',
+      inp='Two lines: <var>L</var>, then <var>d</var>.', out='One integer.', lim='0 ≤ L ≤ 10⁹, 1 ≤ d ≤ 10⁹',
       hints=['Posts at 0, d, 2d, … up to <var>L</var>: that is <code>L // d + 1</code> posts. Don’t forget the one at 0!',
              ('If <var>L</var> is not a multiple of <var>d</var>, the post at the end is an extra one.',
               'posts = L // d + 1\nif L % d != 0:\n    posts = ...\nprint(posts)')],
@@ -42,9 +42,11 @@ print(posts)
 ''',
       samples=['10 2', '10 3'],
       hidden=[('5 5', 'just two posts'), ('3 5', 'a beach shorter than one step'), ('1 1', 'a tiny beach'), ('1000000000 1', 'a post every metre'),
-              ('1000000000 7', 'a long beach'), ('12 4', 'it fits exactly')],
+              ('1000000000 7', 'a long beach'), ('12 4', 'it fits exactly'), ('0 5', 'the sea has covered the beach')],
       bugs=['L=int(input())\nd=int(input())\nprint(L//d+1)', 'L=int(input())\nd=int(input())\nprint(L//d)'])
 def _(L, d):
+    if L == 0:
+        return 1, 'The beach is 0 metres long, so the post at 0 is also the one at the end: just 1 post.'
     k = L // d
     if k == 0:
         s = f'Only the post at 0 fits before {L} m.'
@@ -96,7 +98,8 @@ print((b - a) // (n - 1))
 ''',
       samples=['2 14 5', '20 5 4'],
       hidden=[('7 7 10', 'no climb'), ('0 999 1000', 'one step at a time'), ('-5 5 3', 'through zero'), ('1000000 -1000000 2', 'one giant jump'),
-              ('3 10 2', 'just two stones'), ('-100 -40 7', 'negative numbers')],
+              ('3 10 2', 'just two stones'), ('-100 -40 7', 'negative numbers'), ('10 0 6', 'down to 0'), ('-12 0 4', 'up to 0'),
+              ('0 -9 4', 'from 0 down')],
       bugs=['a=int(input())\nb=int(input())\nn=int(input())\nprint((b-a)//n)', 'a=int(input())\nb=int(input())\nn=int(input())\nprint((b-a)/(n-1))'])
 def _(a, b, n):
     assert (b - a) % (n - 1) == 0
@@ -131,9 +134,9 @@ def _(a, d):
 
 
 @prob('c6', 'Theater Seats', 'term and sum',
-      story='The island theater is shaped like a fan: row 1 has <var>a</var> seats, and every row behind it has <var>d</var> more seats than the row in front.',
+      story='The island theater is shaped like a fan: row 1 has <var>a</var> seats, and every row behind it has <var>d</var> more seats than the row in front. (If <var>d</var> is negative, every row has fewer seats than the row in front.)',
       task='Read <var>a</var>, <var>d</var> and <var>n</var>. Print the number of seats in row <var>n</var>, and the total number of seats in rows 1 to <var>n</var>.',
-      inp='Three lines: <var>a</var>, <var>d</var>, <var>n</var>.', out='Two integers on one line.', lim='1 ≤ a ≤ 1000, 0 ≤ d ≤ 1000, 1 ≤ n ≤ 1000',
+      inp='Three lines: <var>a</var>, <var>d</var>, <var>n</var>.', out='Two integers on one line.', lim='1 ≤ a ≤ 1000, −1000 ≤ d ≤ 1000, 1 ≤ n ≤ 1000, and every row has at least 1 seat',
       hints=['Row <var>n</var> has <code>a + (n - 1) * d</code> seats.',
              'For the total, pair the rows up like Gauss: (first row + last row) × n ÷ 2.',
              ('Multiply before you divide, so the answer stays whole:', 'last = ...\ntotal = (a + last) * n // 2\nprint(last, total)')],
@@ -147,21 +150,22 @@ print(last, (a + last) * n // 2)
 ''',
       samples=['10 2 3', '5 0 4'],
       hidden=[('7 3 1', 'only one row'), ('1 1 1000', 'one more seat every row'), ('1000 1000 1000', 'a giant theater'), ('3 5 2', 'two rows'),
-              ('20 1 10', 'ten rows')],
+              ('20 1 10', 'ten rows'), ('20 -3 5', 'fewer seats in every row'), ('1000 -1 1000', 'down to a single seat')],
       bugs=['a=int(input())\nd=int(input())\nn=int(input())\nlast=a+n*d\nprint(last, (a+last)*n//2)',
-            'a=int(input())\nd=int(input())\nn=int(input())\nlast=a+(n-1)*d\nprint(last, a*n)'])
+            'a=int(input())\nd=int(input())\nn=int(input())\nlast=a+(n-1)*d\nprint(last, a*n)',
+            'a=int(input())\nd=abs(int(input()))\nn=int(input())\nlast=a+(n-1)*d\nprint(last, (a+last)*n//2)'])
 def _(a, d, n):
     last = a + (n - 1) * d
     tot = (a + last) * n // 2
     if n == 1:
         return [a, a], f'There is only row 1, with {a} seats, so the total is {a} too.'
-    return [last, tot], f'Row {n} has {a} + {n - 1} × {d} = {last} seats. Total: ({a} + {last}) × {n} ÷ 2 = {tot}.'
+    return [last, tot], f'Row {n} has {a} + {n - 1} × {par(d)} = {last} seats. Total: ({a} + {last}) × {n} ÷ 2 = {tot}.'
 
 
 @prob('c7', 'Odd Tower', 'spot the pattern',
       story='Bit stacks blocks: 1 block in the top row, 3 in the next, then 5, 7, … Every row has 2 more blocks than the row above.',
       task='Read <var>n</var>, the number of rows. Print the total number of blocks: 1 + 3 + 5 + … (the first <var>n</var> odd numbers).',
-      inp='One integer <var>n</var>.', out='One integer.', lim='1 ≤ n ≤ 10⁹',
+      inp='One integer <var>n</var>.', out='One integer.', lim='0 ≤ n ≤ 10⁹',
       hints=['Work out the first few totals by hand: 1, 1 + 3, 1 + 3 + 5, 1 + 3 + 5 + 7. Do you see a pattern?',
              ('They are 1, 4, 9, 16: square numbers! A loop would be too slow for a billion rows, but the pattern is instant.', 'print(n * ...)')],
       code='n = int(input())\n',
@@ -170,9 +174,13 @@ n = int(input())
 print(n * n)
 ''',
       samples=['3', '1'],
-      hidden=[('2', 'two rows'), ('4', 'four rows'), ('10', 'ten rows'), ('1000', 'a thousand rows'), ('1000000000', 'a billion rows')],
-      bugs=['n=int(input())\nprint(n*(n+1)//2)', 'n=int(input())\nprint(2*n-1)'])
+      hidden=[('2', 'two rows'), ('4', 'four rows'), ('10', 'ten rows'), ('1000', 'a thousand rows'), ('1000000000', 'a billion rows'),
+              ('0', 'no tower at all')],
+      bugs=['n=int(input())\nprint(n*(n+1)//2)', 'n=int(input())\nprint(2*n-1)',
+            'n=int(input())\nt=1\nx=1\nif n<2000:\n    for i in range(n-1):\n        x+=2\n        t+=x\nelse: t=n*n\nprint(t)'])
 def _(n):
+    if n == 0:
+        return 0, 'No rows, so there are no blocks: 0.'
     if n == 1:
         return 1, 'Just one row with 1 block: 1 = 1 × 1.'
     terms = ' + '.join(str(2 * i + 1) for i in range(n)) if n <= 4 else f'1 + 3 + 5 + … + {2 * n - 1}'
@@ -194,7 +202,8 @@ print((a + b) * (b - a + 1) // 2)
 ''',
       samples=['1 100', '3 6'],
       hidden=[('5 5', 'a single number'), ('-3 3', 'negatives cancel out'), ('-10 -1', 'all negative'), ('0 1000000000', 'zero to a billion'),
-              ('-1000000000 1000000000', 'a giant range'), ('7 8', 'two numbers')],
+              ('-1000000000 1000000000', 'a giant range'), ('7 8', 'two numbers'), ('-100 0', 'negative numbers up to 0'),
+              ('-7 4', 'more negative than positive'), ('0 0', 'only the number 0')],
       bugs=['a=int(input())\nb=int(input())\nprint((a+b)*(b-a)//2)'])
 def _(a, b):
     c = b - a + 1
@@ -235,7 +244,7 @@ def _(h, e, H):
 @prob('c10', 'Treasure Multiples', 'sum of multiples',
       story='Pirate Polly adds up every multiple of <var>k</var> she can find from 1 to <var>n</var>: k, 2k, 3k, …',
       task='Read <var>n</var> and <var>k</var>. Print the sum of all multiples of <var>k</var> between 1 and <var>n</var> (both included).',
-      inp='Two lines: <var>n</var>, then <var>k</var>.', out='One integer.', lim='1 ≤ n ≤ 10⁹, 1 ≤ k ≤ 10⁹',
+      inp='Two lines: <var>n</var>, then <var>k</var>.', out='One integer.', lim='0 ≤ n ≤ 10⁹, 1 ≤ k ≤ 10⁹',
       hints=['There are <code>m = n // k</code> multiples: k, 2k, …, m × k. Their sum is k × (1 + 2 + … + m).',
              ('And 1 + 2 + … + m is <code>m * (m + 1) // 2</code>.', 'm = n // k\nprint(k * ...)')],
       code='n = int(input())\nk = int(input())\n',
@@ -247,7 +256,7 @@ print(k * m * (m + 1) // 2)
 ''',
       samples=['10 3', '20 5'],
       hidden=[('2 5', 'no multiples'), ('5 5', 'just one'), ('100 1', '1 to 100'), ('1000000000 1', 'a billion numbers'),
-              ('1000000000 7', 'big sevens'), ('999999999 1000000000', 'k bigger than n')],
+              ('1000000000 7', 'big sevens'), ('999999999 1000000000', 'k bigger than n'), ('0 5', 'n is zero')],
       bugs=['n=int(input())\nk=int(input())\nm=n//k\nprint(m*(m+1)//2)', 'n=int(input())\nk=int(input())\nprint(sum(range(k, n, k)))'])
 def _(n, k):
     m = n // k

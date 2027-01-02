@@ -253,8 +253,8 @@ def _(n):
 
 @prob('h8', 'Zeros at the End', 'counting the factor 5',
       story='Ember loves giant numbers and calculates 1 × 2 × 3 × … × <var>n</var>. It is far too long to read, but look: it ends in a whole row of zeros!',
-      task='Read <var>n</var>. Print how many zeros are at the end of 1 × 2 × 3 × … × <var>n</var>.',
-      inp='One integer <var>n</var>.', out='One integer.', lim='1 ≤ n ≤ 10⁹',
+      task='Read <var>n</var>. Print how many zeros are at the end of 1 × 2 × 3 × … × <var>n</var>. (For <var>n</var> = 0 this number is just 1.)',
+      inp='One integer <var>n</var>.', out='One integer.', lim='0 ≤ n ≤ 10⁹',
       hints=['1 × 2 × … × 10 = 3628800 has 2 zeros at the end. You cannot calculate this number for a billion. Think about where the zeros come from!',
              'A zero comes from 2 × 5. There are many even numbers, so only the 5s matter: 5, 10, 15, 20, … each bring one. That makes <code>n // 5</code>.',
              ('But 25 = 5 × 5 brings two of them, and 125 even three. So also add <code>n // 25</code>, <code>n // 125</code> and so on.',
@@ -270,7 +270,8 @@ while five <= n:
 print(zeros)
 ''',
       samples=['10', '4'],
-      hidden=[('1', 'the smallest number'), ('5', 'the first zero'), ('24', 'just before 25'), ('25', '25 brings two zeros at once'), ('124', 'just before 125'), ('125', '125 brings three'), ('1000', 'a thousand'), ('1000000000', 'a billion')],
+      hidden=[('1', 'the smallest number'), ('5', 'the first zero'), ('24', 'just before 25'), ('25', '25 brings two zeros at once'), ('124', 'just before 125'), ('125', '125 brings three'), ('1000', 'a thousand'), ('1000000000', 'a billion'),
+              ('0', 'no numbers to multiply')],
       bugs=['n=int(input())\nprint(n//5)', 'n=int(input())\nprint(n//10*2)', 'n=int(input())\nprint(n//5+n//25)', 'n=int(input())\nz=0\nf=5\nwhile f<n:\n    z+=n//f; f*=5\nprint(z)'])
 def _(n):
     parts, f = [], 5
@@ -288,8 +289,8 @@ def _(n):
 @prob('h9', 'Prime Detector', 'prime numbers',
       story='Prime numbers are the diamonds of the volcano. A prime number is bigger than 1, and only 1 and the number itself divide it. Ember has found some stones with numbers.',
       task='Read <var>n</var> numbers. Print how many of them are prime numbers.',
-      inp='Two lines: <var>n</var>, then the <var>n</var> numbers with spaces between them.', out='One integer.', lim='1 ≤ n ≤ 10, 0 ≤ each number ≤ 10⁹',
-      hints=['2, 3, 5, 7, 11 and 13 are prime numbers. 0 and 1 are not, and 9 is not, because 3 divides it.',
+      inp='Two lines: <var>n</var>, then the <var>n</var> numbers with spaces between them.', out='One integer.', lim='1 ≤ n ≤ 10, −10⁹ ≤ each number ≤ 10⁹',
+      hints=['2, 3, 5, 7, 11 and 13 are prime numbers. 0, 1 and all negative numbers are not, and 9 is not, because 3 divides it.',
              'To check a number <var>x</var>, try to divide it by 2, 3, 4, … As in The Smallest Party, you can stop as soon as <code>d * d</code> is bigger than <var>x</var>.',
              ('In code:', 'count = 0\nfor x in a:\n    d = 2\n    while d * d <= x and x % d != 0:\n        d = d + 1\n    if x > 1 and ...:\n        count = count + 1\nprint(count)')],
       code='n = int(input())\na = list(map(int, input().split()))\n',
@@ -307,21 +308,23 @@ print(count)
 ''',
       samples=['5\n2 4 7 9 11', '3\n1 0 6'],
       hidden=[('1\n2', 'the only even prime'), ('1\n1', 'one is not a prime'), ('4\n25 49 121 169', 'squares of primes'), ('3\n17 17 17', 'the same prime three times'), ('6\n51 57 87 91 111 133', 'they only look like primes'),
-              ('2\n999999937 999002449', 'a giant prime and a giant square'), ('10\n97 98 99 100 101 102 103 104 105 107', 'around a hundred')],
+              ('2\n999999937 999002449', 'a giant prime and a giant square'), ('10\n97 98 99 100 101 102 103 104 105 107', 'around a hundred'),
+              ('5\n-7 -3 0 2 -1', 'negative numbers are not prime'), ('1\n-7', 'minus seven'), ('3\n-2 -3 -5', 'all negative')],
       bugs=['n=int(input())\na=list(map(int,input().split()))\nprint(sum(1 for x in a if x>0 and all(x%d for d in range(2,min(x,40000)))))',
             'n=int(input())\na=list(map(int,input().split()))\nc=0\nfor x in a:\n    d=2\n    while d*d<x and x%d!=0: d+=1\n    if x>1 and d*d>=x: c+=1\nprint(c)',
-            'n=int(input())\na=list(map(int,input().split()))\nprint(sum(1 for x in a if x>1 and x%2 and x%3 and x%5 and x%7 or x in (2,3,5,7)))'])
+            'n=int(input())\na=list(map(int,input().split()))\nprint(sum(1 for x in a if x>1 and x%2 and x%3 and x%5 and x%7 or x in (2,3,5,7)))',
+            'n=int(input())\na=[abs(int(x)) for x in input().split()]\nprint(sum(1 for x in a if x>1 and all(x%d for d in range(2,int(x**.5)+1))))'])
 def _(n, *a):
     ps = [x for x in a if is_prime(x)]
     no = [f'{x} = {factors(x)[0]} × {x // factors(x)[0]}' for x in a if x > 1 and not is_prime(x)]
-    low = [x for x in (0, 1) if x in a]
+    low = sorted({x for x in a if x < 2})
     if n == 1:
         return len(ps), f'{a[0]} is a prime number.' if ps else f'{a[0]} is not a prime number: ' + ('primes are bigger than 1.' if low else f'{no[0]}.')
     text = f'Prime numbers: {seq(ps)}.' if ps else 'None of them is a prime number.'
     if no:
         text += f' The others can be divided, for example {no[0]}.' if len(no) > 1 and ps else f' But {no[0]}.' if ps else f' For example, {no[0]}.'
     if low:
-        text += f' {" and ".join(map(str, low))} {"are" if len(low) > 1 else "is"} never prime.'
+        text += f' {seq(low)} {"are" if len(low) > 1 else "is"} not prime, because primes are bigger than 1.'
     return len(ps), text
 
 

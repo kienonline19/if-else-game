@@ -49,7 +49,8 @@ print(x - (i - 1) * d, d)
 ''',
       samples=['3 11 7 23', '2 10 4 4'],
       hidden=[('1 5 2 9', 'the first two stones'), ('5 7 9 7', 'all the same'), ('10 0 20 100', 'from zero'), ('1 -4 1000 -4', 'flat and far'),
-              ('4 -1 6 -9', 'going down'), ('100 1000 101 999', 'neighbours far away')],
+              ('4 -1 6 -9', 'going down'), ('100 1000 101 999', 'neighbours far away'), ('2 6 5 0', 'down to 0'), ('3 -6 6 0', 'up to 0'),
+              ('4 -5 7 -11', 'two negative clues')],
       bugs=['i=int(input())\nx=int(input())\nj=int(input())\ny=int(input())\nd=(y-x)//(j-i)\nprint(x-i*d, d)'])
 def _(i, x, j, y):
     assert (y - x) % (j - i) == 0
@@ -84,7 +85,8 @@ else:
 ''',
       samples=['1 5 7 9', '10 15 25 30'],
       hidden=[('2 4 6 10', 'the fourth stone is missing'), ('0 3 9 12', 'the middle stone is missing'), ('7 7 7 7', 'all the same'),
-              ('20 10 5 0', 'going down'), ('-8 -4 -2 0', 'negative stones'), ('100 300 400 500', 'big jumps'), ('-3 0 3 9', 'missing near the end')],
+              ('20 10 5 0', 'going down'), ('-8 -4 -2 0', 'negative stones'), ('100 300 400 500', 'big jumps'), ('-3 0 3 9', 'missing near the end'),
+              ('-1 -3 -7 -9', 'all negative, going down'), ('-6 -4 0 2', 'up through zero'), ('-2 -1 1 2', 'the missing stone is 0')],
       bugs=['a=int(input())\nb=int(input())\nc=int(input())\ne=int(input())\nprint((b+c)//2)',
             'a=int(input())\nb=int(input())\nc=int(input())\ne=int(input())\nd=(e-a)//4\nprint(a+d if b-a==2*d else c+d)'])
 def _(a, b, c, e):
@@ -171,7 +173,7 @@ def _(a, d, P):
 @prob('c16', 'Climbing Snail', 'think it through',
       story='A snail at the bottom of a well <var>h</var> metres deep climbs <var>u</var> metres every day and slides back <var>v</var> metres every night.',
       task='Read <var>h</var>, <var>u</var> and <var>v</var>. Print the day on which the snail reaches the top. Once it gets to the top during a day, it is out and never slides back.',
-      inp='Three lines: <var>h</var>, <var>u</var>, <var>v</var>.', out='One integer: the day.', lim='1 ≤ v &lt; u ≤ 1000, 1 ≤ h ≤ 10⁵',
+      inp='Three lines: <var>h</var>, <var>u</var>, <var>v</var>.', out='One integer: the day.', lim='0 ≤ v &lt; u ≤ 1000, 1 ≤ h ≤ 10⁵',
       hints=['Simulate it! Each day: climb <var>u</var>. If the snail is at the top, stop. Otherwise it slides down <var>v</var> at night.',
              ('Careful with the order: check for the top right after the climb, before the slide.',
               'pos = 0\nday = 0\nwhile True:\n    day = day + 1\n    pos = pos + u\n    if pos >= h:\n        break\n    pos = ...\nprint(day)')],
@@ -192,7 +194,8 @@ print(day)
 ''',
       samples=['10 3 2', '5 6 1'],
       hidden=[('3 3 1', 'out on day one'), ('4 3 1', 'out on day two'), ('5 3 1', 'exactly on day two'), ('100000 1000 999', 'a very deep well'),
-              ('100 20 10', 'a hundred metres'), ('20 5 4', 'slowly but surely')],
+              ('100 20 10', 'a hundred metres'), ('20 5 4', 'slowly but surely'), ('10 3 0', 'it never slides back'),
+              ('9 3 0', 'no slides, exactly three days')],
       bugs=['h=int(input())\nu=int(input())\nv=int(input())\nprint((h+u-v-1)//(u-v))',
             'h=int(input())\nu=int(input())\nv=int(input())\npos=0\nday=0\nwhile pos<h:\n    day+=1\n    pos+=u-v\nprint(day)'])
 def _(h, u, v):
@@ -230,7 +233,7 @@ def _(n):
 @prob('c18', 'Even Stones', 'even and odd patterns',
       story='A path has <var>n</var> stones showing a, a + d, a + 2d, … The frog only lands on stones with even numbers.',
       task='Read <var>a</var>, <var>d</var> and <var>n</var>. Print how many of the <var>n</var> stones show an even number.',
-      inp='Three lines: <var>a</var>, <var>d</var>, <var>n</var>.', out='One integer.', lim='0 ≤ a, d ≤ 10⁹, 1 ≤ n ≤ 10⁹',
+      inp='Three lines: <var>a</var>, <var>d</var>, <var>n</var>.', out='One integer.', lim='−10⁹ ≤ a, d ≤ 10⁹, 1 ≤ n ≤ 10⁹',
       hints=['If <var>d</var> is even, adding it never changes even into odd: all the stones are like the first one.',
              'If <var>d</var> is odd, the stones take turns: even, odd, even, odd, … (or odd, even, odd, …).',
              ('When they take turns, about half are even. Who gets the extra one when <var>n</var> is odd?',
@@ -252,9 +255,12 @@ else:
 ''',
       samples=['2 3 5', '1 4 6'],
       hidden=[('4 2 7', 'all even'), ('3 1 4', 'starts odd, taking turns'), ('3 1 5', 'starts odd, an odd count'), ('0 0 1000000000', 'all zeros'),
-              ('7 1000000000 1000000000', 'odd forever'), ('10 7 1', 'just one stone')],
+              ('7 1000000000 1000000000', 'odd forever'), ('10 7 1', 'just one stone'), ('-3 2 4', 'negative and odd'),
+              ('-4 -2 5', 'all negative and even'), ('5 -3 6', 'going down, taking turns'), ('-4 -1 3', 'negative, taking turns'),
+              ('0 1 3', 'starts at 0')],
       bugs=['a=int(input())\nd=int(input())\nn=int(input())\nprint(n//2)',
-            'a=int(input())\nd=int(input())\nn=int(input())\nif d%2==0: print(n if a%2==0 else 0)\nelse: print(n//2)'])
+            'a=int(input())\nd=int(input())\nn=int(input())\nif d%2==0: print(n if a%2==0 else 0)\nelse: print(n//2)',
+            'a=int(input())\nd=int(input())\nn=int(input())\nif d<=0: print(n if a%2==0 else 0)\nelif d%2==0: print(n if a%2==0 else 0)\nelif a%2==0: print((n+1)//2)\nelse: print(n//2)'])
 def _(a, d, n):
     if d % 2 == 0:
         if a % 2 == 0:
@@ -297,10 +303,10 @@ def _(n, d, S):
 
 
 @prob('c20', 'Savings Race', 'two sums',
-      story='Ann saves <var>a</var> coins on day 1 and <var>d</var> coins more each day after that. Ben saves exactly <var>b</var> coins every single day.',
+      story='Ann saves <var>a</var> coins on day 1 and <var>d</var> coins more each day after that. Ben saves exactly <var>b</var> coins every single day. A negative number of coins is taken out of the savings.',
       task='Read <var>a</var>, <var>d</var>, <var>b</var> and <var>n</var>. After <var>n</var> days, print <b>ANN</b> if Ann has saved more in total, '
            '<b>BEN</b> if Ben has, or <b>TIE</b> if they saved the same.',
-      inp='Four lines: <var>a</var>, <var>d</var>, <var>b</var>, <var>n</var>.', out='ANN, BEN or TIE.', lim='0 ≤ a, d, b ≤ 1000, 1 ≤ n ≤ 1000',
+      inp='Four lines: <var>a</var>, <var>d</var>, <var>b</var>, <var>n</var>.', out='ANN, BEN or TIE.', lim='−1000 ≤ a, d, b ≤ 1000, 1 ≤ n ≤ 1000',
       hints=['Ann’s savings form an arithmetic progression, so her total is <code>n * (2 * a + (n - 1) * d) // 2</code>.',
              ('Ben’s total is much simpler!', 'ann = n * (2 * a + (n - 1) * d) // 2\nben = ...\nif ann > ben:\n    print("ANN")\nelif ...')],
       code='a = int(input())\nd = int(input())\nb = int(input())\nn = int(input())\n',
@@ -320,14 +326,16 @@ else:
 ''',
       samples=['1 2 5 5', '1 1 3 6'],
       hidden=[('10 0 9 3', 'steady Ann'), ('0 1 100 10', 'Ben far ahead'), ('0 1 5 11', 'a tie on day 11'), ('5 5 5 1', 'a tie on day one'),
-              ('1000 1000 1000 1000', 'Ann grows fast'), ('3 1 6 5', 'Ben just ahead')],
-      bugs=['a=int(input())\nd=int(input())\nb=int(input())\nn=int(input())\nA=a+(n-1)*d\nprint("ANN" if A>b else "BEN" if b>A else "TIE")'])
+              ('1000 1000 1000 1000', 'Ann grows fast'), ('3 1 6 5', 'Ben just ahead'), ('10 -3 2 8', 'Ann saves less and less'),
+              ('-5 2 0 6', 'a tie at 0'), ('-2 -1 -5 4', 'both take money out'), ('5 -1 0 4', 'Ben saves nothing')],
+      bugs=['a=int(input())\nd=int(input())\nb=int(input())\nn=int(input())\nA=a+(n-1)*d\nprint("ANN" if A>b else "BEN" if b>A else "TIE")',
+            'a=int(input())\nd=int(input())\nb=int(input())\nn=int(input())\nA=abs(n*(2*a+(n-1)*d)//2)\nB=abs(n*b)\nprint("ANN" if A>B else "BEN" if B>A else "TIE")'])
 def _(a, d, b, n):
     A = n * (2 * a + (n - 1) * d) // 2
     B = n * b
     last = a + (n - 1) * d
-    ann = f'Ann: {a}' if n == 1 else f'Ann: {a} + … + {last} = {n} × ({a} + {last}) ÷ 2 = {A}'
-    s = f'{ann}. Ben: {n} × {b} = {B}.'
+    ann = f'Ann: {a}' if n == 1 else f'Ann: {a} + … + {par(last)} = {n} × ({a} + {par(last)}) ÷ 2 = {A}'
+    s = f'{ann}. Ben: {n} × {par(b)} = {B}.'
     if A > B:
         return 'ANN', s + ' Ann has more: ANN.'
     if B > A:

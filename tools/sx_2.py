@@ -126,8 +126,8 @@ else:
     print(lo + 10)
 '''),
      ('Look at the last digit', 'Nhìn chữ số cuối', 'best', 'O(1)',
-      '<code>n % 10</code> is the last digit: below 5 round down, otherwise round up.',
-      '<code>n % 10</code> là chữ số cuối: nhỏ hơn 5 thì làm tròn xuống, còn lại làm tròn lên.', '''
+      '<code>n % 10</code> tells how far the price is above the ten below it: below 5 round down, otherwise round up.',
+      '<code>n % 10</code> cho biết giá cách số tròn chục bên dưới bao xa: nhỏ hơn 5 thì làm tròn xuống, còn lại làm tròn lên.', '''
 n = int(input())
 r = n % 10
 if r < 5:
@@ -136,8 +136,8 @@ else:
     print(n - r + 10)
 '''),
      ('Add 5, then cut', 'Cộng 5 rồi cắt', 'best', 'O(1)',
-      'Adding 5 pushes every price ending in 5 to 9 into the next ten. Then <code>// 10 * 10</code> cuts off the last digit.',
-      'Cộng 5 đẩy mọi giá tận cùng từ 5 đến 9 sang chục tiếp theo. Sau đó <code>// 10 * 10</code> cắt bỏ chữ số cuối.', '''
+      'Adding 5 pushes every price ending in 5 to 9 into the next ten. Then <code>// 10 * 10</code> goes down to the ten below.',
+      'Cộng 5 đẩy mọi giá tận cùng từ 5 đến 9 sang chục tiếp theo. Sau đó <code>// 10 * 10</code> đi xuống số tròn chục bên dưới.', '''
 n = int(input())
 print((n + 5) // 10 * 10)
 '''))
@@ -204,19 +204,26 @@ print(n // 5 + [0, 1, 1, 2, 2][n % 5])
 
 ways('b5',
      ('Reverse the text', 'Đảo ngược chuỗi', 'ok', 'O(digits)',
-      '<code>str(n)[::-1]</code> is the number written backwards, and <code>int</code> drops the zeros in front.',
-      '<code>str(n)[::-1]</code> là số viết ngược, và <code>int</code> bỏ các số 0 ở đầu.', '''
+      '<code>str(abs(n))[::-1]</code> is the number without its sign, written backwards. <code>int</code> drops the zeros in front, and a negative number gets its minus back.',
+      '<code>str(abs(n))[::-1]</code> là số đã bỏ dấu, được viết ngược. <code>int</code> bỏ các số 0 ở đầu, còn số âm thì được trả lại dấu trừ.', '''
 n = int(input())
-print(int(str(n)[::-1]))
+back = int(str(abs(n))[::-1])
+if n < 0:
+    back = -back
+print(back)
 '''),
      ('Take the digits apart', 'Tách các chữ số', 'best', 'O(1)',
-      'Hundreds, tens and ones come from // and %. Put them back in the other order: ones become hundreds.',
-      'Hàng trăm, hàng chục và hàng đơn vị lấy ra bằng // và %. Ghép lại theo thứ tự ngược: hàng đơn vị thành hàng trăm.', '''
+      'Hundreds, tens and ones come from // and %. Put them back in the other order: ones become hundreds. <code>abs</code> keeps the minus sign out of the way until the end.',
+      'Hàng trăm, hàng chục và hàng đơn vị lấy ra bằng // và %. Ghép lại theo thứ tự ngược: hàng đơn vị thành hàng trăm. <code>abs</code> gạt dấu trừ sang một bên cho đến cuối.', '''
 n = int(input())
-h = n // 100
-t = n // 10 % 10
-o = n % 10
-print(o * 100 + t * 10 + h)
+m = abs(n)
+h = m // 100
+t = m // 10 % 10
+o = m % 10
+back = o * 100 + t * 10 + h
+if n < 0:
+    back = -back
+print(back)
 '''))
 
 ways('9',
@@ -398,13 +405,14 @@ print((n + 2) // 3, (n + 1) // 3, n // 3)
 
 ways('11',
      ('Count the days one by one', 'Đếm từng ngày', 'slow', 'O(d)',
-      'Walk through the week day after day until day d. A billion days is far too long a walk.',
-      'Đi qua các ngày trong tuần, từng ngày một, cho tới ngày d. Một tỉ ngày là quãng đường quá dài.', '''
+      'Walk through the week day after day until day d, backwards if d is below 1. A billion days is far too long a walk.',
+      'Đi qua các ngày trong tuần, từng ngày một, cho tới ngày d (đi lùi nếu d nhỏ hơn 1). Một tỉ ngày là quãng đường quá dài.', '''
 d = int(input())
 days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 i = 0
-for day in range(1, d):
-    i = (i + 1) % 7
+step = 1 if d > 1 else -1
+for day in range(abs(d - 1)):
+    i = (i + step) % 7
 print(days[i])
 '''),
      ('An if for every remainder', 'Một câu if cho mỗi số dư', 'ok', 'O(1)',
@@ -503,10 +511,12 @@ print((k + 1) // 2 * a - k // 2 * b)
 
 ways('b13',
      ('A case for each length', 'Mỗi độ dài một trường hợp', 'ok', 'O(1)',
-      'Handle 1, 2, 3 and 4 digits separately and compare the matching digits with // and %.',
-      'Xét riêng số có 1, 2, 3 và 4 chữ số rồi so các chữ số đối xứng bằng // và %.', '''
+      'A negative number is never a mirror. Handle 1, 2, 3 and 4 digits separately and compare the matching digits with // and %.',
+      'Số âm không bao giờ đối xứng. Xét riêng số có 1, 2, 3 và 4 chữ số rồi so các chữ số đối xứng bằng // và %.', '''
 n = int(input())
-if n < 10:
+if n < 0:
+    ok = False
+elif n < 10:
     ok = True
 elif n < 100:
     ok = n // 10 == n % 10
@@ -520,8 +530,8 @@ else:
     print("NO")
 '''),
      ('Build the mirror number', 'Dựng số soi gương', 'best', 'O(digits)',
-      'Peel off the last digit again and again and stack it onto a new number. A palindrome equals its mirror. This works for any length.',
-      'Tách chữ số cuối, lần này đến lần khác, rồi xếp vào một số mới. Số đối xứng bằng chính số soi gương của nó. Cách này đúng với mọi độ dài.', '''
+      'Peel off the last digit again and again and stack it onto a new number. A palindrome equals its mirror. This works for any length, and a negative number never equals its mirror, which stays 0.',
+      'Tách chữ số cuối, lần này đến lần khác, rồi xếp vào một số mới. Số đối xứng bằng chính số soi gương của nó. Cách này đúng với mọi độ dài, và số âm không bao giờ bằng số soi gương của nó, vì số đó vẫn là 0.', '''
 n = int(input())
 m = n
 mirror = 0
@@ -534,8 +544,8 @@ else:
     print("NO")
 '''),
      ('Compare with the reversed text', 'So với chuỗi đảo ngược', 'best', 'O(digits)',
-      '<code>str</code> turns the number into text. It reads the same backwards when the text equals the reversed text, <code>s[::-1]</code>.',
-      '<code>str</code> đổi số thành chuỗi. Số đọc ngược vẫn như cũ khi chuỗi đó bằng chuỗi đảo ngược, <code>s[::-1]</code>.', '''
+      '<code>str</code> turns the number into text. It reads the same backwards when the text equals the reversed text, <code>s[::-1]</code>. A minus sign ends up at the back, so a negative number never does.',
+      '<code>str</code> đổi số thành chuỗi. Số đọc ngược vẫn như cũ khi chuỗi đó bằng chuỗi đảo ngược, <code>s[::-1]</code>. Dấu trừ bị đưa xuống cuối, nên số âm không bao giờ như vậy.', '''
 s = str(int(input()))
 if s == s[::-1]:
     print("YES")
@@ -545,22 +555,28 @@ else:
 
 ways('b14',
      ('Biggest, middle, smallest digit', 'Chữ số lớn nhất, giữa, nhỏ nhất', 'ok', 'O(1)',
-      'Take the three digits apart, then put the biggest first and the smallest last.',
-      'Tách ba chữ số, rồi đặt chữ số lớn nhất lên đầu và nhỏ nhất xuống cuối.', '''
+      'Take the three digits apart, then put the biggest first and the smallest last. For a negative number, turn that around.',
+      'Tách ba chữ số, rồi đặt chữ số lớn nhất lên đầu và nhỏ nhất xuống cuối. Với số âm thì làm ngược lại.', '''
 n = int(input())
-a = n // 100
-b = n // 10 % 10
-c = n % 10
+m = abs(n)
+a = m // 100
+b = m // 10 % 10
+c = m % 10
 hi = max(a, b, c)
 lo = min(a, b, c)
 mid = a + b + c - hi - lo
-print(hi * 100 + mid * 10 + lo)
+if n > 0:
+    print(hi * 100 + mid * 10 + lo)
+else:
+    print(-(lo * 100 + mid * 10 + hi))
 '''),
      ('Sort the digits', 'Sắp xếp các chữ số', 'best', 'O(1)',
-      'Turn the number into text with <code>str</code>, sort its digits from biggest to smallest and join them back together.',
-      'Đổi số thành chuỗi bằng <code>str</code>, sắp xếp các chữ số từ lớn đến nhỏ rồi ghép lại với nhau.', '''
-s = str(int(input()))
-print("".join(sorted(s, reverse=True)))
+      'Turn the number into text with <code>str</code>, sort its digits from biggest to smallest (for a negative number from smallest to biggest) and join them back together.',
+      'Đổi số thành chuỗi bằng <code>str</code>, sắp xếp các chữ số từ lớn đến nhỏ (với số âm thì từ nhỏ đến lớn) rồi ghép lại với nhau.', '''
+n = int(input())
+digits = sorted(str(abs(n)), reverse=n > 0)
+best = int("".join(digits))
+print(best if n > 0 else -best)
 '''))
 
 ways('b15',
@@ -621,7 +637,7 @@ else:
       'n is at most 100 and √100 = 10, so any number up to 100 that is not prime has a divisor among 2, 3, 5 and 7.',
       'n không quá 100 và √100 = 10, nên mọi số đến 100 mà không nguyên tố đều có ước là 2, 3, 5 hoặc 7.', '''
 n = int(input())
-if n == 1:
+if n < 2:
     print("NO")
 elif n in (2, 3, 5, 7):
     print("YES")

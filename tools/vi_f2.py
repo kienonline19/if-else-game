@@ -92,13 +92,15 @@ def _(h, w):
 @vi('f19', 'Đếm hết hình vuông', 'tổng các bình phương',
     story='Trên bàn cờ khổng lồ của công viên, Bit nhìn đâu cũng thấy hình vuông: những ô nhỏ, và cả những hình vuông lớn hơn gồm 4, 9 hay nhiều ô hơn nữa.',
     task='Đọc <var>n</var>. In ra số hình vuông <b>đủ mọi kích thước</b> trên một bàn cờ có <var>n</var> × <var>n</var> ô.',
-    inp='Một số nguyên <var>n</var>.', out='Một số nguyên.', lim='1 ≤ n ≤ 10⁵',
+    inp='Một số nguyên <var>n</var>.', out='Một số nguyên.', lim='0 ≤ n ≤ 10⁵',
     hints=['Hãy vẽ bàn cờ 3 × 3. Nó có 9 hình vuông nhỏ và một hình vuông 3 × 3. Nhưng có bao nhiêu hình vuông 2 × 2?',
            'Hình vuông 2 × 2 có thể trượt đến 2 vị trí theo chiều ngang và 2 vị trí theo chiều dọc: 2 × 2 = 4 hình. Vậy tất cả là 9 + 4 + 1 = 14.',
            ('Bạn thấy quy luật chưa? 3² + 2² + 1².',)],
-    notes=['chỉ một ô', 'bàn cờ vua thật', 'một bàn cờ nhỏ', 'mười nhân mười', 'một trăm nhân một trăm', 'bàn cờ lớn nhất'])
+    notes=['chỉ một ô', 'bàn cờ vua thật', 'một bàn cờ nhỏ', 'mười nhân mười', 'một trăm nhân một trăm', 'bàn cờ lớn nhất', 'bàn cờ không có ô nào'])
 def _(n):
     s = n * (n + 1) * (2 * n + 1) // 6
+    if n == 0:
+        return 0, 'Bàn cờ không có ô nào thì không có hình vuông nào: 0.'
     if n == 1:
         return 1, 'Một ô là một hình vuông, và không có hình nào lớn hơn.'
     if n <= 5:
@@ -114,7 +116,8 @@ def _(n):
     hints=['Nếu các kết quả là 9, 9 và 7 thì vàng là 9 và bạc là 7. Số 9 thứ hai không phải bạc: nó cũng cao như vàng.',
            'Đầu tiên tìm kết quả cao nhất. Rồi đi qua danh sách một lần nữa, tìm số lớn nhất trong những số nhỏ hơn nó.',
            ('<code>None</code> là giá trị ban đầu rất hợp cho “chưa tìm thấy gì”.',)],
-    notes=['chỉ một kết quả', 'hai kết quả', 'vàng đến trước', 'vàng đến cuối cùng', 'tất cả đều âm', 'số 0 là cao nhất', 'bạc nấp ở cuối', 'cả vàng và bạc đều xuất hiện nhiều lần'])
+    notes=['chỉ một kết quả', 'hai kết quả', 'vàng đến trước', 'vàng đến cuối cùng', 'tất cả đều âm', 'số 0 là cao nhất', 'bạc nấp ở cuối', 'cả vàng và bạc đều xuất hiện nhiều lần',
+           'số 0 về nhì'])
 def _(n, *a):
     g = max(a)
     rest = [x for x in a if x < g]
@@ -126,12 +129,12 @@ def _(n, *a):
 @vi('f21', 'Chuỗi màu may mắn', 'biến đếm quay lại từ đầu',
     story='Vòng quay trúng thưởng cứ quay rồi dừng ở một màu. Mỗi màu có một con số. Khi một màu ra nhiều lần liên tiếp, cả đám đông đều hồi hộp!',
     task='Đọc <var>n</var> màu theo thứ tự xuất hiện. In ra độ dài của chuỗi dài nhất: số lần nhiều nhất mà cùng một màu xuất hiện liên tiếp.',
-    inp=IN_LIST, out='Một số nguyên.', lim='1 ≤ n ≤ 100, 1 ≤ mỗi màu ≤ 9',
+    inp=IN_LIST, out='Một số nguyên.', lim='1 ≤ n ≤ 100, 0 ≤ mỗi màu ≤ 9',
     hints=['Đi qua danh sách và so sánh mỗi màu với màu ngay trước nó. Giống nhau? Chuỗi dài thêm 1. Khác nhau? Một chuỗi mới bắt đầu từ 1.',
            'Hãy nhớ chuỗi dài nhất đến lúc này. Kiểm tra nó sau <b>mỗi</b> màu, nếu không bạn sẽ bỏ sót một chuỗi nằm ở tận cuối.',
            ('Viết bằng code:',)],
     notes=['vòng quay chỉ quay một lần', 'lúc nào cũng một màu', 'chuỗi dài nhất ở cuối', 'chuỗi dài nhất ở đầu', 'hai màu thay phiên nhau', 'cùng một màu trong nhiều chuỗi',
-           'một cuộc chơi dài hơn'])
+           'một cuộc chơi dài hơn', 'số 0 cũng là một màu'])
 def _(n, *a):
     runs, last = [], None
     for x in a:
@@ -147,13 +150,14 @@ def _(n, *a):
 
 
 @vi('f22', 'Đỉnh dốc tàu lượn', 'nhìn cả hai bên',
-    story='Từ đỉnh mỗi con dốc của tàu lượn, bạn nhìn thấy cả công viên. Có bao nhiêu đỉnh dốc?',
+    story='Từ đỉnh mỗi con dốc của tàu lượn, bạn nhìn thấy cả công viên. Có bao nhiêu đỉnh dốc? (Chỗ nào độ cao là số âm thì đường ray chạy trong hầm.)',
     task='Đọc độ cao tại <var>n</var> điểm trên đường ray, từ trái sang phải. Một điểm là đỉnh dốc nếu nó cao hơn điểm ngay trước nó <b>và</b> cao hơn điểm ngay sau nó. '
          'In ra số đỉnh dốc. Điểm đầu và điểm cuối chỉ có một điểm bên cạnh, nên không bao giờ được tính.',
-    inp=IN_LIST, out='Một số nguyên.', lim='1 ≤ n ≤ 100, 0 ≤ mỗi độ cao ≤ 1000',
+    inp=IN_LIST, out='Một số nguyên.', lim='1 ≤ n ≤ 100, −1000 ≤ mỗi độ cao ≤ 1000',
     hints=['Điểm <code>a[i]</code> có hai điểm bên cạnh là <code>a[i - 1]</code> và <code>a[i + 1]</code>. Trong danh sách, vị trí bắt đầu từ 0.',
            ('Vậy những vị trí nào có đủ hai điểm bên cạnh? Không phải 0, và cũng không phải <var>n</var> − 1.',)],
-    notes=['chỉ một điểm', 'hai điểm', 'đỉnh dốc nhỏ nhất', 'đỉnh bằng phẳng không phải đỉnh dốc', 'lên xuống liên tục', 'các điểm cao nằm ở hai đầu', 'một đường ray dài hơn'])
+    notes=['chỉ một điểm', 'hai điểm', 'đỉnh dốc nhỏ nhất', 'đỉnh bằng phẳng không phải đỉnh dốc', 'lên xuống liên tục', 'các điểm cao nằm ở hai đầu', 'một đường ray dài hơn',
+           'tất cả đều trong hầm', 'đỉnh dốc ở độ cao 0', 'lên xuống quanh số 0', 'bằng phẳng ở độ cao 0'])
 def _(n, *a):
     tops = [a[i] for i in range(1, n - 1) if a[i] > a[i - 1] and a[i] > a[i + 1]]
     if n < 3:
@@ -192,7 +196,8 @@ def _(r, s):
     hints=['Giả sử Bit bắt đầu với 0 xu, rồi đi theo từng điểm dừng. Có lúc Bit có ít hơn cả không xu nào. Lúc nào là tệ nhất?',
            'Nếu điểm thấp nhất là −3 thì mang 3 xu từ nhà là vừa đủ. Nếu Bit không bao giờ xuống dưới 0 thì không cần mang xu nào.',
            ('Viết bằng code:',)],
-    notes=['một điểm dừng tốn 7 xu', 'một điểm dừng thắng xu', 'Bit chỉ toàn trả', 'điểm dừng đầu tiên khó nhất', 'điểm dừng cuối cùng khó nhất', 'xuống đúng 0', 'lên xuống liên tục', 'một ngày rất tốn kém'])
+    notes=['một điểm dừng tốn 7 xu', 'một điểm dừng thắng xu', 'Bit chỉ toàn trả', 'điểm dừng đầu tiên khó nhất', 'điểm dừng cuối cùng khó nhất', 'xuống đúng 0', 'lên xuống liên tục', 'một ngày rất tốn kém',
+           'có điểm dừng miễn phí', 'chỗ nào cũng miễn phí'])
 def _(n, *a):
     c, pts = 0, []
     for x in a:

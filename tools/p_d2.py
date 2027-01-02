@@ -5,7 +5,7 @@ from core import prob, pl, chain
 @prob('d11', 'Rumor Rocket', 'sum of a GP',
       story='On a space station Bit tells a rumor at minute 0. Every minute, each astronaut who heard it during the last minute tells it to <var>q</var> astronauts who don’t know it yet.',
       task='Read <var>q</var> and <var>n</var>. Print how many astronauts know the rumor after <var>n</var> minutes. Bit counts too!',
-      inp='Two lines: <var>q</var>, then <var>n</var>.', out='One integer.', lim='1 ≤ q ≤ 10, 0 ≤ n ≤ 30',
+      inp='Two lines: <var>q</var>, then <var>n</var>.', out='One integer.', lim='0 ≤ q ≤ 10, 0 ≤ n ≤ 30',
       hints=['Minute 1 brings q new astronauts, minute 2 brings q × q, minute 3 brings q × q × q …',
              ('Keep two numbers: the newest group and the total so far.', 'new = 1\ntotal = 1\nfor minute in range(n):\n    new = new * q\n    total = ...\nprint(total)')],
       code='q = int(input())\nn = int(input())\n',
@@ -21,11 +21,14 @@ print(total)
 ''',
       samples=['2 3', '3 2'],
       hidden=[('1 5', 'one friend each'), ('10 1', 'one minute'), ('10 30', 'a very busy station'), ('2 30', 'thirty minutes'),
-              ('5 4', 'five friends each'), ('7 0', 'no time yet')],
-      bugs=['q=int(input())\nn=int(input())\nprint(q**n)', 'q=int(input())\nn=int(input())\nt=0\nx=1\nfor i in range(n):\n    x*=q\n    t+=x\nprint(t)'])
+              ('5 4', 'five friends each'), ('7 0', 'no time yet'), ('0 5', 'nobody passes it on'), ('0 0', 'no time and nobody to tell')],
+      bugs=['q=int(input())\nn=int(input())\nprint(q**n)', 'q=int(input())\nn=int(input())\nt=0\nx=1\nfor i in range(n):\n    x*=q\n    t+=x\nprint(t)',
+            'q=int(input())\nn=int(input())\nprint(n+1 if q<=1 else (q**(n+1)-1)//(q-1))'])
 def _(q, n):
     if n == 0:
         return 1, 'No minutes have passed, so only Bit knows: 1.'
+    if q == 0:
+        return 1, 'Nobody passes the rumor on, so only Bit knows it: 1.'
     if q == 1:
         return n + 1, f'Every minute just 1 new astronaut hears it: Bit + {n} = {n + 1}.'
     terms = [q ** i for i in range(n + 1)]
@@ -62,16 +65,18 @@ def _(n):
 @prob('d13', 'Last Digit of 2ⁿ', 'a repeating pattern',
       story='Bit wants the last digit of 2<sup>n</sup>. But <var>n</var> can be a billion, and 2 ** 1000000000 has about 300 million digits!',
       task='Read <var>n</var> and print the last digit of 2<sup>n</sup>.',
-      inp='One integer <var>n</var>.', out='One digit.', lim='1 ≤ n ≤ 10⁹',
+      inp='One integer <var>n</var>.', out='One digit.', lim='0 ≤ n ≤ 10⁹',
       hints=['Write out the first powers of 2: 2, 4, 8, 16, 32, 64, 128, 256, … Look only at the last digits. What do you see?',
-             'The last digits go 2, 4, 8, 6, 2, 4, 8, 6, … The pattern repeats every 4 steps, so <code>n % 4</code> tells you where you are in it.',
+             'The last digits go 2, 4, 8, 6, 2, 4, 8, 6, … The pattern repeats every 4 steps, so <code>n % 4</code> tells you where you are in it. Only 2<sup>0</sup> = 1 is different: it stands in front of the pattern.',
              ('Match each remainder to its digit. Careful: a remainder of 0 means the 4th place of the pattern.',
-              'r = n % 4\nif r == 1:\n    print(2)\nelif r == 2:\n    ...')],
+              'r = n % 4\nif n == 0:\n    print(...)\nelif r == 1:\n    print(2)\nelif r == 2:\n    ...')],
       code='n = int(input())\n',
       sol='''
 n = int(input())
 r = n % 4
-if r == 1:
+if n == 0:
+    print(1)
+elif r == 1:
     print(2)
 elif r == 2:
     print(4)
@@ -82,23 +87,24 @@ else:
 ''',
       samples=['5', '4'],
       hidden=[('1', 'the first power'), ('2', 'the second power'), ('3', 'the third power'), ('10', 'two to the tenth'),
-              ('1000000000', 'a billion'), ('999999999', 'one less than a billion')],
-      bugs=['n=int(input())\nprint([2,4,8,6][n%4])', 'n=int(input())\nprint(2**(n%4)%10)'])
+              ('1000000000', 'a billion'), ('999999999', 'one less than a billion'), ('0', 'two to the power of 0')],
+      bugs=['n=int(input())\nprint([2,4,8,6][n%4])', 'n=int(input())\nprint(2**(n%4)%10)', 'n=int(input())\nprint([6,2,4,8][n%4])'])
 def _(n):
     r = n % 4
-    d = {1: 2, 2: 4, 3: 8, 0: 6}[r]
+    d = {1: 2, 2: 4, 3: 8, 0: 6}[r] if n else 1
     if n <= 10:
         return d, f'2 ** {n} = {2 ** n}, which ends in {d}.'
     return d, f'The last digits repeat 2, 4, 8, 6. {n} % 4 = {r}, so we are at place {r if r else 4} of the pattern: {d}.'
 
 
 @prob('d14', 'Sign of the Star', 'even and odd powers',
-      story='A strange star’s energy follows a geometric progression with first term <var>a</var> and ratio <var>q</var>. Both may be negative!',
-      task='Read <var>a</var>, <var>q</var> and <var>n</var>. Term number <var>n</var> is a × q<sup>n−1</sup>. Print <b>POSITIVE</b> if it is positive, or <b>NEGATIVE</b> if it is negative.',
-      inp='Three lines: <var>a</var>, <var>q</var>, <var>n</var>.', out='POSITIVE or NEGATIVE.', lim='−1000 ≤ a, q ≤ 1000, a ≠ 0, q ≠ 0, 1 ≤ n ≤ 10⁹',
+      story='A strange star’s energy follows a geometric progression with first term <var>a</var> and ratio <var>q</var>. Both may be negative, and both may be 0!',
+      task='Read <var>a</var>, <var>q</var> and <var>n</var>. Term number <var>n</var> is a × q<sup>n−1</sup>. Print <b>POSITIVE</b> if it is positive, <b>NEGATIVE</b> if it is negative, or <b>ZERO</b> if it is 0.',
+      inp='Three lines: <var>a</var>, <var>q</var>, <var>n</var>.', out='POSITIVE, NEGATIVE or ZERO.', lim='−1000 ≤ a, q ≤ 1000, 1 ≤ n ≤ 10⁹',
       hints=['When <var>n</var> is a billion, the term is far too big to work out. But you only need its sign!',
              'Multiplying by a positive number keeps the sign. Multiplying by a negative number flips it. From term 1 to term <var>n</var> you multiply by <var>q</var> exactly <code>n - 1</code> times.',
-             ('Start with the sign of <var>a</var>. Flip it if <var>q</var> is negative and the number of flips is odd.',
+             'If <var>a</var> is 0, every term is 0. If <var>q</var> is 0, every term <b>after the first</b> is 0. Term 1 is always <var>a</var> itself!',
+             ('When the zeros are sorted out, start with the sign of <var>a</var>. Flip it if <var>q</var> is negative and the number of flips is odd.',
               'negative = a < 0\nif q < 0 and (n - 1) % 2 == 1:\n    negative = not negative\nif negative:\n    ...')],
       code='a = int(input())\nq = int(input())\nn = int(input())\n',
       sol='''
@@ -108,21 +114,31 @@ n = int(input())
 negative = a < 0
 if q < 0 and (n - 1) % 2 == 1:
     negative = not negative
-if negative:
+if a == 0 or (q == 0 and n > 1):
+    print("ZERO")
+elif negative:
     print("NEGATIVE")
 else:
     print("POSITIVE")
 ''',
       samples=['3 -2 4', '-5 2 10'],
       hidden=[('3 -2 5', 'an even number of flips'), ('7 4 1000000000', 'all positive'), ('-1 -1 1000000000', 'flipping a lot'),
-              ('-1 -1 999999999', 'flipping an even number of times'), ('2 -3 1', 'the first term'), ('-100 100 1', 'a negative first term')],
+              ('-1 -1 999999999', 'flipping an even number of times'), ('2 -3 1', 'the first term'), ('-100 100 1', 'a negative first term'),
+              ('0 5 7', 'a is zero'), ('4 0 3', 'q is zero'), ('-6 0 1', 'q is zero, but this is term 1'),
+              ('0 -3 2', 'zero times a negative number'), ('-6 0 1000000000', 'zero for a long time')],
       bugs=['a=int(input())\nq=int(input())\nn=int(input())\nprint("NEGATIVE" if q<0 and (n-1)%2==1 else "POSITIVE")',
-            'a=int(input())\nq=int(input())\nn=int(input())\nneg=a<0\nif q<0 and n%2==1: neg=not neg\nprint("NEGATIVE" if neg else "POSITIVE")'])
+            'a=int(input())\nq=int(input())\nn=int(input())\nneg=a<0\nif q<0 and n%2==1: neg=not neg\nprint("NEGATIVE" if neg else "POSITIVE")',
+            'a=int(input())\nq=int(input())\nn=int(input())\nneg=a<0\nif q<0 and (n-1)%2==1: neg=not neg\nprint("NEGATIVE" if neg else "POSITIVE")',
+            'a=int(input())\nq=int(input())\nn=int(input())\nneg=a<0\nif q<0 and (n-1)%2==1: neg=not neg\nprint("ZERO" if a==0 or q==0 else "NEGATIVE" if neg else "POSITIVE")'])
 def _(a, q, n):
     def word(neg):
         return 'NEGATIVE' if neg else 'POSITIVE'
+    if a == 0:
+        return 'ZERO', f'{a} times anything is 0, so every term is 0: ZERO.'
     if n == 1:
         return word(a < 0), f'Term 1 is {a} itself: {word(a < 0)}.'
+    if q == 0:
+        return 'ZERO', f'The ratio is 0, so every term after the first is 0, and this is term {n}: ZERO.'
     sa = 'negative' if a < 0 else 'positive'
     if q > 0:
         return word(a < 0), f'{a} is {sa}, and multiplying by the positive ratio {q} never changes the sign: {word(a < 0)}.'
@@ -197,7 +213,7 @@ def _(a, b):
 @prob('d17', 'Bouncing Ball', 'halving and adding',
       story='A super ball is dropped from a height of <var>h</var> metres. After every bounce it rises to half its last height, rounded down (h // 2). When that height is 0, it stops.',
       task='Read <var>h</var>. Print the number of bounces that reach a height of at least 1 metre, and the total distance the ball travels, down and up, until it stops.',
-      inp='One integer <var>h</var>.', out='Two integers on one line.', lim='1 ≤ h ≤ 10¹⁸',
+      inp='One integer <var>h</var>.', out='Two integers on one line.', lim='0 ≤ h ≤ 10¹⁸',
       hints=['For h = 10 the ball falls 10, rises 5 and falls 5, rises 2 and falls 2, rises 1 and falls 1. That is 3 bounces and 10 + 2 × (5 + 2 + 1) = 26 metres.',
              ('Each bounce counts twice in the distance: once up and once down.',
               'bounces = 0\ndist = h\nb = h // 2\nwhile b > 0:\n    bounces = bounces + 1\n    dist = dist + ...\n    b = b // 2\nprint(bounces, dist)')],
@@ -214,10 +230,14 @@ while b > 0:
 print(bounces, dist)
 ''',
       samples=['10', '1'],
-      hidden=[('2', 'two metres'), ('3', 'three metres'), ('100', 'a hundred metres'), ('1024', 'a power of two'), ('1000000000000000000', 'dropped from space')],
+      hidden=[('2', 'two metres'), ('3', 'three metres'), ('100', 'a hundred metres'), ('1024', 'a power of two'), ('1000000000000000000', 'dropped from space'),
+              ('0', 'already on the ground')],
       bugs=['h=int(input())\nc=0\nd=h\nb=h//2\nwhile b>0:\n    c+=1\n    d+=b\n    b//=2\nprint(c, d)',
-            'h=int(input())\nc=0\nd=0\nb=h\nwhile b>0:\n    c+=1\n    d+=2*b\n    b//=2\nprint(c, d)'])
+            'h=int(input())\nc=0\nd=0\nb=h\nwhile b>0:\n    c+=1\n    d+=2*b\n    b//=2\nprint(c, d)',
+            'h=int(input())\nprint(h.bit_length()-1, 3*h-2*bin(h).count("1"))'])
 def _(h):
+    if h == 0:
+        return [0, 0], 'The ball already lies on the ground, so it does not move at all: 0 bounces and 0 metres.'
     bs, b = [], h // 2
     while b > 0:
         bs.append(b)
@@ -233,7 +253,7 @@ def _(h):
 @prob('d18', 'Is It in the GP?', 'walk along a GP',
       story='A star map lists the progression <var>a</var>, a × q, a × q × q, … Bit spots a star with the number <var>x</var>. Is it on the list?',
       task='Read <var>a</var>, <var>q</var> and <var>x</var>. If <var>x</var> is a term of the progression, print its position (the first term is position 1). Otherwise print <b>NO</b>.',
-      inp='Three lines: <var>a</var>, <var>q</var>, <var>x</var>.', out='A position number, or NO.', lim='1 ≤ a ≤ 1000, 2 ≤ q ≤ 10, 1 ≤ x ≤ 10¹⁸',
+      inp='Three lines: <var>a</var>, <var>q</var>, <var>x</var>.', out='A position number, or NO.', lim='1 ≤ a ≤ 1000, 2 ≤ q ≤ 10, −10¹⁸ ≤ x ≤ 10¹⁸',
       hints=['Walk along the progression: start at <var>a</var> and multiply by <var>q</var> until you reach <var>x</var> or jump past it.',
              ('After the loop, check whether you landed exactly on <var>x</var>.', 't = a\npos = 1\nwhile t < x:\n    t = t * q\n    pos = pos + 1\nif t == x:\n    ...\nelse:\n    ...')],
       code='a = int(input())\nq = int(input())\nx = int(input())\n',
@@ -253,9 +273,11 @@ else:
 ''',
       samples=['3 2 24', '3 2 20'],
       hidden=[('3 2 3', 'the first term'), ('3 2 2', 'smaller than the first term'), ('1 10 1000000000000000000', 'powers of ten'),
-              ('5 3 135', 'times three'), ('5 3 136', 'one more'), ('7 7 49', 'the second term')],
+              ('5 3 135', 'times three'), ('5 3 136', 'one more'), ('7 7 49', 'the second term'), ('3 2 0', 'zero is never on the list'),
+              ('3 2 -6', 'a negative number')],
       bugs=['a=int(input())\nq=int(input())\nx=int(input())\nt=a\nk=1\nwhile t<x:\n    t*=q\n    k+=1\nprint(k)',
-            'a=int(input())\nq=int(input())\nx=int(input())\nprint("NO" if x%a else x//a//q+1)'])
+            'a=int(input())\nq=int(input())\nx=int(input())\nprint("NO" if x%a else x//a//q+1)',
+            'a=int(input())\nq=int(input())\nx=abs(int(input()))\nt=a\nk=1\nwhile t<x:\n    t*=q\n    k+=1\nprint(k if t==x else "NO")'])
 def _(a, q, x):
     st, t = [a], a
     while t < x:
@@ -273,7 +295,7 @@ def _(a, q, x):
 @prob('d19', 'Power Coins', 'greedy with powers of 2',
       story='The galaxy bank uses coins worth 1, 2, 4, 8, 16, … (every power of 2). Bit wants to pay exactly <var>n</var> with as few coins as possible.',
       task='Read <var>n</var> and print the smallest number of coins that add up to exactly <var>n</var>.',
-      inp='One integer <var>n</var>.', out='One integer.', lim='1 ≤ n ≤ 10⁹',
+      inp='One integer <var>n</var>.', out='One integer.', lim='0 ≤ n ≤ 10⁹',
       hints=['Be greedy: always pay with the biggest coin that still fits, then do the same with what is left.',
              'A shortcut: <code>n % 2</code> tells you whether a 1-coin is needed. After that, <code>n // 2</code> is the same puzzle with every coin worth double.',
              ('Using the shortcut in a loop:', 'coins = 0\nwhile n > 0:\n    coins = coins + n % 2\n    n = ...\nprint(coins)')],
@@ -287,10 +309,14 @@ while n > 0:
 print(coins)
 ''',
       samples=['13', '8'],
-      hidden=[('1', 'one'), ('7', 'seven'), ('1000000000', 'a billion'), ('1023', 'all the small coins'), ('100', 'a hundred')],
-      bugs=['n=int(input())\nprint(n//2 + n%2)', 'n=int(input())\np=1\nwhile p*2<=n:\n    p*=2\nprint(n//p + n%p)'])
+      hidden=[('1', 'one'), ('7', 'seven'), ('1000000000', 'a billion'), ('1023', 'all the small coins'), ('100', 'a hundred'),
+              ('0', 'nothing to pay')],
+      bugs=['n=int(input())\nprint(n//2 + n%2)', 'n=int(input())\np=1\nwhile p*2<=n:\n    p*=2\nprint(n//p + n%p)',
+            'n=int(input())\nc=1\nwhile n>1:\n    c+=n%2\n    n//=2\nprint(c)'])
 def _(n):
     parts = [1 << i for i in range(n.bit_length()) if n >> i & 1][::-1]
+    if n == 0:
+        return 0, 'There is nothing to pay, so no coin is needed: 0.'
     if len(parts) == 1:
         return 1, f'{n} is a power of 2, so a single coin pays it.'
     shown = ' + '.join(map(str, parts)) if len(parts) <= 6 else ' + '.join(map(str, parts[:3])) + ' + … + ' + str(parts[-1])

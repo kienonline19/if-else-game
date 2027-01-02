@@ -150,4 +150,4 @@ if n == 0:
     print("EMPTY")
 ''', 'O(L)', 'O(L)', WHY), text=True, read=records(STUDENT, 'student', '10**4'), real=True, wrong=wrong_records(STUDENT, TWO, 10 ** 4),
   bad=[('Text where a number should be', '2\nBao;eight;9\nMinh Anh;10;10'), ('Almost a number', '2\nBao;8;9\nMinh Anh;10;1O'), ('Text where the count should be', 'two\nBao;8;9\nMinh Anh;10;10')],
-  edges=[('max', 'A longer list with the longest names', '30\n' + '\n'.join(f'Student {i};{i % 11};{i * 7 % 11}' for i in range(1, 30)) + f'\n{N30};10;9')] + spread(TWO, True))
+  edges=[('zero', 'Both marks are 0', '1\nAn;0;0'), ('max', 'A longer list with the longest names', '30\n' + '\n'.join(f'Student {i};{i % 11};{i * 7 % 11}' for i in range(1, 30)) + f'\n{N30};10;9')] + spread(TWO, True))

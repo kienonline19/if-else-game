@@ -9,7 +9,7 @@ if min(nums) < -10**4 or max(nums) > 10**4:
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,t:[["A single cell belongs to one row and one column",`1
-0`,"0"],["Several cells have identical values",`2
+0`,"0","zero"],["Several cells have identical values",`2
 3 3
 1 1`,`3 3
 1 1`],["Positive and negative values occur together",`3
@@ -68,7 +68,22 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 10000 10000 -10000`,`10000 -10000 10000
 -10000 10000 -10000
 10000 10000 -10000`,"max"],["A single cell",`1
--10000`,"-10000","one"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3",`2 4 -3
+-10000`,"-10000","one"],["Negative values, zeros and positive values",`3
+-4 7 0
+0 3 -2
+5 0 -8`,`-4 7 0
+0 3 -2
+5 0 -8`,"neg"],["Only zeros",`3
+0 0 0
+0 0 0
+0 0 0`,`0 0 0
+0 0 0
+0 0 0`,"zero"],["A row and a column of zeros",`3
+5 0 -2
+0 0 0
+-3 0 4`,`5 0 -2
+0 0 0
+-3 0 4`,"zero"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3",`2 4 -3
 1 0 -5
 6 2 3`,"layout"],["One value on each line",`3
 2
@@ -98,7 +113,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 6 2 3`,0,"out"],["A number just above the limits",`3
 2 4 -3
 1 0 -5
-6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["A negative size","-2",0,"out"],["The size is just above its limits",`101
 ⟦i,10201,0,9,422,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 2 4 -3
 1 0 -5
@@ -120,7 +135,7 @@ if not all(-10**4 <= v <= 10**4 for v in nums):
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,real:1e-6,t:[["A single cell belongs to one row and one column",`1
-0`,"0"],["Symmetric",`2
+0`,"0","zero"],["Symmetric",`2
 1.5 -2
 -2 1.5`,`1.5 -2
 -2 1.5`],["Positive and negative values occur together",`3
@@ -184,7 +199,22 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 -0.01 0 0.01`,`0.01 -0.01 0
 0 0.02 -0.02
 -0.01 0 0.01`,"min"],["A single cell",`1
--10000`,"-10000","one"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3",`2 4 -3
+-10000`,"-10000","one"],["Negative values, zeros and positive values",`3
+-4.5 7.5 0
+0 3.5 -2.5
+5.5 0 -8.5`,`-4.5 7.5 0
+0 3.5 -2.5
+5.5 0 -8.5`,"neg"],["Only zeros",`3
+0 0 0
+0 0 0
+0 0 0`,`0 0 0
+0 0 0
+0 0 0`,"zero"],["A row and a column of zeros",`3
+5.5 0 -2.5
+0 0 0
+-3.5 0 4.5`,`5.5 0 -2.5
+0 0 0
+-3.5 0 4.5`,"zero"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3",`2 4 -3
 1 0 -5
 6 2 3`,"layout"],["One value on each line",`3
 2
@@ -214,7 +244,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 6 2 3`,0,"out"],["A number just above the limits",`3
 2 4 -3
 1 0 -5
-6 2 10000.01`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+6 2 10000.01`,0,"out"],["The size is just below its limits","0",0,"out"],["A negative size","-2",0,"out"],["The size is just above its limits",`101
 ⟦i,10201,0,9,423,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 2 4 -3
 1 0 -5
@@ -331,7 +361,33 @@ ALL`,"-10000","one"],["Below the main diagonal",`3
 -1 2 -3
 -4 5 -6
 -7 8 -9
-ML`,"-4 -7 8","neg"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3 AL","-5 2 3","layout"],["One value on each line",`3
+ML`,"-4 -7 8","neg"],["Zeros and negative values, code M",`3
+-4 7 0
+3 0 -2
+5 0 -8
+M`,"-4 0 -8","zero"],["Zeros and negative values, code ALL",`2
+0 -5
+3 0
+ALL`,`0 -5
+3 0`,"zero"],["Zeros and negative values, code AU",`3
+0 -7 4
+-3 2 5
+6 1 8
+AU`,"0 -7 -3","zero"],["Negative values, zeros and positive values",`3
+-4 7 0
+0 3 -2
+5 0 -8
+MU`,"7 0 -2","neg"],["Only zeros",`3
+0 0 0
+0 0 0
+0 0 0
+ML`,"0 0 0","zero"],["A row and a column of zeros",`3
+5 0 -2
+0 0 0
+-3 0 4
+ML`,"0 -3 0","zero"],["A single zero",`1
+0
+ML`,"EMPTY","zero"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3 AL","-5 2 3","layout"],["One value on each line",`3
 2
 4
 -3
@@ -362,6 +418,7 @@ AL`,0,"out"],["A number just above the limits",`3
 1 0 -5
 6 2 10001
 AL`,0,"out"],["The size is just below its limits",`0
+AL`,0,"out"],["A negative size",`-2
 AL`,0,"out"],["The size is just above its limits",`101
 ⟦i,10201,0,9,424,101⟧
 AL`,0,"out"],["There is no such code",`3
@@ -496,7 +553,33 @@ ALL`,"-10000","one"],["Below the main diagonal",`3
 -1 2 -3
 -4 5 -6
 -7 8 -9
-ML`,"-4 -7 8","neg"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3 ML","1 6 2","layout"],["One value on each line",`3
+ML`,"-4 -7 8","neg"],["Zeros and negative values, code M",`3
+-4 7 0
+3 0 -2
+5 0 -8
+M`,"-4 0 -8","zero"],["Zeros and negative values, code ALL",`2
+0 -5
+3 0
+ALL`,`0 -5
+3 0`,"zero"],["Zeros and negative values, code AU",`3
+0 -7 4
+-3 2 5
+6 1 8
+AU`,"0 -7 -3","zero"],["Negative values, zeros and positive values",`3
+-4.5 7.5 0
+0 3.5 -2.5
+5.5 0 -8.5
+MU`,"7.5 0 -2.5","neg"],["Only zeros",`3
+0 0 0
+0 0 0
+0 0 0
+ML`,"0 0 0","zero"],["A row and a column of zeros",`3
+5.5 0 -2.5
+0 0 0
+-3.5 0 4.5
+ML`,"0 -3.5 0","zero"],["A single zero",`1
+0
+ML`,"EMPTY","zero"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3 ML","1 6 2","layout"],["One value on each line",`3
 2
 4
 -3
@@ -527,6 +610,7 @@ ML`,0,"out"],["A number just above the limits",`3
 1 0 -5
 6 2 10000.01
 ML`,0,"out"],["The size is just below its limits",`0
+ML`,0,"out"],["A negative size",`-2
 ML`,0,"out"],["The size is just above its limits",`101
 ⟦i,10201,0,9,425,101⟧
 ML`,0,"out"],["There is no such code",`3
@@ -569,7 +653,7 @@ if not all(-10**4 <= v <= 10**4 for v in nums):
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,real:1e-6,t:[["A single cell belongs to one row and one column",`1
-0`,"0"],["Symmetric",`2
+0`,"0","zero"],["Symmetric",`2
 1.5 -2
 -2 1.5`,"1.5"],["Positive and negative values occur together",`3
 2 4 -3
@@ -610,7 +694,16 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 0.01 -0.01 0
 0 0.02 -0.02
 -0.01 0 0.01`,"0.02","min"],["A single cell",`1
--10000`,"-10000","one"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3","6","layout"],["One value on each line",`3
+-10000`,"-10000","one"],["Negative values, zeros and positive values",`3
+-4.5 7.5 0
+0 3.5 -2.5
+5.5 0 -8.5`,"7.5","neg"],["Only zeros",`3
+0 0 0
+0 0 0
+0 0 0`,"0","zero"],["A row and a column of zeros",`3
+5.5 0 -2.5
+0 0 0
+-3.5 0 4.5`,"5.5","zero"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3","6","layout"],["One value on each line",`3
 2
 4
 -3
@@ -634,7 +727,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 6 2 3`,0,"out"],["A number just above the limits",`3
 2 4 -3
 1 0 -5
-6 2 10000.01`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+6 2 10000.01`,0,"out"],["The size is just below its limits","0",0,"out"],["A negative size","-2",0,"out"],["The size is just above its limits",`101
 ⟦i,10201,0,9,426,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 2 4 -3
 1 0 -5
@@ -696,7 +789,17 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 10000 -10000 10000
 -10000 10000 -10000
 10000 10000 -10000`,"1","max"],["A single cell",`1
--10000`,"1","one"],["Everything on one line","2 0 -1 -2 9","1","layout"],["One value on each line",`2
+-10000`,"1","one"],["Negative values, zeros and positive values",`3
+-4 7 0
+0 3 -2
+5 0 -8`,"1","neg"],["Only zeros",`3
+0 0 0
+0 0 0
+0 0 0`,"1","zero"],["A row and a column of zeros",`3
+5 0 -2
+0 0 0
+-3 0 4`,"1","zero"],["A single zero",`1
+0`,"1","zero"],["Everything on one line","2 0 -1 -2 9","1","layout"],["One value on each line",`2
 0
 -1
 -2
@@ -710,7 +813,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 -10001 -1
 -2 9`,0,"out"],["A number just above the limits",`2
 0 -1
--2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+-2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["A negative size","-2",0,"out"],["The size is just above its limits",`101
 ⟦i,10201,0,9,427,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2
 0 -1
 -2`,0,"miss"],["A number with 31 digits",`2
@@ -766,7 +869,17 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 10000 -10000 10000
 -10000 10000 -10000
 10000 10000 -10000`,"0","max"],["A single cell",`1
--10000`,"0","one"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3","3","layout"],["One value on each line",`3
+-10000`,"0","one"],["Negative values, zeros and positive values",`3
+-4 7 0
+0 3 -2
+5 0 -8`,"3","neg"],["Only zeros",`3
+0 0 0
+0 0 0
+0 0 0`,"0","zero"],["A row and a column of zeros",`3
+5 0 -2
+0 0 0
+-3 0 4`,"1","zero"],["A single zero",`1
+0`,"0","zero"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3","3","layout"],["One value on each line",`3
 2
 4
 -3
@@ -790,7 +903,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 6 2 3`,0,"out"],["A number just above the limits",`3
 2 4 -3
 1 0 -5
-6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["A negative size","-2",0,"out"],["The size is just above its limits",`101
 ⟦i,10201,0,9,428,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 2 4 -3
 1 0 -5
@@ -812,7 +925,7 @@ if not all(-10**4 <= v <= 10**4 for v in nums):
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,real:1e-6,t:[["A single cell belongs to one row and one column",`1
-0`,"0"],["Symmetric",`2
+0`,"0","zero"],["Symmetric",`2
 1.5 -2
 -2 1.5`,"-4"],["Positive and negative values occur together",`3
 2 4 -3
@@ -853,7 +966,16 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 0.01 -0.01 0
 0 0.02 -0.02
 -0.01 0 0.01`,"-0.04","min"],["A single cell",`1
--10000`,"-10000","one"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3","-8","layout"],["One value on each line",`3
+-10000`,"-10000","one"],["Negative values, zeros and positive values",`3
+-4.5 7.5 0
+0 3.5 -2.5
+5.5 0 -8.5`,"-15.5","neg"],["Only zeros",`3
+0 0 0
+0 0 0
+0 0 0`,"0","zero"],["A row and a column of zeros",`3
+5.5 0 -2.5
+0 0 0
+-3.5 0 4.5`,"-6","zero"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3","-8","layout"],["One value on each line",`3
 2
 4
 -3
@@ -877,7 +999,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 6 2 3`,0,"out"],["A number just above the limits",`3
 2 4 -3
 1 0 -5
-6 2 10000.01`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+6 2 10000.01`,0,"out"],["The size is just below its limits","0",0,"out"],["A negative size","-2",0,"out"],["The size is just above its limits",`101
 ⟦i,10201,0,9,429,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 2 4 -3
 1 0 -5
@@ -902,7 +1024,7 @@ if not all(-10**4 <= v <= 10**4 for v in nums):
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,real:1e-6,t:[["A single cell belongs to one row and one column",`1
-0`,"0"],["Symmetric",`2
+0`,"0","zero"],["Symmetric",`2
 1.5 -2
 -2 1.5`,`-2 -2
 1.5 1.5`],["Positive and negative values occur together",`3
@@ -966,7 +1088,22 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 -0.01 0 0.01`,`-0.02 -0.01 -0.01
 0 0 0
 0.01 0.01 0.02`,"min"],["A single cell",`1
--10000`,"-10000","one"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3",`-5 -3 0
+-10000`,"-10000","one"],["Negative values, zeros and positive values",`3
+-4.5 7.5 0
+0 3.5 -2.5
+5.5 0 -8.5`,`-8.5 -4.5 -2.5
+0 0 0
+3.5 5.5 7.5`,"neg"],["Only zeros",`3
+0 0 0
+0 0 0
+0 0 0`,`0 0 0
+0 0 0
+0 0 0`,"zero"],["A row and a column of zeros",`3
+5.5 0 -2.5
+0 0 0
+-3.5 0 4.5`,`-3.5 -2.5 0
+0 0 0
+0 4.5 5.5`,"zero"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3",`-5 -3 0
 1 2 2
 3 4 6`,"layout"],["One value on each line",`3
 2
@@ -996,7 +1133,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 6 2 3`,0,"out"],["A number just above the limits",`3
 2 4 -3
 1 0 -5
-6 2 10000.01`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+6 2 10000.01`,0,"out"],["The size is just below its limits","0",0,"out"],["A negative size","-2",0,"out"],["The size is just above its limits",`101
 ⟦i,10201,0,9,430,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 2 4 -3
 1 0 -5
@@ -1021,7 +1158,7 @@ if min(nums) < -10**4 or max(nums) > 10**4:
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,t:[["There are no off-diagonal positions",`1
-0`,"0"],["Several cells have identical values",`2
+0`,"0","zero"],["Several cells have identical values",`2
 3 3
 1 1`,"3"],["Positive and negative values occur together",`3
 2 4 -3
@@ -1059,7 +1196,16 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 10000 -10000 10000
 -10000 10000 -10000
 10000 10000 -10000`,"-10000","max"],["A single cell",`1
--10000`,"0","one"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3","-4","layout"],["One value on each line",`3
+-10000`,"0","one"],["Negative values, zeros and positive values",`3
+-4 7 0
+0 3 -2
+5 0 -8`,"5","neg"],["Only zeros",`3
+0 0 0
+0 0 0
+0 0 0`,"0","zero"],["A row and a column of zeros",`3
+5 0 -2
+0 0 0
+-3 0 4`,"-2","zero"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3","-4","layout"],["One value on each line",`3
 2
 4
 -3
@@ -1083,7 +1229,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 6 2 3`,0,"out"],["A number just above the limits",`3
 2 4 -3
 1 0 -5
-6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["A negative size","-2",0,"out"],["The size is just above its limits",`101
 ⟦i,10201,0,9,431,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 2 4 -3
 1 0 -5
@@ -1105,7 +1251,7 @@ if min(nums) < -10**4 or max(nums) > 10**4:
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,t:[["There are no off-diagonal positions",`1
-0`,"0"],["Several cells have identical values",`2
+0`,"0","zero"],["Several cells have identical values",`2
 3 3
 1 1`,"1"],["Positive and negative values occur together",`3
 2 4 -3
@@ -1143,7 +1289,16 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 10000 -10000 10000
 -10000 10000 -10000
 10000 10000 -10000`,"10000","max"],["A single cell",`1
--10000`,"0","one"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3","9","layout"],["One value on each line",`3
+-10000`,"0","one"],["Negative values, zeros and positive values",`3
+-4 7 0
+0 3 -2
+5 0 -8`,"5","neg"],["Only zeros",`3
+0 0 0
+0 0 0
+0 0 0`,"0","zero"],["A row and a column of zeros",`3
+5 0 -2
+0 0 0
+-3 0 4`,"-3","zero"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3","9","layout"],["One value on each line",`3
 2
 4
 -3
@@ -1167,7 +1322,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 6 2 3`,0,"out"],["A number just above the limits",`3
 2 4 -3
 1 0 -5
-6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["A negative size","-2",0,"out"],["The size is just above its limits",`101
 ⟦i,10201,0,9,432,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 2 4 -3
 1 0 -5
@@ -1189,7 +1344,7 @@ if min(nums) < -10**4 or max(nums) > 10**4:
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,t:[["A single cell belongs to one row and one column",`1
-0`,"0"],["Several cells have identical values",`2
+0`,"0","zero"],["Several cells have identical values",`2
 3 3
 1 1`,"4"],["Positive and negative values occur together",`3
 2 4 -3
@@ -1227,7 +1382,16 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 10000 -10000 10000
 -10000 10000 -10000
 10000 10000 -10000`,"10000","max"],["A single cell",`1
--10000`,"-10000","one"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3","5","layout"],["One value on each line",`3
+-10000`,"-10000","one"],["Negative values, zeros and positive values",`3
+-4 7 0
+0 3 -2
+5 0 -8`,"-9","neg"],["Only zeros",`3
+0 0 0
+0 0 0
+0 0 0`,"0","zero"],["A row and a column of zeros",`3
+5 0 -2
+0 0 0
+-3 0 4`,"9","zero"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3","5","layout"],["One value on each line",`3
 2
 4
 -3
@@ -1251,7 +1415,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 6 2 3`,0,"out"],["A number just above the limits",`3
 2 4 -3
 1 0 -5
-6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["A negative size","-2",0,"out"],["The size is just above its limits",`101
 ⟦i,10201,0,9,433,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 2 4 -3
 1 0 -5
@@ -1273,7 +1437,7 @@ if min(nums) < -10**4 or max(nums) > 10**4:
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,t:[["A single cell belongs to one row and one column",`1
-0`,"0"],["Several cells have identical values",`2
+0`,"0","zero"],["Several cells have identical values",`2
 3 3
 1 1`,"4"],["Positive and negative values occur together",`3
 2 4 -3
@@ -1311,7 +1475,16 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 10000 -10000 10000
 -10000 10000 -10000
 10000 10000 -10000`,"30000","max"],["A single cell",`1
--10000`,"-10000","one"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3","3","layout"],["One value on each line",`3
+-10000`,"-10000","one"],["Negative values, zeros and positive values",`3
+-4 7 0
+0 3 -2
+5 0 -8`,"8","neg"],["Only zeros",`3
+0 0 0
+0 0 0
+0 0 0`,"0","zero"],["A row and a column of zeros",`3
+5 0 -2
+0 0 0
+-3 0 4`,"-5","zero"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3","3","layout"],["One value on each line",`3
 2
 4
 -3
@@ -1335,7 +1508,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 6 2 3`,0,"out"],["A number just above the limits",`3
 2 4 -3
 1 0 -5
-6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["A negative size","-2",0,"out"],["The size is just above its limits",`101
 ⟦i,10201,0,9,434,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 2 4 -3
 1 0 -5
@@ -1357,7 +1530,7 @@ if min(nums) < -10**4 or max(nums) > 10**4:
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,t:[["A single cell belongs to one row and one column",`1
-0`,"0"],["Several cells have identical values",`2
+0`,"0","zero"],["Several cells have identical values",`2
 3 3
 1 1`,"0"],["Positive and negative values occur together",`3
 2 4 -3
@@ -1395,7 +1568,16 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 10000 -10000 10000
 -10000 10000 -10000
 10000 10000 -10000`,"0","max"],["A single cell",`1
--10000`,"-10000","one"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3","14","layout"],["One value on each line",`3
+-10000`,"-10000","one"],["Negative values, zeros and positive values",`3
+-4 7 0
+0 3 -2
+5 0 -8`,"-14","neg"],["Only zeros",`3
+0 0 0
+0 0 0
+0 0 0`,"0","zero"],["A row and a column of zeros",`3
+5 0 -2
+0 0 0
+-3 0 4`,"2","zero"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3","14","layout"],["One value on each line",`3
 2
 4
 -3
@@ -1419,7 +1601,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 6 2 3`,0,"out"],["A number just above the limits",`3
 2 4 -3
 1 0 -5
-6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["A negative size","-2",0,"out"],["The size is just above its limits",`101
 ⟦i,10201,0,9,435,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 2 4 -3
 1 0 -5
@@ -1441,7 +1623,7 @@ if min(nums) < -10**4 or max(nums) > 10**4:
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,t:[["There are no off-diagonal positions",`1
-0`,"NONE"],["Several cells have identical values",`2
+0`,"NONE","zero"],["Several cells have identical values",`2
 3 3
 1 1`,"3"],["Positive and negative values occur together",`3
 2 4 -3
@@ -1479,7 +1661,16 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 10000 -10000 10000
 -10000 10000 -10000
 10000 10000 -10000`,"10000","max"],["A single cell",`1
--10000`,"NONE","one"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3","4","layout"],["One value on each line",`3
+-10000`,"NONE","one"],["Negative values, zeros and positive values",`3
+-4 7 0
+0 3 -2
+5 0 -8`,"7","neg"],["Only zeros",`3
+0 0 0
+0 0 0
+0 0 0`,"0","zero"],["A row and a column of zeros",`3
+5 0 -2
+0 0 0
+-3 0 4`,"0","zero"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3","4","layout"],["One value on each line",`3
 2
 4
 -3
@@ -1503,7 +1694,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 6 2 3`,0,"out"],["A number just above the limits",`3
 2 4 -3
 1 0 -5
-6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["A negative size","-2",0,"out"],["The size is just above its limits",`101
 ⟦i,10201,0,9,436,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 2 4 -3
 1 0 -5
@@ -1525,7 +1716,7 @@ if min(nums) < -10**4 or max(nums) > 10**4:
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,t:[["There are no off-diagonal positions",`1
-0`,"NONE"],["Several cells have identical values",`2
+0`,"NONE","zero"],["Several cells have identical values",`2
 3 3
 1 1`,"1"],["Positive and negative values occur together",`3
 2 4 -3
@@ -1563,7 +1754,16 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 10000 -10000 10000
 -10000 10000 -10000
 10000 10000 -10000`,"-10000","max"],["A single cell",`1
--10000`,"NONE","one"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3","1","layout"],["One value on each line",`3
+-10000`,"NONE","one"],["Negative values, zeros and positive values",`3
+-4 7 0
+0 3 -2
+5 0 -8`,"0","neg"],["Only zeros",`3
+0 0 0
+0 0 0
+0 0 0`,"0","zero"],["A row and a column of zeros",`3
+5 0 -2
+0 0 0
+-3 0 4`,"-3","zero"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3","1","layout"],["One value on each line",`3
 2
 4
 -3
@@ -1587,7 +1787,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 6 2 3`,0,"out"],["A number just above the limits",`3
 2 4 -3
 1 0 -5
-6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["A negative size","-2",0,"out"],["The size is just above its limits",`101
 ⟦i,10201,0,9,437,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 2 4 -3
 1 0 -5
@@ -1609,7 +1809,7 @@ if min(nums) < -10**4 or max(nums) > 10**4:
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,t:[["A single cell belongs to one row and one column",`1
-0`,"0"],["Several cells have identical values",`2
+0`,"0","zero"],["Several cells have identical values",`2
 3 3
 1 1`,"3"],["Positive and negative values occur together",`3
 2 4 -3
@@ -1647,7 +1847,16 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 10000 -10000 10000
 -10000 10000 -10000
 10000 10000 -10000`,"10000","max"],["A single cell",`1
--10000`,"-10000","one"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3","3","layout"],["One value on each line",`3
+-10000`,"-10000","one"],["Negative values, zeros and positive values",`3
+-4 7 0
+0 3 -2
+5 0 -8`,"3","neg"],["Only zeros",`3
+0 0 0
+0 0 0
+0 0 0`,"0","zero"],["A row and a column of zeros",`3
+5 0 -2
+0 0 0
+-3 0 4`,"5","zero"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3","3","layout"],["One value on each line",`3
 2
 4
 -3
@@ -1671,7 +1880,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 6 2 3`,0,"out"],["A number just above the limits",`3
 2 4 -3
 1 0 -5
-6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["A negative size","-2",0,"out"],["The size is just above its limits",`101
 ⟦i,10201,0,9,438,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 2 4 -3
 1 0 -5
@@ -1693,7 +1902,7 @@ if min(nums) < -10**4 or max(nums) > 10**4:
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,t:[["A single cell belongs to one row and one column",`1
-0`,"0"],["Several cells have identical values",`2
+0`,"0","zero"],["Several cells have identical values",`2
 3 3
 1 1`,"3"],["Positive and negative values occur together",`3
 2 4 -3
@@ -1731,7 +1940,16 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 10000 -10000 10000
 -10000 10000 -10000
 10000 10000 -10000`,"10000","max"],["A single cell",`1
--10000`,"-10000","one"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3","6","layout"],["One value on each line",`3
+-10000`,"-10000","one"],["Negative values, zeros and positive values",`3
+-4 7 0
+0 3 -2
+5 0 -8`,"5","neg"],["Only zeros",`3
+0 0 0
+0 0 0
+0 0 0`,"0","zero"],["A row and a column of zeros",`3
+5 0 -2
+0 0 0
+-3 0 4`,"0","zero"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3","6","layout"],["One value on each line",`3
 2
 4
 -3
@@ -1755,7 +1973,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 6 2 3`,0,"out"],["A number just above the limits",`3
 2 4 -3
 1 0 -5
-6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["A negative size","-2",0,"out"],["The size is just above its limits",`101
 ⟦i,10201,0,9,439,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 2 4 -3
 1 0 -5
@@ -1814,7 +2032,17 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 10000 -10000 10000
 -10000 10000 -10000
 10000 10000 -10000`,"NONE","max"],["A single cell",`1
--10000`,"NONE","one"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3","3","layout"],["One value on each line",`3
+-10000`,"NONE","one"],["Negative values, zeros and positive values",`3
+-4 7 0
+0 3 -2
+5 0 -8`,"7","neg"],["Only zeros",`3
+0 0 0
+0 0 0
+0 0 0`,"NONE","zero"],["A row and a column of zeros",`3
+5 0 -2
+0 0 0
+-3 0 4`,"5","zero"],["A single zero",`1
+0`,"NONE","zero"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3","3","layout"],["One value on each line",`3
 2
 4
 -3
@@ -1838,7 +2066,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 6 2 3`,0,"out"],["A number just above the limits",`3
 2 4 -3
 1 0 -5
-6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["A negative size","-2",0,"out"],["The size is just above its limits",`101
 ⟦i,10201,0,9,440,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 2 4 -3
 1 0 -5
@@ -1860,7 +2088,7 @@ if min(nums) < -10**4 or max(nums) > 10**4:
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,t:[["A pair needs two different cells",`1
-0`,"NONE"],["Equal entries allow a zero gap",`2
+0`,"NONE","zero"],["Equal entries allow a zero gap",`2
 3 3
 1 1`,"1 1"],["Equal entries occur at different positions",`3
 2 4 -3
@@ -1898,7 +2126,16 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 10000 -10000 10000
 -10000 10000 -10000
 10000 10000 -10000`,"-10000 -10000","max"],["A single cell",`1
--10000`,"NONE","one"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3","2 2","layout"],["One value on each line",`3
+-10000`,"NONE","one"],["Negative values, zeros and positive values",`3
+-4 7 0
+0 3 -2
+5 0 -8`,"0 0","neg"],["Only zeros",`3
+0 0 0
+0 0 0
+0 0 0`,"0 0","zero"],["A row and a column of zeros",`3
+5 0 -2
+0 0 0
+-3 0 4`,"0 0","zero"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3","2 2","layout"],["One value on each line",`3
 2
 4
 -3
@@ -1922,7 +2159,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 6 2 3`,0,"out"],["A number just above the limits",`3
 2 4 -3
 1 0 -5
-6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["A negative size","-2",0,"out"],["The size is just above its limits",`101
 ⟦i,10201,0,9,441,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 2 4 -3
 1 0 -5
@@ -1999,7 +2236,21 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 10000 10000 -10000
 3`,"10000 1 1","max"],["A single cell",`1
 -10000
-1`,"-10000 1 1","one"],["Everything on one line","3 1 2 3 4 5 6 7 8 9 2","28 2 2","layout"],["One value on each line",`3
+1`,"-10000 1 1","one"],["Negative values, zeros and positive values",`3
+-4 7 0
+0 3 -2
+5 0 -8
+1`,"7 1 2","neg"],["Only zeros",`3
+0 0 0
+0 0 0
+0 0 0
+2`,"0 1 1","zero"],["A row and a column of zeros",`3
+5 0 -2
+0 0 0
+-3 0 4
+2`,"5 1 1","zero"],["A single zero",`1
+0
+1`,"0 1 1","zero"],["Everything on one line","3 1 2 3 4 5 6 7 8 9 2","28 2 2","layout"],["One value on each line",`3
 1
 2
 3
@@ -2037,7 +2288,12 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 1 2 3
 4 5 6
 7 8 9
-4`,0,"out"],["The size is just below its limits",`0
+4`,0,"out"],["k is negative",`3
+1 2 3
+4 5 6
+7 8 9
+-3`,0,"out"],["The size is just below its limits",`0
+2`,0,"out"],["A negative size",`-2
 2`,0,"out"],["The size is just above its limits",`101
 ⟦i,10201,0,9,442,101⟧
 2`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
@@ -2068,7 +2324,7 @@ if not all(-10**4 <= v <= 10**4 for v in nums):
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,real:1e-6,t:[["There are no off-diagonal positions",`1
-0`,"0"],["Symmetric",`2
+0`,"0","zero"],["Symmetric",`2
 1.5 -2
 -2 1.5`,"1"],["Positive and negative values occur together",`3
 2 4 -3
@@ -2115,7 +2371,16 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 0.01 -0.01 0
 0 0.02 -0.02
 -0.01 0 0.01`,"0","min"],["A single cell",`1
--10000`,"0","one"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3","0","layout"],["One value on each line",`3
+-10000`,"0","one"],["Negative values, zeros and positive values",`3
+-4.5 7.5 0
+0 3.5 -2.5
+5.5 0 -8.5`,"0","neg"],["Only zeros",`3
+0 0 0
+0 0 0
+0 0 0`,"3","zero"],["A row and a column of zeros",`3
+5.5 0 -2.5
+0 0 0
+-3.5 0 4.5`,"2","zero"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3","0","layout"],["One value on each line",`3
 2
 4
 -3
@@ -2139,7 +2404,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 6 2 3`,0,"out"],["A number just above the limits",`3
 2 4 -3
 1 0 -5
-6 2 10000.01`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+6 2 10000.01`,0,"out"],["The size is just below its limits","0",0,"out"],["A negative size","-2",0,"out"],["The size is just above its limits",`101
 ⟦i,10201,0,9,443,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 2 4 -3
 1 0 -5
@@ -2164,7 +2429,7 @@ if min(nums) < -10**4 or max(nums) > 10**4:
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,t:[["A single cell belongs to one row and one column",`1
-0`,"1"],["Several cells have identical values",`2
+0`,"1","zero"],["Several cells have identical values",`2
 3 3
 1 1`,"0"],["Positive and negative values occur together",`3
 2 4 -3
@@ -2202,7 +2467,16 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 10000 -10000 10000
 -10000 10000 -10000
 10000 10000 -10000`,"0","max"],["A single cell",`1
--10000`,"1","one"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3","1","layout"],["One value on each line",`3
+-10000`,"1","one"],["Negative values, zeros and positive values",`3
+-4 7 0
+0 3 -2
+5 0 -8`,"1","neg"],["Only zeros",`3
+0 0 0
+0 0 0
+0 0 0`,"0","zero"],["A row and a column of zeros",`3
+5 0 -2
+0 0 0
+-3 0 4`,"1","zero"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3","1","layout"],["One value on each line",`3
 2
 4
 -3
@@ -2226,7 +2500,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 6 2 3`,0,"out"],["A number just above the limits",`3
 2 4 -3
 1 0 -5
-6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["A negative size","-2",0,"out"],["The size is just above its limits",`101
 ⟦i,10201,0,9,444,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 2 4 -3
 1 0 -5
@@ -2248,7 +2522,7 @@ if not all(-10**4 <= v <= 10**4 for v in nums):
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,real:1e-6,t:[["An isolated cell has no neighbors",`1
-0`,"0"],["Symmetric",`2
+0`,"0","zero"],["Symmetric",`2
 1.5 -2
 -2 1.5`,"0"],["Positive and negative values occur together",`3
 2 4 -3
@@ -2289,7 +2563,16 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 0.01 -0.01 0
 0 0.02 -0.02
 -0.01 0 0.01`,"1","min"],["A single cell",`1
--10000`,"0","one"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3","3","layout"],["One value on each line",`3
+-10000`,"0","one"],["Negative values, zeros and positive values",`3
+-4.5 7.5 0
+0 3.5 -2.5
+5.5 0 -8.5`,"2","neg"],["Only zeros",`3
+0 0 0
+0 0 0
+0 0 0`,"0","zero"],["A row and a column of zeros",`3
+5.5 0 -2.5
+0 0 0
+-3.5 0 4.5`,"2","zero"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3","3","layout"],["One value on each line",`3
 2
 4
 -3
@@ -2313,7 +2596,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 6 2 3`,0,"out"],["A number just above the limits",`3
 2 4 -3
 1 0 -5
-6 2 10000.01`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+6 2 10000.01`,0,"out"],["The size is just below its limits","0",0,"out"],["A negative size","-2",0,"out"],["The size is just above its limits",`101
 ⟦i,10201,0,9,445,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 2 4 -3
 1 0 -5
@@ -2338,7 +2621,7 @@ if min(nums) < -10**4 or max(nums) > 10**4:
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,t:[["A single cell belongs to one row and one column",`1
-0`,"0"],["Several cells have identical values",`2
+0`,"0","zero"],["Several cells have identical values",`2
 3 3
 1 1`,"2"],["Positive and negative values occur together",`3
 2 4 -3
@@ -2376,7 +2659,16 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 10000 -10000 10000
 -10000 10000 -10000
 10000 10000 -10000`,"2","max"],["A single cell",`1
--10000`,"0","one"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3","2","layout"],["One value on each line",`3
+-10000`,"0","one"],["Negative values, zeros and positive values",`3
+-4 7 0
+0 3 -2
+5 0 -8`,"1","neg"],["Only zeros",`3
+0 0 0
+0 0 0
+0 0 0`,"0","zero"],["A row and a column of zeros",`3
+5 0 -2
+0 0 0
+-3 0 4`,"2","zero"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3","2","layout"],["One value on each line",`3
 2
 4
 -3
@@ -2400,7 +2692,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 6 2 3`,0,"out"],["A number just above the limits",`3
 2 4 -3
 1 0 -5
-6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["A negative size","-2",0,"out"],["The size is just above its limits",`101
 ⟦i,10201,0,9,446,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 2 4 -3
 1 0 -5
@@ -2422,7 +2714,7 @@ if min(nums) < -10**4 or max(nums) > 10**4:
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,t:[["A single cell belongs to one row and one column",`1
-0`,"0"],["Several cells have identical values",`2
+0`,"0","zero"],["Several cells have identical values",`2
 3 3
 1 1`,"0"],["Positive and negative values occur together",`3
 2 4 -3
@@ -2460,7 +2752,16 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 10000 -10000 10000
 -10000 10000 -10000
 10000 10000 -10000`,"0","max"],["A single cell",`1
--10000`,"1","one"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3","1","layout"],["One value on each line",`3
+-10000`,"1","one"],["Negative values, zeros and positive values",`3
+-4 7 0
+0 3 -2
+5 0 -8`,"0","neg"],["Only zeros",`3
+0 0 0
+0 0 0
+0 0 0`,"0","zero"],["A row and a column of zeros",`3
+5 0 -2
+0 0 0
+-3 0 4`,"2","zero"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3","1","layout"],["One value on each line",`3
 2
 4
 -3
@@ -2484,7 +2785,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 6 2 3`,0,"out"],["A number just above the limits",`3
 2 4 -3
 1 0 -5
-6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["A negative size","-2",0,"out"],["The size is just above its limits",`101
 ⟦i,10201,0,9,447,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 2 4 -3
 1 0 -5
@@ -2506,7 +2807,7 @@ if min(nums) < -10**4 or max(nums) > 10**4:
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,t:[["There are no off-diagonal positions",`1
-0`,"0"],["Several cells have identical values",`2
+0`,"0","zero"],["Several cells have identical values",`2
 3 3
 1 1`,"0"],["Positive and negative values occur together",`3
 2 4 -3
@@ -2544,7 +2845,16 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 10000 -10000 10000
 -10000 10000 -10000
 10000 10000 -10000`,"3","max"],["A single cell",`1
--10000`,"0","one"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3","1","layout"],["One value on each line",`3
+-10000`,"0","one"],["Negative values, zeros and positive values",`3
+-4 7 0
+0 3 -2
+5 0 -8`,"2","neg"],["Only zeros",`3
+0 0 0
+0 0 0
+0 0 0`,"3","zero"],["A row and a column of zeros",`3
+5 0 -2
+0 0 0
+-3 0 4`,"3","zero"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3","1","layout"],["One value on each line",`3
 2
 4
 -3
@@ -2568,7 +2878,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 6 2 3`,0,"out"],["A number just above the limits",`3
 2 4 -3
 1 0 -5
-6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["A negative size","-2",0,"out"],["The size is just above its limits",`101
 ⟦i,10201,0,9,448,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 2 4 -3
 1 0 -5
@@ -2631,7 +2941,17 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 0.01 -0.01 0
 0 0.02 -0.02
 -0.01 0 0.01`,"0","min"],["A single cell",`1
--10000`,"1","one"],["Everything on one line","3 -3 2 4 8 0 9 2 3 1","1","layout"],["One value on each line",`3
+-10000`,"1","one"],["Negative values, zeros and positive values",`3
+-4.5 7.5 0
+0 3.5 -2.5
+5.5 0 -8.5`,"0","neg"],["Only zeros",`3
+0 0 0
+0 0 0
+0 0 0`,"0","zero"],["A row and a column of zeros",`3
+5.5 0 -2.5
+0 0 0
+-3.5 0 4.5`,"0","zero"],["A single zero",`1
+0`,"1","zero"],["Everything on one line","3 -3 2 4 8 0 9 2 3 1","1","layout"],["One value on each line",`3
 -3
 2
 4
@@ -2655,7 +2975,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 2 3 1`,0,"out"],["A number just above the limits",`3
 -3 2 4
 8 0 9
-2 3 10000.01`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+2 3 10000.01`,0,"out"],["The size is just below its limits","0",0,"out"],["A negative size","-2",0,"out"],["The size is just above its limits",`101
 ⟦i,10201,0,9,449,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 -3 2 4
 8 0 9
@@ -2724,7 +3044,17 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 10000 -10000 10000
 -10000 10000 -10000
 10000 10000 -10000`,"0","max"],["A single cell",`1
--10000`,"1","one"],["Everything on one line","3 1 2 3 4 5 2 7 4 1","0","layout"],["One value on each line",`3
+-10000`,"1","one"],["Negative values, zeros and positive values",`3
+-4 7 0
+0 3 -2
+5 0 -8`,"0","neg"],["Only zeros",`3
+0 0 0
+0 0 0
+0 0 0`,"1","zero"],["A row and a column of zeros",`3
+5 0 -2
+0 0 0
+-3 0 4`,"0","zero"],["A single zero",`1
+0`,"1","zero"],["Everything on one line","3 1 2 3 4 5 2 7 4 1","0","layout"],["One value on each line",`3
 1
 2
 3
@@ -2748,7 +3078,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 7 4 1`,0,"out"],["A number just above the limits",`3
 1 2 3
 4 5 2
-7 4 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+7 4 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["A negative size","-2",0,"out"],["The size is just above its limits",`101
 ⟦i,10201,0,9,450,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 1 2 3
 4 5 2
@@ -2811,7 +3141,17 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 10000 -10000 10000
 -10000 10000 -10000
 10000 10000 -10000`,"0","max"],["A single cell",`1
--10000`,"1","one"],["Everything on one line","3 1 2 3 4 5 2 7 4 1","1","layout"],["One value on each line",`3
+-10000`,"1","one"],["Negative values, zeros and positive values",`3
+-4 7 0
+0 3 -2
+5 0 -8`,"0","neg"],["Only zeros",`3
+0 0 0
+0 0 0
+0 0 0`,"1","zero"],["A row and a column of zeros",`3
+5 0 -2
+0 0 0
+-3 0 4`,"0","zero"],["A single zero",`1
+0`,"1","zero"],["Everything on one line","3 1 2 3 4 5 2 7 4 1","1","layout"],["One value on each line",`3
 1
 2
 3
@@ -2835,7 +3175,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 7 4 1`,0,"out"],["A number just above the limits",`3
 1 2 3
 4 5 2
-7 4 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+7 4 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["A negative size","-2",0,"out"],["The size is just above its limits",`101
 ⟦i,10201,0,9,451,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 1 2 3
 4 5 2
@@ -2898,7 +3238,17 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 10000 -10000 10000
 -10000 10000 -10000
 10000 10000 -10000`,"0","max"],["A single cell",`1
--10000`,"1","one"],["Everything on one line","3 8 1 6 3 5 7 4 9 2","1","layout"],["One value on each line",`3
+-10000`,"1","one"],["Negative values, zeros and positive values",`3
+-4 7 0
+0 3 -2
+5 0 -8`,"0","neg"],["Only zeros",`3
+0 0 0
+0 0 0
+0 0 0`,"1","zero"],["A row and a column of zeros",`3
+5 0 -2
+0 0 0
+-3 0 4`,"0","zero"],["A single zero",`1
+0`,"1","zero"],["Everything on one line","3 8 1 6 3 5 7 4 9 2","1","layout"],["One value on each line",`3
 8
 1
 6
@@ -2922,7 +3272,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 4 9 2`,0,"out"],["A number just above the limits",`3
 8 1 6
 3 5 7
-4 9 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+4 9 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["A negative size","-2",0,"out"],["The size is just above its limits",`101
 ⟦i,10201,0,9,452,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 8 1 6
 3 5 7
@@ -2944,7 +3294,7 @@ if min(nums) < -10**4 or max(nums) > 10**4:
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,t:[["A single cell belongs to one row and one column",`1
-0`,"0"],["Several cells have identical values",`2
+0`,"0","zero"],["Several cells have identical values",`2
 3 3
 1 1`,`1 3
 1 3`],["Positive and negative values occur together",`3
@@ -3003,7 +3353,22 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 10000 10000 -10000`,`-10000 -10000 10000
 -10000 10000 -10000
 10000 10000 10000`,"max"],["A single cell",`1
--10000`,"-10000","one"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3",`0 4 -3
+-10000`,"-10000","one"],["Negative values, zeros and positive values",`3
+-4 7 0
+0 3 -2
+5 0 -8`,`-8 7 0
+0 -4 -2
+5 0 3`,"neg"],["Only zeros",`3
+0 0 0
+0 0 0
+0 0 0`,`0 0 0
+0 0 0
+0 0 0`,"zero"],["A row and a column of zeros",`3
+5 0 -2
+0 0 0
+-3 0 4`,`0 0 -2
+0 4 0
+-3 0 5`,"zero"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3",`0 4 -3
 1 2 -5
 6 2 3`,"layout"],["One value on each line",`3
 2
@@ -3033,7 +3398,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 6 2 3`,0,"out"],["A number just above the limits",`3
 2 4 -3
 1 0 -5
-6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["A negative size","-2",0,"out"],["The size is just above its limits",`101
 ⟦i,10201,0,9,453,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 2 4 -3
 1 0 -5
@@ -3055,7 +3420,7 @@ if min(nums) < -10**4 or max(nums) > 10**4:
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,t:[["A single cell belongs to one row and one column",`1
-0`,"0"],["Several cells have identical values",`2
+0`,"0","zero"],["Several cells have identical values",`2
 3 3
 1 1`,`3 3
 1 1`],["Positive and negative values occur together",`3
@@ -3114,7 +3479,22 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 10000 10000 -10000`,`10000 -10000 10000
 -10000 10000 -10000
 10000 10000 -10000`,"max"],["A single cell",`1
--10000`,"-10000","one"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3",`2 4 6
+-10000`,"-10000","one"],["Negative values, zeros and positive values",`3
+-4 7 0
+0 3 -2
+5 0 -8`,`-4 7 5
+0 3 -2
+0 0 -8`,"neg"],["Only zeros",`3
+0 0 0
+0 0 0
+0 0 0`,`0 0 0
+0 0 0
+0 0 0`,"zero"],["A row and a column of zeros",`3
+5 0 -2
+0 0 0
+-3 0 4`,`5 0 0
+0 -2 0
+-3 0 4`,"zero"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3",`2 4 6
 1 0 -5
 -3 2 3`,"layout"],["One value on each line",`3
 2
@@ -3144,7 +3524,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 6 2 3`,0,"out"],["A number just above the limits",`3
 2 4 -3
 1 0 -5
-6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["A negative size","-2",0,"out"],["The size is just above its limits",`101
 ⟦i,10201,0,9,454,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 2 4 -3
 1 0 -5
@@ -3168,7 +3548,7 @@ if min(nums) < -10**4 or max(nums) > 10**4:
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,t:[["Both indices refer to the same position",`1
 0
-1 1`,"0"],["Both rows",`2
+1 1`,"0","zero"],["Both rows",`2
 3 3
 1 1
 1 2`,`1 1
@@ -3244,7 +3624,25 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 -10000 10000 -10000
 10000 -10000 10000`,"max"],["A single cell",`1
 -10000
-1 1`,"-10000","one"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3 1 2",`1 0 -5
+1 1`,"-10000","one"],["Negative values, zeros and positive values",`3
+-4 7 0
+0 3 -2
+5 0 -8
+1 3`,`5 0 -8
+0 3 -2
+-4 7 0`,"neg"],["Only zeros",`3
+0 0 0
+0 0 0
+0 0 0
+1 3`,`0 0 0
+0 0 0
+0 0 0`,"zero"],["A row and a column of zeros",`3
+5 0 -2
+0 0 0
+-3 0 4
+1 3`,`-3 0 4
+0 0 0
+5 0 -2`,"zero"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3 1 2",`1 0 -5
 2 4 -3
 6 2 3`,"layout"],["One value on each line",`3
 2
@@ -3289,7 +3687,20 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 2 4 -3
 1 0 -5
 6 2 3
-1 4`,0,"out"],["The size is just below its limits",`0
+1 4`,0,"out"],["p is negative",`3
+2 4 -3
+1 0 -5
+6 2 3
+-3 2`,0,"out"],["q is 0",`3
+2 4 -3
+1 0 -5
+6 2 3
+1 0`,0,"out"],["q is negative",`3
+2 4 -3
+1 0 -5
+6 2 3
+1 -3`,0,"out"],["The size is just below its limits",`0
+1 2`,0,"out"],["A negative size",`-2
 1 2`,0,"out"],["The size is just above its limits",`101
 ⟦i,10201,0,9,455,101⟧
 1 2`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
@@ -3322,7 +3733,7 @@ if min(nums) < -10**4 or max(nums) > 10**4:
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,t:[["Both indices refer to the same position",`1
 0
-1 1`,"0"],["Identical columns",`2
+1 1`,"0","zero"],["Identical columns",`2
 3 3
 1 1
 1 2`,`3 3
@@ -3398,7 +3809,25 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 -10000 10000 -10000
 -10000 10000 10000`,"max"],["A single cell",`1
 -10000
-1 1`,"-10000","one"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3 1 3",`-3 4 2
+1 1`,"-10000","one"],["Negative values, zeros and positive values",`3
+-4 7 0
+0 3 -2
+5 0 -8
+1 3`,`0 7 -4
+-2 3 0
+-8 0 5`,"neg"],["Only zeros",`3
+0 0 0
+0 0 0
+0 0 0
+1 3`,`0 0 0
+0 0 0
+0 0 0`,"zero"],["A row and a column of zeros",`3
+5 0 -2
+0 0 0
+-3 0 4
+1 3`,`-2 0 5
+0 0 0
+4 0 -3`,"zero"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3 1 3",`-3 4 2
 -5 0 1
 3 2 6`,"layout"],["One value on each line",`3
 2
@@ -3443,7 +3872,20 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 2 4 -3
 1 0 -5
 6 2 3
-1 4`,0,"out"],["The size is just below its limits",`0
+1 4`,0,"out"],["p is negative",`3
+2 4 -3
+1 0 -5
+6 2 3
+-3 3`,0,"out"],["q is 0",`3
+2 4 -3
+1 0 -5
+6 2 3
+1 0`,0,"out"],["q is negative",`3
+2 4 -3
+1 0 -5
+6 2 3
+1 -3`,0,"out"],["The size is just below its limits",`0
+1 3`,0,"out"],["A negative size",`-2
 1 3`,0,"out"],["The size is just above its limits",`101
 ⟦i,10201,0,9,456,101⟧
 1 3`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
@@ -3474,7 +3916,7 @@ if min(nums) < -10**4 or max(nums) > 10**4:
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,t:[["A single cell belongs to one row and one column",`1
-0`,"0"],["Several cells have identical values",`2
+0`,"0","zero"],["Several cells have identical values",`2
 3 3
 1 1`,`1 1
 3 3`],["Positive and negative values occur together",`3
@@ -3533,7 +3975,22 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 10000 10000 -10000`,`-10000 10000 -10000
 10000 -10000 10000
 10000 10000 -10000`,"max"],["A single cell",`1
--10000`,"-10000","one"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3",`1 0 -5
+-10000`,"-10000","one"],["Negative values, zeros and positive values",`3
+-4 7 0
+0 3 -2
+5 0 -8`,`5 0 -8
+0 3 -2
+-4 7 0`,"neg"],["Only zeros",`3
+0 0 0
+0 0 0
+0 0 0`,`0 0 0
+0 0 0
+0 0 0`,"zero"],["A row and a column of zeros",`3
+5 0 -2
+0 0 0
+-3 0 4`,`0 0 0
+-3 0 4
+5 0 -2`,"zero"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3",`1 0 -5
 2 4 -3
 6 2 3`,"layout"],["One value on each line",`3
 2
@@ -3563,7 +4020,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 6 2 3`,0,"out"],["A number just above the limits",`3
 2 4 -3
 1 0 -5
-6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["A negative size","-2",0,"out"],["The size is just above its limits",`101
 ⟦i,10201,0,9,457,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 2 4 -3
 1 0 -5
@@ -3585,7 +4042,7 @@ if min(nums) < -10**4 or max(nums) > 10**4:
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(n)]
 `,t:[["A single cell belongs to one row and one column",`1
-0`,"0"],["Several cells have identical values",`2
+0`,"0","zero"],["Several cells have identical values",`2
 3 3
 1 1`,`3 3
 1 1`],["Positive and negative values occur together",`3
@@ -3644,7 +4101,22 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 10000 10000 -10000`,`10000 -10000 10000
 -10000 10000 -10000
 10000 10000 -10000`,"max"],["A single cell",`1
--10000`,"-10000","one"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3",`2 4 0
+-10000`,"-10000","one"],["Negative values, zeros and positive values",`3
+-4 7 0
+0 3 -2
+5 0 -8`,`-4 0 0
+-2 0 -8
+7 3 5`,"neg"],["Only zeros",`3
+0 0 0
+0 0 0
+0 0 0`,`0 0 0
+0 0 0
+0 0 0`,"zero"],["A row and a column of zeros",`3
+5 0 -2
+0 0 0
+-3 0 4`,`0 -2 0
+0 0 0
+4 5 -3`,"zero"],["Everything on one line","3 2 4 -3 1 0 -5 6 2 3",`2 4 0
 6 2 -3
 1 -5 3`,"layout"],["One value on each line",`3
 2
@@ -3674,7 +4146,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 6 2 3`,0,"out"],["A number just above the limits",`3
 2 4 -3
 1 0 -5
-6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+6 2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["A negative size","-2",0,"out"],["The size is just above its limits",`101
 ⟦i,10201,0,9,458,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 2 4 -3
 1 0 -5
@@ -3780,7 +4252,22 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 -10000 10000 -10000
 10000 10000 -10000`,`10000 -10000 -10000
 -10000 10000 10000
-10000 10000 -10000`,"max"],["Everything on one line","3 1 2 3 4 5 6 7 8 9",`1 2 3
+10000 10000 -10000`,"max"],["Negative values, zeros and positive values",`3
+-4 7 0
+0 3 -2
+5 0 -8`,`-4 -2 0
+0 3 7
+5 0 -8`,"neg"],["Only zeros",`3
+0 0 0
+0 0 0
+0 0 0`,`0 0 0
+0 0 0
+0 0 0`,"zero"],["A row and a column of zeros",`3
+5 0 -2
+0 0 0
+-3 0 4`,`5 -2 0
+0 0 0
+-3 0 4`,"zero"],["Everything on one line","3 1 2 3 4 5 6 7 8 9",`1 2 3
 4 5 6
 7 8 9`,"layout"],["One value on each line",`3
 1
@@ -3812,7 +4299,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 4 5 6
 7 8 10001`,0,"out"],["The size is just below its limits",`2
 1 1
-1 1`,0,"out"],["The size is just above its limits",`101
+1 1`,0,"out"],["The size is 0","0",0,"out"],["A negative size","-2",0,"out"],["The size is just above its limits",`101
 ⟦i,10201,0,9,459,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 1 2 3
 4 5 6
@@ -3918,7 +4405,22 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 -10000 10000 -10000
 10000 10000 -10000`,`10000 -10000 10000
 10000 10000 -10000
-10000 -10000 -10000`,"max"],["Everything on one line","3 1 2 3 4 5 6 7 8 9",`1 2 3
+10000 -10000 -10000`,"max"],["Negative values, zeros and positive values",`3
+-4 7 0
+0 3 -2
+5 0 -8`,`-4 7 0
+5 3 -2
+0 0 -8`,"neg"],["Only zeros",`3
+0 0 0
+0 0 0
+0 0 0`,`0 0 0
+0 0 0
+0 0 0`,"zero"],["A row and a column of zeros",`3
+5 0 -2
+0 0 0
+-3 0 4`,`5 0 -2
+0 0 0
+0 -3 4`,"zero"],["Everything on one line","3 1 2 3 4 5 6 7 8 9",`1 2 3
 8 5 6
 7 4 9`,"layout"],["One value on each line",`3
 1
@@ -3950,7 +4452,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 4 5 6
 7 8 10001`,0,"out"],["The size is just below its limits",`2
 1 1
-1 1`,0,"out"],["The size is just above its limits",`101
+1 1`,0,"out"],["The size is 0","0",0,"out"],["A negative size","-2",0,"out"],["The size is just above its limits",`101
 ⟦i,10201,0,9,460,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 1 2 3
 4 5 6
@@ -4120,7 +4622,33 @@ a, b = rows[:n], rows[n:]
 -20000 20000 -20000
 20000 0 0`,"max"],["A single cell",`1
 -10000
--10000`,"-20000","one"],["Everything on one line","2 1 2 3 4 1 0 0 1",`2 2
+-10000`,"-20000","one"],["Negative values, zeros and positive values",`3
+-4 7 0
+0 3 -2
+5 0 -8
+5 0 -8
+0 3 -2
+-4 7 0`,`1 7 -8
+0 6 -4
+1 7 -8`,"neg"],["Only zeros",`3
+0 0 0
+0 0 0
+0 0 0
+0 0 0
+0 0 0
+0 0 0`,`0 0 0
+0 0 0
+0 0 0`,"zero"],["A row and a column of zeros",`3
+5 0 -2
+0 0 0
+-3 0 4
+-3 0 4
+0 0 0
+5 0 -2`,`2 0 2
+0 0 0
+2 0 2`,"zero"],["A single zero",`1
+0
+0`,"0","zero"],["Everything on one line","2 1 2 3 4 1 0 0 1",`2 2
 3 5`,"layout"],["One value on each line",`2
 1
 2
@@ -4151,7 +4679,7 @@ a, b = rows[:n], rows[n:]
 1 2
 3 4
 1 0
-0 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+0 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["A negative size","-2",0,"out"],["The size is just above its limits",`101
 ⟦i,20402,0,9,462,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2
 1 2
 3 4
@@ -4273,7 +4801,33 @@ a, b = rows[:n], rows[n:]
 0 0 0
 0 20000 -20000`,"max"],["A single cell",`1
 -10000
--10000`,"0","one"],["Everything on one line","2 1 2 3 4 1 0 0 1",`0 2
+-10000`,"0","one"],["Negative values, zeros and positive values",`3
+-4 7 0
+0 3 -2
+5 0 -8
+5 0 -8
+0 3 -2
+-4 7 0`,`-9 7 8
+0 0 0
+9 -7 -8`,"neg"],["Only zeros",`3
+0 0 0
+0 0 0
+0 0 0
+0 0 0
+0 0 0
+0 0 0`,`0 0 0
+0 0 0
+0 0 0`,"zero"],["A row and a column of zeros",`3
+5 0 -2
+0 0 0
+-3 0 4
+-3 0 4
+0 0 0
+5 0 -2`,`8 0 -6
+0 0 0
+-8 0 6`,"zero"],["A single zero",`1
+0
+0`,"0","zero"],["Everything on one line","2 1 2 3 4 1 0 0 1",`0 2
 3 3`,"layout"],["One value on each line",`2
 1
 2
@@ -4304,7 +4858,7 @@ a, b = rows[:n], rows[n:]
 1 2
 3 4
 1 0
-0 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+0 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["A negative size","-2",0,"out"],["The size is just above its limits",`101
 ⟦i,20402,0,9,463,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2
 1 2
 3 4
@@ -4426,7 +4980,33 @@ a, b = rows[:n], rows[n:]
 -300000000 100000000 -100000000
 -100000000 300000000 -300000000`,"max"],["A single cell",`1
 -10000
--10000`,"100000000","one"],["Everything on one line","2 1 2 3 4 1 0 0 1",`1 2
+-10000`,"100000000","one"],["Negative values, zeros and positive values",`3
+-4 7 0
+0 3 -2
+5 0 -8
+5 0 -8
+0 3 -2
+-4 7 0`,`-20 21 18
+8 -5 -6
+57 -56 -40`,"neg"],["Only zeros",`3
+0 0 0
+0 0 0
+0 0 0
+0 0 0
+0 0 0
+0 0 0`,`0 0 0
+0 0 0
+0 0 0`,"zero"],["A row and a column of zeros",`3
+5 0 -2
+0 0 0
+-3 0 4
+-3 0 4
+0 0 0
+5 0 -2`,`-25 0 24
+0 0 0
+29 0 -20`,"zero"],["A single zero",`1
+0
+0`,"0","zero"],["Everything on one line","2 1 2 3 4 1 0 0 1",`1 2
 3 4`,"layout"],["One value on each line",`2
 1
 2
@@ -4457,7 +5037,7 @@ a, b = rows[:n], rows[n:]
 1 2
 3 4
 1 0
-0 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`101
+0 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["A negative size","-2",0,"out"],["The size is just above its limits",`101
 ⟦i,20402,0,9,464,101⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2
 1 2
 3 4
@@ -4550,7 +5130,19 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 9999 -10000`,"max"],["Singular, but not at first sight",`3
 1 2 3
 4 5 6
-7 8 9`,"NONE","other"],["Everything on one line","2 1 2 2 4","NONE","layout"],["One value on each line",`2
+7 8 9`,"NONE","other"],["Negative values, zeros and positive values",`3
+-4 7 0
+0 3 -2
+5 0 -8`,`-0.923077 2.153846 -0.538462
+-0.384615 1.230769 -0.307692
+-0.576923 1.346154 -0.461538`,"neg"],["Only zeros",`3
+0 0 0
+0 0 0
+0 0 0`,"NONE","zero"],["A row and a column of zeros",`3
+5 0 -2
+0 0 0
+-3 0 4`,"NONE","zero"],["A single zero",`1
+0`,"NONE","zero"],["Everything on one line","2 1 2 2 4","NONE","layout"],["One value on each line",`2
 1
 2
 2
@@ -4564,7 +5156,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 -10001 2
 2 4`,0,"out"],["A number just above the limits",`2
 1 2
-2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`26
+2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["A negative size","-2",0,"out"],["The size is just above its limits",`26
 ⟦i,676,0,9,465,26⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2
 1 2
 2`,0,"miss"],["A number with 31 digits",`2
@@ -4634,7 +5226,17 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 9999 9998`,"-1","max"],["Singular, but not at first sight",`3
 1 2 3
 4 5 6
-7 8 9`,"0","other"],["Everything on one line","2 1 2 2 4","0","layout"],["One value on each line",`2
+7 8 9`,"0","other"],["Negative values, zeros and positive values",`3
+-4 7 0
+0 3 -2
+5 0 -8`,"26","neg"],["Only zeros",`3
+0 0 0
+0 0 0
+0 0 0`,"0","zero"],["A row and a column of zeros",`3
+5 0 -2
+0 0 0
+-3 0 4`,"0","zero"],["A single zero",`1
+0`,"0","zero"],["Everything on one line","2 1 2 2 4","0","layout"],["One value on each line",`2
 1
 2
 2
@@ -4648,7 +5250,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(n)]
 -10001 2
 2 4`,0,"out"],["A number just above the limits",`2
 1 2
-2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["The size is just above its limits",`26
+2 10001`,0,"out"],["The size is just below its limits","0",0,"out"],["A negative size","-2",0,"out"],["The size is just above its limits",`26
 ⟦i,676,0,9,466,26⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2
 1 2
 2`,0,"miss"],["A number with 31 digits",`2

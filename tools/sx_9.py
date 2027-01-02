@@ -228,12 +228,12 @@ print(count)
 
 ways('i8',
      ('Digits as text', 'Chữ số dưới dạng chuỗi', 'ok', 'O((b − a) · digits)',
-      'Turn every number into text, so its length and its digits are easy to get. Then add up the powers.',
-      'Đổi mỗi số thành chuỗi để dễ lấy độ dài và các chữ số. Sau đó cộng các lũy thừa lại.', '''
+      'Turn every number into text, so its length and its digits are easy to get. Then add up the powers. The loop starts at <code>max(a, 0)</code>, because the minus sign of a negative number is no digit: <code>int("-")</code> would be an error.',
+      'Đổi mỗi số thành chuỗi để dễ lấy độ dài và các chữ số. Sau đó cộng các lũy thừa lại. Vòng lặp bắt đầu từ <code>max(a, 0)</code>, vì dấu trừ của số âm không phải là chữ số: <code>int("-")</code> sẽ báo lỗi.', '''
 a = int(input())
 b = int(input())
 found = False
-for x in range(a, b + 1):
+for x in range(max(a, 0), b + 1):
     text = str(x)
     k = len(text)
     total = 0
@@ -250,6 +250,7 @@ if not found:
       'Chỉ có mười chữ số, nên hãy tính sẵn mười lũy thừa của chúng. Chúng chỉ thay đổi khi số dài thêm một chữ số. Sau đó mỗi chữ số chỉ tốn một lần tra danh sách.', '''
 a = int(input())
 b = int(input())
+a = max(a, 0)
 k = len(str(a))
 power = [d ** k for d in range(10)]
 found = False

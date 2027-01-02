@@ -1,6 +1,6 @@
 // ===================== Texts of the practice problems (English and Vietnamese) =====================
-// They load with the problems (js/ex.js). The problems themselves are in English; the names of the common test cases have
-// a Vietnamese version (EX_NOTES). Texts marked HTML are inserted as HTML: callers escape the values they pass in.
+// They load with the problems (js/ex.js). The problems themselves are in English; the names of the test cases in the
+// groups have a Vietnamese version (EX_NOTES). Texts marked HTML are inserted as HTML: callers escape the values they pass in.
 Object.assign(TX.en, {
   // the list
   xIntro: (n, units) => `${n} Python exercises in ${units} units, from first sums to trees, linked lists and text files. Pick a topic, or start at the top. Every solution comes with its complexity and its measured running time.`,
@@ -17,7 +17,8 @@ Object.assign(TX.en, {
   xSolved: 'Solved', xSmall: 'For example', xExample: k => `Example ${k}`,
   xEdges: 'Edge cases', xEdgesText: 'Submit checks these, too. Open a group to see its cases, and press <b>Try it</b> to run your program on one.', // HTML
   xCats: {
-    neg: ['Negative numbers', 'Are the sign and the order still right below zero?'],
+    neg: ['Negative numbers', 'Are the sign and the order still right below zero? In Python, <code>//</code> rounds down, so <code>-7 // 2</code> is <code>-4</code> and <code>-7 % 2</code> is <code>1</code>.'],
+    zero: ['Zero', 'Zero is neither positive nor negative. A condition such as <code>if x:</code> is false for it, and nothing can be divided by it.'],
     max: ['Very large values', 'Values at the upper limit. Whole numbers in Python never overflow, so an answer marked “over 64 bits” is right here, but not in many other languages. Decimal numbers keep only about 16 digits.'],
     min: ['Very small values', 'Values at the lower limit, or very close to zero.'],
     one: ['The smallest sizes', 'A single number, row, column or cell, so there may be no neighbour to compare with.'],
@@ -26,7 +27,7 @@ Object.assign(TX.en, {
     odd: ['Unusual ways to write a number', '<code>int()</code> reads <code>+7</code> and <code>007</code>, too, and <code>float()</code> also <code>.5</code> and <code>1e2</code>.'],
     long: ['The longest input', 'A slow program runs out of time here.'],
     bad: ['Text instead of a number', '<code>int()</code> and <code>float()</code> raise a <code>ValueError</code> by themselves, so do not catch it.'],
-    out: ['Outside the limits', 'Values just past the limits, and other rules that are broken. Check the values after reading them.'],
+    out: ['Outside the limits', 'Values just past the limits, zero or a negative number where there cannot be one, and other rules that are broken. Check the values after reading them: Python does not stop at <code>a[-1]</code>, but takes the last value.'],
     miss: ['Missing parts', 'No input at all, or less than there should be. Count what you have read.'],
     over: ['Overflow', 'A number with 31 digits does not fit into 64 bits. <code>float("1e400")</code> gives infinity without an error, and <code>nan</code> (“not a number”) is not even equal to itself.'],
   },
@@ -61,7 +62,8 @@ Object.assign(TX.en, {
   },
   xStarterHas: 'Show the starter code, which has all these checks',
   xWhy: {
-    neg: 'The values are below zero here. Does your program start with a largest value of 0, or count on a positive number?',
+    neg: 'There are values below zero here. Does your program start with a largest value of 0, or count on a positive number? In Python, <code>//</code> rounds down, so <code>-7 // 2</code> is <code>-4</code>, and <code>-7 % 2</code> is <code>1</code>.',
+    zero: 'There is a 0 here. It is neither positive nor negative, a condition such as <code>if x:</code> is false for it, and dividing by it stops the program.',
     max: 'These are the largest values allowed.', min: 'These are the smallest values allowed.',
     one: 'This is the smallest size. Is there a neighbour, a second value or another row that your program counts on?',
     layout: 'This is the same kind of input, only laid out in another way. Read everything at once with <code>sys.stdin.read()</code>, not line by line.',
@@ -102,7 +104,8 @@ Object.assign(TX.vi, {
   xSolved: 'Đã giải', xSmall: 'Ví dụ', xExample: k => `Ví dụ ${k}`,
   xEdges: 'Trường hợp đặc biệt', xEdgesText: 'Khi nộp bài, máy chấm cũng kiểm tra những trường hợp này. Mở một nhóm để xem các ca thử, rồi bấm <b>Chạy thử</b> để đưa một ca vào phần Chạy thử.',
   xCats: {
-    neg: ['Số âm', 'Dấu và thứ tự có còn đúng khi các giá trị nhỏ hơn 0 không?'],
+    neg: ['Số âm', 'Dấu và thứ tự có còn đúng khi các giá trị nhỏ hơn 0 không? Trong Python, <code>//</code> làm tròn xuống, nên <code>-7 // 2</code> là <code>-4</code>, còn <code>-7 % 2</code> là <code>1</code>.'],
+    zero: ['Số 0', 'Số 0 không dương cũng không âm. Với nó, điều kiện như <code>if x:</code> là sai, và không số nào chia được cho 0.'],
     max: ['Giá trị rất lớn', 'Các giá trị ở giới hạn trên. Số nguyên trong Python không bao giờ tràn, nên đáp án có ghi “vượt 64 bit” vẫn đúng ở đây, nhưng sai trong nhiều ngôn ngữ khác. Số thực chỉ giữ được khoảng 16 chữ số.'],
     min: ['Giá trị rất nhỏ', 'Các giá trị ở giới hạn dưới, hoặc rất gần 0.'],
     one: ['Kích thước nhỏ nhất', 'Chỉ có một số, một hàng, một cột hoặc một ô, nên có thể không có phần tử bên cạnh để so sánh.'],
@@ -111,7 +114,7 @@ Object.assign(TX.vi, {
     odd: ['Số viết theo cách khác thường', '<code>int()</code> đọc được cả <code>+7</code> và <code>007</code>, còn <code>float()</code> đọc được thêm <code>.5</code> và <code>1e2</code>.'],
     long: ['Đầu vào dài nhất', 'Chương trình chậm sẽ hết thời gian ở đây.'],
     bad: ['Chữ thay cho số', '<code>int()</code> và <code>float()</code> tự báo lỗi <code>ValueError</code>, nên đừng bắt lỗi này.'],
-    out: ['Ngoài giới hạn', 'Giá trị vừa vượt giới hạn, hoặc một quy tắc khác bị phá vỡ. Hãy kiểm tra các giá trị sau khi đọc.'],
+    out: ['Ngoài giới hạn', 'Giá trị vừa vượt giới hạn, số 0 hoặc số âm ở chỗ không thể có, hoặc một quy tắc khác bị phá vỡ. Hãy kiểm tra các giá trị sau khi đọc: Python không dừng lại ở <code>a[-1]</code> mà lấy giá trị cuối cùng.'],
     miss: ['Thiếu dữ liệu', 'Không có gì cả, hoặc ít hơn số lượng cần có. Hãy đếm những gì bạn đã đọc.'],
     over: ['Tràn số', 'Số có 31 chữ số không vừa 64 bit. <code>float("1e400")</code> cho ra vô cực mà không báo lỗi, còn <code>nan</code> (“không phải là số”) thậm chí không bằng chính nó.'],
   },
@@ -145,7 +148,8 @@ Object.assign(TX.vi, {
   },
   xStarterHas: 'Xem code ban đầu, có đủ các bước kiểm tra này',
   xWhy: {
-    neg: 'Ở đây các giá trị nhỏ hơn 0. Chương trình của bạn có bắt đầu với giá trị lớn nhất bằng 0, hay cho rằng luôn có số dương không?',
+    neg: 'Ở đây có giá trị nhỏ hơn 0. Chương trình của bạn có bắt đầu với giá trị lớn nhất bằng 0, hay cho rằng luôn có số dương không? Trong Python, <code>//</code> làm tròn xuống, nên <code>-7 // 2</code> là <code>-4</code>, còn <code>-7 % 2</code> là <code>1</code>.',
+    zero: 'Ở đây có số 0. Số 0 không dương cũng không âm, điều kiện như <code>if x:</code> là sai với nó, và phép chia cho nó làm chương trình dừng.',
     max: 'Đây là những giá trị lớn nhất được phép.', min: 'Đây là những giá trị nhỏ nhất được phép.',
     one: 'Đây là kích thước nhỏ nhất. Chương trình của bạn có cần một phần tử bên cạnh, một giá trị thứ hai hay một hàng khác không?',
     layout: 'Đây vẫn là loại đầu vào đó, chỉ trình bày theo cách khác. Hãy đọc tất cả một lần bằng <code>sys.stdin.read()</code>, đừng đọc từng dòng.',
@@ -171,7 +175,7 @@ Object.assign(TX.vi, {
   xRetryTitle: 'Làm lại bài này từ đầu?', xRetryText: 'Trình soạn thảo trở về code ban đầu và máy chấm bắt đầu lại. Dấu đã giải và các bài đã nộp vẫn được giữ.',
   xRetryToast: 'Bắt đầu lại nào! Code cũ của bạn nằm trong thẻ Bài đã nộp.',
 });
-// The names of the common test cases in Vietnamese. The others stay in English, like the problems.
+// The names of the cases in the groups, in Vietnamese. (The other cases of Exercises.md stay in English, like the problems.)
 const EX_NOTES = {
   // wrong inputs, and right ones that look odd (tools/ex_wrong.py)
   'No input at all': 'Không có gì cả', 'A number is missing': 'Thiếu một số', 'The last number is missing': 'Thiếu số cuối cùng', 'The last line is missing': 'Thiếu dòng cuối cùng', 'Line 2 is missing': 'Thiếu dòng 2',
@@ -234,9 +238,91 @@ const EX_NOTES = {
   'Symmetric mixed signs': 'Dấu xen lẫn, đối xứng', 'All row, column and main diagonal sums match': 'Tổng các hàng, cột và đường chéo chính bằng nhau', 'All cells are zero': 'Mọi ô đều bằng 0',
   'Includes 1, 2, 4, 6 and 28': 'Có 1, 2, 4, 6 và 28', 'Positive and negative values occur together': 'Có cả giá trị dương và âm', 'Only one column, with no horizontal neighbors': 'Chỉ một cột, không có ô bên cạnh theo hàng',
   'One descending row': 'Một hàng giảm dần', 'Two rows of primes': 'Hai hàng số nguyên tố', 'Several perfect numbers': 'Vài số hoàn hảo', 'A single zero': 'Chỉ một số 0', 'Two equal decimal entries': 'Hai số thập phân bằng nhau',
+  // signs: zeros, negative values, and wrong inputs with them
+  'Only zeros': 'Chỉ có số 0', 'One negative value among positive ones': 'Một giá trị âm giữa các giá trị dương', 'One positive value among negative ones': 'Một giá trị dương giữa các giá trị âm', 'Zeros and negative values': 'Số 0 và các giá trị âm',
+  'Zeros and positive values': 'Số 0 và các giá trị dương', 'Negative values, zeros and positive values': 'Có giá trị âm, số 0 và giá trị dương', 'Negative values, zero and positive values': 'Có giá trị âm, số 0 và giá trị dương',
+  'A row and a column of zeros': 'Một hàng và một cột toàn số 0', 'Zeros between negative and positive values': 'Số 0 xen giữa các giá trị âm và dương', 'Every pair of signs': 'Đủ mọi cặp dấu', 'Zero': 'Số 0',
+  'Only negative values': 'Chỉ có giá trị âm', 'A negative number that ends in 0': 'Một số âm có chữ số cuối là 0', 'The same numbers with other signs': 'Vẫn các số đó nhưng khác dấu', 'From a negative number up to 0': 'Từ một số âm đến 0',
+  'From 0 up to a positive number': 'Từ 0 đến một số dương', 'From 0 to 0': 'Từ 0 đến 0', 'Zeros between the coefficients': 'Có các hệ số 0 ở giữa', 'The zero polynomial': 'Đa thức 0', 'The first polynomial is 0': 'Đa thức thứ nhất bằng 0',
+  'The second polynomial is 0': 'Đa thức thứ hai bằng 0', 'Both polynomials are 0': 'Cả hai đa thức đều bằng 0', 'The two polynomials cancel each other out': 'Hai đa thức triệt tiêu nhau', 'Two equal polynomials': 'Hai đa thức bằng nhau',
+  'A negative number of rows': 'Số hàng âm', 'A negative number of columns': 'Số cột âm', 'The second matrix has a negative number of columns': 'Ma trận thứ hai có số cột âm', 'A negative size': 'Kích thước âm',
+  'The size is 0': 'Kích thước bằng 0', 'The second count is negative': 'Số lượng thứ hai âm', 'A negative day': 'Ngày âm', 'Month 0': 'Tháng 0', 'A negative month': 'Tháng âm', 'A negative year': 'Năm âm',
+  'A negative hour': 'Giờ âm', 'A negative minute': 'Phút âm', 'The denominator is negative': 'Mẫu số âm', 'The second denominator is negative': 'Mẫu số thứ hai âm', 'The second radius is 0': 'Bán kính thứ hai bằng 0',
+  'The second radius is negative': 'Bán kính thứ hai âm', 'The second mark is negative': 'Điểm thứ hai âm', 'A value is negative': 'Có một giá trị âm', 'Exercise number 0': 'Bài số 0', 'A negative exercise number': 'Số bài âm',
+  // the cases written by hand
+  'Spaces around the number and blank lines after it': 'Dấu cách quanh số và dòng trống phía sau', 'Long partial matches': 'Những đoạn khớp dài nhưng không trọn vẹn', 'The longest strings, with a different end': 'Hai chuỗi dài nhất, chỉ khác ở cuối',
+  'A blank line between them': 'Có dòng trống ở giữa', 'Two single characters': 'Hai chuỗi chỉ có một ký tự', 'The largest prime allowed': 'Số nguyên tố lớn nhất được phép', 'Halves on both sides of zero': 'Các số có phần lẻ một nửa ở hai phía của 0',
+  'Just below and above a half': 'Ngay dưới và ngay trên một nửa', 'A is wider than B': 'A rộng hơn B', 'A is a single cell': 'A chỉ có một ô', 'Below the main diagonal': 'Phía dưới đường chéo chính', 'A pivot of 0 that needs a row exchange': 'Phần tử trụ bằng 0, phải đổi hai hàng',
+  'Almost singular': 'Gần như suy biến', 'Negative coordinates': 'Tọa độ âm', 'Negative coordinates, on the circle': 'Tọa độ âm, nằm trên đường tròn', 'Negative coordinates, on the surface': 'Tọa độ âm, nằm trên mặt cầu',
+  'Negative centers': 'Tâm có tọa độ âm', 'Three negative points on a line': 'Ba điểm có tọa độ âm thẳng hàng', 'The smallest radii': 'Các bán kính nhỏ nhất', 'The smallest disks, overlapping': 'Hai hình tròn nhỏ nhất, có phần chung',
+  'The largest disks, overlapping': 'Hai hình tròn lớn nhất, có phần chung', 'The largest circles, touching': 'Hai đường tròn lớn nhất, tiếp xúc nhau', 'The largest circles, far apart': 'Hai đường tròn lớn nhất, ở xa nhau',
+  'The largest spheres, touching': 'Hai mặt cầu lớn nhất, tiếp xúc nhau', 'Decimals that a float cannot hold exactly, on a side': 'Số thập phân mà float không giữ được chính xác, nằm trên một cạnh', 'A tiny right triangle': 'Một tam giác vuông tí hon',
+  'Sides that only just fail': 'Ba cạnh chỉ thiếu một chút nữa là được', 'One whole cycle of 400 years': 'Trọn một chu kỳ 400 năm', 'The day offset is zero': 'Số ngày dịch chuyển bằng 0', 'The two dates farthest apart': 'Hai ngày cách xa nhau nhất',
+  'The last month change': 'Lần chuyển tháng cuối cùng', 'The longest name and the largest numbers': 'Tên dài nhất và các số lớn nhất', 'The longest names and the largest numbers': 'Các tên dài nhất và các số lớn nhất',
+  'The longest brand and the largest numbers': 'Nhãn hiệu dài nhất và các số lớn nhất', 'The longest title and the largest numbers': 'Tên phim dài nhất và các số lớn nhất', 'The longest names': 'Các tên dài nhất',
+  'The longest title and names': 'Nhan đề và các tên dài nhất', 'The longest name and the largest salary': 'Tên dài nhất và mức lương cao nhất', 'The longest texts and the largest phone number': 'Các văn bản dài nhất và số điện thoại lớn nhất',
+  'The smallest numbers': 'Các số nhỏ nhất', 'The largest team': 'Đội đông nhất', 'The largest class': 'Lớp đông nhất', 'A name with many words': 'Tên có nhiều từ', 'Both marks are 0': 'Cả hai điểm đều là 0',
+  'All zero': 'Tất cả đều bằng 0', 'Free ticket': 'Vé miễn phí', 'Empty team': 'Đội chưa có ai', 'Empty class': 'Lớp chưa có ai',
+  'Zero salary': 'Lương bằng 0', 'Zero deposit': 'Tiền gửi bằng 0', 'No characters were requested': 'Không lấy ký tự nào', 'The tallest solid triangle': 'Tam giác đặc cao nhất', 'The tallest hollow right triangle': 'Tam giác vuông rỗng cao nhất',
+  'The largest hollow rectangle': 'Hình chữ nhật rỗng lớn nhất', 'The first exercise': 'Bài đầu tiên', 'Two negative neighbours': 'Hai số âm ở hai bên', 'Two negative numbers': 'Hai số âm',
+  'Only negative entries have odd digits only': 'Chỉ các số âm mới có toàn chữ số lẻ', 'The largest entry is just above a long gap': 'Phần tử lớn nhất nằm ngay đầu một khoảng dài không có số nguyên tố', 'Large entries without common factors': 'Các số lớn không có ước chung',
+  'Several pairs with the same gap': 'Nhiều cặp có cùng khoảng cách', 'Equal values more than once': 'Các giá trị bằng nhau xuất hiện nhiều lần', 'Two runs of the same length': 'Hai đoạn dài bằng nhau', 'Two runs with the same sum': 'Hai đoạn có tổng bằng nhau',
+  'A negative target': 'Tổng cần tìm là số âm', 'A target that is out of reach': 'Tổng cần tìm không thể đạt được', 'Zeros before the best part': 'Có số 0 trước đoạn tốt nhất', 'The best sum crosses a negative entry': 'Đoạn có tổng lớn nhất đi qua một số âm',
+  'The best sum of a matrix without positive entries': 'Tổng lớn nhất khi ma trận không có số dương', 'Several rectangles with the same sum': 'Nhiều hình chữ nhật có cùng tổng', 'Zeros around the best cell': 'Các số 0 quanh ô tốt nhất',
+  'The interval lies below zero': 'Đoạn nằm hoàn toàn dưới 0', 'The interval ends at 0': 'Đoạn kết thúc ở 0', 'The interval starts at 0': 'Đoạn bắt đầu từ 0', 'Only negative roots': 'Chỉ có nghiệm âm', 'Seven roots, one of them twice': 'Bảy nghiệm, trong đó có một nghiệm kép',
+  'A double root at the start of the interval': 'Nghiệm kép ở đầu đoạn', 'Two roots very close together': 'Hai nghiệm rất gần nhau', 'Roots just outside the interval': 'Các nghiệm nằm ngay ngoài đoạn', 'The smallest and largest coefficients': 'Các hệ số nhỏ nhất và lớn nhất',
+  'Almost equal fractions': 'Hai phân số gần bằng nhau', 'Negative numerators and denominators': 'Tử số và mẫu số âm', 'The same negative value written in two ways': 'Cùng một giá trị âm viết theo hai cách',
+  'Negative, zero and positive fractions': 'Có phân số âm, phân số bằng 0 và phân số dương', 'Zero written in three ways': 'Số 0 viết theo ba cách', '400 fractions in sorted order': '400 phân số đã sắp xếp',
+  'A chain of 400 nodes to the left': 'Một chuỗi 400 nút về bên trái', 'Every value is 0': 'Mọi giá trị đều bằng 0', 'The result is 0': 'Kết quả bằng 0', 'Add to the largest value': 'Cộng vào giá trị lớn nhất',
+  'Subtract from the smallest value': 'Trừ khỏi giá trị nhỏ nhất', 'Insert in front of a single value': 'Chèn vào trước một giá trị duy nhất', 'Insert after a single value': 'Chèn vào sau một giá trị duy nhất',
+  'Insert after a single cell': 'Chèn vào sau một ô duy nhất', 'Delete the only column': 'Xóa cột duy nhất', 'A new row of zeros': 'Một hàng mới toàn số 0', 'Eight values with many repeats': 'Tám giá trị, lặp lại nhiều',
+  'Eight equal values': 'Tám giá trị bằng nhau', 'A negative decimal': 'Một số thập phân âm', 'A negative number that is text': 'Một số âm nhưng là văn bản', 'The decimal number 0': 'Số thập phân 0', 'The largest text': 'Văn bản dài nhất',
+  'A text on the same line as its tag': 'Văn bản nằm cùng dòng với thẻ', 'An integer just below the limits': 'Số nguyên nằm ngay dưới giới hạn', 'The longest text, with spaces': 'Văn bản dài nhất, có dấu cách',
+  'The longest string and the largest k': 'Chuỗi dài nhất và k lớn nhất', 'Right behind the longest string': 'Ngay sau chuỗi dài nhất', 'p and k on separate lines': 'p và k nằm ở hai dòng', 'A long match that fails at the last character': 'Một đoạn khớp dài, chỉ sai ở ký tự cuối',
+  'A long match that never works': 'Những đoạn khớp dài nhưng không bao giờ trọn vẹn', 'A long pattern that almost matches': 'Mẫu dài gần như khớp', 'The longest number, with a plus sign': 'Số dài nhất, có dấu cộng',
+  'The largest negative size': 'Số âm có độ lớn lớn nhất', 'Signed zero': 'Số 0 có dấu', 'Negative': 'Số âm', 'Negative decimal': 'Số thập phân âm', 'One character': 'Một ký tự',
+  'A century that is not a leap year': 'Năm chẵn trăm không nhuận', 'A century that is one': 'Năm chẵn trăm là năm nhuận', 'End of February in the year 2000': 'Cuối tháng 2 năm 2000', 'Leap day': 'Ngày nhuận',
+  'Before a leap day that is left out': 'Trước một ngày nhuận bị bỏ qua', 'Across a leap day that is left out': 'Đi qua một ngày nhuận bị bỏ qua', 'The same day in two years': 'Cùng một ngày ở hai năm', 'Only the day differs': 'Chỉ khác ngày',
+  'A drawing': 'Một hình vẽ', 'A product of decimals': 'Tích của các số thập phân', 'A differs only in its last cell': 'A chỉ khác ở ô cuối cùng', 'Singular, but not at first sight': 'Suy biến, nhưng khó nhận ra ngay',
+  'Two vertices share the greatest x-coordinate': 'Hai đỉnh có cùng hoành độ lớn nhất', 'Two vertices share the least y-coordinate': 'Hai đỉnh có cùng tung độ nhỏ nhất', 'Isosceles, with the equal sides longer than the third': 'Tam giác cân, hai cạnh bằng nhau dài hơn cạnh thứ ba',
+  'Isosceles, with the equal sides shorter than the third': 'Tam giác cân, hai cạnh bằng nhau ngắn hơn cạnh thứ ba', 'Marks with two decimals': 'Điểm có hai chữ số thập phân', 'Fractions very close together': 'Các phân số rất gần nhau',
+  'The last row': 'Hàng cuối cùng', 'The other corners': 'Các góc còn lại', 'A row in the middle': 'Một hàng ở giữa', 'Digits that are text': 'Chữ số nhưng là văn bản', 'Only punctuation': 'Chỉ có dấu câu',
+  'A space comes before every letter': 'Dấu cách đứng trước mọi chữ cái', 'Digits come before letters': 'Chữ số đứng trước chữ cái', 'The same word, written differently': 'Vẫn từ đó, viết hoa và viết thường khác nhau',
+  'Only a space': 'Chỉ có một dấu cách', 'Across a space': 'Đi qua một dấu cách', 'Zeros on both sides': 'Có các số 0 ở hai đầu', 'The file contains the word MISSING': 'Tệp có chứa từ MISSING', 'The file contains the word EMPTY': 'Tệp có chứa từ EMPTY',
+  'Digits inside a word split it': 'Chữ số ở giữa tách một từ làm hai', 'One word is the start of another': 'Từ này là phần đầu của từ kia', 'A pattern with a space': 'Mẫu có dấu cách', 'The pattern is a whole line': 'Mẫu là cả một dòng',
+  'The match would cross a line break': 'Đoạn khớp phải vắt qua hai dòng',
+  'One root, below zero': 'Một nghiệm, nhỏ hơn 0', 'One root, and a is negative': 'Một nghiệm, và a là số âm', 'Parallel lines, with negative numbers': 'Hai đường thẳng song song, có số âm',
+  'In two rows, one of the three signs is missing': 'Hai hàng bị thiếu một trong ba dấu', 'A negative value comes again after a larger one': 'Một giá trị âm gặp lại sau một giá trị lớn hơn',
+  'Buffer mode, with zeros and negative values': 'Chế độ bộ đệm, có số 0 và số âm', 'Delete a zero': 'Xóa một số 0', 'Delete a row of negative values': 'Xóa một hàng toàn số âm', 'Delete a column of zeros': 'Xóa một cột toàn số 0',
+  // names from Exercises.md
+  'A single cell belongs to one row and one column': 'Chỉ có một ô, thuộc một hàng và một cột', 'Maximum value': 'Giá trị lớn nhất', 'Smallest positive digit': 'Chữ số dương nhỏ nhất', 'Largest allowed index': 'Chỉ số lớn nhất được phép',
+  'One zero entry': 'Một phần tử bằng 0', 'Boundary coordinates': 'Tọa độ ở giới hạn', 'Bounds': 'Các giá trị ở giới hạn', 'Both bounds': 'Cả hai giới hạn', 'One has just one positive divisor': 'Số 1 chỉ có một ước dương',
+  'Largest permitted input, a square': 'Đầu vào lớn nhất được phép, là số chính phương', 'Only one level is present': 'Chỉ có một tầng', 'Maximum depth': 'Số tầng nhiều nhất', 'Maximum base and depth': 'Cơ số lớn nhất và số tầng nhiều nhất',
+  'The array contains a single entry': 'Mảng chỉ có một phần tử', 'No matching entry': 'Không có phần tử phù hợp', 'Both fields at their lower limit': 'Cả hai số đều ở giới hạn dưới', 'There are no off-diagonal positions': 'Không có ô nào ngoài đường chéo',
+  'Final date': 'Ngày cuối cùng', 'Largest permitted integer': 'Số nguyên lớn nhất được phép', 'Smallest permitted integer': 'Số nguyên nhỏ nhất được phép', 'Minimum': 'Nhỏ nhất', 'Maximum': 'Lớn nhất', 'An isolated cell has no neighbors': 'Ô đứng một mình, không có ô bên cạnh',
+  'Highest degrees': 'Bậc cao nhất', 'The earliest valid date': 'Ngày hợp lệ sớm nhất', 'Last representable date': 'Ngày cuối cùng có thể có', 'Upper limit': 'Giới hạn trên', 'Lower bound': 'Giới hạn dưới',
+  'Both units': 'Cả hai số đều bằng 1', 'The input is −1': 'Đầu vào là −1', 'Empty': 'Không có số nào', 'No negatives': 'Không có số âm', 'Exactly one entry qualifies': 'Đúng một phần tử thỏa mãn', 'Lower then upper': 'Giới hạn dưới rồi đến giới hạn trên',
+  'Upper then lower': 'Giới hạn trên rồi đến giới hạn dưới', 'Negative integer': 'Số nguyên âm', 'Positive integer': 'Số nguyên dương', 'Empty product': 'Tích không có thừa số nào', 'Maximum base, zero power': 'Cơ số lớn nhất, số mũ 0',
+  'Even the first sum reaches the limit': 'Ngay tổng đầu tiên đã chạm giới hạn', 'Both ends of the interval are tested': 'Kiểm tra cả hai đầu của khoảng', 'Just above zero': 'Ngay trên 0', 'Negative round number': 'Số âm có chữ số 0 ở cuối',
+  'Largest positive': 'Số dương lớn nhất', 'Zero alone': 'Chỉ có số 0', 'Equal zeros': 'Các số 0 bằng nhau', 'Both indices refer to the same position': 'Hai chỉ số chỉ cùng một vị trí', 'Only one cell and one allowed value': 'Chỉ có một ô và một giá trị được phép',
+  'Zero polynomial': 'Đa thức 0', 'Highest power': 'Lũy thừa cao nhất', 'One value': 'Một giá trị', 'The class has one student': 'Lớp có một học sinh', 'Zero is outside the set of powers': 'Số 0 không phải là lũy thừa',
+  'Opposite limits': 'Hai giới hạn trái dấu', 'Full alphabet': 'Cả bảng chữ cái', 'Final pair': 'Cặp cuối cùng', 'Just inside boundary': 'Ngay bên trong giới hạn', 'Maximum sides': 'Các cạnh dài nhất', 'First month': 'Tháng đầu tiên',
+  'Last month': 'Tháng cuối cùng', 'Penultimate date': 'Ngày áp chót', 'Upper bounds': 'Các giới hạn trên', 'Negative limits': 'Các giới hạn âm', 'Positive limits': 'Các giới hạn dương', 'Identity': 'Bảng nhân chỉ có 1',
+  'Last table': 'Bảng cuối cùng', 'No payment': 'Không phải trả gì', 'Large angle': 'Góc lớn', 'Small positive': 'Số dương nhỏ', 'Sign test': 'Kiểm tra dấu', 'Last function': 'Hàm cuối cùng', 'Zero has no opposite sign': 'Số 0 không có dấu ngược lại',
+  'Equality with x does not qualify': 'Bằng x thì không tính', 'Even values outnumber odd values': 'Số chẵn nhiều hơn số lẻ', 'Single zero': 'Chỉ một số 0', 'Zero remains zero': 'Số 0 vẫn là 0', 'No positive entry': 'Không có số dương',
+  'The single cell counts once': 'Ô duy nhất được tính một lần', '1 entry with 5 digits in total': 'Một phần tử, tổng cộng 5 chữ số', 'No neighbors': 'Không có ô bên cạnh', 'No other cell competes with this one': 'Không có ô nào khác để so',
+  'No entry is strictly positive': 'Không có số nào lớn hơn 0', 'A pair needs two different cells': 'Một cặp cần hai ô khác nhau', 'First year': 'Năm đầu tiên', 'Last year': 'Năm cuối cùng', 'New Year': 'Ngày đầu năm',
+  'First day': 'Ngày đầu tiên', 'First date allowed': 'Ngày đầu tiên được phép', 'Last date allowed': 'Ngày cuối cùng được phép', 'Second date': 'Ngày thứ hai', 'The first supported date': 'Ngày đầu tiên được phép',
+  'Index zero': 'Chỉ số 0', 'Zero leaf': 'Lá có giá trị 0', 'Initial pair': 'Cặp đầu tiên', 'Initial term': 'Số hạng đầu tiên', 'One disk moves directly to its destination': 'Một đĩa đi thẳng tới đích', 'Corner start · move 1 is at (1, 1)': 'Bắt đầu ở góc · nước đi 1 ở (1, 1)',
+  'Lower right start · move 1 is at (8, 8)': 'Bắt đầu ở góc dưới bên phải · nước đi 1 ở (8, 8)', 'The input contains one digit': 'Đầu vào có một chữ số', 'One cell': 'Một ô', 'Zero pointers': 'Không có con trỏ nào',
+  'One applicant': 'Một thí sinh', 'One room': 'Một phòng', 'Zero input': 'Đầu vào là 0', 'Positive decimal': 'Số thập phân dương', 'Free room': 'Phòng trống', 'Negative digit': 'Số âm có một chữ số', 'None requested': 'Không yêu cầu số nào',
 };
 // Names that hold a variable or a number: a pattern, and its Vietnamese version.
 const EX_NOTES2 = [
   [/^(\w+) is just below its limits$/, '$1 nằm ngay dưới giới hạn'], [/^(\w+) is just above its limits$/, '$1 nằm ngay trên giới hạn'], [/^(\w+) is just above its limits, for INS$/, '$1 nằm ngay trên giới hạn, với lệnh INS'],
+  [/^(\w+) is 0$/, '$1 bằng 0'], [/^(\w+) is negative$/, '$1 là số âm'], [/^The second (\w+) is 0$/, '$1 thứ hai bằng 0'], [/^The second (\w+) is negative$/, '$1 thứ hai là số âm'], [/^Signs: /, 'Dấu: '], [/^Exercise (\d+) with negative numbers$/, 'Bài $1 với số âm'], [/^Exercise (\d+) with zeros$/, 'Bài $1 với số 0'], [/^Exercise (\d+)$/, 'Bài $1'],
+  [/^Zeros and negative values, code (\w+)$/, 'Số 0 và số âm, mã $1'],
+  [/^Negative base with odd last index (\d+)$/, 'Cơ số âm, chỉ số cuối lẻ: $1'], [/^Largest index with x = (−?\d+)$/, 'Chỉ số lớn nhất với x = $1'], [/^The sum has only the term at k = (\d+)$/, 'Tổng chỉ có số hạng k = $1'],
+  [/^(\d+)! has (\d+) decimal digits$/, '$1! có $2 chữ số'], [/^Month (\d+) is in quarter (\d)$/, 'Tháng $1 thuộc quý $2'], [/^(\d+) bits, (\d+) entries$/, '$1 bit, $2 phần tử'],
   [/^(\w+) has (\d+) characters$/, '$1 có $2 ký tự'], [/^A name with (\d+) characters$/, 'Tên có $1 ký tự'], [/^A pattern with (\d+) characters$/, 'Mẫu có $1 ký tự'], [/^A word with ([\d,]+) letters$/, 'Một từ có $1 chữ cái'],
 ];

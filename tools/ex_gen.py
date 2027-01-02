@@ -5,18 +5,23 @@
 For every exercise it takes the text and the cases from Exercises.md, and the solutions from ex_NN.py. It runs every
 solution in CPython on every case of the file, and stops if one gives a wrong answer. Then it adds edge cases, whose
 answers come from those checked solutions (all of them must agree):
-- negative numbers, the largest and the smallest values the limits allow, a single value, equal values;
+- negative numbers, zeros, the largest and the smallest values the limits allow, a single value, equal values;
+- where the input has several single numbers, every pair of signs that two of them can have: both negative, a zero and a
+  positive number, and so on (pairs_for). Python's // and % are where programs go wrong with them. signs_missing checks that
+  no number of any input was left without a negative value, a 0 or a positive one;
 - the same input on one line, and with one number on each line, and with its numbers written in unusual ways (+7, 1e2);
-- wrong inputs: text where a number should be, values just past the limits, missing parts, and numbers with 31 digits,
-  1e400 or nan (ex_wrong.py). Every solution must stop with an error, and so must the starter code: the code that reads
-  the input checks it, too (ex_read.py);
+- wrong inputs: text where a number should be, values just past the limits, a 0 or a negative number where only positive
+  ones are allowed, missing parts, and numbers with 31 digits, 1e400 or nan (ex_wrong.py). Every solution must stop with an
+  error, and so must the starter code: the code that reads the input checks it, too (ex_read.py);
 - the longest input the limits allow. It is written as a recipe, ⟦i,count,low,high,seed,width,options⟧, which the page
   and this file turn into the same numbers.
 The formulas come out as MathML, written out term by term (ex_math.py) and checked against the file (ex_tex.py).
 """
 import importlib, io, json, os, re, shutil, sys, tempfile, traceback
+from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 from decimal import Decimal
+from itertools import product
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -24,7 +29,7 @@ import ex_core
 import ex_tex
 from ex_core import AUTO, PLINE, REG, READ, program
 from ex_read import guard
-from ex_wrong import ODD, WRONG, odd, wrong_for
+from ex_wrong import ODD, WRONG, odd, ranges, spots, wrong_for
 
 SRC = os.path.abspath(os.path.join(HERE, '..', 'Exercises.md'))
 
@@ -260,7 +265,7 @@ def tidy(out, real):
 
 # ===================== Edge cases =====================
 T2 = 'Six decimals x₁, y₁, x₂, y₂, x₃, y₃ for vertices A, B, C. Line 2 gives two decimal coordinates for P.'
-CATS = ('neg', 'max', 'min', 'one', 'other', 'layout', 'odd', 'long', 'bad', 'out', 'miss', 'over')
+CATS = ('neg', 'zero', 'max', 'min', 'one', 'other', 'layout', 'odd', 'long', 'bad', 'out', 'miss', 'over')
 WRONG_CATS = ('bad', 'out', 'miss', 'over')      # the program must stop with an error
 BAD_INT = [('abc', '12x'), ('x', '3.5'), ('two', '1O'), ('hello', '--4'), ('?', '5a'), ('five', '2.0')]
 BAD_DEC = [('abc', '1.2.3'), ('x', '2,5'), ('two', '4..5'), ('hello', '--1.5'), ('?', '3.5a'), ('ten', '0.5.')]
@@ -340,21 +345,33 @@ def extra(names, lim, n, cat):
     return ' '.join(out)
 
 
+def beside(names, lim, vals, cat):
+    """The same for the cases about signs (ARRAYS): a position is the third one, where the odd value is, and a value is the
+    smallest one of the array, or 0."""
+    lows = {c: lim.get(c, (None,))[0] for c in (name.rstrip('.') for name in names.split())}
+    third = min(3, len(vals))
+    return ' '.join(str({'neg': (-10, -2), 'zero': (-5, 0)}[cat]['lr'.index(c)] if c in 'lr' else third - 1 if c == 'd' else third if lo is None else 3 if lo >= 0 else 0 if cat == 'zero' else min(vals))
+                    for c, lo in lows.items())
+
+
 def after(what, m, n, cat):
     """The line after a matrix of m rows and n columns, for an edge case of category cat. what: rk or ck, a row or a
     column; rpq or cpq, two of them; x, a decimal; mode, B or I."""
     last = '{n}' if cat == 'long' else str(m if what[0] == 'r' else n)
     if what in ('rk', 'ck'):
-        return '{h}' if cat == 'long' else last if cat in ('max', 'one') else '1'
+        return '{h}' if cat == 'long' else last if cat in ('max', 'one') else '2' if cat == 'zero' and last != '1' else '1'
     if what in ('rpq', 'cpq'):
         return {'max': f'{last} 1', 'min': '1 1'}.get(cat, f'1 {last}')
     if what == 'x':
-        return {'neg': '-4', 'max': '10000', 'min': '-0.01', 'one': '-10000', 'long': '0.5'}[cat]
+        return {'neg': '-4', 'zero': '0', 'max': '10000', 'min': '-0.01', 'one': '-10000', 'long': '0.5'}[cat]
     if what == 'code':
-        return {'neg': 'MU', 'max': 'M', 'min': 'AL', 'one': 'ALL', 'long': 'AU'}[cat]
+        return {'neg': 'MU', 'zero': 'ML', 'max': 'M', 'min': 'AL', 'one': 'ALL', 'long': 'AU'}[cat]
     if what == 'mode':
         return {'max': 'B', 'min': 'B'}.get(cat, 'I')
     raise ValueError(what)
+
+
+ZERO1 = 'Zero, the smallest allowed value'
 
 
 def edges_for(e, seed):
@@ -366,7 +383,7 @@ def edges_for(e, seed):
         lo, hi = lim['n']
         if lo < 0:
             out.append(('neg', 'Negative number', str(-(abs(lo) // 3 + 1))))
-        out += [('max', 'Largest allowed value', str(hi)), ('min', 'Smallest allowed value', str(lo))]
+        out += [('max', 'Largest allowed value', str(hi)), ('zero', ZERO1, '0') if lo == 0 else ('min', 'Smallest allowed value', str(lo))]
     elif kind.startswith(':'):
         cut = [part.split() for part in kind[1:].split('/')]      # one list of names for each line
         names = sum(cut, [])
@@ -383,7 +400,7 @@ def edges_for(e, seed):
             some = [-7.5, -3, -12.25, -1, -5.5, -2], [-7, -3, -12, -1, -5, -2]
             out.append(('neg', 'Negative values', row(lambda i, lo, hi: max(lo, some[0 if dec[i] else 1][i % 6]) if signed[i] else min(hi, max(lo, 3)))))
         out += [('max', 'Largest allowed value' + 's' * (len(names) > 1), row(lambda i, lo, hi: hi)),
-                ('min', 'Smallest allowed value' + 's' * (len(names) > 1), row(lambda i, lo, hi: lo))]
+                ('zero', ZERO1, '0') if rng == [(0, rng[0][1])] else ('min', 'Smallest allowed value' + 's' * (len(names) > 1), row(lambda i, lo, hi: lo))]
         if any(signed) and len(names) > 1 and not ordered:
             out.append(('max', 'Largest and smallest values in turn', row(lambda i, lo, hi: hi if i % 2 == 0 else lo)))
             out.append(('neg', 'Smallest and largest values in turn', row(lambda i, lo, hi: lo if i % 2 == 0 else hi)))
@@ -458,6 +475,141 @@ def edges_for(e, seed):
                 out += [('one', 'A single row', mat([[3, -1, 4, -1, 5]] if lo < 0 else [[3, 1, 4, 1, 5]], 'one')),
                         ('one', 'A single column', mat([[2], [-7], [1], [-8]] if lo < 0 else [[2], [7], [1], [8]], 'one'))]
     return out
+
+
+# Arrays and matrices for sign_cases: (category, note, values). An even negative number comes after the last 0: a program that
+# takes 0 for "nothing found yet" then goes on with that number.
+ARRAYS = [('neg', 'One negative value among positive ones', [4, 9, -2, 6]), ('neg', 'One positive value among negative ones', [-4, -9, 2, -6]), ('zero', 'Only zeros', [0, 0, 0, 0]),
+          ('zero', 'Zeros and negative values', [0, -3, 0, -4]), ('zero', 'Zeros and positive values', [0, 3, 0, 5]), ('zero', 'A single zero', [0])]
+MATRICES = [('neg', 'Negative values, zeros and positive values', [[-4, 7, 0], [0, 3, -2], [5, 0, -8]]), ('zero', 'Only zeros', [[0] * 3] * 3),
+            ('zero', 'A row and a column of zeros', [[5, 0, -2], [0, 0, 0], [-3, 0, 4]]), ('zero', 'A single zero', [[0]])]
+
+
+def sign_cases(e):
+    """More cases about negative numbers and zeros: [(category, note, input)]. A rule of the Limits line may forbid one of
+    them (the starter code says so, and make() leaves it out)."""
+    kind, lim, out = KINDS.get(e['input']), limits(e['constraints']), []
+    if not kind or kind[0] == ':':
+        return out                                 # single numbers: pairs_for makes these
+    if kind == 'n':
+        size = re.search(NUM + ' ≤ ∣n∣', e['constraints'])      # 10 ≤ ∣n∣ ≤ 99
+        return [] if lim['n'][0] >= 0 else [('neg', 'The negative number closest to zero', f'-{size[1]}'), ('neg', 'A negative number that ends in 0', f'-{2 * number(size[1])}')] if size else [
+            ('neg', 'Minus one', '-1'), ('neg', 'A negative number that ends in 0', '-120'), ('zero', 'Zero', '0')]
+    kind, _, more = kind.partition('|')
+    if kind == 'poly':
+        p, zero, gaps = '2 3 -1 4', '0 0', '5 2 0 0 -3 0 0'
+        return {'': [('zero', 'The zero polynomial', zero), ('zero', 'Zeros between the coefficients', gaps)],
+                'q': [('zero', 'The first polynomial is 0', join(zero, p)), ('zero', 'The second polynomial is 0', join(p, zero)), ('zero', 'Both polynomials are 0', join(zero, zero)),
+                      ('zero', 'The two polynomials cancel each other out', join(p, '2 -3 1 -4')), ('zero', 'Two equal polynomials', join(p, p)), ('zero', 'Zeros between the coefficients', join(gaps, '3 -1 0 0 7'))],
+                'k': [('zero', 'k is 0', join(gaps, '0')), ('zero', 'The zero polynomial', join(zero, '2')), ('zero', 'Zeros between the coefficients', join(gaps, '3'))],
+                'x': [('neg', 'x is negative', join(gaps, '-3')), ('zero', 'x is 0', join(gaps, '0')), ('zero', 'The zero polynomial', join(zero, '-7'))]}[more]
+    half = .5 if kind.endswith('d') else 0
+    if kind.startswith('arr'):
+        lo = (lim.get('aᵢ') or lim['v'])[0]
+        for cat, note, vals in ARRAYS:
+            if lo > min(vals):
+                continue
+            vals = [v + (half if v > 0 else -half) if v else 0 for v in vals]
+            if 'nondecreasing' in e['constraints']:
+                vals = sorted(vals)
+            if 'All entries differ' in e['constraints']:
+                vals = list(dict.fromkeys(vals))
+            one = join(str(len(vals)), ' '.join(map(str, vals)))
+            if more == '2':
+                two = sorted(vals[1:] + vals[-1:]) if 'nondecreasing' in e['constraints'] else vals[1:] + vals[:1] + vals[-1:]
+                out.append((cat, note, join(one, str(len(two)), ' '.join(map(str, two)))))
+            else:
+                out.append((cat, note, join(one, beside(more, lim, vals, cat)) if more else one))
+        some = join('7', '-5 5 0 -2 2 0 -6')
+        if more.replace('.', '') == 'l r':
+            out += [('zero', 'From a negative number up to 0', join(some, '-5 0')), ('zero', 'From 0 up to a positive number', join(some, '0 5')), ('zero', 'From 0 to 0', join(some, '0 0'))]
+        elif more and more != '2':
+            *front, last = more.replace('.', '').split()
+            lo = 0 if last == 'd' else lim.get(last, (1,))[0]
+            out += [('zero', f'{last} is 0', join(some, ' '.join(['4'] * len(front) + ['0'])))] * (lo <= 0) + [('neg', f'{last} is negative', join(some, ' '.join(['4'] * len(front) + ['-3'])))] * (lo < 0)
+        return out
+    for cat, note, rows in MATRICES:
+        if lim['aᵢⱼ'][0] > min(map(min, rows)):
+            continue
+        sq = kind.startswith('sq')
+        rows = [[v + (half if v > 0 else -half) if v else 0 for v in r] for r in (rows if sq else rows[:2])]
+        last = [' '.join(map(str, r)) for r in rows[::-1]] if more == '2' else [after(more, len(rows), len(rows[0]), cat)] if more else []
+        out.append((cat, note, join(str(len(rows)) if sq else f'{len(rows)} {len(rows[0])}', *(' '.join(map(str, r)) for r in rows), *last)))
+    return out
+
+
+def pairs_for(e, inputs, fits):
+    """Cases for an input of several single numbers, until every two of them have had each pair of signs that the limits
+    allow: both negative, one 0 and the other positive, … inputs: the cases there are already. fits(input): is it a right one?"""
+    kind, lim = KINDS.get(e['input']), limits(e['constraints'])
+    if not kind or kind[0] != ':':
+        return []
+    cut = [part.split() for part in kind[1:].split('/')]
+    names = sum(cut, [])
+    every = lim.get('v') or lim.get('s') or next(iter(lim.values()))
+    rng = [lim.get(c.rstrip('.'), every) for c in names]
+    allowed = ['-' * (lo < 0) + '0' * (lo <= 0 <= hi) + '+' * (hi > 0) for lo, hi in rng]
+    k, often, at = len(names), Counter(names), Counter()
+    label = []
+    for c in names:
+        at[c] += 1
+        label.append(c.rstrip('.') + ('₀₁₂₃₄'[at[c]] if often[c] > 1 else ''))
+
+    def got(s):
+        return {(i, j, s[i], s[j]) for i in range(k) for j in range(i, k)}
+
+    def text(s, turn):
+        size = [[3, 4, 7, 2, 5, 9, 6, 8], [2.5, 4, 1.25, 7.5, 3, 0.5, 6.75, 8]]
+        vals = []
+        for i, (c, (lo, hi)) in enumerate(zip(s, rng)):
+            v = size[names[i].endswith('.')][(i + 3 * turn) % 8]
+            vals.append(0 if c == '0' else min(hi, max(v, lo)) if c == '+' else max(lo, -v))
+        if turn % 2 and k == 2 and s[0] == s[1]:
+            vals.sort()                            # for a rule such as a ≤ b
+        vals = [str(v) for v in vals]
+        return join(*(' '.join(vals.pop(0) for _ in part) for part in cut))
+    need = {(i, j, a, b) for i in range(k) for j in range(i, k) for a in allowed[i] for b in allowed[j] if i != j or a == b}
+    for inp in inputs:
+        v = [float(t) for t in inp.split()]
+        if len(v) == k:
+            need -= got(['0' if t == 0 else '-' if t < 0 else '+' for t in v])
+    out, left = [], {s: got(s) for s in product(*allowed)}
+    while need and left:
+        best = max(left, key=lambda s: len(need & left[s]))
+        gain = need & left.pop(best)
+        if not gain:
+            break
+        inp = next((t for t in (text(best, len(out) + more) for more in range(4)) if fits(t)), None)
+        if inp is None:
+            continue
+        need -= gain
+        said = [(label[i], best[i]) for i in range(k) if len(allowed[i]) > 1]
+        note = ', '.join(f"{a} {'>' if b == '+' else '<' if b == '-' else '='} 0" for a, b in said) if len(said) < 5 else 'Signs: ' + ' '.join(b.replace('-', '−') for _, b in said)
+        out.append(('zero' if '0' in best else 'neg' if '-' in best else 'other', note, inp))
+    return out
+
+
+def signs_missing(e, tests):
+    """The signs that the tests leave out, for the usual kinds of input. Every number of an input must have been negative, 0
+    and positive: in a right case, or in a wrong one where the limits do not allow it."""
+    kind, seen, may = KINDS.get(e['input']), set(), {}
+    for t in tests if kind else []:
+        if '⟦' in t['i'] or 'e' in t and t['c'] != 'out':
+            continue
+        words = t['i'].split()
+        what = spots(kind, words)[:1 if words[0][0] in '-0' and kind[:2] == 'sq' else None]   # no entries follow a negative size
+        lim = {} if 'e' in t else ranges(e['constraints'], {name: int(w) for (name, _), w in reversed(list(zip(what, words))) if name in ('n', 'm')})
+        for i, ((name, _), w) in enumerate(zip(what, words)):
+            if not is_num(w):
+                continue
+            key = name + (f' (number {i + 1})' if kind[0] == ':' else '')
+            seen.add((key, 'e' in t, (float(w) > 0) - (float(w) < 0)))
+            if lim and key not in may:
+                size = lim.get(f'∣{name}∣')
+                lo, hi, past = lim.get(name) or size or lim.get('v') or lim['s']
+                never0 = past or size or name in 'qv' and re.search('≠ 0|must be nonzero', e['constraints'])
+                may[key] = {v for v in (-1, 0, 1) if (-hi if size else lo) <= v * max(1, abs(lo)) and v <= hi and (v or lo <= 0 <= hi and not never0)}
+    return [f"no {'right' if v in ok else 'wrong'} case where {key} is {('0', 'positive', 'negative')[v]}" for key, ok in may.items() for v in (-1, 0, 1) if (key, v not in ok, v) not in seen]
 
 
 def big_for(e, seed):
@@ -607,6 +759,14 @@ def make(at):
             add(cat, note, inp)
     for ed in r['edges']:
         add(*(ed if len(ed) == 3 else ('', *ed)))
+    if not r['text']:                             # negative numbers and zeros, if the problem allows them
+        def fits(inp):
+            return run(starter, inp + '\n')[0] == 'ok'
+        for cat, note, inp in sign_cases(e):
+            if fits(inp):
+                add(cat, note, inp)
+        for cat, note, inp in pairs_for(e, [t['i'] for t in tests if '⟦' not in t['i']], fits):
+            add(cat, note, inp)
     if r['layout'] is AUTO and not r['text']:
         for note, inp in layouts_for(base):
             add('layout', note, inp)
@@ -618,6 +778,7 @@ def make(at):
     bads = bad_for(e, base, seed) if r['bad'] is AUTO and not r['text'] else [] if r['bad'] is AUTO else r['bad']
     for test in sorted([w if len(w) == 3 else ('bad', *w) for w in bads] + (wrong or []), key=lambda w: CATS.index(w[0])):
         add(*test)
+    problems += [f'{name}: {says}' for says in signs_missing(e, tests)]
     big = (big_for(e, seed) if not r['text'] else None) if r['big'] is AUTO else r['big'] or None
     if big and not big.get('plain'):
         n = min(big['max'], big.get('try', 2000))

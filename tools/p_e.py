@@ -1,5 +1,5 @@
 # World 5, Logic Castle: mixed logic puzzles (new levels e1-e10)
-from core import prob, pl, leap, days_in, MONTHS
+from core import prob, pl, leap, days_in, MONTHS, par
 
 XY = 'x1 = int(input())\ny1 = int(input())\nx2 = int(input())\ny2 = int(input())\n'
 BXY = 'x1=int(input())\ny1=int(input())\nx2=int(input())\ny2=int(input())\n'
@@ -8,9 +8,9 @@ BXY = 'x1=int(input())\ny1=int(input())\nx2=int(input())\ny2=int(input())\n'
 @prob('e1', 'Odd One Out', 'even and odd logic',
       story='Four castle guards hold up number shields. Three of the numbers are alike: all even or all odd. One guard is different!',
       task='Read four numbers. Exactly one of them is even while the others are odd, or odd while the others are even. Print its position: 1, 2, 3 or 4.',
-      inp='Four lines with one number each.', out='One integer: 1, 2, 3 or 4.', lim='1 ≤ each number ≤ 1000',
+      inp='Four lines with one number each.', out='One integer: 1, 2, 3 or 4.', lim='−1000 ≤ each number ≤ 1000',
       hints=['The odd one out is not always the odd number! In 1, 3, 5, 6 it is the even 6.',
-             'Count the even numbers first. If there is just one, look for the even number. If there are three, look for the odd one.',
+             'Count the even numbers first. If there is just one, look for the even number. If there are three, look for the odd one. In Python, <code>-7 % 2</code> is 1, so negative numbers need nothing special. And 0 is even!',
              ('Counting the evens, then searching:',
               'evens = 0\nif a % 2 == 0:\n    evens = evens + 1\n# … the same for b, c and d\nif evens == 1:\n    want = 0   # look for the even one\nelse:\n    want = 1   # look for the odd one\nif a % 2 == want:\n    print(1)\nelif ...')],
       code='a = int(input())\nb = int(input())\nc = int(input())\nd = int(input())\n',
@@ -43,8 +43,11 @@ else:
 ''',
       samples=['2 4 7 8', '1 3 5 6'],
       hidden=[('3 2 4 6', 'the first guard is odd'), ('8 1 3 5', 'the first guard is even'), ('5 7 2 9', 'an even number in the middle'),
-              ('10 20 30 1', 'a lonely odd number at the end'), ('999 997 995 1000', 'big numbers'), ('4 9 6 8', 'the second guard')],
-      bugs=['a=int(input())\nb=int(input())\nc=int(input())\nd=int(input())\nif a%2==1: print(1)\nelif b%2==1: print(2)\nelif c%2==1: print(3)\nelse: print(4)'])
+              ('10 20 30 1', 'a lonely odd number at the end'), ('999 997 995 1000', 'big numbers'), ('4 9 6 8', 'the second guard'),
+              ('-2 -4 -7 -8', 'all negative'), ('-1 -3 0 -5', 'zero is even'), ('-6 3 -5 7', 'negative and positive'),
+              ('0 0 -1 0', 'one number among zeros')],
+      bugs=['a=int(input())\nb=int(input())\nc=int(input())\nd=int(input())\nif a%2==1: print(1)\nelif b%2==1: print(2)\nelif c%2==1: print(3)\nelse: print(4)',
+            'xs=[int(input()) for _ in range(4)]\ne=[x for x in xs if x!=0 and x%2==0]\no=[x for x in xs if x%2]\nprint(xs.index(e[0])+1 if len(e)==1 else xs.index(o[0])+1)'])
 def _(a, b, c, d):
     xs = [a, b, c, d]
     ev = [x for x in xs if x % 2 == 0]
@@ -179,9 +182,12 @@ else:
 ''',
       samples=['1 1 5 5', '1 1 1 2'],
       hidden=[('3 3 3 3', 'already there'), ('2 1 4 3', 'a short diagonal'), ('1 1 3 1', 'same color, not a diagonal'), ('6 2 2 6', 'the other diagonal'),
-              ('8 1 1 2', 'far away, same color'), ('2 2 7 3', 'a two-move trip'), ('4 4 4 5', 'right next door')],
+              ('8 1 1 2', 'far away, same color'), ('2 2 7 3', 'a two-move trip'), ('4 4 4 5', 'right next door'),
+              ('2 7 5 4', 'a diagonal going down'),
+              ('1 8 3 8', 'two moves along the top edge')],
       bugs=[BXY + 'if x1==x2 and y1==y2: print(0)\nelif abs(x2-x1)==abs(y2-y1): print(1)\nelse: print(2)',
-            BXY + 'if x1==x2 and y1==y2: print(0)\nelif (x1+y1)%2!=(x2+y2)%2: print("NEVER")\nelif x2-x1==y2-y1: print(1)\nelse: print(2)'])
+            BXY + 'if x1==x2 and y1==y2: print(0)\nelif (x1+y1)%2!=(x2+y2)%2: print("NEVER")\nelif x2-x1==y2-y1: print(1)\nelse: print(2)',
+            BXY + 'if x1==x2 and y1==y2: print(0)\nelif (x1+y1)%2!=(x2+y2)%2: print("NEVER")\nelif abs(x2-x1)==y2-y1: print(1)\nelse: print(2)'])
 def _(x1, y1, x2, y2):
     if (x1, y1) == (x2, y2):
         return 0, 'The bishop is already there: 0 moves.'
@@ -196,9 +202,9 @@ def _(x1, y1, x2, y2):
 
 
 @prob('e6', 'Three Friends Meet', 'min() and max()',
-      story='Three friends live on the long, straight castle road, at houses <var>x1</var>, <var>x2</var> and <var>x3</var>. They want to meet at one spot on the road.',
+      story='Three friends live on the long, straight castle road, at houses <var>x1</var>, <var>x2</var> and <var>x3</var>. They want to meet at one spot on the road. (Left of house 0, the houses have negative numbers.)',
       task='Read the three house positions. Print the smallest possible total distance the three friends must walk to meet at one point.',
-      inp='Three lines with one position each.', out='One integer.', lim='1 ≤ x1, x2, x3 ≤ 1000',
+      inp='Three lines with one position each.', out='One integer.', lim='−1000 ≤ x1, x2, x3 ≤ 1000',
       hints=['Try meeting at the middle friend’s house. The middle friend walks 0, and the other two walk towards each other.',
              ('Wherever they meet between them, the two outer friends together walk the whole gap between their houses. So the total is…',
               'lo = min(x1, x2, x3)\nhi = max(x1, x2, x3)\nprint(...)')],
@@ -211,15 +217,17 @@ print(max(x1, x2, x3) - min(x1, x2, x3))
 ''',
       samples=['7 1 4', '30 20 10'],
       hidden=[('5 5 5', 'all in one house'), ('1 1 1000', 'two at the start'), ('1 1000 500', 'one in the middle'), ('8 9 10', 'next-door neighbours'),
-              ('42 7 42', 'two in one house')],
+              ('42 7 42', 'two in one house'), ('-5 0 7', 'on both sides of 0'), ('-10 -30 -20', 'all left of 0'), ('0 -4 0', 'two in house 0'),
+              ('-1000 1000 1', 'the two ends')],
       bugs=['x1=int(input())\nx2=int(input())\nx3=int(input())\nprint(abs(x2-x1)+abs(x3-x1))',
-            'x1=int(input())\nx2=int(input())\nx3=int(input())\nprint((max(x1,x2,x3)-min(x1,x2,x3))//2)'])
+            'x1=int(input())\nx2=int(input())\nx3=int(input())\nprint((max(x1,x2,x3)-min(x1,x2,x3))//2)',
+            'x1=abs(int(input()))\nx2=abs(int(input()))\nx3=abs(int(input()))\nprint(max(x1,x2,x3)-min(x1,x2,x3))'])
 def _(x1, x2, x3):
     lo, mid, hi = sorted((x1, x2, x3))
     if lo == hi:
         return 0, 'All three live in the same spot, so nobody walks: 0.'
-    return hi - lo, (f'Meet at the middle house, {mid}: {mid} − {lo} = {mid - lo} plus {hi} − {mid} = {hi - mid}, so {hi - lo} in total. '
-                     f'The two outer friends can never do better than the gap between them, {hi} − {lo}.')
+    return hi - lo, (f'Meet at the middle house, {mid}: {mid} − {par(lo)} = {mid - lo} plus {hi} − {par(mid)} = {hi - mid}, so {hi - lo} in total. '
+                     f'The two outer friends can never do better than the gap between them, {hi} − {par(lo)}.')
 
 
 @prob('e7', 'Courtyard Tiles', 'rounding up twice',

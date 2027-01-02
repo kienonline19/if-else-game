@@ -155,10 +155,10 @@ else:
 
 ways('h18',
      ('Try every divisor', 'Thử mọi ước số', 'slow', 'O(n)',
-      'Check every shorter number, but look for divisors all the way up to the number. A super prime with 8 digits needs 74 million rounds.',
-      'Kiểm tra từng số ngắn hơn, nhưng tìm ước đến tận chính số đó. Một số siêu nguyên tố có 8 chữ số cần 74 triệu vòng.', '''
+      'Check every shorter number, but look for divisors all the way up to the number. A super prime with 8 digits needs 74 million rounds. For 0 and negative numbers the loop does not run, so <code>ok</code> starts with <code>n &gt; 0</code>.',
+      'Kiểm tra từng số ngắn hơn, nhưng tìm ước đến tận chính số đó. Một số siêu nguyên tố có 8 chữ số cần 74 triệu vòng. Với 0 và số âm, vòng lặp không chạy, nên <code>ok</code> bắt đầu bằng <code>n &gt; 0</code>.', '''
 n = int(input())
-ok = True
+ok = n > 0
 while n > 0:
     d = 2
     while d < n and n % d != 0:
@@ -172,8 +172,8 @@ else:
     print("NO")
 '''),
      ('Stop at the square root', 'Dừng ở căn bậc hai', 'best', 'O(√n)',
-      'The function <code>is_prime</code> stops at the square root. The numbers get ten times smaller in every step, so nearly all the work is in the first check.',
-      'Hàm <code>is_prime</code> dừng ở căn bậc hai. Mỗi bước số nhỏ đi mười lần, nên gần như toàn bộ công việc nằm ở lần kiểm tra đầu tiên.', '''
+      'The function <code>is_prime</code> stops at the square root. The numbers get ten times smaller in every step, so nearly all the work is in the first check. <code>ok</code> starts with <code>n &gt; 0</code>, because 0 and negative numbers are never prime.',
+      'Hàm <code>is_prime</code> dừng ở căn bậc hai. Mỗi bước số nhỏ đi mười lần, nên gần như toàn bộ công việc nằm ở lần kiểm tra đầu tiên. <code>ok</code> bắt đầu bằng <code>n &gt; 0</code>, vì 0 và số âm không bao giờ là số nguyên tố.', '''
 n = int(input())
 
 def is_prime(x):
@@ -184,7 +184,7 @@ def is_prime(x):
         d = d + 1
     return x > 1
 
-ok = True
+ok = n > 0
 while n > 0:
     if not is_prime(n):
         ok = False
@@ -195,8 +195,8 @@ else:
     print("NO")
 '''),
      ('Start with the first digit', 'Bắt đầu từ chữ số đầu tiên', 'best', 'O(√n)',
-      'Check the short numbers first: 7, 73, 733, 7331. Most numbers fail right at the start, and <code>all</code> stops at the first one that is not prime.',
-      'Kiểm tra số ngắn trước: 7, 73, 733, 7331. Phần lớn các số bị loại ngay từ đầu, và <code>all</code> dừng lại ở số đầu tiên không phải số nguyên tố.', '''
+      'Check the short numbers first: 7, 73, 733, 7331. Most numbers fail right at the start, and <code>all</code> stops at the first one that is not prime. <code>n &gt; 0</code> comes first, because a minus sign alone is not a number.',
+      'Kiểm tra số ngắn trước: 7, 73, 733, 7331. Phần lớn các số bị loại ngay từ đầu, và <code>all</code> dừng lại ở số đầu tiên không phải số nguyên tố. <code>n &gt; 0</code> đứng trước, vì riêng dấu trừ thì không phải là một số.', '''
 def is_prime(x):
     d = 2
     while d * d <= x:
@@ -205,8 +205,9 @@ def is_prime(x):
         d = d + 1
     return x > 1
 
-s = str(int(input()))
-if all(is_prime(int(s[:i])) for i in range(1, len(s) + 1)):
+n = int(input())
+s = str(n)
+if n > 0 and all(is_prime(int(s[:i])) for i in range(1, len(s) + 1)):
     print("YES")
 else:
     print("NO")

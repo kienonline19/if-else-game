@@ -7,7 +7,7 @@ from core import prob, par, pl
 @prob('e11', 'Dice Ways', 'count the cases',
       story='Bit rolls a red die and a blue die, each showing 1 to 6. Red 1 with blue 2 is a different way from red 2 with blue 1.',
       task='Read a number <var>s</var>. Print how many ways the two dice can show a total of exactly <var>s</var>.',
-      inp='One integer <var>s</var>.', out='One integer.', lim='0 ≤ s ≤ 15',
+      inp='One integer <var>s</var>.', out='One integer.', lim='−15 ≤ s ≤ 15',
       hints=['You could try every red value 1 to 6 with every blue value 1 to 6 and count the pairs that add up to <var>s</var>. That is only 36 pairs!',
              'Or spot the pattern: totals 2 to 7 can be made in 1, 2, 3, 4, 5, 6 ways, and then it goes back down to 1 way for 12.',
              ('Two loops, one inside the other:', 'ways = 0\nfor red in range(1, 7):\n    for blue in range(1, 7):\n        if ...:\n            ways = ways + 1\nprint(ways)')],
@@ -22,8 +22,9 @@ else:
     print(0)
 ''',
       samples=['3', '7'],
-      hidden=[('2', 'double ones'), ('12', 'double sixes'), ('1', 'too small'), ('13', 'too big'), ('6', 'six'), ('9', 'nine'), ('0', 'zero')],
-      bugs=['s=int(input())\nprint(s-1)', 's=int(input())\nprint(min(s-1, 13-s))'])
+      hidden=[('2', 'double ones'), ('12', 'double sixes'), ('1', 'too small'), ('13', 'too big'), ('6', 'six'), ('9', 'nine'), ('0', 'zero'),
+              ('-7', 'a negative total')],
+      bugs=['s=int(input())\nprint(s-1)', 's=int(input())\nprint(min(s-1, 13-s))', 's=abs(int(input()))\nprint(max(0, 6-abs(s-7)))'])
 def _(s):
     pairs = [(r, s - r) for r in range(1, 7) if 1 <= s - r <= 6]
     if not pairs:
@@ -61,11 +62,11 @@ XYZ = 'x=int(input())\ny=int(input())\nz=int(input())\nt1=int(input())\nt2=int(i
 
 
 @prob('e13', 'Stairs or Elevator?', 'compare two plans',
-      story='Bit is on floor <var>x</var> of the castle tower and wants to get to floor <var>y</var>. The elevator waits on floor <var>z</var> with its doors closed.',
+      story='Bit is on floor <var>x</var> of the castle tower and wants to get to floor <var>y</var>. The elevator waits on floor <var>z</var> with its doors closed. (The floors below 0 are in the cellar.)',
       task='Walking takes <var>t1</var> seconds per floor. The elevator travels one floor in <var>t2</var> seconds, and opening or closing its doors takes <var>t3</var> seconds. '
            'To use it, the elevator rides to floor x, opens, closes, rides to floor y and opens again. Print <b>ELEVATOR</b> if that is not slower than walking, otherwise <b>STAIRS</b>.',
       inp='Six lines: <var>x</var>, <var>y</var>, <var>z</var>, <var>t1</var>, <var>t2</var>, <var>t3</var>.', out='ELEVATOR or STAIRS.',
-      lim='1 ≤ x, y, z ≤ 1000, x ≠ y, 1 ≤ t1, t2, t3 ≤ 1000',
+      lim='−10 ≤ x, y, z ≤ 1000, x ≠ y, 1 ≤ t1, t2, t3 ≤ 1000',
       hints=['Walking time: <code>abs(x - y) * t1</code>.',
              'Elevator time: it first rides from z to x, then from x to y, and the doors move 3 times (open, close, open).',
              ('Compare the two times. A tie goes to the elevator!',
@@ -87,10 +88,12 @@ else:
 ''',
       samples=['5 1 4 4 2 1', '1 6 6 2 1 1'],
       hidden=[('1 3 1 5 2 2', 'a tie'), ('4 1 7 4 1 2', 'another tie'), ('10 1 10 1 1 1', 'a fast walker'), ('1 1000 1000 10 1 100', 'a very tall tower'),
-              ('3 2 3 5 4 1', 'just one floor'), ('2 4 2 3 2 1', 'the doors make the difference')],
+              ('3 2 3 5 4 1', 'just one floor'), ('2 4 2 3 2 1', 'the doors make the difference'), ('-3 2 -10 4 1 1', 'up from the cellar'),
+              ('0 -2 5 3 1 1', 'down to the cellar'), ('-1 -4 0 4 2 1', 'two cellar floors')],
       bugs=[XYZ + 'lift=abs(x-y)*t2+3*t3\nprint("ELEVATOR" if lift<=walk else "STAIRS")',
             XYZ + 'lift=(abs(z-x)+abs(x-y))*t2+3*t3\nprint("ELEVATOR" if lift<walk else "STAIRS")',
-            XYZ + 'lift=(abs(z-x)+abs(x-y))*t2+2*t3\nprint("ELEVATOR" if lift<=walk else "STAIRS")'])
+            XYZ + 'lift=(abs(z-x)+abs(x-y))*t2+2*t3\nprint("ELEVATOR" if lift<=walk else "STAIRS")',
+            'x=abs(int(input()))\ny=abs(int(input()))\nz=abs(int(input()))\nt1=int(input())\nt2=int(input())\nt3=int(input())\nprint("ELEVATOR" if (abs(z-x)+abs(x-y))*t2+3*t3<=abs(x-y)*t1 else "STAIRS")'])
 def _(x, y, z, t1, t2, t3):
     walk = abs(x - y) * t1
     lift = (abs(z - x) + abs(x - y)) * t2 + 3 * t3
@@ -143,7 +146,7 @@ def _(n, s, e, w):
 @prob('e15', 'Even Pairs', 'count by parity',
       story='The castle wizard writes the numbers 1 to <var>n</var> on cards. Bit picks two different cards, and the wizard smiles if their sum is even.',
       task='Read <var>n</var>. Print how many pairs of two different cards have an even sum. (The pair 1 and 3 is the same pair as 3 and 1.)',
-      inp='One integer <var>n</var>.', out='One integer.', lim='1 ≤ n ≤ 10⁹',
+      inp='One integer <var>n</var>.', out='One integer.', lim='0 ≤ n ≤ 10⁹',
       hints=['A sum is even when both numbers are even, or both are odd. A mixed pair gives an odd sum.',
              'From 1 to <var>n</var> there are <code>n // 2</code> even numbers and <code>(n + 1) // 2</code> odd ones.',
              ('From <var>k</var> cards you can make <code>k * (k - 1) // 2</code> different pairs.', 'ev = n // 2\nod = (n + 1) // 2\nprint(ev * (ev - 1) // 2 + ...)')],
@@ -155,9 +158,11 @@ od = (n + 1) // 2
 print(ev * (ev - 1) // 2 + od * (od - 1) // 2)
 ''',
       samples=['4', '5'],
-      hidden=[('1', 'one card'), ('2', 'two cards'), ('3', 'three cards'), ('10', 'ten cards'), ('1000000000', 'a billion cards')],
+      hidden=[('1', 'one card'), ('2', 'two cards'), ('3', 'three cards'), ('10', 'ten cards'), ('1000000000', 'a billion cards'), ('0', 'no cards')],
       bugs=['n=int(input())\nprint(n*(n-1)//4)', 'n=int(input())\ne=n//2\no=(n+1)//2\nprint(e*(e-1) + o*(o-1))'])
 def _(n):
+    if n == 0:
+        return 0, 'There are no cards, so there is no pair: 0.'
     if n == 1:
         return 0, 'With only one card there is no pair at all: 0.'
     e, o = n // 2, (n + 1) // 2
@@ -168,7 +173,7 @@ def _(n):
 @prob('e16', 'Locker Mystery', 'divisor pairs',
       story='The castle school has <var>n</var> lockers, all closed. Student 1 flips every locker, student 2 flips every 2nd locker, student 3 every 3rd, and so on up to student <var>n</var>. Flipping opens a closed locker and closes an open one.',
       task='Read <var>n</var>. Print how many lockers are open at the end.',
-      inp='One integer <var>n</var>.', out='One integer.', lim='1 ≤ n ≤ 10⁹',
+      inp='One integer <var>n</var>.', out='One integer.', lim='0 ≤ n ≤ 10⁹',
       hints=['Locker 12 is flipped by students 1, 2, 3, 4, 6 and 12: once for every divisor of 12. It ends up open only if it is flipped an odd number of times.',
              'Divisors come in pairs: 12 = 1 × 12 = 2 × 6 = 3 × 4. But in 16 = 4 × 4 the 4 has no partner! Only square numbers have an odd number of divisors.',
              ('So count the square numbers 1, 4, 9, 16, … up to <var>n</var>.', 'k = 1\nwhile k * k <= n:\n    k = k + 1\nprint(...)')],
@@ -182,9 +187,12 @@ print(k - 1)
 ''',
       samples=['10', '16'],
       hidden=[('1', 'one locker'), ('3', 'three lockers'), ('4', 'four lockers'), ('100', 'a hundred lockers'), ('1000000000', 'a billion lockers'),
-              ('99', 'just under a hundred')],
-      bugs=['n=int(input())\nprint(n//2)', 'n=int(input())\nk=1\nwhile k*k<n:\n    k+=1\nprint(k-1)'])
+              ('99', 'just under a hundred'), ('0', 'no lockers')],
+      bugs=['n=int(input())\nprint(n//2)', 'n=int(input())\nk=1\nwhile k*k<n:\n    k+=1\nprint(k-1)',
+            'n=int(input())\nk=2\nwhile k*k<=n:\n    k+=1\nprint(k-1)'])
 def _(n):
+    if n == 0:
+        return 0, 'There are no lockers, so none can be open: 0.'
     r = isqrt(n)
     shown = ', '.join(str(i * i) for i in range(1, r + 1)) if r <= 5 else f'1, 4, 9, …, {r * r}'
     verb = 'is' if r == 1 else 'are'
@@ -223,7 +231,7 @@ def _(y):
 @prob('e18', 'Magic Square', 'eight sums',
       story='A castle wall has a 3 × 3 grid of number tiles. Legend says the secret door opens only if the grid is a magic square.',
       task='Read the nine numbers of the grid, row by row. Print <b>YES</b> if every row, every column and both diagonals have the same sum. Otherwise print <b>NO</b>.',
-      inp='Nine lines with one number each, row by row (the starter code shows the grid).', out='YES or NO.', lim='1 ≤ each number ≤ 100',
+      inp='Nine lines with one number each, row by row (the starter code shows the grid).', out='YES or NO.', lim='−100 ≤ each number ≤ 100',
       hints=['There are 8 lines to check: 3 rows, 3 columns and 2 diagonals. Work out the first row’s sum, then compare every other line with it.',
              ('Store the target sum, then check the lines a few at a time with <code>and</code>.',
               's = a + b + c\nok = d + e + f == s and g + h + i == s\nok = ok and a + d + g == s and ...\nok = ok and a + e + i == s and ...\nif ok:\n    print("YES")\nelse:\n    print("NO")')],
@@ -251,9 +259,12 @@ else:
       samples=['2 7 6 9 5 1 4 3 8', '1 2 3 4 5 6 7 8 9'],
       hidden=[('5 5 5 5 5 5 5 5 5', 'all fives'), ('8 1 6 3 5 7 4 9 2', 'a famous magic square'), ('2 7 6 9 5 1 4 8 3', 'two tiles swapped'),
               ('1 1 1 1 1 1 2 2 2', 'the rows differ'), ('4 9 2 3 5 7 8 1 6', 'another magic square'), ('2 2 2 3 3 3 4 4 4', 'growing rows'),
-              ('1 2 3 2 3 1 3 1 2', 'one diagonal is wrong'), ('1 2 3 1 2 3 1 2 3', 'rows and diagonals match, columns do not')],
+              ('1 2 3 2 3 1 3 1 2', 'one diagonal is wrong'), ('1 2 3 1 2 3 1 2 3', 'rows and diagonals match, columns do not'),
+              ('-3 2 1 4 0 -4 -1 -2 3', 'every line adds up to 0'), ('-8 -1 -6 -3 -5 -7 -4 -9 -2', 'all negative'),
+              ('0 0 0 0 0 0 0 0 0', 'all zeros'), ('-2 7 6 9 5 1 4 3 8', 'one minus sign too many')],
       bugs=['a,b,c,d,e,f,g,h,i=[int(input()) for _ in range(9)]\ns=a+b+c\nprint("YES" if d+e+f==s and g+h+i==s and a+d+g==s and b+e+h==s and c+f+i==s else "NO")',
-            'a,b,c,d,e,f,g,h,i=[int(input()) for _ in range(9)]\ns=a+b+c\nprint("YES" if d+e+f==s and g+h+i==s and a+e+i==s and c+e+g==s else "NO")'])
+            'a,b,c,d,e,f,g,h,i=[int(input()) for _ in range(9)]\ns=a+b+c\nprint("YES" if d+e+f==s and g+h+i==s and a+e+i==s and c+e+g==s else "NO")',
+            'a,b,c,d,e,f,g,h,i=[abs(int(input())) for _ in range(9)]\ns=a+b+c\nprint("YES" if d+e+f==s and g+h+i==s and a+d+g==s and b+e+h==s and c+f+i==s and a+e+i==s and c+e+g==s else "NO")'])
 def _(a, b, c, d, e, f, g, h, i):
     lines = [('row 1', a + b + c), ('row 2', d + e + f), ('row 3', g + h + i), ('column 1', a + d + g), ('column 2', b + e + h),
              ('column 3', c + f + i), ('the diagonal from the top left', a + e + i), ('the diagonal from the top right', c + e + g)]
@@ -297,12 +308,13 @@ def _(a, b, c):
 
 @prob('e20', 'Crystal Ball', 'AP or GP?',
       story='The castle’s crystal ball shows three numbers. If they are an arithmetic or a geometric progression, it can foresee the next one.',
-      task='Read three positive numbers. If they form an arithmetic progression, print its next term. Otherwise, if they form a geometric progression, print its next term (it is always whole). Otherwise print <b>NONE</b>.',
-      inp='Three lines: <var>a</var>, <var>b</var>, <var>c</var>.', out='One integer, or NONE.', lim='1 ≤ a, b, c ≤ 10⁶',
+      task='Read three numbers. If they form an arithmetic progression, print its next term. Otherwise, if they form a geometric progression, print its next term (it is always whole). Otherwise print <b>NONE</b>. '
+           '(Three numbers with a 0 among them do not count as a geometric progression.)',
+      inp='Three lines: <var>a</var>, <var>b</var>, <var>c</var>.', out='One integer, or NONE.', lim='−10⁶ ≤ a, b, c ≤ 10⁶',
       hints=['AP check: <code>b - a == c - b</code>. Then the next term is <code>c + (c - b)</code>.',
-             'GP check without fractions: <code>b * b == a * c</code>, just like in Star Trend. The ratio is c ÷ b, so the next term is c × c ÷ b.',
+             'GP check without fractions: <code>b * b == a * c</code>, just like in Star Trend. The ratio is c ÷ b, so the next term is c × c ÷ b. Check that <var>b</var> is not 0 first, because you cannot divide by 0.',
              ('Use <code>//</code> for the GP term so it prints as a whole number.',
-              'if b - a == c - b:\n    print(c + (c - b))\nelif b * b == a * c:\n    print(...)\nelse:\n    print("NONE")')],
+              'if b - a == c - b:\n    print(c + (c - b))\nelif b != 0 and b * b == a * c:\n    print(...)\nelse:\n    print("NONE")')],
       code='a = int(input())\nb = int(input())\nc = int(input())\n',
       sol='''
 a = int(input())
@@ -310,23 +322,29 @@ b = int(input())
 c = int(input())
 if b - a == c - b:
     print(c + (c - b))
-elif b * b == a * c:
+elif b != 0 and b * b == a * c:
     print(c * c // b)
 else:
     print("NONE")
 ''',
       samples=['2 5 8', '3 6 12'],
       hidden=[('7 7 7', 'both at once'), ('8 4 2', 'halving'), ('9 6 3', 'down to zero'), ('16 24 36', 'a ratio of 1.5'), ('1 2 4', 'doubling'),
-              ('1 3 4', 'neither'), ('2 3 5', 'neither again')],
+              ('1 3 4', 'neither'), ('2 3 5', 'neither again'), ('4 2 0', 'below 0 next'), ('-3 0 3', 'through zero'), ('-7 -5 -3', 'a negative AP'),
+              ('-2 4 -8', 'a negative ratio'), ('-1 -2 -4', 'a negative GP'), ('0 0 0', 'all zeros'), ('5 0 0', 'only zeros after the first'),
+              ('0 0 4', 'zeros first')],
       bugs=['a=int(input())\nb=int(input())\nc=int(input())\nif b-a==c-b: print(c+(c-b))\nelif b%a==0 and c%b==0 and b//a==c//b: print(c*(c//b))\nelse: print("NONE")',
-            'a=int(input())\nb=int(input())\nc=int(input())\nif b-a==c-b: print(c+(c-b))\nelif b*b==a*c: print(c*(b//a))\nelse: print("NONE")'])
+            'a=int(input())\nb=int(input())\nc=int(input())\nif b-a==c-b: print(c+(c-b))\nelif b*b==a*c: print(c*(b//a))\nelse: print("NONE")',
+            'a=int(input())\nb=int(input())\nc=int(input())\nif b-a==c-b: print(c+(c-b))\nelif b*b==a*c: print(c*c//b)\nelse: print("NONE")',
+            'a=int(input())\nb=int(input())\nc=int(input())\nif b-a==c-b: print(c+(c-b))\nelif b!=0 and b*b==a*c: print(abs(c*c//b))\nelse: print("NONE")'])
 def _(a, b, c):
     if b - a == c - b:
         d = c - b
-        return c + d, f'{b} − {a} = {d} and {c} − {b} = {d}: an AP with jump {d}. Next: {c} + {par(d)} = {c + d}.'
-    not_ap = f'Not an AP ({b} − {a} = {b - a}, but {c} − {b} = {c - b})'
+        return c + d, f'{b} − {par(a)} = {d} and {c} − {par(b)} = {d}: an AP with jump {d}. Next: {c} + {par(d)} = {c + d}.'
+    not_ap = f'Not an AP ({b} − {par(a)} = {b - a}, but {c} − {par(b)} = {c - b})'
+    if a * b * c == 0:
+        return 'NONE', f'{not_ap}, and with a 0 among them they do not count as a GP: NONE.'
     if b * b == a * c:
         assert c * c % b == 0
         nx = c * c // b
-        return nx, f'{not_ap}. But {b} × {b} = {a} × {c} = {b * b}: a GP with ratio {Fraction(c, b)}. Next: {c} × {c} ÷ {b} = {nx}.'
-    return 'NONE', f'{not_ap}, and not a GP ({b} × {b} = {b * b}, but {a} × {c} = {a * c}): NONE.'
+        return nx, f'{not_ap}. But {b} × {par(b)} = {a} × {par(c)} = {b * b}: a GP with ratio {Fraction(c, b)}. Next: {c} × {par(c)} ÷ {par(b)} = {nx}.'
+    return 'NONE', f'{not_ap}, and not a GP ({b} × {par(b)} = {b * b}, but {a} × {par(c)} = {a * c}): NONE.'

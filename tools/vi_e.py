@@ -1,17 +1,17 @@
 # Tiếng Việt cho Thế giới 5, Lâu Đài Logic (màn e1-e10).
-from core import vi, leap, days_in
+from core import vi, leap, days_in, par
 
 
 @vi('e1', 'Người khác biệt', 'logic chẵn lẻ',
     story='Bốn lính gác lâu đài giơ những tấm khiên có ghi số. Ba số giống nhau ở một điểm: đều chẵn hoặc đều lẻ. Có một lính gác khác biệt!',
     task='Đọc bốn số. Có đúng một số là số chẵn trong khi các số khác lẻ, hoặc là số lẻ trong khi các số khác chẵn. '
          'In ra vị trí của nó: 1, 2, 3 hoặc 4.',
-    inp='Bốn dòng, mỗi dòng một số.', out='Một số nguyên: 1, 2, 3 hoặc 4.', lim='1 ≤ mỗi số ≤ 1000',
+    inp='Bốn dòng, mỗi dòng một số.', out='Một số nguyên: 1, 2, 3 hoặc 4.', lim='−1000 ≤ mỗi số ≤ 1000',
     hints=['Số khác biệt không phải lúc nào cũng là số lẻ! Trong 1, 3, 5, 6, đó là số chẵn 6.',
-           'Đếm số lượng số chẵn trước. Nếu chỉ có một, hãy tìm số chẵn. Nếu có ba, hãy tìm số lẻ.',
+           'Đếm số lượng số chẵn trước. Nếu chỉ có một, hãy tìm số chẵn. Nếu có ba, hãy tìm số lẻ. Trong Python, <code>-7 % 2</code> bằng 1, nên số âm không cần xử lý gì đặc biệt. Và 0 là số chẵn!',
            ('Đếm số chẵn, rồi tìm kiếm:', ['# … tương tự với b, c và d', '# tìm số chẵn', '# tìm số lẻ'])],
     notes=['lính gác đầu tiên mang số lẻ', 'lính gác đầu tiên mang số chẵn', 'một số chẵn ở giữa', 'một số lẻ lẻ loi ở cuối',
-           'những số lớn', 'lính gác thứ hai'])
+           'những số lớn', 'lính gác thứ hai', 'toàn số âm', 'số 0 là số chẵn', 'có âm có dương', 'một số giữa các số 0'])
 def _(a, b, c, d):
     xs = [a, b, c, d]
     ev = [x for x in xs if x % 2 == 0]
@@ -88,7 +88,9 @@ def _(x1, y1, x2, y2):
            'Hai ô nằm trên cùng một đường chéo khi khoảng cách theo cột bằng khoảng cách theo hàng: <code>abs(x2 - x1) == abs(y2 - y1)</code>.',
            ('Mọi ô cùng màu khác cần đúng 2 nước. Kiểm tra các trường hợp theo đúng thứ tự:',)],
     notes=['đã ở đó rồi', 'một đường chéo ngắn', 'cùng màu, không cùng đường chéo', 'đường chéo còn lại', 'ở xa, cùng màu',
-           'một chuyến đi hai nước', 'ngay ô bên cạnh'])
+           'một chuyến đi hai nước', 'ngay ô bên cạnh',
+           'một đường chéo đi xuống',
+           'hai nước dọc theo mép trên'])
 def _(x1, y1, x2, y2):
     if (x1, y1) == (x2, y2):
         return 0, 'Quân tượng đã ở đó rồi: 0 nước.'
@@ -104,18 +106,19 @@ def _(x1, y1, x2, y2):
 
 @vi('e6', 'Ba người bạn gặp nhau', 'min() và max()',
     story='Ba người bạn sống trên con đường thẳng dài của lâu đài, ở các nhà số <var>x1</var>, <var>x2</var> và <var>x3</var>. '
-          'Họ muốn gặp nhau ở một điểm trên đường.',
+          'Họ muốn gặp nhau ở một điểm trên đường. (Bên trái nhà số 0, các nhà mang số âm.)',
     task='Đọc vị trí ba ngôi nhà. In ra tổng quãng đường nhỏ nhất mà ba người bạn phải đi để gặp nhau tại một điểm.',
-    inp='Ba dòng, mỗi dòng một vị trí.', out='Một số nguyên.', lim='1 ≤ x1, x2, x3 ≤ 1000',
+    inp='Ba dòng, mỗi dòng một vị trí.', out='Một số nguyên.', lim='−1000 ≤ x1, x2, x3 ≤ 1000',
     hints=['Thử gặp nhau ở nhà của người bạn ở giữa. Người bạn ở giữa đi 0, còn hai người kia đi về phía nhau.',
            ('Dù gặp nhau ở đâu giữa hai người, hai người bạn ở ngoài cùng nhau đi hết cả khoảng cách giữa hai nhà của họ. Vậy tổng là…',)],
-    notes=['cả ba ở một nhà', 'hai người ở đầu đường', 'một người ở giữa', 'hàng xóm sát vách', 'hai người ở một nhà'])
+    notes=['cả ba ở một nhà', 'hai người ở đầu đường', 'một người ở giữa', 'hàng xóm sát vách', 'hai người ở một nhà', 'ở hai phía số 0',
+           'đều ở bên trái số 0', 'hai người ở nhà số 0', 'hai đầu đường'])
 def _(x1, x2, x3):
     lo, mid, hi = sorted((x1, x2, x3))
     if lo == hi:
         return 0, 'Cả ba sống ở cùng một chỗ, nên không ai phải đi: 0.'
-    return hi - lo, (f'Gặp nhau ở nhà giữa, {mid}: {mid} − {lo} = {mid - lo} cộng {hi} − {mid} = {hi - mid}, tổng cộng là {hi - lo}. '
-                     f'Hai người bạn ở ngoài không bao giờ đi ít hơn khoảng cách giữa họ, {hi} − {lo}.')
+    return hi - lo, (f'Gặp nhau ở nhà giữa, {mid}: {mid} − {par(lo)} = {mid - lo} cộng {hi} − {par(mid)} = {hi - mid}, tổng cộng là {hi - lo}. '
+                     f'Hai người bạn ở ngoài không bao giờ đi ít hơn khoảng cách giữa họ, {hi} − {par(lo)}.')
 
 
 @vi('e7', 'Lát gạch sân', 'làm tròn lên hai lần',

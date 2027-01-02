@@ -171,7 +171,7 @@ values = []
 inorder(build())
 print(*(values or ["EMPTY"]))
 ''', 'O(n)', 'O(n)', 'n is the number of nodes. Both functions visit each node once and each of the n + 1 dots once.' + CALLS.format('n + 1') + ' That happens when the tree is one long chain.'), edges=[
-    ('neg', 'Only negative values', '-5 -8 . . -2 . .'), ('max', 'A chain of 400 nodes to the left', CHAIN), ('max', 'Largest and smallest values', '0 -1000000 . . 1000000 . .'), ('one', 'A single node with value 0', '0 . .')])
+    ('neg', 'Only negative values', '-5 -8 . . -2 . .'), ('neg', 'Negative values, zero and positive values', '0 -5 . . 5 . .'), ('zero', 'Only zeros', '0 0 . . 0 . .'), ('max', 'A chain of 400 nodes to the left', CHAIN), ('max', 'Largest and smallest values', '0 -1000000 . . 1000000 . .'), ('one', 'A single node with value 0', '0 . .')])
 POWFACT = '''
 def total(k):                # returns the sum up to term k, and that term
     if k == {}:
@@ -221,7 +221,7 @@ for p, q in pairs:
     root = insert(root, p, q)
 print(leaves(root))
 ''', 'O(n · h)', 'O(n)', 'h is the height of the tree. Each fraction goes down at most h levels: about 20 for 400 fractions in random order, but up to n if they come in sorted order. That makes at most 79,800 comparisons for n = 400. The tree holds at most n nodes.'), edges=[
-    ('neg', 'The same negative value written in two ways', '3\n-1 2\n1 -2\n-3 4'), ('max', 'Largest and smallest values', '4\n1000000 1\n-1000000 1\n1 1000000\n-1 1000000'),
+    ('neg', 'The same negative value written in two ways', '3\n-1 2\n1 -2\n-3 4'), ('neg', 'Negative, zero and positive fractions', '3\n0 1\n-1 2\n1 2'), ('neg', 'A negative value comes again after a larger one', '3\n-1 2\n1 3\n1 -2'), ('zero', 'Zero written in three ways', '3\n0 1\n0 -5\n0 7'), ('max', 'Largest and smallest values', '4\n1000000 1\n-1000000 1\n1 1000000\n-1 1000000'),
     ('max', '400 fractions in sorted order', '400\n' + '\n'.join(f'{i} 7' for i in range(1, 401))), ('', 'Fractions very close together', '3\n333333 1000000\n1 3\n333334 1000000')])
 rec('712', '''
 def pair(k):                 # returns X(k) and Y(k)
@@ -292,7 +292,7 @@ from itertools import permutations
 for p in permutations(sorted(values)):    # sorted values come out in lexicographic order
     print(*p)
 ''', 'O(n · n!)', 'O(n)', 'It makes n! tuples of length n, one at a time.')],
-    edges=[('neg', 'Only negative values', '3\n-7 -100 -3'), ('max', 'Largest and smallest values', '2\n100 -100'), ('one', 'A single value', '1\n-100')])
+    edges=[('neg', 'Only negative values', '3\n-7 -100 -3'), ('neg', 'Negative values, zero and positive values', '4\n5 -5 0 -1'), ('zero', 'A single zero', '1\n0'), ('max', 'Largest and smallest values', '2\n100 -100'), ('one', 'A single value', '1\n-100')])
 S('716', 'M', 'back,rec,search', ('Go row by row and step back when stuck', '''
 queens = []                  # the column of the queen in each row so far
 

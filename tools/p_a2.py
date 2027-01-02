@@ -1,5 +1,5 @@
 # World 1, Sprout Meadow (new levels a11-a20)
-from core import prob, pl
+from core import prob, pl, par
 
 I2 = 'a = int(input())\nb = int(input())\n'
 I3 = 'a = int(input())\nb = int(input())\nc = int(input())\n'
@@ -73,9 +73,14 @@ else:
 ''',
       samples=['10 6 3 2', '10 6 10 4'],
       hidden=[('10 6 11 4', 'just right of the bed'), ('10 6 0 0', 'a corner'), ('10 6 5 6', 'the top edge'), ('10 6 -1 3', 'left of the bed'),
-              ('10 6 5 7', 'just above the bed'), ('4 4 2 2', 'the center'), ('10 6 12 -3', 'far away'), ('10 6 0 8', 'in line with the left edge, but too high')],
+              ('10 6 5 7', 'just above the bed'), ('4 4 2 2', 'the center'), ('10 6 12 -3', 'far away'), ('10 6 0 8', 'in line with the left edge, but too high'),
+              ('10 6 0 3', 'the left edge'),
+              ('10 6 5 0', 'the bottom edge'),
+              ('10 6 4 -2', 'below the bed')],
       bugs=['W=int(input())\nH=int(input())\nx=int(input())\ny=int(input())\nif 0<x<W and 0<y<H: print("INSIDE")\n'
-            'elif x==0 or x==W or y==0 or y==H: print("BORDER")\nelse: print("OUTSIDE")'])
+            'elif x==0 or x==W or y==0 or y==H: print("BORDER")\nelse: print("OUTSIDE")',
+            'W=int(input())\nH=int(input())\nx=int(input())\ny=int(input())\nif x<0 or x>W or y>H: print("OUTSIDE")\nelif x==0 or x==W or y==0 or y==H: print("BORDER")\nelse: print("INSIDE")',
+            'W=int(input())\nH=int(input())\nx=int(input())\ny=int(input())\nif x<0 or x>W or y<0 or y>H: print("OUTSIDE")\nelif x==W or y==H or x==y==0: print("BORDER")\nelse: print("INSIDE")'])
 def _(W, H, x, y):
     if x < 0:
         return 'OUTSIDE', f'x = {x} is less than 0, so the seed is left of the bed: OUTSIDE.'
@@ -95,8 +100,9 @@ def _(W, H, x, y):
 @prob('a13', 'Report Card', 'min() and sums',
       story='At Meadow School the robot teacher hands out report cards. Its rules are strict!',
       task='Read three test scores. Print <b>HONORS</b> if every score is at least 90. Otherwise print <b>PASS</b> if the total is at least 150 '
-           'and no score is below 30. In every other case print <b>FAIL</b>.',
-      inp='Three lines with one score each.', out='HONORS, PASS or FAIL.', lim='0 ≤ each score ≤ 100',
+           'and no score is below 30. In every other case print <b>FAIL</b>. '
+           'Wrong answers cost points, so a score can be below 0.',
+      inp='Three lines with one score each.', out='HONORS, PASS or FAIL.', lim='−100 ≤ each score ≤ 100',
       hints=['<code>min(a, b, c)</code> is the lowest score. If even the lowest is at least 90, every score is!',
              ('Check HONORS first, because an honors student would also pass.',
               'total = a + b + c\nlow = min(a, b, c)\nif low >= 90:\n    print("HONORS")\nelif ... and ...:\n    print("PASS")\nelse:\n    print("FAIL")')],
@@ -116,25 +122,27 @@ else:
 ''',
       samples=['70 60 50', '95 92 90'],
       hidden=[('100 100 20', 'one very low score'), ('50 50 50', 'total exactly 150'), ('50 50 49', 'total 149'),
-              ('30 60 60', 'lowest exactly 30'), ('90 90 89', 'almost honors'), ('29 100 100', 'lowest 29'), ('90 90 90', 'exactly 90s')],
+              ('30 60 60', 'lowest exactly 30'), ('90 90 89', 'almost honors'), ('29 100 100', 'lowest 29'), ('90 90 90', 'exactly 90s'),
+              ('0 100 100', 'a score of 0'), ('100 -10 100', 'a negative score'), ('0 0 0', 'only zeros'), ('-95 -90 -100', 'all negative')],
       bugs=['a=int(input())\nb=int(input())\nc=int(input())\nif min(a,b,c)>90: print("HONORS")\nelif a+b+c>=150 and min(a,b,c)>=30: print("PASS")\nelse: print("FAIL")',
-            'a=int(input())\nb=int(input())\nc=int(input())\nif min(a,b,c)>=90: print("HONORS")\nelif a+b+c>=150: print("PASS")\nelse: print("FAIL")'])
+            'a=int(input())\nb=int(input())\nc=int(input())\nif min(a,b,c)>=90: print("HONORS")\nelif a+b+c>=150: print("PASS")\nelse: print("FAIL")',
+            'a=abs(int(input()))\nb=abs(int(input()))\nc=abs(int(input()))\nif min(a,b,c)>=90: print("HONORS")\nelif a+b+c>=150 and min(a,b,c)>=30: print("PASS")\nelse: print("FAIL")'])
 def _(a, b, c):
     t, lo = a + b + c, min(a, b, c)
     if lo >= 90:
         return 'HONORS', f'The lowest score is {lo}, so every score is at least 90: HONORS.'
     if lo < 30:
-        return 'FAIL', f'One score, {lo}, is below 30. That is a FAIL, even though the total is {t}.'
+        return 'FAIL', f'One score, {lo}, is below 30. That is a FAIL' + (f', even though the total is {t}.' if t >= 150 else '.')
     if t < 150:
         return 'FAIL', f'Not honors (a score is below 90), and the total {a} + {b} + {c} = {t} is less than 150: FAIL.'
     return 'PASS', f'Not honors (a score is below 90), but the total {a} + {b} + {c} = {t} is at least 150 and no score is below 30: PASS.'
 
 
 @prob('a14', 'Lucky Dice', 'max() − min()',
-      story='In the meadow dice game, three dice can make a TRIPLE, a PAIR or a STRAIGHT.',
-      task='Read three dice values from 1 to 6. Print <b>TRIPLE</b> if all three are equal, <b>PAIR</b> if exactly two are equal, '
+      story='The magic dice of the meadow show numbers from −6 to 6. Three of them can make a TRIPLE, a PAIR or a STRAIGHT.',
+      task='Read the values of three dice. Print <b>TRIPLE</b> if all three are equal, <b>PAIR</b> if exactly two are equal, '
            '<b>STRAIGHT</b> if they are three numbers in a row in any order (like 3, 5, 4), and <b>NOTHING</b> otherwise.',
-      inp='Three lines with one value each.', out='TRIPLE, PAIR, STRAIGHT or NOTHING.', lim='1 ≤ each value ≤ 6',
+      inp='Three lines with one value each.', out='TRIPLE, PAIR, STRAIGHT or NOTHING.', lim='−6 ≤ each value ≤ 6',
       hints=['Three different numbers are in a row exactly when the biggest minus the smallest is 2.',
              ('After the TRIPLE and PAIR checks, the three numbers are all different.',
               'if a == b == c:\n    print("TRIPLE")\nelif a == b or b == c or a == c:\n    print("PAIR")\nelif max(a, b, c) - min(a, b, c) == 2:\n    ...')],
@@ -153,10 +161,13 @@ else:
     print("NOTHING")
 ''',
       samples=['4 4 4', '2 6 2'],
-      hidden=[('3 5 4', 'a shuffled straight'), ('6 4 5', 'a high straight'), ('1 2 3', 'the lowest straight'), ('1 3 5', 'gaps of two'),
-              ('6 1 2', 'not in a row'), ('5 5 6', 'a pair and a neighbour'), ('1 6 1', 'a pair far apart'), ('2 4 6', 'even numbers')],
+      hidden=[('3 5 4', 'a shuffled straight'), ('6 4 5', 'a high straight'), ('1 2 3', 'a low straight'), ('1 3 5', 'gaps of two'),
+              ('6 1 2', 'not in a row'), ('5 5 6', 'a pair and a neighbour'), ('1 6 1', 'a pair far apart'), ('2 4 6', 'even numbers'),
+              ('0 -1 1', 'a straight around 0'), ('-5 -4 -6', 'a negative straight'), ('-3 3 -3', 'a negative pair'),
+              ('2 -3 4', 'in a row only without the minus'), ('0 0 0', 'three zeros')],
       bugs=['a=int(input())\nb=int(input())\nc=int(input())\nif a==b==c: print("TRIPLE")\nelif a==b or b==c or a==c: print("PAIR")\n'
-            'elif b-a==1 and c-b==1: print("STRAIGHT")\nelse: print("NOTHING")'])
+            'elif b-a==1 and c-b==1: print("STRAIGHT")\nelse: print("NOTHING")',
+            'a=abs(int(input()))\nb=abs(int(input()))\nc=abs(int(input()))\nif a==b==c: print("TRIPLE")\nelif a==b or b==c or a==c: print("PAIR")\nelif max(a,b,c)-min(a,b,c)==2: print("STRAIGHT")\nelse: print("NOTHING")'])
 def _(a, b, c):
     if a == b == c:
         return 'TRIPLE', f'All three dice show {a}: TRIPLE.'
@@ -166,7 +177,7 @@ def _(a, b, c):
     lo, mid, hi = sorted((a, b, c))
     if hi - lo == 2:
         return 'STRAIGHT', f'All different, and sorted they are {lo}, {mid}, {hi}: three numbers in a row. STRAIGHT!'
-    return 'NOTHING', f'All different, but sorted they are {lo}, {mid}, {hi}, not three in a row ({hi} − {lo} = {hi - lo}, not 2): NOTHING.'
+    return 'NOTHING', f'All different, but sorted they are {lo}, {mid}, {hi}, not three in a row ({hi} − {par(lo)} = {hi - lo}, not 2): NOTHING.'
 
 
 @prob('a15', 'Gift Box', 'two ways to fit',
@@ -205,12 +216,13 @@ def _(a, b, c, d):
 
 
 @prob('a16', 'Chessboard Colors', 'even and odd',
-      story='The squirrels play on a giant chessboard in the meadow. The corner square (1, 1) is black.',
-      task='Columns and rows are numbered 1 to 8, and neighbouring squares always have different colors. Read the column <var>c</var> '
-           'and the row <var>r</var> of a square and print its color: <b>BLACK</b> or <b>WHITE</b>.',
-      inp='Two lines: <var>c</var>, then <var>r</var>.', out='BLACK or WHITE.', lim='1 ≤ c, r ≤ 8',
+      story='The squirrels play on a giant chessboard that never ends. Its square (1, 1) is black.',
+      task='Every column and every row has a number. Left of column 1 come the columns 0, −1, −2 and so on, and the same goes for the rows. '
+           'Neighbouring squares always have different colors. Read the column <var>c</var> and the row <var>r</var> of a square and print its color: '
+           '<b>BLACK</b> or <b>WHITE</b>.',
+      inp='Two lines: <var>c</var>, then <var>r</var>.', out='BLACK or WHITE.', lim='−100 ≤ c, r ≤ 100',
       hints=['One step left, right, up or down flips the color. What happens to <code>c + r</code> after one step?',
-             ('<code>c + r</code> is even on (1, 1). Every square with an even sum has the same color as that corner.',
+             ('<code>c + r</code> is even on (1, 1). Every square with an even sum has the same color.',
               'if (c + r) % 2 == 0:\n    print(...)\nelse:\n    print(...)')],
       code='c = int(input())\nr = int(input())\n',
       sol='''
@@ -222,14 +234,16 @@ else:
     print("WHITE")
 ''',
       samples=['1 1', '2 1'],
-      hidden=[('8 8', 'the far corner'), ('1 8', 'top left'), ('8 1', 'bottom right'), ('4 5', 'the middle'), ('3 5', 'odd and odd'),
-              ('5 2', 'odd and even')],
-      bugs=['c=int(input())\nr=int(input())\nprint("BLACK" if c%2==1 else "WHITE")'])
+      hidden=[('8 8', 'even and even'), ('1 8', 'far up'), ('8 1', 'far to the right'), ('4 5', 'even and odd'), ('3 5', 'odd and odd'),
+              ('5 2', 'odd and even'), ('0 0', 'column 0 and row 0'), ('-3 2', 'left of column 0'), ('-5 -7', 'two negative numbers'),
+              ('0 -1', 'below row 0')],
+      bugs=['c=int(input())\nr=int(input())\nprint("BLACK" if c%2==1 else "WHITE")',
+            'c=int(input())\nr=int(input())\nfrom math import fmod\nprint("WHITE" if fmod(c+r,2)==1 else "BLACK")'])
 def _(c, r):
     s = c + r
     if s % 2 == 0:
-        return 'BLACK', f'{c} + {r} = {s} is even, like 1 + 1 = 2 for the black corner square: BLACK.'
-    return 'WHITE', f'{c} + {r} = {s} is odd, unlike 1 + 1 = 2 for the black corner square: WHITE.'
+        return 'BLACK', f'{c} + {par(r)} = {s} is even, like 1 + 1 = 2 for the black square (1, 1): BLACK.'
+    return 'WHITE', f'{c} + {par(r)} = {s} is odd, unlike 1 + 1 = 2 for the black square (1, 1): WHITE.'
 
 
 @prob('a17', 'Line Up!', 'min() · max()',
@@ -251,7 +265,8 @@ print(lo, mid, hi)
 ''',
       samples=['3 1 2', '5 5 1'],
       hidden=[('1 2 3', 'already in order'), ('3 2 1', 'backwards'), ('2 3 1', 'mixed up'), ('7 7 7', 'all the same'),
-              ('-1 10 -5', 'negative numbers'), ('4 9 4', 'two equal'), ('0 -2 9', 'with a zero')],
+              ('-1 10 -5', 'negative numbers'), ('4 9 4', 'two equal'), ('0 -2 9', 'with a zero'), ('-3 -8 -1', 'all negative'),
+              ('5 0 -5', 'zero in the middle'), ('4 -4 0', 'zero at the end')],
       bugs=['a=int(input())\nb=int(input())\nc=int(input())\nprint(min(a,b,c), b, max(a,b,c))'])
 def _(a, b, c):
     lo, hi = min(a, b, c), max(a, b, c)
@@ -263,7 +278,7 @@ def _(a, b, c):
       story='The meadow taxi is a very fast snail, and its price list is painted on its shell.',
       task='A ride costs <b>3</b> coins for the first 2 km, plus <b>2</b> coins for every km after that. At night (hour 22 or later, '
            'or before hour 6) the whole fare is doubled. Read the distance <var>km</var> and the <var>hour</var>, and print the fare.',
-      inp='Two lines: <var>km</var>, then <var>hour</var>.', out='One integer: the fare.', lim='1 ≤ km ≤ 100, 0 ≤ hour ≤ 23',
+      inp='Two lines: <var>km</var>, then <var>hour</var>.', out='One integer: the fare.', lim='0 ≤ km ≤ 100, 0 ≤ hour ≤ 23',
       hints=['Work in two steps: first find the day fare, then double it if it is night.',
              'For 5 km you pay 3 coins for the first 2 km and 2 × 3 = 6 coins for the other 3 km.',
              ('Night time means <code>hour &gt;= 22 or hour &lt; 6</code>.',
@@ -282,7 +297,8 @@ print(fare)
 ''',
       samples=['5 14', '1 23'],
       hidden=[('2 12', 'exactly 2 km'), ('3 6', 'hour 6 is daytime'), ('3 5', 'hour 5 is night'), ('10 22', 'hour 22 is night'),
-              ('10 21', 'hour 21 is daytime'), ('1 0', 'midnight'), ('20 13', 'a long ride')],
+              ('10 21', 'hour 21 is daytime'), ('1 0', 'midnight'), ('20 13', 'a long ride'), ('0 12', 'in and out again'),
+              ('0 3', 'in and out again, at night')],
       bugs=['km=int(input())\nhour=int(input())\nfare=3+2*(km-2)\nif hour>=22 or hour<6: fare*=2\nprint(fare)',
             'km=int(input())\nhour=int(input())\nfare=3 if km<=2 else 3+2*(km-2)\nif hour>22 or hour<=6: fare*=2\nprint(fare)'])
 def _(km, hour):
@@ -336,7 +352,7 @@ def _(a, b, c):
       task='Read <var>a</var>, <var>b</var>, <var>c</var>, <var>d</var>. Print <b>ANN</b> if Ann ate more pizza, <b>BEN</b> if Ben ate more, '
            'or <b>SAME</b> if they ate the same amount.',
       inp='Four lines: <var>a</var>, <var>b</var>, <var>c</var>, <var>d</var>.', out='ANN, BEN or SAME.',
-      lim='1 ≤ a ≤ b ≤ 100, 1 ≤ c ≤ d ≤ 100',
+      lim='0 ≤ a ≤ b, 0 ≤ c ≤ d, 1 ≤ b, d ≤ 100',
       hints=['Cut both pizzas into <var>b</var> × <var>d</var> equal slices. Then Ann eats <code>a * d</code> slices and Ben eats <code>c * b</code> slices.',
              ('Now just compare two whole numbers!', 'ann = a * d\nben = c * b\nif ann > ben:\n    print("ANN")\nelif ...')],
       code=I4,
@@ -356,7 +372,8 @@ else:
 ''',
       samples=['1 2 1 3', '2 4 1 2'],
       hidden=[('3 8 1 2', 'Ben ate more'), ('2 3 3 4', 'a close call'), ('5 6 4 5', 'a very close call'), ('3 9 1 3', 'a third each'),
-              ('1 1 7 8', 'a whole pizza'), ('1 100 1 99', 'tiny pieces'), ('50 100 1 2', 'half each')],
+              ('1 1 7 8', 'a whole pizza'), ('1 100 1 99', 'tiny pieces'), ('50 100 1 2', 'half each'), ('0 5 1 9', 'Ann ate nothing'),
+              ('1 4 0 2', 'Ben ate nothing'), ('0 3 0 7', 'nobody was hungry')],
       bugs=['a=int(input())\nb=int(input())\nc=int(input())\nd=int(input())\nif a>c: print("ANN")\nelif c>a: print("BEN")\nelse: print("SAME")',
             'a=int(input())\nb=int(input())\nc=int(input())\nd=int(input())\nif a*b>c*d: print("ANN")\nelif c*d>a*b: print("BEN")\nelse: print("SAME")'])
 def _(a, b, c, d):

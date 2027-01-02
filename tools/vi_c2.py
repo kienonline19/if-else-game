@@ -28,7 +28,8 @@ def _(m):
     lim='1 ≤ i &lt; j ≤ 1000, −10⁶ ≤ x, y ≤ 10⁶',
     hints=['Từ hòn đá <var>i</var> đến hòn đá <var>j</var> có <code>j - i</code> bước nhảy, và chúng leo được <code>y - x</code>.',
            ('Khi đã biết <var>d</var>, hãy đi lùi từ hòn đá <var>i</var> về hòn đá 1: đó là <code>i - 1</code> bước nhảy lùi.',)],
-    notes=['hai hòn đá đầu tiên', 'tất cả giống nhau', 'bắt đầu từ số 0', 'bằng phẳng và ở xa', 'đi xuống', 'hai hòn kề nhau ở rất xa'])
+    notes=['hai hòn đá đầu tiên', 'tất cả giống nhau', 'bắt đầu từ số 0', 'bằng phẳng và ở xa', 'đi xuống', 'hai hòn kề nhau ở rất xa',
+           'đi xuống đến 0', 'đi lên đến 0', 'hai manh mối đều âm'])
 def _(i, x, j, y):
     d = (y - x) // (j - i)
     a1 = x - (i - 1) * d
@@ -46,7 +47,8 @@ def _(i, x, j, y):
     hints=['Hòn đầu và hòn cuối cách nhau 4 bước nhảy, nên bước nhảy là <code>d = (last - first) // 4</code>.',
            'Đi dọc theo các hòn đá. Chỗ nào khoảng cách giữa hai hòn kề nhau là 2 bước nhảy thay vì 1, thì hòn bị mất nằm ở giữa chỗ đó.',
            ('Kiểm tra từng khoảng cách một:',)],
-    notes=['mất hòn thứ tư', 'mất hòn ở giữa', 'tất cả giống nhau', 'đi xuống', 'những hòn đá số âm', 'những bước nhảy lớn', 'mất hòn gần cuối'])
+    notes=['mất hòn thứ tư', 'mất hòn ở giữa', 'tất cả giống nhau', 'đi xuống', 'những hòn đá số âm', 'những bước nhảy lớn', 'mất hòn gần cuối',
+           'toàn số âm, đi xuống', 'đi lên qua số 0', 'hòn bị mất mang số 0'])
 def _(a, b, c, e):
     d = (e - a) // 4
     s = f'Hòn đầu và hòn cuối cách nhau 4 bước nhảy: d = ({e} − {par(a)}) ÷ 4 = {d}.'
@@ -101,11 +103,11 @@ def _(a, d, P):
     task='Đọc <var>h</var>, <var>u</var> và <var>v</var>. In ra ngày mà ốc sên lên tới miệng giếng. Một khi đã lên tới miệng giếng trong ngày, '
          'nó ra ngoài và không bao giờ tụt xuống nữa.',
     inp='Ba dòng: <var>h</var>, <var>u</var>, <var>v</var>.', out='Một số nguyên: số thứ tự của ngày.',
-    lim='1 ≤ v &lt; u ≤ 1000, 1 ≤ h ≤ 10⁵',
+    lim='0 ≤ v &lt; u ≤ 1000, 1 ≤ h ≤ 10⁵',
     hints=['Hãy mô phỏng! Mỗi ngày: leo lên <var>u</var>. Nếu ốc sên đã lên tới miệng giếng thì dừng. Nếu không, ban đêm nó tụt xuống <var>v</var>.',
            ('Cẩn thận thứ tự: kiểm tra miệng giếng ngay sau khi leo, trước khi tụt.',)],
     notes=['ra ngoài ngay ngày đầu', 'ra ngoài vào ngày thứ hai', 'vừa đúng vào ngày thứ hai', 'một cái giếng rất sâu', 'một trăm mét',
-           'chậm mà chắc'])
+           'chậm mà chắc', 'không bao giờ tụt xuống', 'không tụt, vừa đúng ba ngày'])
 def _(h, u, v):
     if u >= h:
         return 1, f'Ngày 1 ốc sên leo được {u} mét, đủ cho một cái giếng sâu {h} mét.'
@@ -136,12 +138,12 @@ def _(n):
 @vi('c18', 'Những hòn đá chẵn', 'quy luật chẵn lẻ',
     story='Một con đường có <var>n</var> hòn đá mang các số a, a + d, a + 2d, … Chú ếch chỉ đáp xuống những hòn đá mang số chẵn.',
     task='Đọc <var>a</var>, <var>d</var> và <var>n</var>. In ra có bao nhiêu hòn trong <var>n</var> hòn đá mang số chẵn.',
-    inp='Ba dòng: <var>a</var>, <var>d</var>, <var>n</var>.', out='Một số nguyên.', lim='0 ≤ a, d ≤ 10⁹, 1 ≤ n ≤ 10⁹',
+    inp='Ba dòng: <var>a</var>, <var>d</var>, <var>n</var>.', out='Một số nguyên.', lim='−10⁹ ≤ a, d ≤ 10⁹, 1 ≤ n ≤ 10⁹',
     hints=['Nếu <var>d</var> chẵn, cộng nó vào không bao giờ biến số chẵn thành số lẻ: mọi hòn đá đều giống hòn đầu tiên.',
            'Nếu <var>d</var> lẻ, các hòn đá thay phiên nhau: chẵn, lẻ, chẵn, lẻ, … (hoặc lẻ, chẵn, lẻ, …).',
            ('Khi thay phiên nhau, khoảng một nửa là số chẵn. Khi <var>n</var> lẻ, bên nào được thêm một hòn?',)],
     notes=['toàn số chẵn', 'bắt đầu bằng số lẻ, thay phiên nhau', 'bắt đầu bằng số lẻ, số hòn đá lẻ', 'toàn số 0', 'lẻ mãi mãi',
-           'chỉ một hòn đá'])
+           'chỉ một hòn đá', 'số âm lẻ', 'toàn số âm chẵn', 'đi xuống, thay phiên nhau', 'số âm, thay phiên nhau', 'bắt đầu từ 0'])
 def _(a, d, n):
     if d % 2 == 0:
         if a % 2 == 0:
@@ -173,20 +175,21 @@ def _(n, d, S):
 
 
 @vi('c20', 'Cuộc đua để dành', 'hai tổng',
-    story='Ann để dành <var>a</var> xu vào ngày 1, và mỗi ngày sau đó để dành nhiều hơn <var>d</var> xu. Ben để dành đúng <var>b</var> xu mỗi ngày.',
+    story='Ann để dành <var>a</var> xu vào ngày 1, và mỗi ngày sau đó để dành nhiều hơn <var>d</var> xu. Ben để dành đúng <var>b</var> xu mỗi ngày. Số xu âm nghĩa là lấy bớt tiền ra.',
     task='Đọc <var>a</var>, <var>d</var>, <var>b</var> và <var>n</var>. Sau <var>n</var> ngày, in ra <b>ANN</b> nếu tổng số tiền Ann để dành nhiều hơn, '
          '<b>BEN</b> nếu Ben để dành nhiều hơn, hoặc <b>TIE</b> nếu hai bạn để dành bằng nhau.',
     inp='Bốn dòng: <var>a</var>, <var>d</var>, <var>b</var>, <var>n</var>.', out='ANN, BEN hoặc TIE.',
-    lim='0 ≤ a, d, b ≤ 1000, 1 ≤ n ≤ 1000',
+    lim='−1000 ≤ a, d, b ≤ 1000, 1 ≤ n ≤ 1000',
     hints=['Số tiền để dành của Ann tạo thành một cấp số cộng, nên tổng của Ann là <code>n * (2 * a + (n - 1) * d) // 2</code>.',
            ('Tổng của Ben thì đơn giản hơn nhiều!',)],
-    notes=['Ann đều đặn', 'Ben bỏ xa', 'hòa vào ngày 11', 'hòa ngay ngày đầu', 'Ann tăng nhanh', 'Ben nhỉnh hơn một chút'])
+    notes=['Ann đều đặn', 'Ben bỏ xa', 'hòa vào ngày 11', 'hòa ngay ngày đầu', 'Ann tăng nhanh', 'Ben nhỉnh hơn một chút',
+           'Ann để dành ngày càng ít', 'hòa ở mức 0', 'cả hai đều lấy tiền ra', 'Ben không để dành gì'])
 def _(a, d, b, n):
     A = n * (2 * a + (n - 1) * d) // 2
     B = n * b
     last = a + (n - 1) * d
-    ann = f'Ann: {a}' if n == 1 else f'Ann: {a} + … + {last} = {n} × ({a} + {last}) ÷ 2 = {A}'
-    s = f'{ann}. Ben: {n} × {b} = {B}.'
+    ann = f'Ann: {a}' if n == 1 else f'Ann: {a} + … + {par(last)} = {n} × ({a} + {par(last)}) ÷ 2 = {A}'
+    s = f'{ann}. Ben: {n} × {par(b)} = {B}.'
     if A > B:
         return 'ANN', s + ' Ann có nhiều hơn: ANN.'
     if B > A:

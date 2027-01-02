@@ -1,6 +1,6 @@
 # World 8, Prime Volcano: number sequences, prime pairs and fast tricks with divisors (levels h14-h26)
 from math import isqrt
-from core import prob, pl, plus, seq, chain
+from core import prob, pl, plus, seq, chain, par
 from p_h import N1, divisors, is_prime, factors
 
 AB = 'a = int(input())\nb = int(input())\n'
@@ -9,7 +9,7 @@ AB = 'a = int(input())\nb = int(input())\n'
 @prob('h14', 'Numbers in Stone', 'the Fibonacci numbers',
       story='Numbers are carved into the lava rocks: 1, 2, 3, 5, 8, 13, 21, … Each one is the sum of the two before it. People have known these numbers for 800 years: the Fibonacci numbers.',
       task='Read <var>n</var>. If <var>n</var> is one of these numbers, print its place in the row, counted from 1. Otherwise print <b>NO</b>.',
-      inp='One integer <var>n</var>.', out='One integer or NO.', lim='1 ≤ n ≤ 10¹⁸',
+      inp='One integer <var>n</var>.', out='One integer or NO.', lim='−10¹⁸ ≤ n ≤ 10¹⁸',
       hints=['Build the row step by step, but don’t go on forever: as soon as a number is as big as <var>n</var> or bigger, you know the answer.',
              ('Two variables are enough: one number and the next one.', 'x = 1\ny = 2\nplace = 1\nwhile x < n:\n    x, y = y, x + y\n    place = ...\nif ...:\n    print(place)\nelse:\n    print("NO")')],
       code=N1,
@@ -28,10 +28,14 @@ else:
 ''',
       samples=['8', '10'],
       hidden=[('1', 'the first stone'), ('2', 'the second stone'), ('4', 'the first number that is missing'), ('13', 'the sixth stone'), ('12', 'just missed'), ('679891637638612258', 'far down in the row'),
-              ('1000000000000000000', 'the biggest number')],
+              ('1000000000000000000', 'the biggest number'), ('0', 'before the first stone'), ('-8', 'a negative number'), ('-1', 'minus one')],
       bugs=['n=int(input())\na,b=1,1\np=1\nwhile a<n: a,b=b,a+b; p+=1\nprint(p if a==n else "NO")', 'n=int(input())\na,b=1,2\np=0\nwhile a<n: a,b=b,a+b; p+=1\nprint(p if a==n else "NO")',
-            'n=int(input())\na,b=1,2\np=1\nwhile a<n: a,b=b,a+b; p+=1\nprint(p)'])
+            'n=int(input())\na,b=1,2\np=1\nwhile a<n: a,b=b,a+b; p+=1\nprint(p)',
+            'n=int(input())\na,b=0,1\np=0\nwhile a<n: a,b=b,a+b; p+=1\nprint(max(p-1,0) if a==n else "NO")',
+            'n=abs(int(input()))\na,b=1,2\np=1\nwhile a<n: a,b=b,a+b; p+=1\nprint(p if a==n else "NO")'])
 def _(n):
+    if n < 1:
+        return 'NO', f'The row starts with 1 and only goes up, so {n} is never in it.'
     xs = [1, 2]
     while xs[-1] < n:
         xs.append(xs[-1] + xs[-2])
@@ -44,7 +48,7 @@ def _(n):
 @prob('h15', 'Glowing Numbers', 'primes in a range',
       story='The wall of a dark cave is full of numbers, from <var>a</var> to <var>b</var>. Suddenly some of them start to glow: the prime numbers!',
       task='Read <var>a</var> and <var>b</var>. Print how many numbers from <var>a</var> to <var>b</var> are prime numbers.',
-      inp='Two lines: <var>a</var>, then <var>b</var>.', out='One integer.', lim='1 ≤ a ≤ b ≤ 20 000',
+      inp='Two lines: <var>a</var>, then <var>b</var>.', out='One integer.', lim='−20 000 ≤ a ≤ b ≤ 20 000',
       hints=['You know how to check one number, from Prime Detector. Now put this check into a loop over all numbers from <var>a</var> to <var>b</var>.',
              ('A program with two loops is easier to read if the check gets a name of its own: a <b>function</b>.',
               'def is_prime(x):\n    d = 2\n    while d * d <= x:\n        if x % d == 0:\n            return False\n        d = ...\n    return x > 1\n\ncount = 0\nfor x in range(...):\n    if is_prime(x):\n        count = count + 1\nprint(count)')],
@@ -68,10 +72,13 @@ for x in range(a, b + 1):
 print(count)
 ''',
       samples=['10 20', '24 28'],
-      hidden=[('1 1', 'one does not glow'), ('2 2', 'the smallest prime alone'), ('1 10', 'the first ones'), ('90 100', 'only one of them'), ('7 11', 'both ends glow'), ('19985 20000', 'at the end of the wall'), ('1 20000', 'the whole wall')],
+      hidden=[('1 1', 'one does not glow'), ('2 2', 'the smallest prime alone'), ('1 10', 'the first ones'), ('90 100', 'only one of them'), ('7 11', 'both ends glow'), ('19985 20000', 'at the end of the wall'), ('1 20000', 'the whole wall'),
+              ('-10 10', 'on both sides of 0'), ('-20 -5', 'negative numbers never glow'), ('0 0', 'zero does not glow'),
+              ('-20000 20000', 'two long walls')],
       bugs=['a=int(input())\nb=int(input())\np=lambda x:x>1 and all(x%d for d in range(2,int(x**.5)+1))\nprint(sum(1 for x in range(a,b) if p(x)))',
             'a=int(input())\nb=int(input())\np=lambda x:all(x%d for d in range(2,int(x**.5)+1))\nprint(sum(1 for x in range(a,b+1) if p(x)))',
-            'a=int(input())\nb=int(input())\nprint(sum(1 for x in range(a,b+1) if x%2 and x>1))'])
+            'a=int(input())\nb=int(input())\nprint(sum(1 for x in range(a,b+1) if x%2 and x>1))',
+            'a=int(input())\nb=int(input())\np=lambda x:abs(x)>1 and all(x%d for d in range(2,int(abs(x)**.5)+1))\nprint(sum(1 for x in range(a,b+1) if p(x)))'])
 def _(a, b):
     ps = [x for x in range(a, b + 1) if is_prime(x)]
     if not ps:
@@ -121,8 +128,8 @@ def _(a, b):
 @prob('h17', 'Twin Volcanoes', 'search until you find it',
       story='Two volcanoes stand right next to each other, like twins. Prime numbers have twins, too: 11 and 13, or 17 and 19. Their difference is just 2.',
       task='Read <var>n</var>. Print the next pair of twin primes in which both numbers are greater than <var>n</var>.',
-      inp='One integer <var>n</var>.', out='Two integers.', lim='1 ≤ n ≤ 10⁶',
-      hints=['Start with <code>p = n + 1</code>, and go on as long as <var>p</var> and <var>p</var> + 2 are not both prime.',
+      inp='One integer <var>n</var>.', out='Two integers.', lim='−1000 ≤ n ≤ 10⁶',
+      hints=['Start with <code>p = n + 1</code>, and go on as long as <var>p</var> and <var>p</var> + 2 are not both prime. Negative numbers, 0 and 1 are never prime.',
              ('With a function for the check, the search is very short.', 'p = n + 1\nwhile not (is_prime(p) and ...):\n    p = ...\nprint(p, p + 2)')],
       code=N1,
       sol='''
@@ -142,10 +149,12 @@ while not (is_prime(p) and is_prime(p + 2)):
 print(p, p + 2)
 ''',
       samples=['10', '13'],
-      hidden=[('1', 'the first twins'), ('2', 'they come right after it'), ('3', '3 itself does not count'), ('100', 'after a hundred'), ('881', 'a long pause'), ('850349', 'the longest search'), ('1000000', 'after a million')],
+      hidden=[('1', 'the first twins'), ('2', 'they come right after it'), ('3', '3 itself does not count'), ('100', 'after a hundred'), ('881', 'a long pause'), ('850349', 'the longest search'), ('1000000', 'after a million'),
+              ('0', 'start at zero'), ('-10', 'start below zero'), ('-1000', 'start far below zero')],
       bugs=['n=int(input())\nf=lambda x:x>1 and all(x%d for d in range(2,int(x**.5)+1))\np=n\nwhile not(f(p) and f(p+2)): p+=1\nprint(p,p+2)',
             'n=int(input())\nf=lambda x:x>1 and all(x%d for d in range(2,int(x**.5)+1))\np=n+1\nwhile not f(p): p+=1\nprint(p,p+2)',
-            'n=int(input())\nf=lambda x:all(x%d for d in range(2,int(x**.5)))\np=n+1\nwhile not(f(p) and f(p+2)): p+=1\nprint(p,p+2)'])
+            'n=int(input())\nf=lambda x:all(x%d for d in range(2,int(x**.5)))\np=n+1\nwhile not(f(p) and f(p+2)): p+=1\nprint(p,p+2)',
+            'n=int(input())\nf=lambda x:abs(x)>1 and all(x%d for d in range(2,int(abs(x)**.5)+1))\np=n+1\nwhile not(f(p) and f(p+2)): p+=1\nprint(p,p+2)'])
 def _(n):
     p = n + 1
     while not (is_prime(p) and is_prime(p + 2)):
@@ -161,10 +170,10 @@ def _(n):
       story='Ember has found a diamond that stays a diamond, even if a piece breaks off at the right. And then another piece, and another one!',
       task='A prime number is a <b>super prime</b> if you can take away its last digit again and again, and all the numbers are primes, too, down to one digit: 7331, 733, 73, 7. '
            'Read <var>n</var>. Print <b>YES</b> if it is a super prime, or <b>NO</b> if it is not.',
-      inp='One integer <var>n</var>.', out='YES or NO.', lim='1 ≤ n ≤ 10⁸',
+      inp='One integer <var>n</var>.', out='YES or NO.', lim='−10⁸ ≤ n ≤ 10⁸',
       hints=['17 is a prime number, but 1 is not. So 17 is not a super prime.',
-             '<code>n // 10</code> takes the last digit away. Check the number in every step, until it is 0.',
-             ('One bad number is enough for NO.', 'ok = True\nwhile n > 0:\n    if not is_prime(n):\n        ok = ...\n    n = ...\nif ok:\n    print("YES")\nelse:\n    print("NO")')],
+             '<code>n // 10</code> takes the last digit away. Check the number in every step, until it is 0. But if <var>n</var> is 0 or negative, the loop does not run at all, and the answer must still be NO! So <code>ok</code> starts with <code>n &gt; 0</code>, not with <code>True</code>.',
+             ('One bad number is enough for NO.', 'ok = n > 0\nwhile n > 0:\n    if not is_prime(n):\n        ok = ...\n    n = ...\nif ok:\n    print("YES")\nelse:\n    print("NO")')],
       code=N1,
       sol='''
 n = int(input())
@@ -177,7 +186,7 @@ def is_prime(x):
         d = d + 1
     return x > 1
 
-ok = True
+ok = n > 0
 while n > 0:
     if not is_prime(n):
         ok = False
@@ -189,10 +198,12 @@ else:
 ''',
       samples=['7331', '17'],
       hidden=[('2', 'one digit is enough'), ('1', 'one is not a prime'), ('9', 'one digit, but not a prime'), ('313', 'three digits'), ('27', 'only the 2 is prime'), ('4391', 'only the first digit is wrong'), ('73939133', 'the biggest super prime of all'), ('73939139', 'not quite the biggest'),
-              ('99999989', 'a prime that breaks')],
+              ('99999989', 'a prime that breaks'), ('0', 'zero is not a prime'), ('-7', 'a negative number'),
+              ('-7331', 'a super prime with a minus')],
       bugs=['n=int(input())\nf=lambda x:x>1 and all(x%d for d in range(2,int(x**.5)+1))\nprint("YES" if f(n) else "NO")', 'n=int(input())\nf=lambda x:x>1 and all(x%d for d in range(2,int(x**.5)+1))\nprint("YES" if f(n) and f(n//10) or n in (2,3,5,7) else "NO")',
             'n=int(input())\nf=lambda x:x>1 and all(x%d for d in range(2,int(x**.5)+1))\nprint("YES" if all(f(int(c)) for c in str(n)) else "NO")',
-            'n=int(input())\nf=lambda x:x>1 and all(x%d for d in range(2,int(x**.5)+1))\nok=True\nwhile n>9:\n    ok=ok and f(n); n//=10\nprint("YES" if ok else "NO")'])
+            'n=int(input())\nf=lambda x:x>1 and all(x%d for d in range(2,int(x**.5)+1))\nok=True\nwhile n>9:\n    ok=ok and f(n); n//=10\nprint("YES" if ok else "NO")',
+            'n=int(input())\nf=lambda x:x>1 and all(x%d for d in range(2,int(x**.5)+1))\nok=True\nwhile n>0:\n    ok=ok and f(n); n//=10\nprint("YES" if ok else "NO")'])
 def _(n):
     xs = [n]
     while xs[-1] > 9:
@@ -201,7 +212,7 @@ def _(n):
     if not bad:
         return 'YES', f'{", ".join(map(str, xs))}: all of them are prime numbers.' if n > 9 else f'{n} is a prime number, and it has only one digit.'
     x = bad[0]
-    why = 'primes are bigger than 1' if x == 1 else f'{x} = {factors(x)[0]} × {x // factors(x)[0]}'
+    why = 'primes are bigger than 1' if x < 2 else f'{x} = {factors(x)[0]} × {x // factors(x)[0]}'
     return 'NO', (f'{n} is a prime number, but {x} is not: {why}.' if x != n else f'{x} is not even a prime number: {why}.')
 
 
@@ -407,10 +418,11 @@ def _(n):
 
 
 @prob('h24', 'The Giant Flame', 'fast powers',
-      story='Ember practices breathing fire. The flame is 1 meter long at first, and with each breath it gets <var>a</var> times as long. After <var>b</var> breaths it reaches beyond the stars!',
+      story='Ember practices breathing fire. The flame is 1 meter long at first, and with each breath it gets <var>a</var> times as long. After <var>b</var> breaths it reaches beyond the stars! (If <var>a</var> is negative, the flame turns to the other side with every breath.)',
       task='The length is <var>a</var> × <var>a</var> × … × <var>a</var>, with <var>b</var> factors (and just 1 if <var>b</var> is 0). Read <var>a</var>, <var>b</var> and <var>m</var>. '
-           'Print the remainder of this giant number when you divide it by <var>m</var>.',
-      inp='Three lines: <var>a</var>, <var>b</var>, <var>m</var>.', out='One integer.', lim='0 ≤ a ≤ 10⁹, 0 ≤ b ≤ 10¹⁸, 1 ≤ m ≤ 10⁹',
+           'Print the remainder of this giant number when you divide it by <var>m</var>. '
+           'In Python, the remainder is never negative here: <code>-8 % 5</code> is 2.',
+      inp='Three lines: <var>a</var>, <var>b</var>, <var>m</var>.', out='One integer.', lim='−10⁹ ≤ a ≤ 10⁹, 0 ≤ b ≤ 10¹⁸, 1 ≤ m ≤ 10⁹',
       hints=['Take the remainder after every multiplication: the result stays correct, and the numbers stay small. But <var>b</var> multiplications are still far too many.',
              'Squaring helps! 3¹⁶ needs only 4 steps: 3 → 3² → 3⁴ → 3⁸ → 3¹⁶. So you can halve <var>b</var> if you square <var>a</var>.',
              ('If <var>b</var> is odd, one factor is left over: put it into the result first.',
@@ -430,9 +442,13 @@ print(result)
 ''',
       samples=['2 10 1000', '3 4 5'],
       hidden=[('7 0 10', 'no breath at all'), ('7 0 1', 'everything divides by 1'), ('5 1 3', 'one breath'), ('0 5 7', 'no flame'), ('10 9 6', 'a one with nine zeros'), ('2 1000000000000000000 1000000007', 'more breaths than anyone can count'),
-              ('999999999 999999999999999999 1000000000', 'giant numbers everywhere')],
+              ('999999999 999999999999999999 1000000000', 'giant numbers everywhere'), ('-2 3 5', 'a negative number'),
+              ('-3 4 7', 'negative, but an even number of factors'), ('-7 1 7', 'nothing is left over'), ('-5 0 3', 'negative, but no breath'),
+              ('-1 999999999999999999 10', 'minus one, again and again'), ('-999999999 999999999999999999 1000000000', 'giant and negative')],
       bugs=['a=int(input())\nb=int(input())\nm=int(input())\nr=1\nwhile b>0:\n    if b%2: r=r*a%m\n    a=a*a%m; b//=2\nprint(r)', 'a=int(input())\nb=int(input())\nm=int(input())\nprint(a*b%m)',
-            'a=int(input())\nb=int(input())\nm=int(input())\nprint(int(float(a)**min(b,30))%m)'])
+            'a=int(input())\nb=int(input())\nm=int(input())\nprint(int(float(a)**min(b,30))%m)',
+            'a=int(input())\nb=int(input())\nm=int(input())\nr=pow(abs(a),b,m)\nprint(-r if a<0 and b%2 else r)',
+            'a=abs(int(input()))\nb=int(input())\nm=int(input())\nprint(pow(a,b,m))'])
 def _(a, b, m):
     r = pow(a, b, m)
     if m == 1:
@@ -441,9 +457,9 @@ def _(a, b, m):
         return r, f'Without any factor the number is 1, and 1 % {m} = {r}.'
     if b == 1:
         return r, f'One factor is just {a}, and {a} % {m} = {r}.'
-    if a < 2 or b < 60 and a ** b < 10 ** 18:
-        x = a ** min(b, 60)
-        return r, f'{" × ".join([str(a)] * b) if b <= 5 else f"{a} × {a} × … × {a}, with {b} factors,"} {"=" if b <= 5 else "is"} {x}, and {x} % {m} = {r}.'
+    if abs(a) < 2 or b < 60 and abs(a) ** b < 10 ** 18:
+        x = a ** (b if abs(a) > 1 else 2 - b % 2)  # 0, 1 and −1: only odd or even matters
+        return r, f'{" × ".join([str(a)] + [par(a)] * (b - 1)) if b <= 5 else f"{a} × {par(a)} × … × {par(a)}, with {b} factors,"} {"=" if b <= 5 else "is"} {x}, and {x} % {m} = {r}.'
     return r, f'Nobody can write down a number with {b} factors {a}. But with squaring, {b.bit_length()} rounds are enough, and the remainder is {r}.'
 
 

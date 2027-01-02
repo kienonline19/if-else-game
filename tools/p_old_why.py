@@ -91,7 +91,7 @@ def _(n, k):
     r = n % k
     if r == 0:
         return n, f'{n} % {k} = 0, so you are already standing at an oasis.'
-    return n + k - r, f'{n} % {k} = {r}, so walk {k} − {r} = {k - r} more kilometres: {n} + {k - r} = {n + k - r}.'
+    return n + k - r, f'{n} % {k} = {r}, so walk {k} − {r} = {pl(k - r, "more kilometre")}: {n} + {k - r} = {n + k - r}.'
 
 
 @why(10)
@@ -109,7 +109,7 @@ def _(n, a, b):
 @why(11)
 def _(d):
     r = (d - 1) % 7
-    return DAYS[r], f'({d} − 1) % 7 = {r}, and remainder {r} means {DAYS[r]}' + ('' if d <= 7 else f', the same weekday as day {r + 1}') + '.'
+    return DAYS[r], f'({d} − 1) % 7 = {r}, and remainder {r} means {DAYS[r]}' + ('' if 1 <= d <= 7 else f', the same weekday as day {r + 1}') + '.'
 
 
 @why(12)
@@ -117,7 +117,7 @@ def _(m):
     t = m % 1440
     h, mm = divmod(t, 60)
     ans = f'{h:02d}:{mm:02d}'
-    s = '' if m < 1440 else f'{m} % 1440 = {t} minutes into the day. '
+    s = '' if 0 <= m < 1440 else f'{m} % 1440 = {t} minutes into the day. '
     return ans, s + f'{t} minutes = {h} hours and {mm} minutes, written {ans}.'
 
 
@@ -176,6 +176,8 @@ def _(a1, d, n):
 
 @why(19)
 def _(a, b, c):
+    if a * b * c == 0:
+        return 'NO', 'There is a 0 among them. You cannot divide by 0, so they are not a geometric progression: NO.'
     if b * b == a * c:
         return 'YES', f'{par(b)} × {par(b)} = {b * b} and {a} × {par(c)} = {a * c} are equal, so the ratio stays the same: YES.'
     return 'NO', f'{par(b)} × {par(b)} = {b * b} but {a} × {par(c)} = {a * c}. They differ, so the ratio changes: NO.'
@@ -205,9 +207,9 @@ def _(a1, q, n):
 @why(22)
 def _(a, b, c):
     ap = b - a == c - b
-    gp = b * b == a * c
+    gp = b != 0 and b * b == a * c
     s = (f'Jumps: {b - a} and {c - b} ({"equal" if ap else "different"}). '
-         f'GP check: {par(b)} × {par(b)} = {b * b}, {a} × {par(c)} = {a * c} ({"equal" if gp else "different"}).')
+         + ('There is a 0 among them, so they are not a GP.' if a * b * c == 0 else f'GP check: {par(b)} × {par(b)} = {b * b}, {a} × {par(c)} = {a * c} ({"equal" if gp else "different"}).'))
     ans = 'BOTH' if ap and gp else 'AP' if ap else 'GP' if gp else 'NONE'
     return ans, s + f' So the answer is {ans}.'
 
@@ -215,10 +217,14 @@ def _(a, b, c):
 @why(23)
 def _(a, c):
     p = a * c
+    if p < 0:
+        return 'NO', f'b × b must equal {a} × {par(c)} = {p}, but a number times itself is never negative: NO.'
+    if p == 0:
+        return 'NO', f'b × b must equal {a} × {par(c)} = 0, so b would be 0, and 0 is not positive: NO.'
     b = isqrt(p)
     if b * b == p:
-        return b, f'b × b must equal {a} × {c} = {p}, and {b} × {b} = {p}. So b = {b}.'
-    return 'NO', f'b × b would have to be {a} × {c} = {p}, but {b} × {b} = {b * b} is too small and {b + 1} × {b + 1} = {(b + 1) ** 2} is too big: NO.'
+        return b, f'b × b must equal {a} × {par(c)} = {p}, and {b} × {b} = {p}. So b = {b}.'
+    return 'NO', f'b × b would have to be {a} × {par(c)} = {p}, but {b} × {b} = {b * b} is too small and {b + 1} × {b + 1} = {(b + 1) ** 2} is too big: NO.'
 
 
 @why(24)
@@ -227,29 +233,38 @@ def _(a, d, b, q, n):
     B = b * q ** (n - 1)
     ans = 'A' if A > B else 'B' if B > A else 'TIE'
     end = {'A': 'Plan A has more: A.', 'B': 'Plan B has more: B.', 'TIE': 'They are equal: TIE.'}[ans]
-    return ans, f'Day {n}: Plan A has {a} + {n - 1} × {d} = {A} coins and Plan B has {b} × {q} ** {n - 1} = {B} coins. {end}'
+    return ans, f'Day {n}: Plan A has {a} + {n - 1} × {par(d)} = {A} coins and Plan B has {b} × {q} ** {n - 1} = {B} coins. {end}'
 
 
 @why(25)
 def _(n):
-    ds = [int(ch) for ch in str(n)]
+    if n == 0:
+        return 'NO', 'The digit sum of 0 is 0, and nothing can be divided by 0: NO.'
+    ds = [int(ch) for ch in str(abs(n))]
     s = sum(ds)
+    if -10 < n < 0:
+        return 'YES', f'Without the minus sign, the digit sum is {s}, and {n} = {s} × (-1): YES.'
     if len(ds) == 1:
         return 'YES', f'The digit sum of {n} is {n} itself, and every number is divisible by itself: YES.'
     expr = ' + '.join(map(str, ds))
     if n % s == 0:
-        return 'YES', f'Digit sum: {expr} = {s}, and {n} = {s} × {n // s}: YES.'
+        return 'YES', f'Digit sum: {expr} = {s}, and {n} = {s} × {par(n // s)}: YES.'
     return 'NO', f'Digit sum: {expr} = {s}, but {n} % {s} = {n % s}, not 0: NO.'
 
 
 @why(26)
 def _(L, R, k):
     a, b = R // k, (L - 1) // k
+    if L < 1:
+        return a - b, (f'Number the multiples of {k}: 0 is number 0, {k} is number 1 and {-k} is number -1. The last one up to {R} is number {R} // {k} = {a}, '
+                       f'and the last one before {L} is number {L - 1} // {k} = {b}. So {a} − {par(b)} = {a - b}.')
     return a - b, f'From 1 to {R} there are {R} // {k} = {a} multiples of {k}. From 1 to {L - 1} there are {L - 1} // {k} = {b}. So {a} − {b} = {a - b}.'
 
 
 @why(27)
 def _(n, k):
+    if n == 0:
+        return 'YES 0', f'There are no coins, so each of the {k} pirates gets 0 and nothing is left over: YES 0.'
     t = n * (n + 1) // 2
     s = f'{upto(n)} = {t} coins.' if n <= 4 else f'{upto(n)} = {n} × {n + 1} ÷ 2 = {t} coins.'
     if t % k == 0:
@@ -274,6 +289,8 @@ def _(a, d, b, e):
 
 @why(29)
 def _(n):
+    if n < 0:
+        return 'NO', f'A number of toys is never negative, so {n} toys cannot be packed: NO.'
     if n == 0:
         return 'YES', 'Zero toys need zero boxes: YES.'
     for f in range(3):

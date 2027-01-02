@@ -426,17 +426,17 @@ for i in range(n):
 print(water)
 '''),
      ('Two trips, two lists', 'Hai lượt đi, hai danh sách', 'best', 'O(n)',
-      'Walk from left to right and write down the highest rock so far. Walk back from the right and do the same. After that, every place knows both walls at once.',
-      'Đi từ trái sang phải và ghi lại tảng đá cao nhất cho đến nay. Đi ngược từ phải sang và làm như vậy. Sau đó mỗi chỗ biết ngay cả hai bức tường của mình.', '''
+      'Walk from left to right and write down the highest rock so far. Walk back from the right and do the same. After that, every place knows both walls at once. <code>high</code> starts with a real rock, not with 0, because all rocks can be below sea level.',
+      'Đi từ trái sang phải và ghi lại tảng đá cao nhất cho đến nay. Đi ngược từ phải sang và làm như vậy. Sau đó mỗi chỗ biết ngay cả hai bức tường của mình. <code>high</code> bắt đầu bằng một tảng đá thật, không phải bằng 0, vì có thể mọi tảng đá đều nằm dưới mực nước biển.', '''
 n = int(input())
 a = list(map(int, input().split()))
 left = [0] * n
-high = 0
+high = a[0]
 for i in range(n):
     high = max(high, a[i])
     left[i] = high
 water = 0
-high = 0
+high = a[-1]
 for i in range(n - 1, -1, -1):
     high = max(high, a[i])
     water = water + min(left[i], high) - a[i]
@@ -449,7 +449,8 @@ n = int(input())
 a = list(map(int, input().split()))
 i = 0
 j = n - 1
-left = right = 0
+left = a[0]
+right = a[-1]
 water = 0
 while i <= j:
     left = max(left, a[i])

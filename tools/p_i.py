@@ -9,9 +9,9 @@ _READ = 'n=int(input())\na=list(map(int,input().split()))\n'
 
 
 @prob('i1', 'The Longest Climb', 'a counter that starts over',
-      story='Welcome to Olympiad Peak! The path to the top goes up and down and up again. Coach Yeti has written down the height after every minute of the climb.',
+      story='Welcome to Olympiad Peak! The path to the top goes up and down and up again. Coach Yeti has written down the height after every minute of the climb. (Below sea level, the heights are negative.)',
       task='Read the <var>n</var> heights. Find the longest stretch in which every height is <b>greater</b> than the one right before it. Print how many heights it has.',
-      inp=IN_LIST, out='One integer.', lim='1 ≤ n ≤ 100, 0 ≤ each height ≤ 9000',
+      inp=IN_LIST, out='One integer.', lim='1 ≤ n ≤ 100, −9000 ≤ each height ≤ 9000',
       hints=['This is like Color Streak in Carousel Park. Compare every height with the one before it: does the climb go on, or does a new one start?',
              ('A new climb starts with a length of 1. And don’t forget to compare with the best <b>after every height</b>.',
               'best = climb = 1\nfor i in range(1, n):\n    if a[i] > a[i - 1]:\n        climb = ...\n    else:\n        climb = ...\n    if climb > best:\n        best = climb\nprint(best)')],
@@ -31,9 +31,11 @@ print(best)
 ''',
       samples=['8\n1 2 3 2 3 4 5 1', '4\n5 4 3 2'],
       hidden=[('1\n100', 'only one height'), ('5\n10 20 30 40 50', 'up all the way'), ('6\n7 7 7 8 8 9', 'flat pieces are no climb'), ('7\n9 1 8 2 5 6 7', 'the best climb is at the end'), ('7\n1 3 5 7 2 4 6', 'the best climb is at the start'),
-              ('6\n1 5 2 6 3 7', 'up and down in turns'), ('15\n120 340 560 200 210 220 230 240 100 90 95 99 104 104 105', 'a long day')],
+              ('6\n1 5 2 6 3 7', 'up and down in turns'), ('15\n120 340 560 200 210 220 230 240 100 90 95 99 104 104 105', 'a long day'),
+              ('5\n-50 -20 0 10 5', 'up from below the sea'), ('4\n-1 -2 -3 -4', 'deeper and deeper'), ('6\n-3 -1 -2 0 0 4', 'around zero')],
       bugs=[_READ + 'b=c=1\nfor i in range(1,n):\n    if a[i]>=a[i-1]: c+=1\n    else: c=1\n    b=max(b,c)\nprint(b)', _READ + 'b=c=1\nfor i in range(1,n):\n    if a[i]>a[i-1]: c+=1\n    else:\n        b=max(b,c)\n        c=1\nprint(b)',
-            _READ + 'print(1+sum(1 for i in range(1,n) if a[i]>a[i-1]))'])
+            _READ + 'print(1+sum(1 for i in range(1,n) if a[i]>a[i-1]))',
+            'n=int(input())\na=[abs(int(x)) for x in input().split()]\nb=c=1\nfor i in range(1,n):\n    c=c+1 if a[i]>a[i-1] else 1\n    b=max(b,c)\nprint(b)'])
 def _(n, *a):
     best, run = [a[0]], [a[0]]
     for x in a[1:]:
@@ -46,9 +48,9 @@ def _(n, *a):
 
 
 @prob('i2', 'The Crystal Trader', 'the lowest so far',
-      story='At the market below the summit, the price of a crystal is different every day. Coach Yeti wants to buy one crystal and sell it on a <b>later</b> day.',
+      story='At the market below the summit, the price of a crystal is different every day. Sometimes it is even free! Coach Yeti wants to buy one crystal and sell it on a <b>later</b> day.',
       task='Read the prices of <var>n</var> days. Print the biggest possible profit. If no profit is possible, the coach buys nothing: print 0.',
-      inp=IN_LIST, out='One integer.', lim='1 ≤ n ≤ 1000, 1 ≤ each price ≤ 10⁹',
+      inp=IN_LIST, out='One integer.', lim='1 ≤ n ≤ 1000, 0 ≤ each price ≤ 10⁹',
       hints=['The highest price minus the lowest one does not always work: the highest price may come first!',
              'Imagine that the coach sells today. On which day should the crystal have been bought? On the cheapest day <b>so far</b>.',
              ('So go through the days once, and keep the lowest price so far.', 'lowest = a[0]\nprofit = 0\nfor price in a:\n    if price < lowest:\n        lowest = ...\n    if price - lowest > profit:\n        profit = ...\nprint(profit)')],
@@ -67,8 +69,10 @@ print(profit)
 ''',
       samples=['6\n7 1 5 3 6 4', '4\n9 7 4 1'],
       hidden=[('1\n50', 'only one day'), ('2\n10 25', 'buy and sell'), ('5\n5 9 1 3 2', 'the lowest price comes too late'), ('5\n10 8 1 2 1', 'the highest price comes too early'), ('6\n3 3 3 3 3 3', 'always the same price'),
-              ('4\n1 5 8 1000000000', 'a crystal for a king'), ('12\n40 38 45 44 30 36 41 29 33 39 42 28', 'two weeks')],
-      bugs=[_READ + 'print(max(a)-min(a))', _READ + 'print(max(a[i]-a[0] for i in range(n)))', _READ + 'print(max([0]+[a[i]-a[i-1] for i in range(1,n)]))', _READ + 'print(max(a[a.index(min(a)):])-min(a))'])
+              ('4\n1 5 8 1000000000', 'a crystal for a king'), ('12\n40 38 45 44 30 36 41 29 33 39 42 28', 'two weeks'),
+              ('4\n5 0 3 0', 'a free crystal'), ('3\n0 0 0', 'always free')],
+      bugs=[_READ + 'print(max(a)-min(a))', _READ + 'print(max(a[i]-a[0] for i in range(n)))', _READ + 'print(max([0]+[a[i]-a[i-1] for i in range(1,n)]))', _READ + 'print(max(a[a.index(min(a)):])-min(a))',
+            'n=int(input())\na=list(map(int,input().split()))\nlo=p=0\nfor x in a:\n    if lo==0 or x<lo: lo=x\n    p=max(p,x-lo)\nprint(p)'])
 def _(n, *a):
     best, lo, pair = 0, a[0], None
     for x in a:
@@ -104,10 +108,14 @@ if not found:
     print("NONE")
 ''',
       samples=['100 100', '10 20'],
-      hidden=[('1 1', 'too few yaks'), ('5 9', 'one, one and three'), ('5 10', 'some hay is left over'), ('8 18', 'more lying yaks'), ('30 30', 'thirty of each'), ('100 500', 'far too much hay'), ('500 500', 'the biggest herd')],
+      hidden=[('1 1', 'too few yaks'), ('5 9', 'one, one and three'), ('5 10', 'some hay is left over'), ('8 18', 'more lying yaks'), ('30 30', 'thirty of each'), ('100 500', 'far too much hay'), ('500 500', 'the biggest herd'),
+              ('4 6', 'only without a lying yak'),
+              ('2 8', 'only without old yaks')],
       bugs=['n=int(input())\nm=int(input())\nf=0\nfor x in range(m//5+1):\n    for y in range(m//3+1):\n        z=n-x-y\n        if z>=0 and z%3==0 and 5*x+3*y+z//3==m: print(x,y,z); f=1\nif not f: print("NONE")',
             'n=int(input())\nm=int(input())\nf=0\nfor x in range(1,m//5+1):\n    for y in range(1,m//3+1):\n        z=n-x-y\n        if z>0 and 5*x+3*y+z//3==m: print(x,y,z); f=1\nif not f: print("NONE")',
-            'n=int(input())\nm=int(input())\nf=0\nfor x in range(1,m//5+1):\n    for y in range(1,m//3+1):\n        z=n-x-y\n        if z>0 and z%3==0 and 5*x+3*y+z//3==m and not f: print(x,y,z); f=1\nif not f: print("NONE")'])
+            'n=int(input())\nm=int(input())\nf=0\nfor x in range(1,m//5+1):\n    for y in range(1,m//3+1):\n        z=n-x-y\n        if z>0 and z%3==0 and 5*x+3*y+z//3==m and not f: print(x,y,z); f=1\nif not f: print("NONE")',
+            'n=int(input())\nm=int(input())\nf=0\nfor x in range(1,m//5+1):\n    for y in range(m//3+1):\n        z=n-x-y\n        if z>0 and z%3==0 and 5*x+3*y+z//3==m: print(x,y,z); f=1\nif not f: print("NONE")',
+            'n=int(input())\nm=int(input())\nf=0\nfor x in range(1,m//5+1):\n    for y in range(1,m//3+1):\n        z=n-x-y\n        if z>=0 and z%3==0 and 5*x+3*y+z//3==m: print(x,y,z); f=1\nif not f: print("NONE")'])
 def _(n, m):
     sols = [(x, y, n - x - y) for x in range(1, m // 5 + 1) for y in range(1, m // 3 + 1) if n - x - y > 0 and (n - x - y) % 3 == 0 and 15 * x + 9 * y + n - x - y == 3 * m]
     if not sols:
@@ -209,7 +217,8 @@ print(best)
 ''',
       samples=['5\n30 5 20 9 26', '3\n7 1 7'],
       hidden=[('2\n1 10', 'only two yetis'), ('4\n-5 3 -8 10', 'some stand below zero'), ('4\n-1 1 5 9', 'on both sides of zero'), ('6\n1 100 50 99 25 75', 'the closest ones stand far apart in the list'), ('2\n-1000000000 1000000000', 'as far apart as possible'),
-              ('5\n10 20 30 40 50', 'all gaps are equal'), ('12\n905 120 333 487 702 251 618 44 560 801 399 190', 'a big group')],
+              ('5\n10 20 30 40 50', 'all gaps are equal'), ('12\n905 120 333 487 702 251 618 44 560 801 399 190', 'a big group'),
+              ('4\n0 5 -3 12', 'zero has the closest friend'), ('3\n0 8 0', 'two at height zero'), ('3\n-7 -20 -9', 'all below zero')],
       bugs=[_READ + 'print(min(abs(a[i]-a[i-1]) for i in range(1,n)))', _READ + 'b=sorted(set(a))\nprint(min([b[i]-b[i-1] for i in range(1,len(b))] or [0]))', _READ + 'print(min(abs(x-y) for x in a for y in a))',
             _READ + 'b=sorted(map(abs,a))\nprint(min(b[i]-b[i-1] for i in range(1,n)))'])
 def _(n, *a):
@@ -258,19 +267,19 @@ def _(n):
 
 @prob('i8', 'Snow Flowers', 'powers of digits',
       story='In the snow grow flowers called narcissus, and they love only themselves. Some numbers do the same: 153 has 3 digits, and 1³ + 5³ + 3³ = 1 + 125 + 27 = 153.',
-      task='A number with <var>k</var> digits is a <b>narcissus number</b> if the sum of the <var>k</var>-th powers of its digits is the number itself. Read <var>a</var> and <var>b</var>. '
+      task='A number with <var>k</var> digits is a <b>narcissus number</b> if the sum of the <var>k</var>-th powers of its digits is the number itself. (Such a sum is never below 0, so a negative number never is one.) Read <var>a</var> and <var>b</var>. '
            'Print all narcissus numbers from <var>a</var> to <var>b</var>, or <b>NONE</b> if there are none.',
-      inp='Two lines: <var>a</var>, then <var>b</var>.', out='The numbers from small to big, each on its own line, or NONE.', lim='1 ≤ a ≤ b ≤ 10⁵, b − a ≤ 10⁴',
-      hints=['Check every number from <var>a</var> to <var>b</var>. For one number you need how many digits it has, and then a loop over its digits.',
+      inp='Two lines: <var>a</var>, then <var>b</var>.', out='The numbers from small to big, each on its own line, or NONE.', lim='−10⁴ ≤ a ≤ b ≤ 10⁵, b − a ≤ 10⁴',
+      hints=['Check every number from <var>a</var> to <var>b</var>. Leave out the negative ones: start at <code>max(a, 0)</code>. For one number you need how many digits it has, and then a loop over its digits.',
              '<code>str(x)</code> turns the number into text. <code>len(str(x))</code> is the number of digits, and <code>for c in str(x):</code> goes through them.',
              ('<code>int(c) ** k</code> is the k-th power of the digit.',
-              'found = False\nfor x in range(a, b + 1):\n    text = str(x)\n    k = len(text)\n    total = 0\n    for c in text:\n        total = ...\n    if total == x:\n        print(x)\n        found = ...\nif not found:\n    print("NONE")')],
+              'found = False\nfor x in range(max(a, 0), b + 1):\n    text = str(x)\n    k = len(text)\n    total = 0\n    for c in text:\n        total = ...\n    if total == x:\n        print(x)\n        found = ...\nif not found:\n    print("NONE")')],
       code='a = int(input())\nb = int(input())\n',
       sol='''
 a = int(input())
 b = int(input())
 found = False
-for x in range(a, b + 1):
+for x in range(max(a, 0), b + 1):
     text = str(x)
     k = len(text)
     total = 0
@@ -283,17 +292,20 @@ if not found:
     print("NONE")
 ''',
       samples=['100 999', '10 99'],
-      hidden=[('1 9', 'one digit always works'), ('153 153', 'exactly one number'), ('370 371', 'two neighbors'), ('9 153', 'both ends are flowers'), ('1000 10000', 'four digits need fourth powers'), ('90000 100000', 'five digits')],
+      hidden=[('1 9', 'one digit always works'), ('153 153', 'exactly one number'), ('370 371', 'two neighbors'), ('9 153', 'both ends are flowers'), ('1000 10000', 'four digits need fourth powers'), ('90000 100000', 'five digits'),
+              ('0 0', 'zero loves itself, too'), ('-5 5', 'on both sides of 0'), ('-30 -10', 'only negative numbers')],
       bugs=['a=int(input())\nb=int(input())\nr=[x for x in range(a,b+1) if sum(int(c)**3 for c in str(x))==x]\nprint(*(r or ["NONE"]))', 'a=int(input())\nb=int(input())\nr=[x for x in range(a,b) if sum(int(c)**len(str(x)) for c in str(x))==x]\nprint(*(r or ["NONE"]))',
-            'a=int(input())\nb=int(input())\nr=[x for x in range(a,b+1) if sum(int(c)**len(str(x)) for c in str(x))==x]\nprint(*r)'])
+            'a=int(input())\nb=int(input())\nr=[x for x in range(a,b+1) if sum(int(c)**len(str(x)) for c in str(x))==x]\nprint(*r)',
+            'a=int(input())\nb=int(input())\nr=[x for x in range(a,b+1) if sum(int(c)**len(str(abs(x))) for c in str(abs(x)))==abs(x)]\nprint(*(r or ["NONE"]))',
+            'a=int(input())\nb=int(input())\nr=[x for x in range(a,b+1) if sum(int(c)**len(str(x)) for c in str(x))==x]\nprint(*(r or ["NONE"]))'])
 def _(a, b):
-    r = [x for x in range(a, b + 1) if sum(int(c) ** len(str(x)) for c in str(x)) == x]
+    r = [x for x in range(max(a, 0), b + 1) if sum(int(c) ** len(str(x)) for c in str(x)) == x]
     if not r:
         return 'NONE', f'No number from {a} to {b} is the sum of the powers of its own digits.'
     x = r[-1]
     s = str(x)
     if x < 10:
-        return r, f'With one digit, the first power is the digit itself, so every number from {a} to {b} works.'
+        return r, f'With one digit, the first power is the digit itself, so {f"every number from {r[0]} to {x}" if len(r) > 1 else x} works.'
     return r, f'{chain([power(c, len(s)) for c in s], " + ", 5)} = {chain([int(c) ** len(s) for c in s], " + ", 5)} = {x}' + (f'. It works in the same way for {seq(r[:-1])}.' if len(r) > 1 else '.')
 
 
@@ -335,8 +347,8 @@ def _(m, n, *a):
 
 @prob('i10', 'The First Free Bed', 'searching from 1',
       story='The beds in the mountain hut have the numbers 1, 2, 3, 4, … without an end. When a new guest arrives, Coach Yeti gives away the free bed with the smallest number.',
-      task='Read the numbers of the beds that are taken. They are in no special order, and some guests have written their number down twice. Print the smallest number of a free bed.',
-      inp=IN_LIST, out='One integer.', lim='1 ≤ n ≤ 1000, 1 ≤ each number ≤ 10⁹',
+      task='Read the numbers of the beds that are taken. They are in no special order, and some guests have written their number down twice. Others made a mistake and wrote 0 or a negative number: there are no such beds. Print the smallest number of a free bed.',
+      inp=IN_LIST, out='One integer.', lim='1 ≤ n ≤ 1000, −10⁹ ≤ each number ≤ 10⁹',
       hints=['Start with bed 1. Is it taken? Then try bed 2, and so on. <code>x in a</code> tells you if <var>x</var> is in the list.',
              ('For a long list a <code>set</code> is much faster, because Python finds a number in it at once.', 'taken = set(a)\nbed = 1\nwhile ...:\n    bed = bed + 1\nprint(bed)')],
       code=LIST,
@@ -351,9 +363,12 @@ print(bed)
 ''',
       samples=['6\n3 1 4 2 7 5', '3\n2 3 5'],
       hidden=[('1\n1', 'only the first bed is taken'), ('1\n7', 'one guest far away'), ('4\n1 1 1 1', 'four times the same bed'), ('5\n5 4 3 2 1', 'no gap at all'), ('4\n1000000000 1 3 2', 'a very big number'), ('7\n8 1 2 6 4 2 1', 'some numbers come twice'),
-              ('12\n12 3 7 1 9 2 11 5 4 6 10 8', 'the hut is nearly full')],
+              ('12\n12 3 7 1 9 2 11 5 4 6 10 8', 'the hut is nearly full'), ('4\n-1 0 1 2', 'zero and minus one are no beds'),
+              ('3\n-1 -2 0', 'nobody has a real bed'), ('5\n3 -2 1 -1000000000 2', 'mistakes in between')],
       bugs=[_READ + 'a.sort()\nfor i in range(n):\n    if a[i]!=i+1:\n        print(i+1)\n        break\nelse: print(n+1)', _READ + 'print(max(a)+1)', _READ + 'b=min(a)\nwhile b in a: b+=1\nprint(b)',
-            _READ + 'b=1\nfor x in a:\n    if x==b: b+=1\nprint(b)'])
+            _READ + 'b=1\nfor x in a:\n    if x==b: b+=1\nprint(b)',
+            'n=int(input())\na=sorted(map(int,input().split()))\nb=1\nfor x in a:\n    if x>b: break\n    b=x+1\nprint(b)',
+            'n=int(input())\na=[abs(int(x)) for x in input().split()]\nb=1\nwhile b in a: b+=1\nprint(b)'])
 def _(n, *a):
     b = 1
     while b in a:

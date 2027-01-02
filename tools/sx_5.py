@@ -68,11 +68,11 @@ print((x1 != x2) + (y1 != y2))
 
 ways('25',
      ('Digits from the text', 'Chữ số từ chuỗi', 'ok', 'O(digits)',
-      'Turn n into text and add up its characters as numbers.',
-      'Đổi n thành chuỗi rồi cộng các ký tự của nó như những con số.', '''
+      'Turn n, without its sign, into text and add up its characters as numbers.',
+      'Đổi n (bỏ dấu) thành chuỗi rồi cộng các ký tự của nó như những con số.', '''
 n = int(input())
-s = sum(int(ch) for ch in str(n))
-if n % s == 0:
+s = sum(int(ch) for ch in str(abs(n)))
+if s != 0 and n % s == 0:
     print("YES")
 else:
     print("NO")
@@ -82,21 +82,22 @@ else:
       '<code>% 10</code> đọc chữ số cuối và <code>// 10</code> bỏ nó đi. Lặp lại cho đến khi không còn gì: cách này dùng được cho số có độ dài bất kỳ.', '''
 n = int(input())
 s = 0
-m = n
+m = abs(n)
 while m > 0:
     s = s + m % 10
     m = m // 10
-if n % s == 0:
+if s != 0 and n % s == 0:
     print("YES")
 else:
     print("NO")
 '''),
      ('Three digits with // and %', 'Ba chữ số với // và %', 'best', 'O(1)',
-      'n has at most three digits, so take out the hundreds, the tens and the ones directly.',
-      'n có nhiều nhất ba chữ số, nên lấy trực tiếp hàng trăm, hàng chục và hàng đơn vị.', '''
+      'n has at most three digits, so take out the hundreds, the tens and the ones directly. <code>s != 0</code> comes first: it keeps Python from dividing by 0.',
+      'n có nhiều nhất ba chữ số, nên lấy trực tiếp hàng trăm, hàng chục và hàng đơn vị. <code>s != 0</code> đứng trước: nhờ vậy Python không phải chia cho 0.', '''
 n = int(input())
-s = n // 100 + n // 10 % 10 + n % 10
-if n % s == 0:
+m = abs(n)
+s = m // 100 + m // 10 % 10 + m % 10
+if s != 0 and n % s == 0:
     print("YES")
 else:
     print("NO")
@@ -180,14 +181,14 @@ else:
 '''))
 
 ways('e6',
-     ('Try every meeting point', 'Thử mọi điểm gặp', 'ok', 'O(1000)',
-      'Work out the total walk for every point from 1 to 1000 and keep the smallest. 1000 tries is quick.',
-      'Tính tổng quãng đường đi bộ cho mọi điểm từ 1 đến 1000 và giữ lại tổng nhỏ nhất. 1000 lần thử thì rất nhanh.', '''
+     ('Try every meeting point', 'Thử mọi điểm gặp', 'ok', 'O(2000)',
+      'Work out the total walk for every point from −1000 to 1000 and keep the smallest. About 2000 tries is quick.',
+      'Tính tổng quãng đường đi bộ cho mọi điểm từ −1000 đến 1000 và giữ lại tổng nhỏ nhất. Khoảng 2000 lần thử thì rất nhanh.', '''
 x1 = int(input())
 x2 = int(input())
 x3 = int(input())
-best = abs(x1 - 1) + abs(x2 - 1) + abs(x3 - 1)
-for p in range(2, 1001):
+best = abs(x1 + 1000) + abs(x2 + 1000) + abs(x3 + 1000)
+for p in range(-999, 1001):
     walk = abs(x1 - p) + abs(x2 - p) + abs(x3 - p)
     if walk < best:
         best = walk
@@ -281,8 +282,8 @@ for x in range(first, R + 1, k):
 print(count)
 '''),
      ('Up to R minus below L', 'Đến R trừ dưới L', 'best', 'O(1)',
-      'There are <code>R // k</code> multiples from 1 to R, and <code>(L - 1) // k</code> of them are below L. The difference is the answer.',
-      'Có <code>R // k</code> bội từ 1 đến R, và <code>(L - 1) // k</code> bội trong số đó nhỏ hơn L. Hiệu của chúng là đáp án.', '''
+      'Number the multiples of k: 0 is number 0, k is number 1, −k is number −1. <code>R // k</code> is the number of the last one up to R, and <code>(L - 1) // k</code> the number of the last one before L. The difference is the answer, also below 0, because // rounds down.',
+      'Đánh số các bội của k: 0 là bội số 0, k là bội số 1, −k là bội số −1. <code>R // k</code> là số thứ tự của bội cuối cùng không vượt quá R, còn <code>(L - 1) // k</code> là của bội cuối cùng đứng trước L. Hiệu của chúng là đáp án, kể cả với số âm, vì // làm tròn xuống.', '''
 L = int(input())
 R = int(input())
 k = int(input())
@@ -755,19 +756,19 @@ else:
     print("NO")
 '''),
      ('At most two 5-boxes', 'Nhiều nhất hai hộp 5', 'ok', 'O(1)',
-      'Three 5-boxes hold 15 toys, the same as five 3-boxes. So you never need more than two 5-boxes: try 0, 1 and 2.',
-      'Ba hộp 5 chứa 15 đồ chơi, bằng năm hộp 3. Vì vậy không bao giờ cần quá hai hộp 5: thử 0, 1 và 2.', '''
+      'Three 5-boxes hold 15 toys, the same as five 3-boxes. So you never need more than two 5-boxes: try 0, 1 and 2. What is left must not be negative.',
+      'Ba hộp 5 chứa 15 đồ chơi, bằng năm hộp 3. Vì vậy không bao giờ cần quá hai hộp 5: thử 0, 1 và 2. Phần còn lại không được âm.', '''
 n = int(input())
-if n % 3 == 0 or (n >= 5 and (n - 5) % 3 == 0) or (n >= 10 and (n - 10) % 3 == 0):
+if (n >= 0 and n % 3 == 0) or (n >= 5 and (n - 5) % 3 == 0) or (n >= 10 and (n - 10) % 3 == 0):
     print("YES")
 else:
     print("NO")
 '''),
      ('Only four numbers fail', 'Chỉ bốn số không được', 'best', 'O(1)',
-      '8, 9 and 10 all work, and adding 3-boxes reaches every bigger number from them. Below 8, only 1, 2, 4 and 7 fail. (7 = 3 × 5 − 3 − 5 is the biggest number that 3 and 5 cannot make.)',
-      '8, 9 và 10 đều được, và thêm hộp 3 từ đó sẽ tới mọi số lớn hơn. Dưới 8, chỉ có 1, 2, 4 và 7 là không được. (7 = 3 × 5 − 3 − 5 là số lớn nhất mà 3 và 5 không tạo được.)', '''
+      '8, 9 and 10 all work, and adding 3-boxes reaches every bigger number from them. From 0 to 7, only 1, 2, 4 and 7 fail, and a negative number always does. (7 = 3 × 5 − 3 − 5 is the biggest number that 3 and 5 cannot make.)',
+      '8, 9 và 10 đều được, và thêm hộp 3 từ đó sẽ tới mọi số lớn hơn. Từ 0 đến 7, chỉ có 1, 2, 4 và 7 là không được, còn số âm thì luôn không được. (7 = 3 × 5 − 3 − 5 là số lớn nhất mà 3 và 5 không tạo được.)', '''
 n = int(input())
-if n in (1, 2, 4, 7):
+if n < 0 or n in (1, 2, 4, 7):
     print("NO")
 else:
     print("YES")
@@ -810,14 +811,14 @@ print(x)
 
 ways('e20',
      ('AP first, then GP', 'Cấp số cộng trước, rồi cấp số nhân', 'best', 'O(1)',
-      'An AP has equal jumps, and the next term adds the jump once more. A GP has b·b = a·c, and the next term is c × ratio = c·c ÷ b.',
-      'Cấp số cộng có các bước nhảy bằng nhau, và số hạng tiếp theo cộng thêm bước nhảy đó. Cấp số nhân có b·b = a·c, và số hạng tiếp theo là c × công bội = c·c ÷ b.', '''
+      'An AP has equal jumps, and the next term adds the jump once more. A GP has b·b = a·c, and the next term is c × ratio = c·c ÷ b. <code>b != 0</code> keeps Python from dividing by 0.',
+      'Cấp số cộng có các bước nhảy bằng nhau, và số hạng tiếp theo cộng thêm bước nhảy đó. Cấp số nhân có b·b = a·c, và số hạng tiếp theo là c × công bội = c·c ÷ b. <code>b != 0</code> giúp Python không phải chia cho 0.', '''
 a = int(input())
 b = int(input())
 c = int(input())
 if b - a == c - b:
     print(c + (c - b))
-elif b * b == a * c:
+elif b != 0 and b * b == a * c:
     print(c * c // b)
 else:
     print("NONE")
@@ -830,7 +831,7 @@ b = int(input())
 c = int(input())
 if 2 * b == a + c:
     print(2 * c - b)
-elif b * b == a * c:
+elif b != 0 and b * b == a * c:
     print(c * c // b)
 else:
     print("NONE")

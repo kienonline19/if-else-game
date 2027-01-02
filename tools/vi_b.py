@@ -34,14 +34,16 @@ def _(s, p):
 
 
 @vi('b3', 'Chia dưa hấu', 'số chẵn, có bẫy',
-    story='Hai anh em mua một quả dưa hấu nặng <var>w</var> ký. Cả hai đều rất thích số chẵn.',
+    story='Hai anh em mua một quả dưa hấu nặng <var>w</var> ký. Cả hai đều rất thích số chẵn. (Nếu <var>w</var> bằng 0 thì ai đó đã ăn hết quả dưa rồi.)',
     task='Đọc <var>w</var>. In ra <b>YES</b> nếu có thể cắt quả dưa thành hai phần mà mỗi phần đều nặng một số chẵn ký '
          '(mỗi phần phải nặng hơn 0). Nếu không, in ra <b>NO</b>.',
-    inp='Một số nguyên <var>w</var>.', out='YES hoặc NO.', lim='1 ≤ w ≤ 100',
+    inp='Một số nguyên <var>w</var>.', out='YES hoặc NO.', lim='0 ≤ w ≤ 100',
     hints=['Chẵn cộng chẵn luôn ra số chẵn. Vậy <var>w</var> lẻ thì không bao giờ được.',
            ('Có phải cân nặng chẵn nào cũng được không? Thử <var>w</var> = 2: cách chia duy nhất là 1 + 1.',)],
-    notes=['hai ký', 'bốn ký', 'một ký', 'một quả dưa khổng lồ', 'lẻ và to', 'sáu ký'])
+    notes=['hai ký', 'bốn ký', 'một ký', 'một quả dưa khổng lồ', 'lẻ và to', 'sáu ký', 'quả dưa đã bị ăn hết'])
 def _(w):
+    if w == 0:
+        return 'NO', '0 là số chẵn, nhưng mỗi phần phải nặng hơn 0, mà chẳng còn gì để cắt: NO.'
     if w % 2:
         return 'NO', f'{w} là số lẻ, nhưng hai phần chẵn cộng lại luôn ra số chẵn: NO.'
     if w == 2:
@@ -50,17 +52,23 @@ def _(w):
 
 
 @vi('b4', 'Làm tròn hàng chục', '% 10',
-    story='Chợ sa mạc chỉ có những đồng xu mệnh giá 10, nên mọi giá tiền đều được làm tròn đến hàng chục gần nhất.',
-    task='Đọc một giá tiền <var>n</var> và làm tròn nó đến bội số gần nhất của 10. Giá tận cùng bằng 5 thì được làm tròn <b>lên</b> '
-         '(25 thành 30). In ra giá đã làm tròn.',
-    inp='Một số nguyên <var>n</var>.', out='Một số nguyên.', lim='0 ≤ n ≤ 10000',
+    story='Chợ sa mạc chỉ có những đồng xu mệnh giá 10, nên mọi giá tiền đều được làm tròn đến hàng chục gần nhất. Giá âm nghĩa là bạn được trả lại tiền.',
+    task='Đọc một giá tiền <var>n</var> và làm tròn nó đến bội số gần nhất của 10. Giá tận cùng bằng 5 thì được làm tròn <b>lên</b>, '
+         'tới số lớn hơn (25 thành 30, còn −25 thành −20). In ra giá đã làm tròn.',
+    inp='Một số nguyên <var>n</var>.', out='Một số nguyên.', lim='−10000 ≤ n ≤ 10000',
     hints=['Nhìn vào chữ số cuối: <code>n % 10</code>. Dưới 5 thì làm tròn xuống, từ 5 trở lên thì làm tròn lên.',
-           ('Làm tròn xuống chỉ là bỏ chữ số cuối đi. Làm tròn lên thì đi tiếp đến hàng chục kế tiếp.',)],
-    notes=['tận cùng bằng 5', 'đã tròn sẵn', 'số 0', 'chỉ là 5', 'chỉ là 4', 'làm tròn lên thành 10000', 'một giá lớn'])
+           'Trong Python, <code>n % 10</code> cho biết <var>n</var> cách hàng chục ngay bên dưới nó bao xa, kể cả với số âm: '
+           '<code>-43 % 10</code> bằng 7, vì −43 lớn hơn −50 đúng 7. Vậy quy tắc trên cũng đúng với số âm!',
+           ('Làm tròn xuống là bớt đi <code>r</code>. Làm tròn lên thì đi tiếp đến hàng chục kế tiếp.',)],
+    notes=['tận cùng bằng 5', 'đã tròn sẵn', 'số 0', 'chỉ là 5', 'chỉ là 4', 'làm tròn lên thành 10000', 'một giá lớn', 'một giá âm',
+           'số âm, làm tròn xuống', 'số âm, tận cùng bằng 5', 'làm tròn lên thành 0', 'số âm đã tròn sẵn'])
 def _(n):
     r = n % 10
     if r == 0:
         return n, f'{n} đã tận cùng bằng 0, nên giữ nguyên {n}.'
+    if n < 0:
+        s = f'{n} nằm giữa {n - r} và {n - r + 10}. Nó lớn hơn {n - r} đúng {r}'
+        return (n - r, s + f', nhỏ hơn 5: làm tròn xuống thành {n - r}.') if r < 5 else (n - r + 10, s + f', từ 5 trở lên: làm tròn lên thành {n - r + 10}.')
     if r < 5:
         return n - r, f'{n} tận cùng bằng {r}, nhỏ hơn 5: làm tròn xuống thành {n - r}.'
     return n - r + 10, f'{n} tận cùng bằng {r}, từ 5 trở lên: làm tròn lên thành {n - r + 10}.'
@@ -69,17 +77,21 @@ def _(n):
 @vi('b5', 'Gương của thần đèn', 'chữ số với // và %',
     story='Một thần đèn sa mạc đọc mọi con số theo chiều ngược lại. Hãy giúp Bit nói ngôn ngữ của thần đèn.',
     task='Đọc một số có ba chữ số <var>n</var> và in các chữ số của nó theo thứ tự ngược lại, dưới dạng một số. '
-         'Các số 0 bị đưa lên đầu sẽ biến mất: 120 viết ngược là 21.',
-    inp='Một số nguyên <var>n</var>.', out='Một số nguyên.', lim='100 ≤ n ≤ 999',
+         'Các số 0 bị đưa lên đầu sẽ biến mất: 120 viết ngược là 21. Dấu trừ vẫn đứng đầu: −123 thành −321.',
+    inp='Một số nguyên <var>n</var>.', out='Một số nguyên.', lim='100 ≤ n ≤ 999 hoặc −999 ≤ n ≤ −100',
     hints=['Lấy các chữ số: hàng trăm <code>n // 100</code>, hàng chục <code>n // 10 % 10</code>, hàng đơn vị <code>n % 10</code>.',
+           'Với số âm, <code>//</code> và <code>%</code> cho kết quả khác: trong Python, <code>-123 % 10</code> bằng 7. '
+           'Vì vậy hãy lấy các chữ số từ <code>abs(n)</code>, rồi trả lại dấu trừ ở cuối.',
            ('Ghép số mới từ các chữ số. Chữ số hàng đơn vị giờ có giá trị hàng trăm!',)],
     notes=['tận cùng bằng hai số 0', 'toàn số 9', 'đọc xuôi ngược như nhau', 'có số 0 ở giữa', 'tận cùng bằng số 0',
-           'các chữ số lẫn lộn'])
+           'các chữ số lẫn lộn', 'một số âm', 'số âm, tận cùng bằng số 0', 'số âm, đọc xuôi ngược như nhau', 'số âm, hai số 0'])
 def _(n):
-    h, t, o = n // 100, n // 10 % 10, n % 10
+    m = abs(n)
+    h, t, o = m // 100, m // 10 % 10, m % 10
     v = o * 100 + t * 10 + h
     s = f'Các chữ số là {h}, {t}, {o}. Viết ngược: {o} × 100 + {t} × 10 + {h} = {v}.'
-    return v, s + (' Số 0 ở đầu biến mất.' if o == 0 else '')
+    s += ' Số 0 ở đầu biến mất.' if o == 0 else ''
+    return (v, s) if n > 0 else (-v, s + f' Giữ lại dấu trừ: {-v}.')
 
 
 @vi('b6', 'Ít đồng xu nhất', '// và % từng bước',

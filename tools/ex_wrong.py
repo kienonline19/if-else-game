@@ -3,7 +3,8 @@
 An input that does not follow the Input line and the Limits of a problem must stop the program with an error (see
 ex_read.py). Every problem gets inputs of four kinds that break the rules, made from one of its own cases:
    bad    text where a number should be (ex_gen.py makes these)
-   out    just past a limit: one too small, one too large, no numbers at all, one more than allowed, a rule that is broken
+   out    just past a limit: one too small, one too large, no numbers at all, one more than allowed, a rule that is broken;
+          and a 0 and a negative number for every one that must be positive, for a count or a size, too
    miss   nothing at all, or a part is missing
    over   numbers no program should go on with: 31 digits, 1e400 (a float makes inf of it), nan
 and one of the kind odd: the same numbers as in the case, written in ways that Python reads, too: +7, 007, .5, 1e2.
@@ -86,7 +87,13 @@ def wrong_for(kind, text, base, seed):
     group = 'one' if head == 'n' or head[0] == ':' else 'poly' if head == 'poly' else 'arr' if head.startswith('arr') else 'mat'
     out = []
 
+    tried = set()                                  # (position, the sign of a wrong number there)
+
     def add(cat, note, change):
+        if cat == 'out' and isinstance(change, dict) and len(change) == 1:
+            (i, v), = change.items()
+            if re.match(r'-?[\d.]+$', v):
+                tried.add((i, (float(v) > 0) - (float(v) < 0)))
         out.append((cat, note, change if isinstance(change, str) else put(base, change)))
 
     def past(value, t, by):
@@ -105,7 +112,7 @@ def wrong_for(kind, text, base, seed):
         t = what[first][1]
         size = re.search(r'≤ ∣n∣ ≤', text)
         if size:                                   # 10 ≤ ∣n∣ ≤ 99
-            out += [('out', 'One digit too few', str(lo - 1)), ('out', 'One digit too few, below zero', str(1 - lo)), ('out', 'One digit too many', str(hi + 1)), ('out', 'One digit too many, below zero', str(-hi - 1))]
+            out += [('out', 'One digit too few', str(lo - 1)), ('out', 'One digit too few, below zero', str(1 - lo)), ('out', 'One digit too many', str(hi + 1)), ('out', 'One digit too many, below zero', str(-hi - 1)), ('out', 'Zero', '0')]
             break
         low = '0' if open_ else past(lo, t, -1)
         a, b = (LOW, HIGH) if single else ('A number just below the limits', 'A number just above the limits') if entry else (f'{names[0]} is just below its limits', f'{names[-1]} is just above its limits')
@@ -119,6 +126,18 @@ def wrong_for(kind, text, base, seed):
         if open_:
             add('out', 'A negative radius', {first: '-1'})
         add('out', b, {last: past(hi, t, 1)})
+    # a 0 and a negative number, for every one that must be positive
+    for name, where in at.items():
+        lo, _, open_ = lim.get(name, every) or (-1, 0, 0)
+        if lo < 0 or group != 'one' and name in ('n', 'm'):
+            continue
+        what_ = 'A value' if name[0] == 'a' and len(name) > 1 else 'The radius' if open_ else 'The denominator' if fractions and name in 'qv' else name
+        for i in where[:2] if len(where) == 2 else where[:1]:
+            says = what_ if i == where[0] else what_.replace('The ', 'The second ') if ' ' in what_ else f'The second {name}'
+            if (lo > 0 or open_) and (i, 0) not in tried:
+                add('out', 'Zero' if single else f'{says} is 0', {i: '0'})
+            if (i, -1) not in tried:
+                add('out', 'A negative number' if single else f'{says} is negative', {i: '-3'})
     # rules that are no ranges
     if '(x, n) ≠ (0, 0)' in text:
         add('out', 'x and n are both 0', '0 0')
@@ -158,15 +177,17 @@ def wrong_for(kind, text, base, seed):
         lo, hi, _ = lim['n']
         same = '\n' + '\n'.join(base.split('\n')[2:]) if more == '2' else rest
         few = {0: 'No numbers: the count is 0', 1: 'One number, but there must be more', 2: 'Two numbers, but there must be more'}
-        if lo == 0:
-            add('out', 'A negative count', '-1' + same)
-        else:
+        if lo > 0:
             add('out', few[lo - 1], f'{lo - 1}\n{" ".join("5 8".split()[:lo - 1])}'.rstrip('\n') + same)
+        if lo > 1:
+            add('out', few[0], '0' + same)
+        add('out', 'A negative count', '-1' + same)
         opt = 's' * ('ondecreasing' in text) + 'u' * ('All entries differ' in text)
         add('out', 'One number more than the limits allow', f'{hi + 1}\n⟦i,{hi + 1},0,9,{seed}{",0," + opt if opt else ""}⟧' + same)
         add('miss', 'A number is missing', {at['aᵢ'][-1]: None})
         if more == '2':
             add('out', 'The second array is empty', '\n'.join(base.split('\n')[:2]) + '\n0')
+            add('out', 'The second count is negative', '\n'.join(base.split('\n')[:2]) + '\n-1')
             add('miss', 'The second array is missing', '\n'.join(base.split('\n')[:2]))
         elif rest:
             add('miss', LAST, {len(words) - 1: None})
@@ -175,11 +196,16 @@ def wrong_for(kind, text, base, seed):
         if head.startswith('sq'):
             lo = lim['n'][0]
             add('out', 'The size is just below its limits', (f'{lo - 1}\n' + '\n'.join(' '.join(['1'] * (lo - 1)) for _ in range((lo - 1) * (2 if more == '2' else 1)))).rstrip('\n') + rest)
+            if lo > 1:
+                add('out', 'The size is 0', '0' + rest)
+            add('out', 'A negative size', '-2' + rest)
             two = 2 if more == '2' else 1
             add('out', 'The size is just above its limits', f'{hi + 1}\n⟦i,{(hi + 1) ** 2 * two},0,9,{seed},{hi + 1}⟧' + rest)
         else:
             add('out', 'A matrix without rows', '0 3' + rest)
             add('out', 'A matrix without columns', '3 0' + rest)
+            add('out', 'A negative number of rows', '-2 3' + rest)
+            add('out', 'A negative number of columns', '3 -2' + rest)
             add('out', 'One row more than the limits allow', f'{hi + 1} 1\n⟦i,{hi + 1},1,9,{seed},1⟧' + rest)
             add('out', 'One column more than the limits allow', f'1 {hi + 1}\n⟦i,{hi + 1},1,9,{seed}⟧' + rest)
         add('miss', 'A number is missing', {at['aᵢⱼ'][-1]: None})
@@ -235,8 +261,10 @@ def odd(kind, base):
 # ---------- inputs of other kinds ----------
 def dates(tail=''):
     """Dates that do not exist, with the rest of an input behind them."""
-    return [('out', '29 February in a common year', '29 2 2023' + tail), ('out', '29 February in a century year without a leap day', '29 2 1900' + tail), ('out', '31 April', '31 4 2024' + tail),
-            ('out', 'Month 13', '1 13 2024' + tail), ('out', 'Day 0', '0 5 2024' + tail), ('out', 'Year 0', '1 1 0' + tail), ('out', 'Year 10000', '1 1 10000' + tail),
+    return [('out', note, date + tail) for note, date in (
+        ('29 February in a common year', '29 2 2023'), ('29 February in a century year without a leap day', '29 2 1900'), ('31 April', '31 4 2024'),
+        ('Day 0', '0 5 2024'), ('A negative day', '-5 5 2024'), ('Month 0', '5 0 2024'), ('A negative month', '5 -5 2024'), ('Month 13', '1 13 2024'),
+        ('Year 0', '1 1 0'), ('A negative year', '1 1 -2024'), ('Year 10000', '1 1 10000'))] + [
             ('miss', NOTHING, ''), ('miss', 'The year is missing', '29 2'), ('over', DIGITS31, f'1 1 {HUGE}{tail}')]
 
 
@@ -246,23 +274,28 @@ def wrong_fields(fields, values):
     for i in sorted({(at['str'] or [None])[0], (at['str'] or [None])[-1]} - {None}):
         most = int(fields[i][2])
         out.append(('out', f'{fields[i][0]} has {most + 1} characters', {i: ('Abcdefghi ' * most)[:most] + 'z'}))
-    for i in sorted((at['int'] + at['float'])[:1] + (at['int'] + at['float'])[-1:]):      # the first number goes below its limits, the last above
+    numbers = at['int'] + at['float']
+    for i in sorted(numbers):                      # the first number goes just below its limits, all the others just above
         name, kind, lim = fields[i]
         lo, hi = lim.split('..')
         step = 0.01 if kind == 'float' else 1
         low, high = eval(lo.rstrip('<')), eval(hi)
         show = (lambda v: f'{v:.2f}') if kind == 'float' else str
-        both = len(at['int'] + at['float']) == 1
-        if i == (at['int'] + at['float'])[0]:
-            out.append(('out', f'{name} is just below its limits', {i: '0' if '<' in lo else show(low - step)}))
-        if both or i != (at['int'] + at['float'])[0]:
+        under = '0' if '<' in lo else show(low - step)
+        if i == numbers[0]:
+            out.append(('out', f'{name} is just below its limits', {i: under}))
+        if i != numbers[0] or len(numbers) == 1:
             out.append(('out', f'{name} is just above its limits', {i: show(high + step)}))
+        if (low > 0 or '<' in lo) and (i, under) != (numbers[0], '0'):
+            out.append(('out', f'{name} is 0', {i: '0'}))
+        if i != numbers[0] or under == '0':
+            out.append(('out', f'{name} is negative', {i: '-3'}))
     if at['date']:
         i = at['date'][0]
-        out += [('out', 'A date that does not exist', {i: '29 2 2023'}), ('out', 'Month 13', {i: '1 13 2024'}), ('miss', 'The year is missing', {i: '29 2'})]
+        out += [('out', 'A date that does not exist', {i: '29 2 2023'}), ('out', 'Month 13', {i: '1 13 2024'}), ('out', 'Month 0', {i: '5 0 2024'}), ('out', 'A negative day', {i: '-5 5 2024'}), ('miss', 'The year is missing', {i: '29 2'})]
     if at['time']:
         i = at['time'][0]
-        out += [('out', 'Hour 24', {i: '24:00'}), ('out', 'Minute 60', {i: '12:60'})]
+        out += [('out', 'Hour 24', {i: '24:00'}), ('out', 'Minute 60', {i: '12:60'}), ('out', 'A negative hour', {i: '-1:30'}), ('out', 'A negative minute', {i: '12:-5'})]
     if at['int']:
         out.append(('over', DIGITS31, {at['int'][-1]: HUGE}))
     if at['float']:
@@ -315,7 +348,7 @@ WRONG = {
     'A date in day, month, year order. Repeat on line 2.': dates('\n1 1 2024') + [('out', 'The second date does not exist', '1 1 2024\n30 2 2024'), ('miss', 'The second date is missing', '1 1 2024'), ('odd', ODD, '05 02 2024\n+7 +3 02023')],
     'A date in day, month, year order. Line 2 gives integer k.': dates('\n5') + [
         ('out', 'k is just below its limits', '1 1 2024\n-1'), ('out', 'k is just above its limits', '1 1 2024\n3652059'), ('miss', 'Line 2 is missing', '1 1 2024'), ('over', 'A number of days with 31 digits', f'1 1 2024\n{HUGE}'), ('odd', ODD, '+05 02 2024\n007')],
-    'Integers y, k.': [('out', 'Day 366 of a common year', '2023 366'), ('out', 'Day 367 of a leap year', '2024 367'), ('out', 'Day 366 of a century year without a leap day', '1900 366'), ('out', 'Day 0', '2024 0'), ('out', 'Year 0', '0 1'),
+    'Integers y, k.': [('out', 'Day 366 of a common year', '2023 366'), ('out', 'Day 367 of a leap year', '2024 367'), ('out', 'Day 366 of a century year without a leap day', '1900 366'), ('out', 'Day 0', '2024 0'), ('out', 'A negative day', '2024 -5'), ('out', 'Year 0', '0 1'), ('out', 'A negative year', '-2024 5'),
                        ('out', 'Year 10000', '10000 1'), ('miss', NOTHING, ''), ('miss', LAST, '2024'), ('over', DIGITS31, f'2024 {HUGE}'), ('odd', ODD, '+2024 060')],
     PLINE + ' Line 2 gives integers l, r.': [
         ('out', 'A negative degree', '-1\n1 5'), ('out', 'The degree is just above its limits', '9 1 0 0 0 0 0 0 0 0 1\n1 5'), ('out', 'The leading coefficient is 0', '2 0 3 -1\n1 5'), ('out', 'A coefficient just below its limits', '1 -101 5\n1 5'), ('out', 'A coefficient just above its limits', '1 5 101\n1 5'),
@@ -323,13 +356,13 @@ WRONG = {
         ('miss', 'Line 2 is missing', '1 1 -3'), ('miss', LAST, '1 1 -3\n1'), ('over', DIGITS31, f'1 1 -3\n1 {HUGE}'), ('over', 'A degree with 31 digits', f'{HUGE} 1 -3\n1 5'), ('odd', ODD, '+01 001 -03\n-0 +5')],
     'Two letters a, b.': [('out', 'Digits instead of letters', '1 5'), ('out', 'Small letters', 'c f'), ('out', 'The letters are in the wrong order', 'F C'), ('out', 'Two letters in one word', 'A BC'), ('out', NOT_ASCII, 'A É'),
                           ('miss', NOTHING, ''), ('miss', 'The second letter is missing', 'A'), ('out', 'A word with 1,000 letters', '⟦r,1000,A⟧ Z')],
-    'Integer height h followed by the shape and fill codes.': [('out', 'h is just below its limits', '0 C S'), ('out', 'h is just above its limits', '101 C S'), ('out', 'There is no such shape', '5 X S'), ('out', 'There is no such fill', '5 L X'),
+    'Integer height h followed by the shape and fill codes.': [('out', 'h is just below its limits', '0 C S'), ('out', 'h is negative', '-3 C S'), ('out', 'h is just above its limits', '101 C S'), ('out', 'There is no such shape', '5 X S'), ('out', 'There is no such fill', '5 L X'),
                                                                ('out', 'A code in small letters', '5 c s'), ('miss', NOTHING, ''), ('miss', 'The fill is missing', '5 C'), ('over', DIGITS31, f'{HUGE} C S'), ('odd', ODD, '+04 C H')],
-    'Rows m, columns n, then S for solid or H for hollow.': [('out', 'm is just below its limits', '0 5 S'), ('out', 'n is just below its limits', '5 0 S'), ('out', 'm is just above its limits', '101 5 H'), ('out', 'n is just above its limits', '5 101 H'),
+    'Rows m, columns n, then S for solid or H for hollow.': [('out', 'm is just below its limits', '0 5 S'), ('out', 'n is just below its limits', '5 0 S'), ('out', 'm is negative', '-4 5 S'), ('out', 'n is negative', '5 -4 H'), ('out', 'm is just above its limits', '101 5 H'), ('out', 'n is just above its limits', '5 101 H'),
                                                              ('out', 'There is no such fill', '4 5 X'), ('miss', NOTHING, ''), ('miss', 'The fill is missing', '4 5'), ('over', DIGITS31, f'5 {HUGE} S'), ('odd', ODD, '+04 005 H')],
-    'A full name on line 1 and two decimal marks on line 2.': [('out', 'A mark just below 0', 'An\n-0.01 5'), ('out', 'A mark just above 10', 'An\n5 10.01'), ('out', 'A name with 51 characters', '⟦r,10,Anna ⟧Bo\n5 5'), ('miss', NOTHING, ''),
+    'A full name on line 1 and two decimal marks on line 2.': [('out', 'A mark just below 0', 'An\n-0.01 5'), ('out', 'The second mark is negative', 'An\n5 -3'), ('out', 'A mark just above 10', 'An\n5 10.01'), ('out', 'A name with 51 characters', '⟦r,10,Anna ⟧Bo\n5 5'), ('miss', NOTHING, ''),
                                                                ('miss', 'The name is missing', '5 7.5'), ('miss', 'A mark is missing', 'An\n5'), ('over', FLOAT400, 'An\n5 1e400'), ('over', NAN, 'An\nnan 5'), ('odd', ODD, 'Mai Anh\n+7.50 .5')],
-    'An exercise number on line 1, then its complete input.': [('out', 'Just below the first exercise', '81\n5'), ('out', 'Just above the last exercise', '114\n5'), ('out', 'A month that does not exist, for exercise 85', '85\n13'), ('out', 'A date that does not exist, for exercise 104', '104\n31 4 2024'),
+    'An exercise number on line 1, then its complete input.': [('out', 'Just below the first exercise', '81\n5'), ('out', 'Just above the last exercise', '114\n5'), ('out', 'Exercise number 0', '0\n5'), ('out', 'A negative exercise number', '-85\n12'), ('out', 'A month that does not exist, for exercise 85', '85\n13'), ('out', 'A date that does not exist, for exercise 104', '104\n31 4 2024'),
                                                                ('miss', NOTHING, ''), ('miss', 'The input of the exercise is missing', '85'), ('over', 'An input with 31 digits', f'93\n{HUGE}'), ('over', 'An exercise number with 31 digits', f'{HUGE}\n5'), ('odd', ODD, '+085\n+07')],
     'One line of space-separated integer node values. A dot represents an empty subtree.': [('out', 'A value just below the limits', '-1000001 . .'), ('out', 'A value just above the limits', '1 . 1000001 . .'), ('out', 'One node more than the limits allow', '⟦r,401,1 . ⟧.'),
                                                                                              ('out', 'More words after the end of the tree', '1 . . 2 . .'), ('miss', NOTHING, ''), ('miss', 'The last subtree is missing', '5 3 . . 8 .'), ('over', DIGITS31, f'1 {HUGE} . . .'), ('odd', ODD, '+5 003 . . -01 . .')],
@@ -337,33 +370,33 @@ WRONG = {
     'Count n on line 1, followed by n pairs p, q for p/q, one pair per line.': FRACTION + [('out', 'One fraction more than the limits allow', '401\n⟦r,401,1 2\n⟧')],
     PAIRS + 'Decimals a, b for a + bi.': PAIR + [('out', 'One number more than the limits allow', '10001\n⟦r,10001,1 2\n⟧')],
     PAIRS + 'Decimal coordinates x, y.': PAIR + [('out', 'One point more than the limits allow', '10001\n⟦r,10001,1 2\n⟧')],
-    'Line 1 gives n. An optional second line gives n distinct integers.': [('out', LOW, '0'), ('out', HIGH, '9'), ('out', 'Two equal numbers', '3\n1 2 1'), ('out', 'A number just below the limits', '2\n-101 5'), ('out', 'A number just above the limits', '2\n5 101'),
+    'Line 1 gives n. An optional second line gives n distinct integers.': [('out', LOW, '0'), ('out', HIGH, '9'), ('out', 'A negative count', '-3'), ('out', 'Two equal numbers', '3\n1 2 1'), ('out', 'A number just below the limits', '2\n-101 5'), ('out', 'A number just above the limits', '2\n5 101'),
                                                                            ('miss', NOTHING, ''), ('miss', 'A number is missing', '3\n1 2'), ('over', DIGITS31, f'2\n1 {HUGE}'), ('over', 'A count with 31 digits', HUGE), ('odd', ODD, '+3\n007 +1 -02')],
-    'One line gives column c and optionally row r. If r is omitted, use row 1.': [('out', 'c is just below its limits', '0'), ('out', 'c is just above its limits', '9'), ('out', 'r is just below its limits', '3 0'), ('out', 'r is just above its limits', '3 9'),
+    'One line gives column c and optionally row r. If r is omitted, use row 1.': [('out', 'c is just below its limits', '0'), ('out', 'c is just above its limits', '9'), ('out', 'c is negative', '-3'), ('out', 'r is just below its limits', '3 0'), ('out', 'r is negative', '3 -2'), ('out', 'r is just above its limits', '3 9'),
                                                                                   ('miss', NOTHING, ''), ('over', DIGITS31, f'3 {HUGE}'), ('odd', ODD, '+3 004')],
-    'Integers b, n.': [('out', 'A number of bits that no computer here has', '8 5'), ('out', 'One bit too many', '65 5'), ('out', 'n is just below its limits', '64 -1'), ('out', 'n is just above its limits', '64 1000000001'), ('miss', NOTHING, ''), ('miss', LAST, '64'), ('over', DIGITS31, f'64 {HUGE}'), ('odd', ODD, '+32 0010')],
+    'Integers b, n.': [('out', 'A number of bits that no computer here has', '8 5'), ('out', 'One bit too many', '65 5'), ('out', 'b is 0', '0 5'), ('out', 'b is negative', '-32 5'), ('out', 'n is just below its limits', '64 -1'), ('out', 'n is just above its limits', '64 1000000001'), ('miss', NOTHING, ''), ('miss', LAST, '64'), ('over', DIGITS31, f'64 {HUGE}'), ('odd', ODD, '+32 0010')],
     'One integer array A. Next line gives the command, k and integer x except for DEL.': [
-        ('out', 'There is no such command', '3\n5 7 9\nMUL 1 2'), ('out', 'A command in small letters', '3\n5 7 9\ndel 1'), ('out', 'k is just below its limits', '3\n5 7 9\nDEL 0'), ('out', 'k is just above its limits', '3\n5 7 9\nDEL 4'),
-        ('out', 'k is just above its limits, for INS', '3\n5 7 9\nINS 5 1'), ('out', 'x is just above its limits', '3\n5 7 9\nADD 1 1000001'), ('out', 'A number just below the limits', '3\n-1000001 7 9\nDEL 1'), ('out', 'No numbers: the count is 0', '0\nINS 1 5'),
+        ('out', 'There is no such command', '3\n5 7 9\nMUL 1 2'), ('out', 'A command in small letters', '3\n5 7 9\ndel 1'), ('out', 'k is just below its limits', '3\n5 7 9\nDEL 0'), ('out', 'k is negative', '3\n5 7 9\nDEL -1'), ('out', 'k is just above its limits', '3\n5 7 9\nDEL 4'),
+        ('out', 'k is just above its limits, for INS', '3\n5 7 9\nINS 5 1'), ('out', 'x is just above its limits', '3\n5 7 9\nADD 1 1000001'), ('out', 'A number just below the limits', '3\n-1000001 7 9\nDEL 1'), ('out', 'No numbers: the count is 0', '0\nINS 1 5'), ('out', 'A negative count', '-1\nINS 1 5'),
         ('miss', NOTHING, ''), ('miss', 'A number is missing', '3\n5 7\nDEL 1'), ('miss', 'x is missing', '3\n5 7 9\nADD 1'), ('miss', 'The command is missing', '3\n5 7 9'), ('over', DIGITS31, f'3\n5 7 9\nADD 1 {HUGE}'), ('over', 'A count with 31 digits', f'{HUGE}\n5 7 9\nDEL 1'),
         ('odd', ODD, '+3\n+5 007 -09\nADD 02 +4')],
     'One integer matrix A. Next line gives INS or DEL, R or C, integer k, then the new values for INS only.': [
-        ('out', 'There is no such command', '2 2\n1 2\n3 4\nADD R 1 5 6'), ('out', 'Neither a row nor a column', '2 2\n1 2\n3 4\nDEL X 1'), ('out', 'k is just below its limits', '2 2\n1 2\n3 4\nDEL R 0'), ('out', 'k is just above its limits', '2 3\n1 2 3\n4 5 6\nDEL R 3'),
-        ('out', 'k is just above its limits, for INS', '2 2\n1 2\n3 4\nINS C 4 5 6'), ('out', 'One number too many in the new row', '2 2\n1 2\n3 4\nINS R 1 5 6 7'), ('out', 'A number just above the limits', '2 2\n1 2\n3 4\nINS R 1 5 10001'), ('out', 'A matrix without rows', '0 2\nINS R 1 5 6'),
+        ('out', 'There is no such command', '2 2\n1 2\n3 4\nADD R 1 5 6'), ('out', 'Neither a row nor a column', '2 2\n1 2\n3 4\nDEL X 1'), ('out', 'k is just below its limits', '2 2\n1 2\n3 4\nDEL R 0'), ('out', 'k is negative', '2 2\n1 2\n3 4\nDEL C -1'), ('out', 'k is just above its limits', '2 3\n1 2 3\n4 5 6\nDEL R 3'),
+        ('out', 'k is just above its limits, for INS', '2 2\n1 2\n3 4\nINS C 4 5 6'), ('out', 'One number too many in the new row', '2 2\n1 2\n3 4\nINS R 1 5 6 7'), ('out', 'A number just above the limits', '2 2\n1 2\n3 4\nINS R 1 5 10001'), ('out', 'A matrix without rows', '0 2\nINS R 1 5 6'), ('out', 'A negative number of rows', '-2 2\nDEL R 1'), ('out', 'A negative number of columns', '2 -2\nDEL R 1'),
         ('out', 'One row more than the limits allow', '101 1\n⟦i,101,1,9,7,1⟧\nDEL R 1'), ('miss', NOTHING, ''), ('miss', 'A number is missing in the new row', '2 2\n1 2\n3 4\nINS R 1 5'), ('miss', 'The last line is missing', '2 2\n1 2\n3 4'), ('miss', 'A number is missing', '2 2\n1 2\n3\nDEL R 1'),
         ('over', DIGITS31, f'2 2\n1 2\n3 {HUGE}\nDEL R 1'), ('over', 'A size with 31 digits', f'{HUGE} 2\n1 2\n3 4\nDEL R 1'), ('odd', ODD, '+2 02\n001 +2\n-03 4\nINS R 02 +5 -0')],
     'Integer matrices A and B, each with its own dimensions.': [
-        ('out', 'A matrix without rows', '0 2\n2 1\n5\n6'), ('out', 'The second matrix has no columns', '2 1\n5\n6\n1 0'), ('out', 'One row more than the limits allow', '41 1\n⟦i,41,1,9,7,1⟧\n1 1\n5'), ('out', 'One column more than the limits allow', '1 1\n5\n1 41\n⟦i,41,1,9,7⟧'),
+        ('out', 'A matrix without rows', '0 2\n2 1\n5\n6'), ('out', 'The second matrix has no columns', '2 1\n5\n6\n1 0'), ('out', 'A negative number of rows', '-2 1\n1 1\n5'), ('out', 'The second matrix has a negative number of columns', '2 1\n5\n6\n1 -2'), ('out', 'One row more than the limits allow', '41 1\n⟦i,41,1,9,7,1⟧\n1 1\n5'), ('out', 'One column more than the limits allow', '1 1\n5\n1 41\n⟦i,41,1,9,7⟧'),
         ('out', 'A number just below the limits', '1 2\n-10001 5\n2 1\n3\n4'), ('out', 'A number just above the limits', '1 2\n1 5\n2 1\n3\n10001'), ('miss', NOTHING, ''), ('miss', 'A number is missing', '2 2\n1 2\n3 4\n2 2\n5 6\n7'), ('miss', 'The second matrix is missing', '2 2\n1 2\n3 4'),
         ('over', DIGITS31, f'1 1\n{HUGE}\n1 1\n2'), ('over', 'A size with 31 digits', f'{HUGE} 1\n5\n1 1\n2'), ('odd', ODD, '+2 02\n001 +2\n-03 4\n2 01\n+5\n-0')],
     'A tag I for integer, R for decimal or T for text on line 1. The value is on line 2.': [
-        ('out', 'There is no such tag', 'X\n5'), ('out', 'A tag in a small letter', 'i\n5'), ('out', 'An integer just above the limits', 'I\n1000001'), ('out', 'A decimal just below the limits', 'R\n-1000000.01'), ('miss', NOTHING, ''), ('miss', 'The value is missing', 'I'),
+        ('out', 'There is no such tag', 'X\n5'), ('out', 'A tag in a small letter', 'i\n5'), ('out', 'An integer just below the limits', 'I\n-1000001'), ('out', 'An integer just above the limits', 'I\n1000001'), ('out', 'A decimal just below the limits', 'R\n-1000000.01'), ('miss', NOTHING, ''), ('miss', 'The value is missing', 'I'),
         ('over', DIGITS31, f'I\n{HUGE}'), ('over', FLOAT400, 'R\n1e400'), ('over', NAN, 'R\nnan'), ('out', TOO_LONG, 'T\n⟦r,14,Red fox⟧Bus'), ('odd', ODD, 'R\n+1.50')],
     'A text value on one line.': [('out', TAB, 'Red\tfox'), ('out', 'Two lines', 'Red\nfox'), ('miss', NOTHING, ''), ('miss', 'Only blank lines', '\n\n'), ('out', TOO_LONG, '⟦r,7,Red fox⟧Ox')],
     'One ASCII string on a single line.': [('out', TAB, 'ab\tcd'), ('out', 'A space at the start', ' abc'), ('out', NOT_ASCII, 'café'), ('out', 'Two lines', 'ab\ncd'), ('miss', NOTHING, ''), ('miss', 'Only blank lines', '\n\n'), ('out', TOO_LONG, LONGER)],
     'Two ASCII strings on separate lines.': [('out', TAB, 'ab\tcd\nab'), ('out', 'A space at the end', 'abc \nabd'), ('out', NOT_ASCII, 'cafe\ncafé'), ('out', 'Three lines', 'ab\ncd\nef'), ('miss', NOTHING, ''), ('miss', 'The second string is missing', 'abc'), ('out', TOO_LONG, LONGER + '\nab')],
     'One ASCII string on a single line. Line 2 gives integers p, k.': [
-        ('out', NOT_ASCII, 'café\n1 2'), ('out', 'p is just below its limits', 'abcde\n0 2'), ('out', 'p is just above its limits', 'abcde\n7 2'), ('out', 'k is just below its limits', 'abcde\n1 -1'), ('out', 'k is just above its limits', 'abcde\n1 1001'),
+        ('out', NOT_ASCII, 'café\n1 2'), ('out', 'p is just below its limits', 'abcde\n0 2'), ('out', 'p is negative', 'abcde\n-2 2'), ('out', 'p is just above its limits', 'abcde\n7 2'), ('out', 'k is just below its limits', 'abcde\n1 -1'), ('out', 'k is just above its limits', 'abcde\n1 1001'),
         ('miss', NOTHING, ''), ('miss', 'Line 2 is missing', 'abcde'), ('miss', LAST, 'abcde\n2'), ('over', DIGITS31, f'abcde\n1 {HUGE}'), ('out', TOO_LONG, LONGER + '\n1 2'), ('odd', ODD, 'abcde\n+2 003')],
     'The entire input is the file content.': FILES,
     'Line 1 contains `MISSING` or `PRESENT`. Only `PRESENT` may be followed by file contents.': [

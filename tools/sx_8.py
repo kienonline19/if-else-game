@@ -286,8 +286,8 @@ for x in a:
 print(count)
 '''),
      ('Stop at the square root', 'Dừng ở căn bậc hai', 'best', 'O(n · √x)',
-      'If nothing divides x up to √x, nothing will later. For a billion these are only 31 623 numbers. Don’t forget: 0 and 1 are not prime numbers, although the loop finds no divisor for them.',
-      'Nếu đến √x vẫn không có ước nào thì sau đó cũng không có. Với một tỉ thì chỉ cần thử 31 623 số. Đừng quên: 0 và 1 không phải số nguyên tố, dù vòng lặp không tìm thấy ước nào cho chúng.', '''
+      'If nothing divides x up to √x, nothing will later. For a billion these are only 31 623 numbers. Don’t forget: 0, 1 and negative numbers are not prime, although the loop finds no divisor for them.',
+      'Nếu đến √x vẫn không có ước nào thì sau đó cũng không có. Với một tỉ thì chỉ cần thử 31 623 số. Đừng quên: 0, 1 và các số âm không phải số nguyên tố, dù vòng lặp không tìm thấy ước nào cho chúng.', '''
 n = int(input())
 a = list(map(int, input().split()))
 count = 0

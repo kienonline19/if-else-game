@@ -137,7 +137,8 @@ elif a == b == d == e == 0 and (c != 0 or f != 0):
     print("NONE")            # 0 = c with c not 0
 else:
     print("MANY")
-''', 'O(1)', 'O(1)', 'Six multiplications and three subtractions, then a few comparisons. The determinants are whole numbers, so testing them against 0 is exact.'))
+''', 'O(1)', 'O(1)', 'Six multiplications and three subtractions, then a few comparisons. The determinants are whole numbers, so testing them against 0 is exact.'),
+  edges=[('neg', 'Parallel lines, with negative numbers', '1 -1 5 1 -1 3'), ('zero', 'Signs: 0 0 − 0 0 0', '0 0 -4 0 0 0')])
 S('099', 'E', 'sort,cond', ('Swap neighbours that are out of order', '''
 if a > b:
     t = a

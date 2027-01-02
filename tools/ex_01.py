@@ -617,7 +617,8 @@ else:
     else:
         root = math.sqrt(d)
         print(*sorted([(-b - root) / (2 * a), (-b + root) / (2 * a)]))
-''', 'O(1)', 'O(1)', 'A few comparisons, one square root and at most two divisions. The roots are sorted because a negative a turns their order around.'))
+''', 'O(1)', 'O(1)', 'A few comparisons, one square root and at most two divisions. The roots are sorted because a negative a turns their order around.'),
+  edges=[('neg', 'One root, below zero', '1 6 9'), ('neg', 'One root, and a is negative', '-4 4 -1'), ('zero', 'a = 0, b = 0, c < 0', '0 0 -7')])
 S('066', 'H', 'math,poly,bs', ('Count roots exactly, then halve the interval', '''
 from fractions import Fraction
 

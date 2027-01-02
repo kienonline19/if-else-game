@@ -997,8 +997,9 @@ sup,sub{font-size:max(.78em,12px);line-height:0}
 .xcat summary span{flex:1;padding:7px 0;line-height:1.45}
 .xcat summary span b{display:block}
 .xcat summary small{color:var(--t2);font-size:13px}
+.xcat summary small code{white-space:nowrap}
 .xm{align-self:stretch;flex:none;display:grid;place-items:center;width:50px;background:var(--tile);color:#fff;font:700 20px/1 var(--mono);font-style:normal}
-.xcat.neg,.xcat.min,.xcat.max{--tile:#2b74ad}.xcat.one,.xcat.other{--tile:#6a58b8}.xcat.layout,.xcat.odd{--tile:#1f7f5c}.xcat.long{--tile:#a8456b}
+.xcat.neg,.xcat.zero,.xcat.min,.xcat.max{--tile:#2b74ad}.xcat.one,.xcat.other{--tile:#6a58b8}.xcat.layout,.xcat.odd{--tile:#1f7f5c}.xcat.long{--tile:#a8456b}
 .xcat.bad,.xcat.out,.xcat.miss,.xcat.over{--tile:#c4491d}
 .xcat.bad .xm{font-size:19px;letter-spacing:-.08em}
 .xcat.over .xm{font-size:24px}

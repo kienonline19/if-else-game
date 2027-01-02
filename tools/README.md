@@ -110,7 +110,11 @@ The panes are resized with two dividers (`initSplit` in `src/ui4.js`). Each one 
 
 ## Tests of the levels
 
-A level's own tests (`p_*.py`) are its examples and hidden tests with a note each: zero, negative numbers, the limits, and what is special about the level. `p_extra.py` adds more to every level:
+A level's own tests (`p_*.py`) are its examples and hidden tests with a note each: zero, negative numbers, the limits, and what is special about the level.
+
+Every number a level reads is tested as a positive number, as 0 and as a negative one, unless that means nothing there: a month, a weight, a square of the chessboard, the height of a star triangle. Negative numbers matter more in Python than in many other languages. `//` rounds down (`-7 // 2` is `-4`), `%` takes the sign of the number on its right (`-7 % 2` is `1`), `a[-1]` is the last entry, and `range(-3)` is empty. So a level that uses one of them goes below zero, and one of its wrong programs (`bugs`) is often the one that forgot it.
+
+`p_extra.py` adds more to every level:
 
 | Kind | What it tests |
 | --- | --- |
@@ -134,11 +138,12 @@ A problem's page shows, in this order:
 - three examples, and how answers are compared (spaces do not matter, unless the problem is about text; decimals may be off by 0.000001 unless the problem says otherwise);
 - the edge cases and the wrong inputs, by kind, each with a button that puts it among the test cases of the Try it tab.
 
-The file has 10 to 26 tests for each problem. `ex_gen.py` adds edge cases, where a problem allows them; with those, a problem has 20 to 44 tests:
+The file has 10 to 26 tests for each problem. `ex_gen.py` adds edge cases, where a problem allows them; with those, a problem has 20 to 52 tests (number 118, which asks for 32 functions, has 68):
 
 | Kind | What it tests |
 | --- | --- |
-| `neg` | negative numbers |
+| `neg` | negative numbers: only those, one among positive numbers, a negative value to look for |
+| `zero` | zeros: only those, and with negative or with positive numbers |
 | `max`, `min` | the largest and the smallest values the limits allow |
 | `one` | the smallest sizes: one entry, one row |
 | `layout` | the same input on one line, on many lines, and with extra spaces and blank lines |
@@ -146,9 +151,11 @@ The file has 10 to 26 tests for each problem. `ex_gen.py` adds edge cases, where
 | `long` | the longest input, made in the browser from a recipe |
 | `other` | what is special about this problem |
 | `bad` | wrong: text where a number should be |
-| `out` | wrong: just past a limit, or a rule that is broken |
+| `out` | wrong: just past a limit, a 0 or a negative number where there cannot be one (a count, a position, a month), or a rule that is broken |
 | `miss` | wrong: nothing at all, or a part is missing |
 | `over` | wrong: a number with 31 digits, `1e400` (infinite as a float), `nan` |
+
+`ex_gen.py` looks at the signs, too. Every number of an input has to be negative, 0 and positive in some test: in a right one where the limits allow it, and in a wrong one (`out`) where they do not. Otherwise it names the problem and the number. A problem with a few single numbers, such as a, b and c, gets every pair of signs: one negative and one 0, both negative, and so on.
 
 An input that does not follow the Input line and the Limits must stop the program with an error. The code that reads the input checks all of that (`ex_read.py` writes it from the Limits line), and the player gets it as the starter code. In the four problems marked `own` (118, P10, S11 and S12) a part of the checks is the task itself. `ex_wrong.py` makes the wrong inputs.
 
@@ -203,7 +210,7 @@ The practice problems work the same way: `#/problems` is the list, with its filt
 From `tools/`, `npm run check` runs them all after a rebuild:
 
 ```
-node tools/verify.js          # the browser's Python interpreter gives CPython's answer on all 3488 tests of the levels
+node tools/verify.js          # the browser's Python interpreter gives CPython's answer on all 3862 tests of the levels
 node tools/test_ac.js         # autocomplete suggestions and what accepting one inserts
 node tools/fuzz_ac.js         # autocomplete at every caret position of every program
 node tools/test_enter.js      # the Enter key: a table of cases, then at every 8th place of every solution (test_enter.js 1: at every place)
@@ -247,7 +254,7 @@ node tools/test_refs.js       # the lessons of the References tab: examples, lin
 - To change a level, edit its entry in its `p_*.py` file, or `src/levels.js` and `p_old.py` for an original level, then rebuild. The map holds exactly 26 levels per world, and `gen.py` and `verify.js` check those counts. Which world belongs to which section is in `src/worlds.js` (`SECS`, `WORLDS`).
 - A level's Vietnamese entry in `vi_*.py` must match its English one. It needs the same number of hints, with each code hint in the same place, written `(text,)` or `(text, [Vietnamese comments])`. It needs one note per hidden test (not for those of `p_extra.py`) and one Vietnamese comment for each comment in the starter code. `gen.py` names the level and the field when something doesn't match. A level without a Vietnamese entry shows its English texts.
 - Program outputs such as YES and NO stay in English in every language, because they are what the programs must print.
-- A new level gets wrong inputs and unusual spellings by itself. Its giant numbers go into `BIG` in `p_extra.py`, and, if it divides by an input, that number into `ZERO`. It also needs lessons in `LEVELS` in `ref_rules.py`.
+- A new level needs tests with negative numbers and with 0, unless they mean nothing there. It gets wrong inputs and unusual spellings by itself. Its giant numbers go into `BIG` in `p_extra.py`, and, if it divides by an input, that number into `ZERO`. It also needs lessons in `LEVELS` in `ref_rules.py`.
 
 ## Changing the ways to solve a level
 
@@ -256,8 +263,8 @@ Each level in `sx_*.py` lists its ways with `ways(key, ...)`, from the slowest t
 ## Changing the practice problems
 
 - Texts, limits and the first tests are in `Exercises.md`; difficulty, topics, solutions and more edge cases are in the unit's `ex_*.py`. A solution is `(title, code, time, space, why)`. Leave out the lines that read the input: `ex_gen.py` puts them in front. Explanations are plain text, with `` `code` `` for code.
-- `python tools/ex_gen.py` runs everything in CPython and names the problem when a solution stops or gives a wrong answer, when two solutions disagree on an added case, when a wrong input does not stop a solution with an error, or when a formula does not say the same as the one in the file. It makes most edge cases from the problem's Limits line.
+- `python tools/ex_gen.py` runs everything in CPython and names the problem when a solution stops or gives a wrong answer, when two solutions disagree on an added case, when a wrong input does not stop a solution with an error, when the tests leave out a sign, or when a formula does not say the same as the one in the file. It makes most edge cases from the problem's Limits line.
 - After changing a solution or a limit, measure again: `node tools/ex_measure.js 077 078` (or without numbers for all of them, about a minute), then `python tools/ex_time.py`. Do not run anything else meanwhile, or the times come out too long. Then build and run `node tools/test_ex.js 077 078`.
-- A new problem needs an entry in both files and a number that is not taken. If its Input line is a new one, say in `ex_read.py` how to read it and in `ex_wrong.py` what a wrong input looks like. Then run `python tools/refs.py --show` to see which lessons it gets.
+- A new problem needs an entry in both files and a number that is not taken. If its Input line is a new one, say in `ex_read.py` how to read it and in `ex_wrong.py` what a wrong input looks like; cases about its signs are then up to you. A new name of a case needs its Vietnamese version in `EX_NOTES` (`src/i18n_ex.js`); `test_ex.js` lists the ones that have none. Then run `python tools/refs.py --show` to see which lessons it gets.
 
 The `p_*.py`, `sx_*.py` and `ex_*.py` files hold the solutions in plain text. The built site only carries them reversed and base64-encoded, so that reading the page's code does not give answers away at a glance.

@@ -33,7 +33,10 @@ def _(x, y):
     hints=['Kiểm tra OUTSIDE trước: hạt giống nằm ngoài nếu <code>x &lt; 0 or x &gt; W or y &lt; 0 or y &gt; H</code>.',
            ('Nếu không nằm ngoài, nó nằm trên mép khi <var>x</var> bằng 0 hoặc W, hoặc <var>y</var> bằng 0 hoặc H.',)],
     notes=['ngay bên phải luống', 'một góc', 'mép trên', 'bên trái luống', 'ngay phía trên luống', 'chính giữa', 'ở rất xa',
-           'thẳng hàng với mép trái, nhưng quá cao'])
+           'thẳng hàng với mép trái, nhưng quá cao',
+           'mép trái',
+           'mép dưới',
+           'phía dưới luống'])
 def _(W, H, x, y):
     if x < 0:
         return 'OUTSIDE', f'x = {x} nhỏ hơn 0, nên hạt giống ở bên trái luống: OUTSIDE.'
@@ -53,32 +56,34 @@ def _(W, H, x, y):
 @vi('a13', 'Phiếu điểm', 'min() và tổng',
     story='Ở Trường Đồng Cỏ, thầy giáo robot phát phiếu điểm. Quy định của thầy rất nghiêm!',
     task='Đọc ba điểm kiểm tra. In ra <b>HONORS</b> (xuất sắc) nếu mọi điểm đều từ 90 trở lên. Nếu không, in ra <b>PASS</b> (đạt) '
-         'nếu tổng điểm ít nhất là 150 và không có điểm nào dưới 30. Mọi trường hợp còn lại in ra <b>FAIL</b> (trượt).',
-    inp='Ba dòng, mỗi dòng một điểm.', out='HONORS, PASS hoặc FAIL.', lim='0 ≤ mỗi điểm ≤ 100',
+         'nếu tổng điểm ít nhất là 150 và không có điểm nào dưới 30. Mọi trường hợp còn lại in ra <b>FAIL</b> (trượt). '
+         'Trả lời sai bị trừ điểm, nên một điểm có thể nhỏ hơn 0.',
+    inp='Ba dòng, mỗi dòng một điểm.', out='HONORS, PASS hoặc FAIL.', lim='−100 ≤ mỗi điểm ≤ 100',
     hints=['<code>min(a, b, c)</code> là điểm thấp nhất. Nếu ngay cả điểm thấp nhất cũng từ 90 trở lên, thì mọi điểm đều vậy!',
            ('Kiểm tra HONORS trước, vì học sinh xuất sắc thì cũng đạt.',)],
     notes=['một điểm rất thấp', 'tổng đúng 150', 'tổng 149', 'điểm thấp nhất đúng 30', 'suýt xuất sắc', 'điểm thấp nhất là 29',
-           'toàn điểm 90'])
+           'toàn điểm 90', 'một điểm 0', 'một điểm âm', 'toàn điểm 0', 'toàn điểm âm'])
 def _(a, b, c):
     t, lo = a + b + c, min(a, b, c)
     if lo >= 90:
         return 'HONORS', f'Điểm thấp nhất là {lo}, nên mọi điểm đều từ 90 trở lên: HONORS.'
     if lo < 30:
-        return 'FAIL', f'Có một điểm, {lo}, dưới 30. Như vậy là FAIL, dù tổng điểm là {t}.'
+        return 'FAIL', f'Có một điểm, {lo}, dưới 30. Như vậy là FAIL' + (f', dù tổng điểm là {t}.' if t >= 150 else '.')
     if t < 150:
         return 'FAIL', f'Không xuất sắc (có điểm dưới 90), và tổng {a} + {b} + {c} = {t} nhỏ hơn 150: FAIL.'
     return 'PASS', f'Không xuất sắc (có điểm dưới 90), nhưng tổng {a} + {b} + {c} = {t} ít nhất là 150 và không có điểm nào dưới 30: PASS.'
 
 
 @vi('a14', 'Xúc xắc may mắn', 'max() − min()',
-    story='Trong trò chơi xúc xắc của đồng cỏ, ba viên xúc xắc có thể tạo thành TRIPLE (bộ ba), PAIR (một đôi) hoặc STRAIGHT (sảnh).',
-    task='Đọc giá trị của ba viên xúc xắc, từ 1 đến 6. In ra <b>TRIPLE</b> nếu cả ba bằng nhau, <b>PAIR</b> nếu đúng hai viên bằng nhau, '
+    story='Xúc xắc phép thuật của đồng cỏ có các số từ −6 đến 6. Ba viên có thể tạo thành TRIPLE (bộ ba), PAIR (một đôi) hoặc STRAIGHT (sảnh).',
+    task='Đọc giá trị của ba viên xúc xắc. In ra <b>TRIPLE</b> nếu cả ba bằng nhau, <b>PAIR</b> nếu đúng hai viên bằng nhau, '
          '<b>STRAIGHT</b> nếu chúng là ba số liên tiếp theo thứ tự bất kỳ (như 3, 5, 4), và <b>NOTHING</b> trong các trường hợp còn lại.',
-    inp='Ba dòng, mỗi dòng một giá trị.', out='TRIPLE, PAIR, STRAIGHT hoặc NOTHING.', lim='1 ≤ mỗi giá trị ≤ 6',
+    inp='Ba dòng, mỗi dòng một giá trị.', out='TRIPLE, PAIR, STRAIGHT hoặc NOTHING.', lim='−6 ≤ mỗi giá trị ≤ 6',
     hints=['Ba số khác nhau là ba số liên tiếp đúng khi số lớn nhất trừ số nhỏ nhất bằng 2.',
            ('Sau khi kiểm tra TRIPLE và PAIR, ba số chắc chắn khác nhau.',)],
-    notes=['sảnh bị xáo trộn', 'sảnh cao', 'sảnh thấp nhất', 'cách nhau hai', 'không liên tiếp', 'một đôi và một số kề bên',
-           'một đôi và một số ở xa', 'toàn số chẵn'])
+    notes=['sảnh bị xáo trộn', 'sảnh cao', 'sảnh thấp', 'cách nhau hai', 'không liên tiếp', 'một đôi và một số kề bên',
+           'một đôi và một số ở xa', 'toàn số chẵn', 'sảnh quanh số 0', 'sảnh toàn số âm', 'một đôi số âm', 'chỉ liên tiếp nếu bỏ dấu trừ',
+           'ba số 0'])
 def _(a, b, c):
     if a == b == c:
         return 'TRIPLE', f'Cả ba viên đều ra {a}: TRIPLE.'
@@ -89,7 +94,7 @@ def _(a, b, c):
     if hi - lo == 2:
         return 'STRAIGHT', f'Cả ba khác nhau, và khi sắp xếp lại là {lo}, {mid}, {hi}: ba số liên tiếp. STRAIGHT!'
     return 'NOTHING', (f'Cả ba khác nhau, nhưng khi sắp xếp lại là {lo}, {mid}, {hi}, không phải ba số liên tiếp '
-                       f'({hi} − {lo} = {hi - lo}, không phải 2): NOTHING.')
+                       f'({hi} − {par(lo)} = {hi - lo}, không phải 2): NOTHING.')
 
 
 @vi('a15', 'Hộp quà', 'hai cách đặt',
@@ -113,18 +118,19 @@ def _(a, b, c, d):
 
 
 @vi('a16', 'Màu ô cờ', 'chẵn và lẻ',
-    story='Lũ sóc chơi trên một bàn cờ khổng lồ giữa đồng cỏ. Ô ở góc (1, 1) có màu đen.',
-    task='Các cột và các hàng được đánh số từ 1 đến 8, và hai ô kề nhau luôn khác màu. Đọc cột <var>c</var> và hàng <var>r</var> của một ô '
-         'rồi in ra màu của nó: <b>BLACK</b> (đen) hoặc <b>WHITE</b> (trắng).',
-    inp='Hai dòng: <var>c</var>, rồi đến <var>r</var>.', out='BLACK hoặc WHITE.', lim='1 ≤ c, r ≤ 8',
+    story='Lũ sóc chơi trên một bàn cờ khổng lồ, rộng vô tận. Ô (1, 1) của nó có màu đen.',
+    task='Cột nào và hàng nào cũng có một số. Bên trái cột 1 là các cột 0, −1, −2, …, và các hàng cũng vậy. Hai ô kề nhau luôn khác màu. '
+         'Đọc cột <var>c</var> và hàng <var>r</var> của một ô rồi in ra màu của nó: <b>BLACK</b> (đen) hoặc <b>WHITE</b> (trắng).',
+    inp='Hai dòng: <var>c</var>, rồi đến <var>r</var>.', out='BLACK hoặc WHITE.', lim='−100 ≤ c, r ≤ 100',
     hints=['Mỗi bước sang trái, sang phải, lên hay xuống đều làm đổi màu. Điều gì xảy ra với <code>c + r</code> sau một bước?',
-           ('Ở ô (1, 1), <code>c + r</code> là số chẵn. Mọi ô có tổng chẵn đều cùng màu với ô góc đó.',)],
-    notes=['góc xa nhất', 'góc trên bên trái', 'góc dưới bên phải', 'ở giữa', 'lẻ và lẻ', 'lẻ và chẵn'])
+           ('Ở ô (1, 1), <code>c + r</code> là số chẵn. Mọi ô có tổng chẵn đều cùng màu với ô đó.',)],
+    notes=['chẵn và chẵn', 'ở trên cao', 'xa về bên phải', 'chẵn và lẻ', 'lẻ và lẻ', 'lẻ và chẵn', 'cột 0 và hàng 0', 'bên trái cột 0', 'hai số âm',
+           'bên dưới hàng 0'])
 def _(c, r):
     s = c + r
     if s % 2 == 0:
-        return 'BLACK', f'{c} + {r} = {s} là số chẵn, giống 1 + 1 = 2 của ô góc màu đen: BLACK.'
-    return 'WHITE', f'{c} + {r} = {s} là số lẻ, khác với 1 + 1 = 2 của ô góc màu đen: WHITE.'
+        return 'BLACK', f'{c} + {par(r)} = {s} là số chẵn, giống 1 + 1 = 2 của ô đen (1, 1): BLACK.'
+    return 'WHITE', f'{c} + {par(r)} = {s} là số lẻ, khác với 1 + 1 = 2 của ô đen (1, 1): WHITE.'
 
 
 @vi('a17', 'Xếp hàng nào!', 'min() · max()',
@@ -133,7 +139,8 @@ def _(c, r):
     inp='Ba dòng, mỗi dòng một số.', out='Ba số theo thứ tự, ví dụ 1 2 3.', lim='−1000 ≤ mỗi số ≤ 1000',
     hints=['<code>min(a, b, c)</code> là số nhỏ nhất và <code>max(a, b, c)</code> là số lớn nhất. Còn lại số nào?',
            ('Số ở giữa bằng tổng trừ đi số nhỏ nhất và số lớn nhất.', ['# còn lại số nào?'])],
-    notes=['đã đúng thứ tự', 'ngược thứ tự', 'lộn xộn', 'cả ba giống nhau', 'số âm', 'hai số bằng nhau', 'có số 0'])
+    notes=['đã đúng thứ tự', 'ngược thứ tự', 'lộn xộn', 'cả ba giống nhau', 'số âm', 'hai số bằng nhau', 'có số 0', 'toàn số âm', 'số 0 ở giữa',
+           'số 0 ở cuối'])
 def _(a, b, c):
     lo, hi = min(a, b, c), max(a, b, c)
     mid = a + b + c - lo - hi
@@ -144,11 +151,12 @@ def _(a, b, c):
     story='Taxi của đồng cỏ là một chú ốc sên siêu nhanh, và bảng giá được vẽ ngay trên vỏ của nó.',
     task='Một cuốc xe giá <b>3</b> xu cho 2 km đầu tiên, cộng thêm <b>2</b> xu cho mỗi km sau đó. Vào ban đêm (từ 22 giờ trở đi, hoặc trước 6 giờ) '
          'cả cuốc xe được tính gấp đôi. Đọc quãng đường <var>km</var> và giờ <var>hour</var>, rồi in ra tiền cước.',
-    inp='Hai dòng: <var>km</var>, rồi đến <var>hour</var>.', out='Một số nguyên: tiền cước.', lim='1 ≤ km ≤ 100, 0 ≤ hour ≤ 23',
+    inp='Hai dòng: <var>km</var>, rồi đến <var>hour</var>.', out='Một số nguyên: tiền cước.', lim='0 ≤ km ≤ 100, 0 ≤ hour ≤ 23',
     hints=['Làm theo hai bước: trước hết tìm giá ban ngày, rồi nhân đôi nếu là ban đêm.',
            'Với 5 km, bạn trả 3 xu cho 2 km đầu và 2 × 3 = 6 xu cho 3 km còn lại.',
            ('Ban đêm nghĩa là <code>hour &gt;= 22 or hour &lt; 6</code>.', ['# ban đêm?'])],
-    notes=['đúng 2 km', '6 giờ là ban ngày', '5 giờ là ban đêm', '22 giờ là ban đêm', '21 giờ là ban ngày', 'nửa đêm', 'một cuốc xe dài'])
+    notes=['đúng 2 km', '6 giờ là ban ngày', '5 giờ là ban đêm', '22 giờ là ban đêm', '21 giờ là ban ngày', 'nửa đêm', 'một cuốc xe dài',
+           'lên xe rồi xuống luôn', 'lên xe rồi xuống luôn, ban đêm'])
 def _(km, hour):
     if km <= 2:
         fare, s = 3, f'{km} km nằm trong 2 km đầu tiên: 3 xu.'
@@ -183,12 +191,12 @@ def _(a, b, c):
     task='Đọc <var>a</var>, <var>b</var>, <var>c</var>, <var>d</var>. In ra <b>ANN</b> nếu Ann ăn nhiều bánh hơn, <b>BEN</b> nếu Ben ăn nhiều hơn, '
          'hoặc <b>SAME</b> nếu hai bạn ăn bằng nhau.',
     inp='Bốn dòng: <var>a</var>, <var>b</var>, <var>c</var>, <var>d</var>.', out='ANN, BEN hoặc SAME.',
-    lim='1 ≤ a ≤ b ≤ 100, 1 ≤ c ≤ d ≤ 100',
+    lim='0 ≤ a ≤ b, 0 ≤ c ≤ d, 1 ≤ b, d ≤ 100',
     hints=['Cắt cả hai chiếc bánh thành <var>b</var> × <var>d</var> miếng bằng nhau. Khi đó Ann ăn <code>a * d</code> miếng, '
            'còn Ben ăn <code>c * b</code> miếng.',
            ('Giờ chỉ cần so sánh hai số nguyên!',)],
     notes=['Ben ăn nhiều hơn', 'suýt soát', 'rất suýt soát', 'mỗi bạn một phần ba', 'nguyên một chiếc bánh', 'những miếng tí hon',
-           'mỗi bạn một nửa'])
+           'mỗi bạn một nửa', 'Ann không ăn gì', 'Ben không ăn gì', 'không ai đói cả'])
 def _(a, b, c, d):
     n, A, B = b * d, a * d, c * b
     s = f'Cắt cả hai chiếc bánh thành {b} × {d} = {n} miếng: {a}/{b} = {A}/{n} và {c}/{d} = {B}/{n}.'

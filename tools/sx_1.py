@@ -47,11 +47,11 @@ if age >= 60:
     print(6)
 '''),
      ('A price for every age', 'Bảng giá cho từng tuổi', 'ok', 'O(1)',
-      'Build a list with one price for each age from 0 to 120, then look the age up. Quick to read, but it makes 121 prices to use just one.',
-      'Tạo một danh sách có giá vé cho từng tuổi từ 0 đến 120, rồi tra theo tuổi. Dễ đọc, nhưng phải tạo 121 giá chỉ để dùng một.', '''
+      'Build a list with one price for each age from 0 to 120, then look the age up. Quick to read, but it makes 121 prices to use just one. Age −1 needs <code>max(age, 0)</code>: in Python, <code>prices[-1]</code> is the last price of the list.',
+      'Tạo một danh sách có giá vé cho từng tuổi từ 0 đến 120, rồi tra theo tuổi. Dễ đọc, nhưng phải tạo 121 giá chỉ để dùng một. Tuổi −1 cần <code>max(age, 0)</code>: trong Python, <code>prices[-1]</code> là giá cuối cùng của danh sách.', '''
 age = int(input())
 prices = [0] * 5 + [5] * 8 + [10] * 47 + [6] * 61
-print(prices[age])
+print(prices[max(age, 0)])
 '''),
      ('An elif staircase', 'Bậc thang elif', 'best', 'O(1)',
       'Going up from the youngest, each <code>elif</code> already knows the age is above the earlier limits, so it needs only one end.',
@@ -200,8 +200,8 @@ else:
 
 ways('a5',
      ('Every month by name', 'Liệt kê từng tháng', 'ok', 'O(1)',
-      'List the three months of each season with <code>or</code>. Easy to check, but long.',
-      'Liệt kê ba tháng của mỗi mùa bằng <code>or</code>. Dễ kiểm tra nhưng dài.', '''
+      'List the three months of each season with <code>or</code>. What is left is no month. Easy to check, but long.',
+      'Liệt kê ba tháng của mỗi mùa bằng <code>or</code>. Số còn lại không phải là tháng. Dễ kiểm tra nhưng dài.', '''
 m = int(input())
 if m == 12 or m == 1 or m == 2:
     print("WINTER")
@@ -209,14 +209,18 @@ elif m == 3 or m == 4 or m == 5:
     print("SPRING")
 elif m == 6 or m == 7 or m == 8:
     print("SUMMER")
-else:
+elif m == 9 or m == 10 or m == 11:
     print("AUTUMN")
+else:
+    print("NONE")
 '''),
      ('Limits with elif', 'Các mốc với elif', 'best', 'O(1)',
-      'After winter is handled, each season ends at a limit: 5, 8, then the rest.',
-      'Sau khi xử lý mùa đông, mỗi mùa kết thúc ở một mốc: 5, 8, rồi phần còn lại.', '''
+      'First sort out the numbers that are no month. After winter is handled, each season ends at a limit: 5, 8, then the rest.',
+      'Trước hết loại những số không phải là tháng. Sau khi xử lý mùa đông, mỗi mùa kết thúc ở một mốc: 5, 8, rồi phần còn lại.', '''
 m = int(input())
-if m == 12 or m <= 2:
+if m < 1 or m > 12:
+    print("NONE")
+elif m == 12 or m <= 2:
     print("WINTER")
 elif m <= 5:
     print("SPRING")
@@ -229,7 +233,10 @@ else:
       '<code>m % 12</code> turns December into 0, so every season is three months in a row: 0–2, 3–5, 6–8, 9–11. Dividing by 3 gives the season’s number.',
       '<code>m % 12</code> biến tháng 12 thành 0, nên mỗi mùa là ba tháng liên tiếp: 0–2, 3–5, 6–8, 9–11. Chia lấy nguyên cho 3 ra số thứ tự của mùa.', '''
 m = int(input())
-print(["WINTER", "SPRING", "SUMMER", "AUTUMN"][m % 12 // 3])
+if 1 <= m <= 12:
+    print(["WINTER", "SPRING", "SUMMER", "AUTUMN"][m % 12 // 3])
+else:
+    print("NONE")
 '''))
 
 ways('3',
@@ -299,11 +306,11 @@ else:
     print("F")
 '''),
      ('A grade for every 5 points', 'Điểm chữ cho mỗi 5 điểm', 'best', 'O(1)',
-      'All the limits (50, 65, 80, 90) are multiples of 5, so <code>s // 5</code> puts the score in a box of 5 points. A text of 21 letters holds the grade of each box.',
-      'Mọi mốc (50, 65, 80, 90) đều là bội của 5, nên <code>s // 5</code> xếp điểm vào một ô 5 điểm. Một chuỗi 21 chữ cái chứa điểm chữ của từng ô.', '''
+      'All the limits (50, 65, 80, 90) are multiples of 5, so <code>s // 5</code> puts the score in a box of 5 points. A text of 21 letters holds the grade of each box. A score below 0 is moved up to 0 first, because in Python a negative position counts from the <b>end</b> of the text: <code>grades[-1]</code> is an A!',
+      'Mọi mốc (50, 65, 80, 90) đều là bội của 5, nên <code>s // 5</code> xếp điểm vào một ô 5 điểm. Một chuỗi 21 chữ cái chứa điểm chữ của từng ô. Điểm dưới 0 được nâng lên 0 trước, vì trong Python, vị trí âm được đếm từ <b>cuối</b> chuỗi: <code>grades[-1]</code> là điểm A!', '''
 s = int(input())
 grades = "F" * 10 + "DDDCCCBBAAA"
-print(grades[s // 5])
+print(grades[max(0, s) // 5])
 '''))
 
 ways('a7',
@@ -410,15 +417,18 @@ print(abs(n) % 10)
 
 ways('a6',
      ('Turn the clock hour by hour', 'Vặn đồng hồ từng giờ', 'ok', 'O(k)',
-      'Add one hour k times, going back to 0 after 23. Fine here, because k is at most 100.',
-      'Cộng thêm một giờ, k lần, quay về 0 sau 23 giờ. Ổn ở đây vì k không quá 100.', '''
+      'Turn the clock by one hour again and again: forwards, or backwards if k is negative. After 23 comes 0, and before 0 comes 23. Fine here, because k is small.',
+      'Vặn đồng hồ từng giờ một: đi tới, hoặc đi lùi nếu k âm. Sau 23 giờ là 0 giờ, và trước 0 giờ là 23 giờ. Ổn ở đây vì k nhỏ.', '''
 h = int(input())
 k = int(input())
 t = h
-for i in range(k):
-    t = t + 1
+step = 1 if k > 0 else -1
+for i in range(abs(k)):
+    t = t + step
     if t == 24:
         t = 0
+    if t == -1:
+        t = 23
 if 5 <= t <= 11:
     print(t, "MORNING")
 elif 12 <= t <= 17:

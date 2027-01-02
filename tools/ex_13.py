@@ -58,7 +58,7 @@ while i < len(s) and len(part) < k:
     i += 1
 print("".join(part) or "EMPTY")
 ''', 'O(L)', 'O(k)', L + 'Reading it takes one step for each character, and so does copying at most k of them.'), ('Use a slice', 'print(s[p - 1:p - 1 + k] or "EMPTY")   # a slice stops at the end by itself\n', 'O(L)', 'O(k)', L + 'Reading it takes one step for each character. The slice copies at most k of them.')],
-     edges=[('max', 'The longest string and the largest k', LONGEST + '\n1 1000'), ('max', 'Right behind the longest string', LONGEST + '\n1001 1000'), ('', 'Only a space', 'a b\n2 1'),
+     edges=[('zero', 'No characters were requested', 'abc\n1 0'), ('max', 'The longest string and the largest k', LONGEST + '\n1 1000'), ('max', 'Right behind the longest string', LONGEST + '\n1001 1000'), ('', 'Only a space', 'a b\n2 1'),
             ('layout', 'p and k on separate lines', 'abc\n2\n9'), ('layout', 'Extra blank lines', '\nabc\n\n2 9\n')], bad=[('Text where a number should be', 'abc\n1 two'), ('Almost a number', 'abc\n1.5 2')])
 S('S09', 'M', 'string,search', [('Compare at every position', '''answer = -1
 for i in range(len(a) - len(b) + 1):
@@ -118,7 +118,7 @@ print(sign * value)
   text=True, real=False, own=True, wrong=INTS, bad=BADINT, read='''s = text.strip()
 if not 1 <= len(s.lstrip("+-")) <= 18:
     raise ValueError("a number has 1 to 18 digits here")
-''', edges=[('max', 'The longest number, with a plus sign', '+987654321012345678'), ('min', 'Only zeros', '-000000000000000000'), ('layout', 'Extra spaces and blank lines', '\n  -19  \n\n')])
+''', edges=[('max', 'The longest number, with a plus sign', '+987654321012345678'), ('neg', 'Negative', '-19'), ('zero', 'Zero', '0'), ('zero', 'Only zeros', '-000000000000000000'), ('layout', 'Extra spaces and blank lines', '\n  -19  \n\n')])
 S('S12', 'M', 'string,digits,math', [('Take the text apart', '''sign, number = "", s
 if s[0] in "+-":
     sign, number = s[0], s[1:]
@@ -140,7 +140,7 @@ whole, _, part = s.lstrip("+-").partition(".")
 if not (1 <= len(whole) <= 6 and len(part) <= 6) or s[-1] == ".":
     raise ValueError("this number has too few or too many digits")
 ''', bad=[('Text where a number should be', 'abc'), ('Almost a number', '1.2.3'), ('Two signs', '--1.5'), ('A comma instead of a point', '3,25')],
-  edges=[('min', 'The largest negative size', '-999999.999999'), ('', 'Zeros on both sides', '+000100.500000'), ('layout', 'Extra spaces and blank lines', '\n  -19.50  \n\n')])
+  edges=[('neg', 'Negative decimal', '-0.01'), ('zero', 'Zero', '0'), ('zero', 'Signed zero', '-0.000'), ('min', 'The largest negative size', '-999999.999999'), ('', 'Zeros on both sides', '+000100.500000'), ('layout', 'Extra spaces and blank lines', '\n  -19.50  \n\n')])
 S('S13', 'E', 'string,digits,math', [('Take off the last digit again and again', '''sign = "-" if n < 0 else ""
 n = abs(n)
 digits = []

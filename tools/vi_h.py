@@ -124,12 +124,13 @@ def _(n):
 
 @vi('h8', 'Những số 0 ở cuối', 'đếm thừa số 5',
     story='Ember rất thích các số khổng lồ và tính 1 × 2 × 3 × … × <var>n</var>. Số này dài quá không đọc nổi, nhưng nhìn kìa: nó kết thúc bằng cả một hàng số 0!',
-    task='Đọc <var>n</var>. In ra có bao nhiêu số 0 ở cuối của 1 × 2 × 3 × … × <var>n</var>.',
-    inp='Một số nguyên <var>n</var>.', out='Một số nguyên.', lim='1 ≤ n ≤ 10⁹',
+    task='Đọc <var>n</var>. In ra có bao nhiêu số 0 ở cuối của 1 × 2 × 3 × … × <var>n</var>. (Với <var>n</var> = 0, số này chỉ là 1.)',
+    inp='Một số nguyên <var>n</var>.', out='Một số nguyên.', lim='0 ≤ n ≤ 10⁹',
     hints=['1 × 2 × … × 10 = 3628800 có 2 số 0 ở cuối. Với một tỉ thì không thể tính ra số này. Hãy nghĩ xem các số 0 từ đâu mà có!',
            'Một số 0 sinh ra từ 2 × 5. Số chẵn thì có rất nhiều, nên chỉ các số 5 mới quan trọng: 5, 10, 15, 20, … mỗi số mang đến một số 5. Đó là <code>n // 5</code>.',
            ('Nhưng 25 = 5 × 5 mang đến hai, còn 125 thì mang đến ba. Vậy hãy cộng thêm <code>n // 25</code>, <code>n // 125</code> và cứ thế.',)],
-    notes=['số nhỏ nhất', 'số 0 đầu tiên', 'ngay trước 25', '25 mang đến hai số 0 một lúc', 'ngay trước 125', '125 mang đến ba số 0', 'một nghìn', 'một tỉ'])
+    notes=['số nhỏ nhất', 'số 0 đầu tiên', 'ngay trước 25', '25 mang đến hai số 0 một lúc', 'ngay trước 125', '125 mang đến ba số 0', 'một nghìn', 'một tỉ',
+           'không có số nào để nhân'])
 def _(n):
     parts, f = [], 5
     while f <= n:
@@ -146,23 +147,23 @@ def _(n):
 @vi('h9', 'Máy dò số nguyên tố', 'số nguyên tố',
     story='Số nguyên tố là kim cương của núi lửa. Số nguyên tố lớn hơn 1, và chỉ chia hết cho 1 và chính nó. Ember tìm được vài hòn đá có ghi số.',
     task='Đọc <var>n</var> số. In ra có bao nhiêu số là số nguyên tố.',
-    inp='Hai dòng: <var>n</var>, rồi đến <var>n</var> số cách nhau bởi dấu cách.', out='Một số nguyên.', lim='1 ≤ n ≤ 10, 0 ≤ mỗi số ≤ 10⁹',
-    hints=['2, 3, 5, 7, 11 và 13 là các số nguyên tố. 0 và 1 thì không phải, và 9 cũng không, vì nó chia hết cho 3.',
+    inp='Hai dòng: <var>n</var>, rồi đến <var>n</var> số cách nhau bởi dấu cách.', out='Một số nguyên.', lim='1 ≤ n ≤ 10, −10⁹ ≤ mỗi số ≤ 10⁹',
+    hints=['2, 3, 5, 7, 11 và 13 là các số nguyên tố. 0, 1 và mọi số âm thì không phải, và 9 cũng không, vì nó chia hết cho 3.',
            'Để kiểm tra một số <var>x</var>, hãy thử chia nó cho 2, 3, 4, … Như trong màn Bữa tiệc nhỏ nhất, bạn có thể dừng ngay khi <code>d * d</code> lớn hơn <var>x</var>.',
            ('Viết bằng code:',)],
     notes=['số nguyên tố chẵn duy nhất', 'số 1 không phải số nguyên tố', 'bình phương của các số nguyên tố', 'một số nguyên tố ba lần', 'trông giống số nguyên tố mà không phải', 'một số nguyên tố khổng lồ và một bình phương khổng lồ',
-           'quanh số một trăm'])
+           'quanh số một trăm', 'số âm không phải số nguyên tố', 'trừ bảy', 'toàn số âm'])
 def _(n, *a):
     ps = [x for x in a if is_prime(x)]
     no = [f'{x} = {factors(x)[0]} × {x // factors(x)[0]}' for x in a if x > 1 and not is_prime(x)]
-    low = [x for x in (0, 1) if x in a]
+    low = sorted({x for x in a if x < 2})
     if n == 1:
         return len(ps), f'{a[0]} là số nguyên tố.' if ps else f'{a[0]} không phải số nguyên tố: ' + ('số nguyên tố phải lớn hơn 1.' if low else f'{no[0]}.')
     text = f'Các số nguyên tố: {seq(ps)}.' if ps else 'Không có số nào là số nguyên tố.'
     if no:
         text += f' Các số khác chia được, ví dụ {no[0]}.' if len(no) > 1 and ps else f' Nhưng {no[0]}.' if ps else f' Ví dụ, {no[0]}.'
     if low:
-        text += f' {" và ".join(map(str, low))} không bao giờ là số nguyên tố.'
+        text += f' {seq(low)} không phải số nguyên tố, vì số nguyên tố phải lớn hơn 1.'
     return len(ps), text
 
 

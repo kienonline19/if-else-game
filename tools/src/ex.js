@@ -277,7 +277,7 @@ const xWant = (tc, at = -1) => tc.e ? `<b class="xerr">${t('expErr')}</b>` : tc.
 const xIn = tc => tc.i.trim() ? xClip(tc.i.replace(/\n$/, '')) : `<i>${t('nothing')}</i>`;
 // The kinds of edge cases, with the mark of each. The last four are wrong inputs.
 // (Signs that are not in every font are drawn: the browser takes long to find one that has them, just when a page opens.)
-const XMARK = { neg: '−', max: '▲', min: '▼', one: '1', other: '!', layout: xIcon('i-enter'), odd: '+7', long: 'n', bad: 'abc', out: '±1', miss: '?', over: '∞' };
+const XMARK = { neg: '−', zero: '0', max: '▲', min: '▼', one: '1', other: '!', layout: xIcon('i-enter'), odd: '+7', long: 'n', bad: 'abc', out: '±1', miss: '?', over: '∞' };
 const X_WRONG = ['bad', 'out', 'miss', 'over'], X_TRY = 5000; // a longer input than this has no Try it button
 // How many bits a whole number in the answer goes beyond: 64, 32 or 0.
 const xBits = tc => { const n = Math.max(0, ...(tc.o || '').split(/\s+/).map(w => /^-?\d{10,}$/.test(w) ? Math.abs(+w) : 0)); return n >= 2 ** 63 ? 64 : n >= 2 ** 31 ? 32 : 0; };

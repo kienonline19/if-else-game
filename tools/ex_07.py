@@ -50,7 +50,8 @@ else:
     print(*(found or ["EMPTY"]))
 '''
 one('431', REGION, diff='M', topics='matrix,cond', title='Measure how far each cell is from the diagonal', space='O(n²)', why=CELLS + 'The list holds at most n(n − 1)/2 entries.',
-    edges=[('neg', 'Below the main diagonal', '3\n-1 2 -3\n-4 5 -6\n-7 8 -9\nML'), ('', 'The other diagonal', '3\n1 2 3\n4 5 6\n7 8 9\nA')])
+    edges=[('neg', 'Below the main diagonal', '3\n-1 2 -3\n-4 5 -6\n-7 8 -9\nML'), ('', 'The other diagonal', '3\n1 2 3\n4 5 6\n7 8 9\nA'),
+           ('zero', 'Zeros and negative values, code M', '3\n-4 7 0\n3 0 -2\n5 0 -8\nM'), ('zero', 'Zeros and negative values, code ALL', '2\n0 -5\n3 0\nALL'), ('zero', 'Zeros and negative values, code AU', '3\n0 -7 4\n-3 2 5\n6 1 8\nAU')])
 like('432', '431')
 square('433', '315')
 square('434', '316')

@@ -3,36 +3,42 @@ from sx import ways
 
 ways('g14',
      ('Halve and collect', 'Chia đôi và gom lại', 'best', 'O(log n)',
-      'The remainder by 2 says if the last lantern is on. Halving the number moves on to the next lantern. Each new digit goes to the <b>front</b> of the text, because the lanterns are found from right to left.',
-      'Số dư khi chia cho 2 cho biết đèn cuối cùng có sáng không. Chia đôi số thì chuyển sang chiếc đèn tiếp theo. Mỗi chữ số mới đứng ở <b>đầu</b> chuỗi, vì các đèn được tìm từ phải sang trái.', '''
+      'The remainder by 2 says if the last lantern is on. Halving the number moves on to the next lantern. Each new digit goes to the <b>front</b> of the text, because the lanterns are found from right to left. A minus sign is taken away first and put in front at the end.',
+      'Số dư khi chia cho 2 cho biết đèn cuối cùng có sáng không. Chia đôi số thì chuyển sang chiếc đèn tiếp theo. Mỗi chữ số mới đứng ở <b>đầu</b> chuỗi, vì các đèn được tìm từ phải sang trái. Dấu trừ được bỏ đi trước, rồi đặt vào đầu ở bước cuối.', '''
 n = int(input())
+rest = abs(n)
 text = ""
-while n > 0:
-    text = str(n % 2) + text
-    n = n // 2
+while rest > 0:
+    text = str(rest % 2) + text
+    rest = rest // 2
 if text == "":
     text = "0"
+if n < 0:
+    text = "-" + text
 print(text)
 '''),
      ('Python can do it', 'Python làm sẵn', 'best', 'O(log n)',
-      '<code>bin(5)</code> gives the text <code>0b101</code>. The first two characters only say that it is a binary number, so cut them off.',
-      '<code>bin(5)</code> cho chuỗi <code>0b101</code>. Hai ký tự đầu chỉ cho biết đây là số nhị phân, nên hãy cắt chúng đi.', '''
+      '<code>bin(5)</code> gives the text <code>0b101</code>, and <code>bin(-5)</code> gives <code>-0b101</code>. The <code>0b</code> only says that it is a binary number, so replace it with nothing. The minus sign stays where it is.',
+      '<code>bin(5)</code> cho chuỗi <code>0b101</code>, còn <code>bin(-5)</code> cho <code>-0b101</code>. Phần <code>0b</code> chỉ cho biết đây là số nhị phân, nên hãy thay nó bằng chuỗi rỗng. Dấu trừ vẫn ở nguyên chỗ.', '''
 n = int(input())
-print(bin(n)[2:])
+print(bin(n).replace("0b", ""))
 '''))
 
 ways('g15',
      ('From the right, with values', 'Từ phải sang, với giá trị từng đèn', 'best', 'O(digits)',
-      'The value starts at 1 and doubles with every lantern. If the lantern is on, its value is added.',
-      'Giá trị bắt đầu từ 1 và gấp đôi sau mỗi chiếc đèn. Nếu đèn sáng thì cộng giá trị của nó.', '''
+      'The value starts at 1 and doubles with every lantern. If the lantern is on, its value is added. The minus sign waits until the end.',
+      'Giá trị bắt đầu từ 1 và gấp đôi sau mỗi chiếc đèn. Nếu đèn sáng thì cộng giá trị của nó. Dấu trừ để đến cuối cùng.', '''
 n = int(input())
+rest = abs(n)
 value = 1
 total = 0
-while n > 0:
-    if n % 10 == 1:
+while rest > 0:
+    if rest % 10 == 1:
         total = total + value
     value = value * 2
-    n = n // 10
+    rest = rest // 10
+if n < 0:
+    total = -total
 print(total)
 '''),
      ('From the left, always doubling', 'Từ trái sang, luôn gấp đôi', 'best', 'O(digits)',
@@ -40,13 +46,15 @@ print(total)
       'Đọc dãy đèn từ trái sang phải. Mỗi khi thêm một đèn, mọi đèn trước đó có giá trị gấp đôi: vậy hãy nhân đôi tổng rồi cộng thêm 0 hoặc 1 mới.', '''
 n = int(input())
 total = 0
-for c in str(n):
+for c in str(abs(n)):
     total = total * 2 + int(c)
+if n < 0:
+    total = -total
 print(total)
 '''),
      ('int with a second number', 'int với số thứ hai', 'best', 'O(digits)',
-      '<code>int(text, 2)</code> reads a text as a binary number. The 2 says how many different digits this kind of number has.',
-      '<code>int(text, 2)</code> đọc một chuỗi như số nhị phân. Số 2 cho biết loại số này có bao nhiêu chữ số khác nhau.', '''
+      '<code>int(text, 2)</code> reads a text as a binary number. The 2 says how many different digits this kind of number has. It understands a minus sign, too.',
+      '<code>int(text, 2)</code> đọc một chuỗi như số nhị phân. Số 2 cho biết loại số này có bao nhiêu chữ số khác nhau. Nó cũng hiểu cả dấu trừ.', '''
 print(int(input(), 2))
 '''))
 
@@ -85,8 +93,8 @@ while True:
 print(n)
 '''),
      ('Let a set find the doubles', 'Để set tìm chữ số trùng', 'best', 'O(k)',
-      'A <code>set</code> keeps every character only once. If the set is as big as the text is long, then all digits are different.',
-      '<code>set</code> chỉ giữ mỗi ký tự một lần. Nếu số phần tử của set bằng độ dài chuỗi thì mọi chữ số đều khác nhau.', '''
+      'A <code>set</code> keeps every character only once. If the set is as big as the text is long, then all digits are different. A minus sign stands there only once, so it changes nothing.',
+      '<code>set</code> chỉ giữ mỗi ký tự một lần. Nếu số phần tử của set bằng độ dài chuỗi thì mọi chữ số đều khác nhau. Dấu trừ chỉ có một lần, nên không ảnh hưởng gì.', '''
 n = int(input()) + 1
 while len(set(str(n))) != len(str(n)):
     n = n + 1
@@ -165,9 +173,10 @@ print(*got)
 
 ways('g20',
      ('Remember every number', 'Nhớ mọi số đã gặp', 'ok', 'O(digits)',
-      'Write down every number on the way. If one comes a second time, the numbers run in a circle, and 1 is never reached.',
-      'Ghi lại mọi số trên đường đi. Nếu có số xuất hiện lần thứ hai thì các số chạy vòng tròn, và không bao giờ đến được 1.', '''
+      'Write down every number on the way. If one comes a second time, the numbers run in a circle, and 1 is never reached. <code>abs</code> takes a minus sign away at the start.',
+      'Ghi lại mọi số trên đường đi. Nếu có số xuất hiện lần thứ hai thì các số chạy vòng tròn, và không bao giờ đến được 1. <code>abs</code> bỏ dấu trừ ngay từ đầu.', '''
 n = int(input())
+n = abs(n)
 seen = []
 while n != 1 and n not in seen:
     seen.append(n)
@@ -177,11 +186,12 @@ if n == 1:
 else:
     print("SAD")
 '''),
-     ('All circles go through 4', 'Vòng nào cũng đi qua 4', 'best', 'O(digits)',
-      'After the first steps the numbers are small, and all sad ones end up in the same circle: 4 → 16 → 37 → 58 → 89 → 145 → 42 → 20 → 4. So it is enough to wait for 1 or 4.',
-      'Sau vài bước đầu, các số đều nhỏ, và mọi số buồn đều rơi vào cùng một vòng tròn: 4 → 16 → 37 → 58 → 89 → 145 → 42 → 20 → 4. Vì vậy chỉ cần chờ đến 1 hoặc 4.', '''
+     ('All big circles go through 4', 'Vòng nào cũng đi qua 4', 'best', 'O(digits)',
+      'After the first steps the numbers are small, and all sad ones end up in the same circle: 4 → 16 → 37 → 58 → 89 → 145 → 42 → 20 → 4. Only 0 stays 0 forever. So it is enough to wait for 0, 1 or 4.',
+      'Sau vài bước đầu, các số đều nhỏ, và mọi số buồn đều rơi vào cùng một vòng tròn: 4 → 16 → 37 → 58 → 89 → 145 → 42 → 20 → 4. Chỉ riêng số 0 thì mãi mãi là 0. Vì vậy chỉ cần chờ đến 0, 1 hoặc 4.', '''
 n = int(input())
-while n != 1 and n != 4:
+n = abs(n)
+while n != 0 and n != 1 and n != 4:
     total = 0
     while n > 0:
         total = total + (n % 10) ** 2
@@ -323,19 +333,29 @@ print(total)
 
 ways('g25',
      ('Try every digit', 'Thử từng chữ số', 'ok', 'O(digits²)',
-      'Leave out the first digit, then the second, and so on. Python builds a new text each time, and <code>max</code> finds the biggest number.',
-      'Bỏ chữ số thứ nhất, rồi chữ số thứ hai, và cứ thế. Mỗi lần Python tạo một chuỗi mới, và <code>max</code> tìm số lớn nhất.', '''
-s = str(int(input()))
-print(max(int(s[:i] + s[i + 1:]) for i in range(len(s))))
+      'Leave out the first digit, then the second, and so on. Python builds a new text each time, and <code>max</code> finds the biggest number. With a negative number, every number that is left gets its minus sign back first.',
+      'Bỏ chữ số thứ nhất, rồi chữ số thứ hai, và cứ thế. Mỗi lần Python tạo một chuỗi mới, và <code>max</code> tìm số lớn nhất. Với số âm, mỗi số còn lại được trả lại dấu trừ trước.', '''
+n = int(input())
+s = str(abs(n))
+sign = 1
+if n < 0:
+    sign = -1
+print(max(sign * int(s[:i] + s[i + 1:]) for i in range(len(s))))
 '''),
      ('The first digit before a bigger one', 'Chữ số đầu tiên đứng trước chữ số lớn hơn', 'best', 'O(digits)',
-      'It pays to remove a digit if a bigger one moves up to its place. The first such digit from the left helps most. If the digits only get smaller, remove the last one.',
-      'Nên bỏ một chữ số nếu chữ số lớn hơn dồn lên chỗ của nó. Chữ số đầu tiên như vậy tính từ bên trái có lợi nhất. Nếu các chữ số chỉ nhỏ dần thì bỏ chữ số cuối cùng.', '''
-s = str(int(input()))
+      'It pays to remove a digit if a bigger one moves up to its place. The first such digit from the left helps most. If the digits only get smaller, remove the last one. For a negative number it is the other way round: the first digit before a <b>smaller</b> one must go.',
+      'Nên bỏ một chữ số nếu chữ số lớn hơn dồn lên chỗ của nó. Chữ số đầu tiên như vậy tính từ bên trái có lợi nhất. Nếu các chữ số chỉ nhỏ dần thì bỏ chữ số cuối cùng. Với số âm thì ngược lại: phải bỏ chữ số đầu tiên đứng trước một chữ số <b>nhỏ hơn</b>.', '''
+n = int(input())
+s = str(abs(n))
 i = 0
-while i < len(s) - 1 and s[i] >= s[i + 1]:
-    i = i + 1
-print(int(s[:i] + s[i + 1:]))
+if n > 0:
+    while i < len(s) - 1 and s[i] >= s[i + 1]:
+        i = i + 1
+    print(int(s[:i] + s[i + 1:]))
+else:
+    while i < len(s) - 1 and s[i] <= s[i + 1]:
+        i = i + 1
+    print(-int(s[:i] + s[i + 1:]))
 '''))
 
 ways('g26',

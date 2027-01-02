@@ -6,7 +6,8 @@
 //   judge must stop it.
 // The starter code of every problem must compile, must stop with an error on every wrong input, must read every other test
 // without one, and must not pass. (For a few problems, marked own, finding the wrong inputs is part of the task.) Every
-// problem needs wrong inputs: values outside the limits, and missing parts (unless it takes an empty input).
+// problem needs wrong inputs: values outside the limits, and missing parts (unless it takes an empty input). Every case in
+// one of the groups on the page needs a name in Vietnamese, too.
 // The problems are shared out among a few threads.
 const fs = require('fs'), path = require('path'), os = require('os');
 const { Worker, isMainThread, parentPort } = require('worker_threads');
@@ -23,6 +24,9 @@ if (isMainThread) {
   const jobs = list.map((X, i) => i).filter(i => !want.size || want.has(list[i].id));
   const sum = { sols: 0, runs: 0, long: 0, stopped: 0, bad: 0, steps: [0, ''], ms: [0, ''] };
   let next = 0, left = jobs.length;
+  const names = rd('src/i18n_ex.js'), viet = new Function(names.slice(names.indexOf('const EX_NOTES = {')) + `
+    return n => !!EX_NOTES[n] || EX_NOTES2.some(([re]) => re.test(n)) || /^\\S+ [<=>] 0(, \\S+ [<=>] 0)*$/.test(n);`)();      // a > 0, b < 0 says the same in both
+  for (const X of jobs.map(i => list[i])) for (const tc of X.tests) if (tc.c && tc.c !== 'long' && !viet(tc.n)) { sum.bad++; console.log(`FAIL ${X.id} ${X.t}: the case “${tc.n}” has no Vietnamese name`); }
   const done = () => {
     console.log(`${jobs.length} problems, ${sum.sols} solutions, ${sum.runs} runs (${sum.long} on a longest input, ${sum.stopped} of them stopped as too slow), ${sum.bad} problems found in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
     console.log(`most steps ${sum.steps[0]} (${sum.steps[1]}), slowest ${sum.ms[0].toFixed(0)} ms (${sum.ms[1]})`);

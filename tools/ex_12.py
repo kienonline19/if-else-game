@@ -70,10 +70,10 @@ while node is not None:
     print(*node.value)
     node = node.next
 '''
-FRAC2 = [('neg', 'Negative numerators and denominators', '3\n-6 -8\n6 -8\n-6 8'), ('max', 'Largest and smallest values', '2\n1000000 -1000000\n-1000000 999999'), ('one', 'A single zero', '1\n0 -1000000')]
+FRAC2 = [('neg', 'Negative numerators and denominators', '3\n-6 -8\n6 -8\n-6 8'), ('zero', 'Zeros between negative and positive values', '5\n3 5\n0 5\n3 -5\n0 -5\n-3 5'), ('max', 'Largest and smallest values', '2\n1000000 -1000000\n-1000000 999999'), ('one', 'A single zero', '1\n0 -1000000')]
 one('779', REDUCE + NODE + BUILD + 'head = build([reduce(p, q) for p, q in pairs])\n' + MANY, 'A tuple in every node', 'll,frac', 'O(n log V)', why="V is the largest numerator or denominator. Euclid's algorithm finds each gcd in at most about 5 steps for each digit of V. Building the list and following the links visit each of the n nodes once.",
     edges=FRAC2, big={'tpl': '{n}\n⟦i,{2n},1,1000000,779,2⟧', 'max': 10000})
-DEC2 = [('neg', 'Negative values', '2\n-1.5 -2\n-0.25 -1000'), ('max', 'Largest and smallest values', '2\n1000 -1000\n-1000 1000'), ('min', 'Values very close to zero', '2\n0.01 -0.01\n0 0.01')]
+DEC2 = [('neg', 'Negative values', '2\n-1.5 -2\n-0.25 -1000'), ('zero', 'Every pair of signs', '9\n1.5 2\n1.5 0\n1.5 -2\n0 2\n0 0\n0 -2\n-1.5 2\n-1.5 0\n-1.5 -2'), ('max', 'Largest and smallest values', '2\n1000 -1000\n-1000 1000'), ('min', 'Values very close to zero', '2\n0.01 -0.01\n0 0.01')]
 BIG2 = {'tpl': '{n}\n⟦d,{2n},-1000,1000,780,2⟧', 'max': 10000}
 one('780', NODE + BUILD + 'head = build(pairs)          # each value is a pair: the real and the imaginary part\n' + MANY, 'A pair in every node', 'll,cplx', edges=DEC2, big=BIG2)
 one('781', NODE + SHOWL + '''head = None                  # a fresh list has no nodes
@@ -198,8 +198,9 @@ class {name}:
 {NODE}'''
 
 
-def nodes(xid, xid1, name, spec, topics, some, bad, exact='', wrong=None):
-    """A list of records, and a single node with one. exact: see convert in ex_read.py. wrong: a record that breaks it."""
+def nodes(xid, xid1, name, spec, topics, some, bad, zero, exact='', wrong=None):
+    """A list of records, and a single node with one. zero: a record with
+    zeros. exact: see convert in ex_read.py. wrong: a record that breaks it."""
     fields, args, code = typed(name, spec)
     listed = code + f'''head = tail = None
 for row in rows:             # a tuple with the fields of one {name.lower()}
@@ -219,17 +220,17 @@ while head is not None:
     one(xid, listed, 'A record in every node', 'll,' + topics, 'O(L)', 'O(L)', 'L is the length of the input. Splitting it, linking the n records and printing them take one step for each character.', text=True, read=records(fields, name.lower(), '10**4', exact=exact), real=True,
         bad=[('Text where a number should be', '2\n' + some[0] + '\n' + bad[0]), ('Almost a number', '2\n' + bad[1] + '\n' + some[1]), ('Text where the count should be', 'two\n' + '\n'.join(some[:2]))],
         wrong=wrong_records(fields, two, 10 ** 4, more=[(*wrong[:2], f'2\n{some[0]}\n{wrong[2]}')] if wrong else ()),
-        edges=[('max', 'A longer list with the longest names', f'{len(some)}\n' + '\n'.join(some))] + spread(two, True))
+        edges=[('zero', 'One record with zeros', '1\n' + zero), ('max', 'A longer list with the longest names', f'{len(some)}\n' + '\n'.join(some))] + spread(two, True))
     one(xid1, code + f"node = Node({name}({args}))\nprint(node.value)\n" + NULL, 'Make one node', 'll,' + topics, 'O(L)', 'O(L)', 'L is the length of the input. Splitting it, storing the fields and printing them take one step for each character.', text=True, read=record(fields, exact), real=True,
-        bad=[('Text where a number should be', bad[0]), ('Almost a number', bad[1])], wrong=wrong_record(fields, some[0], [wrong] if wrong else ()), edges=[('max', 'The longest name', some[-1])] + spread(some[0]))
+        bad=[('Text where a number should be', bad[0]), ('Almost a number', bad[1])], wrong=wrong_record(fields, some[0], [wrong] if wrong else ()), edges=[('zero', 'Zeros', zero), ('max', 'The longest name', some[-1])] + spread(some[0]))
 
 
 nodes('796', '803', 'Student', 'name:str:30 math:int:0..10 literature:int:0..10 mean:float:0..10', 'recd', ['Le Mai;8;9;8.5', 'Hoa;10;10;10'] + [f'Student {i};{i % 11};{(i * 3) % 11};{(i % 11 + i * 3 % 11) / 2:g}' for i in range(1, 28)] + [N30 + ';10;9;9.5'],
-        ['Le Mai;eight;9;8.5', 'Le Mai;8;9;8..5'], ('mean', '(math + literature) / 2'), ('out', 'The supplied mean is wrong', 'Le Mai;8;9;8'))
+        ['Le Mai;eight;9;8.5', 'Le Mai;8;9;8..5'], 'An;0;0;0', ('mean', '(math + literature) / 2'), ('out', 'The supplied mean is wrong', 'Le Mai;8;9;8'))
 nodes('797', '804', 'Applicant', 'code:str:5 name:str:30 math:float:0..10 physics:float:0..10 chemistry:float:0..10 total:float:0..30', 'recd', ['T1;Mai Anh;7.5;8;9;24.5', 'X1234;Giang;10;10;10;30'] + [f'P{i};Person {i};{i % 11};{i * 3 % 11};{i % 10}.25;{i % 11 + i * 3 % 11 + i % 10}.25' for i in range(1, 28)] + [f'ZZZZZ;{N30};10;10;10;30'],
-        ['T1;Mai Anh;good;8;9;24.5', 'T1;Mai Anh;7.5;8;9,5;24.5'], ('total', '(math + physics + chemistry)'), ('out', 'The supplied total is wrong', 'T1;Mai Anh;7.5;8;9;24'))
+        ['T1;Mai Anh;good;8;9;24.5', 'T1;Mai Anh;7.5;8;9,5;24.5'], 'A;An;0;0;0;0', ('total', '(math + physics + chemistry)'), ('out', 'The supplied total is wrong', 'T1;Mai Anh;7.5;8;9;24'))
 nodes('798', '805', 'Room', 'code:str:5 name:str:30 rate:float:0..10**9 beds:int:1..100 occupied:int:0..1', 'recd', ['A12;Twin;25.5;2;1', 'R1234;Hall;400;100;0'] + [f'R{i};Room {i};{i * 37}.5;{i};{i % 2}' for i in range(1, 28)] + [f'ZZZZZ;{N30};1000000000;100;1'],
-        ['A12;Twin;25.5;two;1', 'A12;Twin;25.5;2;0x1'])
+        ['A12;Twin;25.5;two;1', 'A12;Twin;25.5;2;0x1'], 'R;A;0;1;0')
 one('799', NODE + 'node = Node((a, b))          # a pair: the real and the imaginary part\nprint(*node.value)\n' + NULL, topics='ll,cplx', **SN)
 one('800', NODE + 'node = Node(n)\nprint(node.value)\n' + NULL, **SN)
 one('801', NODE + 'node = Node(x)\nprint(node.value)\n' + NULL, **SN)

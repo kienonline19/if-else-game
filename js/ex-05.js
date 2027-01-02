@@ -8,7 +8,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if not all(-10**4 <= v <= 10**4 for v in a):
     raise ValueError("a number is out of range")
 `,real:1e-6,t:[["A single zero",`1
-0`,"0"],["No entry is zero or positive",`3
+0`,"0","zero"],["No entry is zero or positive",`3
 -1.5 -3 -1.5`,"-1.5"],["Positive and negative values occur together",`5
 2.5 0 -2 2.5 1`,"2.5"],["One positive entry",`1
 1`,"1"],["One negative entry",`1
@@ -28,7 +28,12 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 -10000 -10000 -10000`,"-10000","min"],["Largest and smallest values in turn",`5
 10000 -10000 10000 -10000 10000`,"10000","max"],["Values very close to zero",`5
 0.01 -0.01 0 0.02 -0.02`,"0.02","min"],["A single value",`1
--10000`,"-10000","one"],["Everything on one line","5 2.5 0 -2 2.5 1","2.5","layout"],["One value on each line",`5
+-10000`,"-10000","one"],["One negative value among positive ones",`4
+4.5 9.5 -2.5 6.5`,"9.5","neg"],["One positive value among negative ones",`4
+-4.5 -9.5 2.5 -6.5`,"2.5","neg"],["Only zeros",`4
+0 0 0 0`,"0","zero"],["Zeros and negative values",`4
+0 -3.5 0 -4.5`,"0","zero"],["Zeros and positive values",`4
+0 3.5 0 5.5`,"5.5","zero"],["Everything on one line","5 2.5 0 -2 2.5 1","2.5","layout"],["One value on each line",`5
 2.5
 0
 -2
@@ -38,7 +43,7 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 2.5 0 -2 2.5 two`,0,"bad"],["Almost a number",`5
 2.5 0 4..5 2.5 1`,0,"bad"],["A number just below the limits",`5
 -10000.01 0 -2 2.5 1`,0,"out"],["A number just above the limits",`5
-2.5 0 -2 2.5 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+2.5 0 -2 2.5 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,116⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 2.5 0 -2 2.5`,0,"miss"],["A number too large for a float",`5
 2.5 0 -2 2.5 1e400`,0,"over"],["nan, which stands for “not a number”",`5
@@ -73,7 +78,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"1","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"1","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"2","max"],["A single value",`1
--1000000`,"1","one"],["Everything on one line","3 3 1 0","3","layout"],["One value on each line",`3
+-1000000`,"1","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"3","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"2","neg"],["Only zeros",`4
+0 0 0 0`,"1","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"4","zero"],["Zeros and positive values",`4
+0 3 0 5`,"1","zero"],["A single zero",`1
+0`,"1","zero"],["Everything on one line","3 3 1 0","3","layout"],["One value on each line",`3
 3
 1
 0`,"3","layout"],["The same numbers, written in unusual ways",`+3
@@ -81,7 +92,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 3 1 hello`,0,"bad"],["Almost a number",`3
 3 --4 0`,0,"bad"],["A number just below the limits",`3
 -1000001 1 0`,0,"out"],["A number just above the limits",`3
-3 1 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+3 1 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,117⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 3 1`,0,"miss"],["A number with 31 digits",`3
 3 1 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -116,14 +127,20 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"0","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"1","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"1","max"],["A single value",`1
--1000000`,"1","one"],["Everything on one line","2 -2 0","1","layout"],["One value on each line",`2
+-1000000`,"1","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"1","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"1","neg"],["Only zeros",`4
+0 0 0 0`,"1","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"1","zero"],["Zeros and positive values",`4
+0 3 0 5`,"1","zero"],["A single zero",`1
+0`,"1","zero"],["Everything on one line","2 -2 0","1","layout"],["One value on each line",`2
 -2
 0`,"1","layout"],["The same numbers, written in unusual ways",`+2
 -02 -0`,"1","odd"],["Text where a number should be",`2
 -2 ?`,0,"bad"],["Almost a number",`2
 5a 0`,0,"bad"],["A number just below the limits",`2
 -1000001 0`,0,"out"],["A number just above the limits",`2
--2 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+-2 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,118⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2
 -2`,0,"miss"],["A number with 31 digits",`2
 -2 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -156,7 +173,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"0","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"0","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"0","max"],["A single value",`1
--1000000`,"0","one"],["Everything on one line","3 2 2 99","2","layout"],["One value on each line",`3
+-1000000`,"0","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"0","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"1","neg"],["Only zeros",`4
+0 0 0 0`,"0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"0","zero"],["Zeros and positive values",`4
+0 3 0 5`,"2","zero"],["A single zero",`1
+0`,"0","zero"],["Everything on one line","3 2 2 99","2","layout"],["One value on each line",`3
 2
 2
 99`,"2","layout"],["The same numbers, written in unusual ways",`+3
@@ -164,7 +187,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 2 2 five`,0,"bad"],["Almost a number",`3
 2 2.0 99`,0,"bad"],["A number just below the limits",`3
 -1000001 2 99`,0,"out"],["A number just above the limits",`3
-2 2 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+2 2 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,119⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 2 2`,0,"miss"],["A number with 31 digits",`3
 2 2 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -179,7 +202,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if not all(-10**4 <= v <= 10**4 for v in a):
     raise ValueError("a number is out of range")
 `,real:1e-6,t:[["A single zero",`1
-0`,"0"],["No entry is zero or positive",`3
+0`,"0","zero"],["No entry is zero or positive",`3
 -1.5 -3 -1.5`,"-6"],["Positive and negative values occur together",`5
 2.5 0 -2 2.5 1`,"-2"],["One positive entry",`1
 1`,"0"],["One negative entry",`1
@@ -199,7 +222,12 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 -10000 -10000 -10000`,"-30000","min"],["Largest and smallest values in turn",`5
 10000 -10000 10000 -10000 10000`,"-20000","max"],["Values very close to zero",`5
 0.01 -0.01 0 0.02 -0.02`,"-0.03","min"],["A single value",`1
--10000`,"-10000","one"],["Everything on one line","5 2.5 0 -2 2.5 1","-2","layout"],["One value on each line",`5
+-10000`,"-10000","one"],["One negative value among positive ones",`4
+4.5 9.5 -2.5 6.5`,"-2.5","neg"],["One positive value among negative ones",`4
+-4.5 -9.5 2.5 -6.5`,"-20.5","neg"],["Only zeros",`4
+0 0 0 0`,"0","zero"],["Zeros and negative values",`4
+0 -3.5 0 -4.5`,"-8","zero"],["Zeros and positive values",`4
+0 3.5 0 5.5`,"0","zero"],["Everything on one line","5 2.5 0 -2 2.5 1","-2","layout"],["One value on each line",`5
 2.5
 0
 -2
@@ -209,7 +237,7 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 2.5 0 -2 2.5 abc`,0,"bad"],["Almost a number",`5
 2.5 0 1.2.3 2.5 1`,0,"bad"],["A number just below the limits",`5
 -10000.01 0 -2 2.5 1`,0,"out"],["A number just above the limits",`5
-2.5 0 -2 2.5 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+2.5 0 -2 2.5 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,120⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 2.5 0 -2 2.5`,0,"miss"],["A number too large for a float",`5
 2.5 0 -2 2.5 1e400`,0,"over"],["nan, which stands for “not a number”",`5
@@ -225,7 +253,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if not all(-10**4 <= v <= 10**4 for v in a):
     raise ValueError("a number is out of range")
 `,real:1e-6,t:[["A single zero",`1
-0`,"0"],["No entry is zero or positive",`3
+0`,"0","zero"],["No entry is zero or positive",`3
 -1.5 -3 -1.5`,"-3 -1.5 -1.5"],["Positive and negative values occur together",`5
 2.5 0 -2 2.5 1`,"-2 0 1 2.5 2.5"],["One positive entry",`1
 1`,"1"],["One negative entry",`1
@@ -245,7 +273,12 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 -10000 -10000 -10000`,"-10000 -10000 -10000","min"],["Largest and smallest values in turn",`5
 10000 -10000 10000 -10000 10000`,"-10000 -10000 10000 10000 10000","max"],["Values very close to zero",`5
 0.01 -0.01 0 0.02 -0.02`,"-0.02 -0.01 0 0.01 0.02","min"],["A single value",`1
--10000`,"-10000","one"],["Everything on one line","5 2.5 0 -2 2.5 1","-2 0 1 2.5 2.5","layout"],["One value on each line",`5
+-10000`,"-10000","one"],["One negative value among positive ones",`4
+4.5 9.5 -2.5 6.5`,"-2.5 4.5 6.5 9.5","neg"],["One positive value among negative ones",`4
+-4.5 -9.5 2.5 -6.5`,"-9.5 -6.5 -4.5 2.5","neg"],["Only zeros",`4
+0 0 0 0`,"0 0 0 0","zero"],["Zeros and negative values",`4
+0 -3.5 0 -4.5`,"-4.5 -3.5 0 0","zero"],["Zeros and positive values",`4
+0 3.5 0 5.5`,"0 0 3.5 5.5","zero"],["Everything on one line","5 2.5 0 -2 2.5 1","-2 0 1 2.5 2.5","layout"],["One value on each line",`5
 2.5
 0
 -2
@@ -255,7 +288,7 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 2.5 0 -2 2.5 x`,0,"bad"],["Almost a number",`5
 2.5 0 2,5 2.5 1`,0,"bad"],["A number just below the limits",`5
 -10000.01 0 -2 2.5 1`,0,"out"],["A number just above the limits",`5
-2.5 0 -2 2.5 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+2.5 0 -2 2.5 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,121⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 2.5 0 -2 2.5`,0,"miss"],["A number too large for a float",`5
 2.5 0 -2 2.5 1e400`,0,"over"],["nan, which stands for “not a number”",`5
@@ -271,7 +304,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if not all(-10**4 <= v <= 10**4 for v in a):
     raise ValueError("a number is out of range")
 `,real:1e-6,t:[["A single zero",`1
-0`,"0"],["No entry is zero or positive",`3
+0`,"0","zero"],["No entry is zero or positive",`3
 -1.5 -3 -1.5`,"-1.5 -3 -1.5"],["Positive and negative values occur together",`5
 2.5 0 -2 2.5 1`,"2.5 0 -2 2.5 1"],["One positive entry",`1
 1`,"1"],["One negative entry",`1
@@ -291,7 +324,12 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 -10000 -10000 -10000`,"-10000 -10000 -10000","min"],["Largest and smallest values in turn",`5
 10000 -10000 10000 -10000 10000`,"10000 -10000 10000 -10000 10000","max"],["Values very close to zero",`5
 0.01 -0.01 0 0.02 -0.02`,"0.01 -0.01 0 0.02 -0.02","min"],["A single value",`1
--10000`,"-10000","one"],["Everything on one line","5 2.5 0 -2 2.5 1","2.5 0 -2 2.5 1","layout"],["One value on each line",`5
+-10000`,"-10000","one"],["One negative value among positive ones",`4
+4.5 9.5 -2.5 6.5`,"4.5 9.5 -2.5 6.5","neg"],["One positive value among negative ones",`4
+-4.5 -9.5 2.5 -6.5`,"-4.5 -9.5 2.5 -6.5","neg"],["Only zeros",`4
+0 0 0 0`,"0 0 0 0","zero"],["Zeros and negative values",`4
+0 -3.5 0 -4.5`,"0 -3.5 0 -4.5","zero"],["Zeros and positive values",`4
+0 3.5 0 5.5`,"0 3.5 0 5.5","zero"],["Everything on one line","5 2.5 0 -2 2.5 1","2.5 0 -2 2.5 1","layout"],["One value on each line",`5
 2.5
 0
 -2
@@ -301,7 +339,7 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 2.5 0 -2 2.5 two`,0,"bad"],["Almost a number",`5
 2.5 0 4..5 2.5 1`,0,"bad"],["A number just below the limits",`5
 -10000.01 0 -2 2.5 1`,0,"out"],["A number just above the limits",`5
-2.5 0 -2 2.5 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+2.5 0 -2 2.5 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,122⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 2.5 0 -2 2.5`,0,"miss"],["A number too large for a float",`5
 2.5 0 -2 2.5 1e400`,0,"over"],["nan, which stands for “not a number”",`5
@@ -317,7 +355,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if min(a) < -10**6 or max(a) > 10**6:
     raise ValueError("a number is out of range")
 `,t:[["A single zero",`1
-0`,"0"],["No entry is zero or positive",`3
+0`,"0","zero"],["No entry is zero or positive",`3
 -3 -1 -3`,"-3 -1 -3"],["Positive and negative values occur together",`5
 5 0 -2 5 1`,"5 0 -2 5 1"],["One positive entry",`1
 1`,"1"],["One negative entry",`1
@@ -336,7 +374,12 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"1000000 1000000 1000000 1000000","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"-1000000 -1000000 -1000000","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"1000000 -1000000 1000000 -1000000 1000000","max"],["A single value",`1
--1000000`,"-1000000","one"],["Everything on one line","5 5 0 -2 5 1","5 0 -2 5 1","layout"],["One value on each line",`5
+-1000000`,"-1000000","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"4 9 -2 6","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"-4 -9 2 -6","neg"],["Only zeros",`4
+0 0 0 0`,"0 0 0 0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"0 -3 0 -4","zero"],["Zeros and positive values",`4
+0 3 0 5`,"0 3 0 5","zero"],["Everything on one line","5 5 0 -2 5 1","5 0 -2 5 1","layout"],["One value on each line",`5
 5
 0
 -2
@@ -346,7 +389,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 5 0 -2 5 hello`,0,"bad"],["Almost a number",`5
 5 0 --4 5 1`,0,"bad"],["A number just below the limits",`5
 -1000001 0 -2 5 1`,0,"out"],["A number just above the limits",`5
-5 0 -2 5 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+5 0 -2 5 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,123⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 5 0 -2 5`,0,"miss"],["A number with 31 digits",`5
 5 0 -2 5 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -361,7 +404,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if not all(-10**4 <= v <= 10**4 for v in a):
     raise ValueError("a number is out of range")
 `,real:1e-6,t:[["A single zero",`1
-0`,"0"],["No entry is zero or positive",`3
+0`,"0","zero"],["No entry is zero or positive",`3
 -1.5 -3 -1.5`,"-1.5 -3 -1.5"],["Positive and negative values occur together",`5
 2.5 0 -2 2.5 1`,"2.5 0 -2 2.5 1"],["One positive entry",`1
 1`,"1"],["One negative entry",`1
@@ -381,7 +424,12 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 -10000 -10000 -10000`,"-10000 -10000 -10000","min"],["Largest and smallest values in turn",`5
 10000 -10000 10000 -10000 10000`,"10000 -10000 10000 -10000 10000","max"],["Values very close to zero",`5
 0.01 -0.01 0 0.02 -0.02`,"0.01 -0.01 0 0.02 -0.02","min"],["A single value",`1
--10000`,"-10000","one"],["Everything on one line","5 2.5 0 -2 2.5 1","2.5 0 -2 2.5 1","layout"],["One value on each line",`5
+-10000`,"-10000","one"],["One negative value among positive ones",`4
+4.5 9.5 -2.5 6.5`,"4.5 9.5 -2.5 6.5","neg"],["One positive value among negative ones",`4
+-4.5 -9.5 2.5 -6.5`,"-4.5 -9.5 2.5 -6.5","neg"],["Only zeros",`4
+0 0 0 0`,"0 0 0 0","zero"],["Zeros and negative values",`4
+0 -3.5 0 -4.5`,"0 -3.5 0 -4.5","zero"],["Zeros and positive values",`4
+0 3.5 0 5.5`,"0 3.5 0 5.5","zero"],["Everything on one line","5 2.5 0 -2 2.5 1","2.5 0 -2 2.5 1","layout"],["One value on each line",`5
 2.5
 0
 -2
@@ -391,7 +439,7 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 2.5 0 -2 2.5 ?`,0,"bad"],["Almost a number",`5
 2.5 0 3.5a 2.5 1`,0,"bad"],["A number just below the limits",`5
 -10000.01 0 -2 2.5 1`,0,"out"],["A number just above the limits",`5
-2.5 0 -2 2.5 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+2.5 0 -2 2.5 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,124⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 2.5 0 -2 2.5`,0,"miss"],["A number too large for a float",`5
 2.5 0 -2 2.5 1e400`,0,"over"],["nan, which stands for “not a number”",`5
@@ -407,7 +455,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if min(a) < -10**6 or max(a) > 10**6:
     raise ValueError("a number is out of range")
 `,t:[["A single zero",`1
-0`,"0"],["No entry is zero or positive",`3
+0`,"0","zero"],["No entry is zero or positive",`3
 -3 -1 -3`,"-3 -1 -3"],["Positive and negative values occur together",`5
 5 0 -2 5 1`,"5 0 -2 5 1"],["One positive entry",`1
 1`,"1"],["One negative entry",`1
@@ -426,7 +474,12 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"1000000 1000000 1000000 1000000","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"-1000000 -1000000 -1000000","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"1000000 -1000000 1000000 -1000000 1000000","max"],["A single value",`1
--1000000`,"-1000000","one"],["Everything on one line","5 5 0 -2 5 1","5 0 -2 5 1","layout"],["One value on each line",`5
+-1000000`,"-1000000","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"4 9 -2 6","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"-4 -9 2 -6","neg"],["Only zeros",`4
+0 0 0 0`,"0 0 0 0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"0 -3 0 -4","zero"],["Zeros and positive values",`4
+0 3 0 5`,"0 3 0 5","zero"],["Everything on one line","5 5 0 -2 5 1","5 0 -2 5 1","layout"],["One value on each line",`5
 5
 0
 -2
@@ -436,7 +489,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 5 0 -2 5 five`,0,"bad"],["Almost a number",`5
 5 0 2.0 5 1`,0,"bad"],["A number just below the limits",`5
 -1000001 0 -2 5 1`,0,"out"],["A number just above the limits",`5
-5 0 -2 5 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+5 0 -2 5 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,125⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 5 0 -2 5`,0,"miss"],["A number with 31 digits",`5
 5 0 -2 5 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -470,7 +523,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"1000000 1000000 1000000 1000000","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"-1000000 -1000000 -1000000","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"1000000 -1000000 1000000 -1000000 1000000","max"],["A single value",`1
--1000000`,"-1000000","one"],["Everything on one line","5 9 8 7 6 4","8 6 4","layout"],["One value on each line",`5
+-1000000`,"-1000000","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"4 -2 6","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"-4 2 -6","neg"],["Only zeros",`4
+0 0 0 0`,"0 0 0 0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"0 0 -4","zero"],["Zeros and positive values",`4
+0 3 0 5`,"0 0","zero"],["A single zero",`1
+0`,"0","zero"],["Everything on one line","5 9 8 7 6 4","8 6 4","layout"],["One value on each line",`5
 9
 8
 7
@@ -480,7 +539,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 9 8 7 6 abc`,0,"bad"],["Almost a number",`5
 9 8 12x 6 4`,0,"bad"],["A number just below the limits",`5
 -1000001 8 7 6 4`,0,"out"],["A number just above the limits",`5
-9 8 7 6 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+9 8 7 6 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,126⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 9 8 7 6`,0,"miss"],["A number with 31 digits",`5
 9 8 7 6 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -495,7 +554,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if not all(-10**4 <= v <= 10**4 for v in a):
     raise ValueError("a number is out of range")
 `,real:1e-6,t:[["A single zero",`1
-0`,"EMPTY"],["No entry is zero or positive",`3
+0`,"EMPTY","zero"],["No entry is zero or positive",`3
 -1.5 -3 -1.5`,"1 2 3"],["Positive and negative values occur together",`5
 2.5 0 -2 2.5 1`,"3"],["One positive entry",`1
 1`,"EMPTY"],["One negative entry",`1
@@ -515,7 +574,12 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 -10000 -10000 -10000`,"1 2 3","min"],["Largest and smallest values in turn",`5
 10000 -10000 10000 -10000 10000`,"2 4","max"],["Values very close to zero",`5
 0.01 -0.01 0 0.02 -0.02`,"2 5","min"],["A single value",`1
--10000`,"1","one"],["Everything on one line","5 2.5 0 -2 2.5 1","3","layout"],["One value on each line",`5
+-10000`,"1","one"],["One negative value among positive ones",`4
+4.5 9.5 -2.5 6.5`,"3","neg"],["One positive value among negative ones",`4
+-4.5 -9.5 2.5 -6.5`,"1 2 4","neg"],["Only zeros",`4
+0 0 0 0`,"EMPTY","zero"],["Zeros and negative values",`4
+0 -3.5 0 -4.5`,"2 4","zero"],["Zeros and positive values",`4
+0 3.5 0 5.5`,"EMPTY","zero"],["Everything on one line","5 2.5 0 -2 2.5 1","3","layout"],["One value on each line",`5
 2.5
 0
 -2
@@ -525,7 +589,7 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 2.5 0 -2 2.5 x`,0,"bad"],["Almost a number",`5
 2.5 0 2,5 2.5 1`,0,"bad"],["A number just below the limits",`5
 -10000.01 0 -2 2.5 1`,0,"out"],["A number just above the limits",`5
-2.5 0 -2 2.5 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+2.5 0 -2 2.5 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,127⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 2.5 0 -2 2.5`,0,"miss"],["A number too large for a float",`5
 2.5 0 -2 2.5 1e400`,0,"over"],["nan, which stands for “not a number”",`5
@@ -541,7 +605,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if not all(-10**4 <= v <= 10**4 for v in a):
     raise ValueError("a number is out of range")
 `,real:1e-6,t:[["A single zero",`1
-0`,"0"],["No entry is zero or positive",`3
+0`,"0","zero"],["No entry is zero or positive",`3
 -1.5 -3 -1.5`,"-1.5"],["Positive and negative values occur together",`5
 2.5 0 -2 2.5 1`,"2.5"],["One positive entry",`1
 1`,"1"],["One negative entry",`1
@@ -561,7 +625,12 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 -10000 -10000 -10000`,"-10000","min"],["Largest and smallest values in turn",`5
 10000 -10000 10000 -10000 10000`,"10000","max"],["Values very close to zero",`5
 0.01 -0.01 0 0.02 -0.02`,"0.02","min"],["A single value",`1
--10000`,"-10000","one"],["Everything on one line","5 2.5 0 -2 2.5 1","2.5","layout"],["One value on each line",`5
+-10000`,"-10000","one"],["One negative value among positive ones",`4
+4.5 9.5 -2.5 6.5`,"9.5","neg"],["One positive value among negative ones",`4
+-4.5 -9.5 2.5 -6.5`,"2.5","neg"],["Only zeros",`4
+0 0 0 0`,"0","zero"],["Zeros and negative values",`4
+0 -3.5 0 -4.5`,"0","zero"],["Zeros and positive values",`4
+0 3.5 0 5.5`,"5.5","zero"],["Everything on one line","5 2.5 0 -2 2.5 1","2.5","layout"],["One value on each line",`5
 2.5
 0
 -2
@@ -571,7 +640,7 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 2.5 0 -2 2.5 two`,0,"bad"],["Almost a number",`5
 2.5 0 4..5 2.5 1`,0,"bad"],["A number just below the limits",`5
 -10000.01 0 -2 2.5 1`,0,"out"],["A number just above the limits",`5
-2.5 0 -2 2.5 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+2.5 0 -2 2.5 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,128⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 2.5 0 -2 2.5`,0,"miss"],["A number too large for a float",`5
 2.5 0 -2 2.5 1e400`,0,"over"],["nan, which stands for “not a number”",`5
@@ -587,7 +656,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if not all(-10**4 <= v <= 10**4 for v in a):
     raise ValueError("a number is out of range")
 `,real:1e-6,t:[["No matching entry",`1
-0`,"-1"],["Exactly one entry qualifies",`1
+0`,"-1","zero"],["Exactly one entry qualifies",`1
 1.5`,"1.5"],["More than one entry qualifies",`4
 -3 0 4 1`,"4"],["One positive entry",`1
 1`,"1"],["One negative entry",`1
@@ -607,7 +676,12 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 -10000 -10000 -10000`,"-1","min"],["Largest and smallest values in turn",`5
 10000 -10000 10000 -10000 10000`,"10000","max"],["Values very close to zero",`5
 0.01 -0.01 0 0.02 -0.02`,"0.01","min"],["A single value",`1
--10000`,"-1","one"],["Everything on one line","4 -3 0 4 1","4","layout"],["One value on each line",`4
+-10000`,"-1","one"],["One negative value among positive ones",`4
+4.5 9.5 -2.5 6.5`,"4.5","neg"],["One positive value among negative ones",`4
+-4.5 -9.5 2.5 -6.5`,"2.5","neg"],["Only zeros",`4
+0 0 0 0`,"-1","zero"],["Zeros and negative values",`4
+0 -3.5 0 -4.5`,"-1","zero"],["Zeros and positive values",`4
+0 3.5 0 5.5`,"3.5","zero"],["Everything on one line","4 -3 0 4 1","4","layout"],["One value on each line",`4
 -3
 0
 4
@@ -616,7 +690,7 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 -3 0 4 hello`,0,"bad"],["Almost a number",`4
 -3 --1.5 4 1`,0,"bad"],["A number just below the limits",`4
 -10000.01 0 4 1`,0,"out"],["A number just above the limits",`4
--3 0 4 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+-3 0 4 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,129⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`4
 -3 0 4`,0,"miss"],["A number too large for a float",`4
 -3 0 4 1e400`,0,"over"],["nan, which stands for “not a number”",`4
@@ -651,7 +725,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"1000000","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"-1000000","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"1000000","max"],["A single value",`1
--1000000`,"-1000000","one"],["Everything on one line","5 9 8 7 6 4","4","layout"],["One value on each line",`5
+-1000000`,"-1000000","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"6","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"-6","neg"],["Only zeros",`4
+0 0 0 0`,"0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"-4","zero"],["Zeros and positive values",`4
+0 3 0 5`,"0","zero"],["A single zero",`1
+0`,"0","zero"],["Everything on one line","5 9 8 7 6 4","4","layout"],["One value on each line",`5
 9
 8
 7
@@ -661,7 +741,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 9 8 7 6 ?`,0,"bad"],["Almost a number",`5
 9 8 5a 6 4`,0,"bad"],["A number just below the limits",`5
 -1000001 8 7 6 4`,0,"out"],["A number just above the limits",`5
-9 8 7 6 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+9 8 7 6 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,130⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 9 8 7 6`,0,"miss"],["A number with 31 digits",`5
 9 8 7 6 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -676,7 +756,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if not all(-10**4 <= v <= 10**4 for v in a):
     raise ValueError("a number is out of range")
 `,real:1e-6,t:[["A single zero",`1
-0`,"1"],["No entry is zero or positive",`3
+0`,"1","zero"],["No entry is zero or positive",`3
 -1.5 -3 -1.5`,"2"],["Positive and negative values occur together",`5
 2.5 0 -2 2.5 1`,"3"],["One positive entry",`1
 1`,"1"],["One negative entry",`1
@@ -696,7 +776,12 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 -10000 -10000 -10000`,"1","min"],["Largest and smallest values in turn",`5
 10000 -10000 10000 -10000 10000`,"2","max"],["Values very close to zero",`5
 0.01 -0.01 0 0.02 -0.02`,"5","min"],["A single value",`1
--10000`,"1","one"],["Everything on one line","5 2.5 0 -2 2.5 1","3","layout"],["One value on each line",`5
+-10000`,"1","one"],["One negative value among positive ones",`4
+4.5 9.5 -2.5 6.5`,"3","neg"],["One positive value among negative ones",`4
+-4.5 -9.5 2.5 -6.5`,"2","neg"],["Only zeros",`4
+0 0 0 0`,"1","zero"],["Zeros and negative values",`4
+0 -3.5 0 -4.5`,"4","zero"],["Zeros and positive values",`4
+0 3.5 0 5.5`,"1","zero"],["Everything on one line","5 2.5 0 -2 2.5 1","3","layout"],["One value on each line",`5
 2.5
 0
 -2
@@ -706,7 +791,7 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 2.5 0 -2 2.5 ten`,0,"bad"],["Almost a number",`5
 2.5 0 0.5. 2.5 1`,0,"bad"],["A number just below the limits",`5
 -10000.01 0 -2 2.5 1`,0,"out"],["A number just above the limits",`5
-2.5 0 -2 2.5 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+2.5 0 -2 2.5 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,131⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 2.5 0 -2 2.5`,0,"miss"],["A number too large for a float",`5
 2.5 0 -2 2.5 1e400`,0,"over"],["nan, which stands for “not a number”",`5
@@ -741,7 +826,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"1","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"1","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"1","max"],["A single value",`1
--1000000`,"1","one"],["Everything on one line","5 9 8 7 6 4","2","layout"],["One value on each line",`5
+-1000000`,"1","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"1","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"1","neg"],["Only zeros",`4
+0 0 0 0`,"1","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"1","zero"],["Zeros and positive values",`4
+0 3 0 5`,"1","zero"],["A single zero",`1
+0`,"1","zero"],["Everything on one line","5 9 8 7 6 4","2","layout"],["One value on each line",`5
 9
 8
 7
@@ -751,7 +842,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 9 8 7 6 abc`,0,"bad"],["Almost a number",`5
 9 8 12x 6 4`,0,"bad"],["A number just below the limits",`5
 -1000001 8 7 6 4`,0,"out"],["A number just above the limits",`5
-9 8 7 6 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+9 8 7 6 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,132⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 9 8 7 6`,0,"miss"],["A number with 31 digits",`5
 9 8 7 6 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -785,7 +876,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"-1","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"-1","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"-1","max"],["A single value",`1
--1000000`,"-1","one"],["Everything on one line","4 28 6 5 28","4","layout"],["One value on each line",`4
+-1000000`,"-1","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"4","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"-1","neg"],["Only zeros",`4
+0 0 0 0`,"-1","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"-1","zero"],["Zeros and positive values",`4
+0 3 0 5`,"-1","zero"],["A single zero",`1
+0`,"-1","zero"],["Everything on one line","4 28 6 5 28","4","layout"],["One value on each line",`4
 28
 6
 5
@@ -794,7 +891,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 28 6 5 x`,0,"bad"],["Almost a number",`4
 28 3.5 5 28`,0,"bad"],["A number just below the limits",`4
 -1000001 6 5 28`,0,"out"],["A number just above the limits",`4
-28 6 5 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+28 6 5 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,133⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`4
 28 6 5`,0,"miss"],["A number with 31 digits",`4
 28 6 5 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -809,7 +906,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if not all(-10**4 <= v <= 10**4 for v in a):
     raise ValueError("a number is out of range")
 `,real:1e-6,t:[["No matching entry",`1
-0`,"-1"],["Exactly one entry qualifies",`1
+0`,"-1","zero"],["Exactly one entry qualifies",`1
 1.5`,"1.5"],["More than one entry qualifies",`4
 -3 4 1 1`,"1"],["One positive entry",`1
 1`,"1"],["One negative entry",`1
@@ -829,7 +926,12 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 -10000 -10000 -10000`,"-1","min"],["Largest and smallest values in turn",`5
 10000 -10000 10000 -10000 10000`,"10000","max"],["Values very close to zero",`5
 0.01 -0.01 0 0.02 -0.02`,"0.01","min"],["A single value",`1
--10000`,"-1","one"],["Everything on one line","4 -3 4 1 1","1","layout"],["One value on each line",`4
+-10000`,"-1","one"],["One negative value among positive ones",`4
+4.5 9.5 -2.5 6.5`,"4.5","neg"],["One positive value among negative ones",`4
+-4.5 -9.5 2.5 -6.5`,"2.5","neg"],["Only zeros",`4
+0 0 0 0`,"-1","zero"],["Zeros and negative values",`4
+0 -3.5 0 -4.5`,"-1","zero"],["Zeros and positive values",`4
+0 3.5 0 5.5`,"3.5","zero"],["Everything on one line","4 -3 4 1 1","1","layout"],["One value on each line",`4
 -3
 4
 1
@@ -838,7 +940,7 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 -3 4 1 two`,0,"bad"],["Almost a number",`4
 -3 4..5 1 1`,0,"bad"],["A number just below the limits",`4
 -10000.01 4 1 1`,0,"out"],["A number just above the limits",`4
--3 4 1 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+-3 4 1 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,134⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`4
 -3 4 1`,0,"miss"],["A number too large for a float",`4
 -3 4 1 1e400`,0,"over"],["nan, which stands for “not a number”",`4
@@ -854,7 +956,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if not all(-10**4 <= v <= 10**4 for v in a):
     raise ValueError("a number is out of range")
 `,real:1e-6,t:[["No matching entry",`1
-0`,"-1"],["Exactly one entry qualifies",`1
+0`,"-1","zero"],["Exactly one entry qualifies",`1
 1.5`,"1"],["More than one entry qualifies",`4
 -3 4 1 1`,"3"],["One positive entry",`1
 1`,"1"],["One negative entry",`1
@@ -874,7 +976,12 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 -10000 -10000 -10000`,"-1","min"],["Largest and smallest values in turn",`5
 10000 -10000 10000 -10000 10000`,"1","max"],["Values very close to zero",`5
 0.01 -0.01 0 0.02 -0.02`,"1","min"],["A single value",`1
--10000`,"-1","one"],["Everything on one line","4 -3 4 1 1","3","layout"],["One value on each line",`4
+-10000`,"-1","one"],["One negative value among positive ones",`4
+4.5 9.5 -2.5 6.5`,"1","neg"],["One positive value among negative ones",`4
+-4.5 -9.5 2.5 -6.5`,"3","neg"],["Only zeros",`4
+0 0 0 0`,"-1","zero"],["Zeros and negative values",`4
+0 -3.5 0 -4.5`,"-1","zero"],["Zeros and positive values",`4
+0 3.5 0 5.5`,"2","zero"],["Everything on one line","4 -3 4 1 1","3","layout"],["One value on each line",`4
 -3
 4
 1
@@ -883,7 +990,7 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 -3 4 1 hello`,0,"bad"],["Almost a number",`4
 -3 --1.5 1 1`,0,"bad"],["A number just below the limits",`4
 -10000.01 4 1 1`,0,"out"],["A number just above the limits",`4
--3 4 1 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+-3 4 1 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,135⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`4
 -3 4 1`,0,"miss"],["A number too large for a float",`4
 -3 4 1 1e400`,0,"over"],["nan, which stands for “not a number”",`4
@@ -899,7 +1006,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if not all(-10**4 <= v <= 10**4 for v in a):
     raise ValueError("a number is out of range")
 `,real:1e-6,t:[["A single zero",`1
-0`,"0"],["No entry is zero or positive",`3
+0`,"0","zero"],["No entry is zero or positive",`3
 -1.5 -3 -1.5`,"-3"],["Positive and negative values occur together",`5
 2.5 0 -2 2.5 1`,"-2"],["One positive entry",`1
 1`,"1"],["One negative entry",`1
@@ -919,7 +1026,12 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 -10000 -10000 -10000`,"-10000","min"],["Largest and smallest values in turn",`5
 10000 -10000 10000 -10000 10000`,"-10000","max"],["Values very close to zero",`5
 0.01 -0.01 0 0.02 -0.02`,"-0.02","min"],["A single value",`1
--10000`,"-10000","one"],["Everything on one line","5 2.5 0 -2 2.5 1","-2","layout"],["One value on each line",`5
+-10000`,"-10000","one"],["One negative value among positive ones",`4
+4.5 9.5 -2.5 6.5`,"-2.5","neg"],["One positive value among negative ones",`4
+-4.5 -9.5 2.5 -6.5`,"-9.5","neg"],["Only zeros",`4
+0 0 0 0`,"0","zero"],["Zeros and negative values",`4
+0 -3.5 0 -4.5`,"-4.5","zero"],["Zeros and positive values",`4
+0 3.5 0 5.5`,"0","zero"],["Everything on one line","5 2.5 0 -2 2.5 1","-2","layout"],["One value on each line",`5
 2.5
 0
 -2
@@ -929,7 +1041,7 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 2.5 0 -2 2.5 ?`,0,"bad"],["Almost a number",`5
 2.5 0 3.5a 2.5 1`,0,"bad"],["A number just below the limits",`5
 -10000.01 0 -2 2.5 1`,0,"out"],["A number just above the limits",`5
-2.5 0 -2 2.5 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+2.5 0 -2 2.5 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,136⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 2.5 0 -2 2.5`,0,"miss"],["A number too large for a float",`5
 2.5 0 -2 2.5 1e400`,0,"over"],["nan, which stands for “not a number”",`5
@@ -964,7 +1076,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"1000000","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"-1000000","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"1000000","max"],["A single value",`1
--1000000`,"-1000000","one"],["Everything on one line","5 9 8 7 6 4","8","layout"],["One value on each line",`5
+-1000000`,"-1000000","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"4","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"-4","neg"],["Only zeros",`4
+0 0 0 0`,"0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"0","zero"],["Zeros and positive values",`4
+0 3 0 5`,"0","zero"],["A single zero",`1
+0`,"0","zero"],["Everything on one line","5 9 8 7 6 4","8","layout"],["One value on each line",`5
 9
 8
 7
@@ -974,7 +1092,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 9 8 7 6 five`,0,"bad"],["Almost a number",`5
 9 8 2.0 6 4`,0,"bad"],["A number just below the limits",`5
 -1000001 8 7 6 4`,0,"out"],["A number just above the limits",`5
-9 8 7 6 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+9 8 7 6 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,137⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 9 8 7 6`,0,"miss"],["A number with 31 digits",`5
 9 8 7 6 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -1009,7 +1127,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"-1","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"-1","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"-1","max"],["A single value",`1
--1000000`,"-1","one"],["Everything on one line","6 4 3 2 3 11 9","3","layout"],["One value on each line",`6
+-1000000`,"-1","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"-1","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"2","neg"],["Only zeros",`4
+0 0 0 0`,"-1","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"-1","zero"],["Zeros and positive values",`4
+0 3 0 5`,"3","zero"],["A single zero",`1
+0`,"-1","zero"],["Everything on one line","6 4 3 2 3 11 9","3","layout"],["One value on each line",`6
 4
 3
 2
@@ -1020,7 +1144,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 4 3 2 3 11 abc`,0,"bad"],["Almost a number",`6
 4 3 12x 3 11 9`,0,"bad"],["A number just below the limits",`6
 -1000001 3 2 3 11 9`,0,"out"],["A number just above the limits",`6
-4 3 2 3 11 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+4 3 2 3 11 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,138⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`6
 4 3 2 3 11`,0,"miss"],["A number with 31 digits",`6
 4 3 2 3 11 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -1054,7 +1178,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"-1","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"-1","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"-1","max"],["A single value",`1
--1000000`,"-1","one"],["Everything on one line","4 28 6 5 28","28","layout"],["One value on each line",`4
+-1000000`,"-1","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"6","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"-1","neg"],["Only zeros",`4
+0 0 0 0`,"-1","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"-1","zero"],["Zeros and positive values",`4
+0 3 0 5`,"-1","zero"],["A single zero",`1
+0`,"-1","zero"],["Everything on one line","4 28 6 5 28","28","layout"],["One value on each line",`4
 28
 6
 5
@@ -1063,7 +1193,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 28 6 5 x`,0,"bad"],["Almost a number",`4
 28 3.5 5 28`,0,"bad"],["A number just below the limits",`4
 -1000001 6 5 28`,0,"out"],["A number just above the limits",`4
-28 6 5 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+28 6 5 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,139⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`4
 28 6 5`,0,"miss"],["A number with 31 digits",`4
 28 6 5 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -1078,7 +1208,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if not all(-10**4 <= v <= 10**4 for v in a):
     raise ValueError("a number is out of range")
 `,real:1e-6,t:[["No negatives",`1
-0`,"-1"],["No entry is zero or positive",`3
+0`,"-1","zero"],["No entry is zero or positive",`3
 -1.5 -3 -1.5`,"-1.5"],["Positive and negative values occur together",`5
 2.5 0 -2 2.5 1`,"-2"],["One positive entry",`1
 1`,"-1"],["One negative entry",`1
@@ -1098,7 +1228,12 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 -10000 -10000 -10000`,"-10000","min"],["Largest and smallest values in turn",`5
 10000 -10000 10000 -10000 10000`,"-10000","max"],["Values very close to zero",`5
 0.01 -0.01 0 0.02 -0.02`,"-0.01","min"],["A single value",`1
--10000`,"-10000","one"],["Everything on one line","5 2.5 0 -2 2.5 1","-2","layout"],["One value on each line",`5
+-10000`,"-10000","one"],["One negative value among positive ones",`4
+4.5 9.5 -2.5 6.5`,"-2.5","neg"],["One positive value among negative ones",`4
+-4.5 -9.5 2.5 -6.5`,"-4.5","neg"],["Only zeros",`4
+0 0 0 0`,"-1","zero"],["Zeros and negative values",`4
+0 -3.5 0 -4.5`,"-3.5","zero"],["Zeros and positive values",`4
+0 3.5 0 5.5`,"-1","zero"],["Everything on one line","5 2.5 0 -2 2.5 1","-2","layout"],["One value on each line",`5
 2.5
 0
 -2
@@ -1108,7 +1243,7 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 2.5 0 -2 2.5 two`,0,"bad"],["Almost a number",`5
 2.5 0 4..5 2.5 1`,0,"bad"],["A number just below the limits",`5
 -10000.01 0 -2 2.5 1`,0,"out"],["A number just above the limits",`5
-2.5 0 -2 2.5 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+2.5 0 -2 2.5 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,140⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 2.5 0 -2 2.5`,0,"miss"],["A number too large for a float",`5
 2.5 0 -2 2.5 1e400`,0,"over"],["nan, which stands for “not a number”",`5
@@ -1124,7 +1259,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if not all(-10**4 <= v <= 10**4 for v in a):
     raise ValueError("a number is out of range")
 `,real:1e-6,t:[["No matching entry",`1
-0`,"-1"],["Exactly one entry qualifies",`1
+0`,"-1","zero"],["Exactly one entry qualifies",`1
 1.5`,"1.5"],["More than one entry qualifies",`5
 -3 4 0 1 -1`,"1"],["One positive entry",`1
 1`,"1"],["One negative entry",`1
@@ -1144,7 +1279,12 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 -10000 -10000 -10000`,"-1","min"],["Largest and smallest values in turn",`5
 10000 -10000 10000 -10000 10000`,"10000","max"],["Values very close to zero",`5
 0.01 -0.01 0 0.02 -0.02`,"0.02","min"],["A single value",`1
--10000`,"-1","one"],["Everything on one line","5 -3 4 0 1 -1","1","layout"],["One value on each line",`5
+-10000`,"-1","one"],["One negative value among positive ones",`4
+4.5 9.5 -2.5 6.5`,"6.5","neg"],["One positive value among negative ones",`4
+-4.5 -9.5 2.5 -6.5`,"2.5","neg"],["Only zeros",`4
+0 0 0 0`,"-1","zero"],["Zeros and negative values",`4
+0 -3.5 0 -4.5`,"-1","zero"],["Zeros and positive values",`4
+0 3.5 0 5.5`,"5.5","zero"],["Everything on one line","5 -3 4 0 1 -1","1","layout"],["One value on each line",`5
 -3
 4
 0
@@ -1154,7 +1294,7 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 -3 4 0 1 hello`,0,"bad"],["Almost a number",`5
 -3 4 --1.5 1 -1`,0,"bad"],["A number just below the limits",`5
 -10000.01 4 0 1 -1`,0,"out"],["A number just above the limits",`5
--3 4 0 1 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+-3 4 0 1 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,141⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 -3 4 0 1`,0,"miss"],["A number too large for a float",`5
 -3 4 0 1 1e400`,0,"over"],["nan, which stands for “not a number”",`5
@@ -1190,7 +1330,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"-1","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"-1","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"-1","max"],["A single value",`1
--1000000`,"-1","one"],["Everything on one line","6 4 3 2 3 11 9","11","layout"],["One value on each line",`6
+-1000000`,"-1","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"-1","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"2","neg"],["Only zeros",`4
+0 0 0 0`,"-1","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"-1","zero"],["Zeros and positive values",`4
+0 3 0 5`,"5","zero"],["A single zero",`1
+0`,"-1","zero"],["Everything on one line","6 4 3 2 3 11 9","11","layout"],["One value on each line",`6
 4
 3
 2
@@ -1201,7 +1347,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 4 3 2 3 11 ?`,0,"bad"],["Almost a number",`6
 4 3 5a 3 11 9`,0,"bad"],["A number just below the limits",`6
 -1000001 3 2 3 11 9`,0,"out"],["A number just above the limits",`6
-4 3 2 3 11 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+4 3 2 3 11 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,142⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`6
 4 3 2 3 11`,0,"miss"],["A number with 31 digits",`6
 4 3 2 3 11 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -1235,7 +1381,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"-1","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"-1","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"-1","max"],["A single value",`1
--1000000`,"-1","one"],["Everything on one line","4 28 6 5 28","28","layout"],["One value on each line",`4
+-1000000`,"-1","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"6","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"-1","neg"],["Only zeros",`4
+0 0 0 0`,"-1","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"-1","zero"],["Zeros and positive values",`4
+0 3 0 5`,"-1","zero"],["A single zero",`1
+0`,"-1","zero"],["Everything on one line","4 28 6 5 28","28","layout"],["One value on each line",`4
 28
 6
 5
@@ -1244,7 +1396,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 28 6 5 five`,0,"bad"],["Almost a number",`4
 28 2.0 5 28`,0,"bad"],["A number just below the limits",`4
 -1000001 6 5 28`,0,"out"],["A number just above the limits",`4
-28 6 5 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+28 6 5 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,143⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`4
 28 6 5`,0,"miss"],["A number with 31 digits",`4
 28 6 5 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -1259,7 +1411,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if not all(-10**4 <= v <= 10**4 for v in a):
     raise ValueError("a number is out of range")
 `,real:1e-6,t:[["No negatives",`1
-0`,"-1"],["No entry is zero or positive",`3
+0`,"-1","zero"],["No entry is zero or positive",`3
 -1.5 -3 -1.5`,"-1.5"],["Positive and negative values occur together",`5
 2.5 0 -2 2.5 1`,"-2"],["One positive entry",`1
 1`,"-1"],["One negative entry",`1
@@ -1279,7 +1431,12 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 -10000 -10000 -10000`,"-10000","min"],["Largest and smallest values in turn",`5
 10000 -10000 10000 -10000 10000`,"-10000","max"],["Values very close to zero",`5
 0.01 -0.01 0 0.02 -0.02`,"-0.01","min"],["A single value",`1
--10000`,"-10000","one"],["Everything on one line","5 2.5 0 -2 2.5 1","-2","layout"],["One value on each line",`5
+-10000`,"-10000","one"],["One negative value among positive ones",`4
+4.5 9.5 -2.5 6.5`,"-2.5","neg"],["One positive value among negative ones",`4
+-4.5 -9.5 2.5 -6.5`,"-4.5","neg"],["Only zeros",`4
+0 0 0 0`,"-1","zero"],["Zeros and negative values",`4
+0 -3.5 0 -4.5`,"-3.5","zero"],["Zeros and positive values",`4
+0 3.5 0 5.5`,"-1","zero"],["Everything on one line","5 2.5 0 -2 2.5 1","-2","layout"],["One value on each line",`5
 2.5
 0
 -2
@@ -1289,7 +1446,7 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 2.5 0 -2 2.5 abc`,0,"bad"],["Almost a number",`5
 2.5 0 1.2.3 2.5 1`,0,"bad"],["A number just below the limits",`5
 -10000.01 0 -2 2.5 1`,0,"out"],["A number just above the limits",`5
-2.5 0 -2 2.5 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+2.5 0 -2 2.5 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,144⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 2.5 0 -2 2.5`,0,"miss"],["A number too large for a float",`5
 2.5 0 -2 2.5 1e400`,0,"over"],["nan, which stands for “not a number”",`5
@@ -1325,7 +1482,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"-1","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"-1","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"-1","max"],["A single value",`1
--1000000`,"-1","one"],["Everything on one line","6 4 3 2 3 11 9","11","layout"],["One value on each line",`6
+-1000000`,"-1","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"-1","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"2","neg"],["Only zeros",`4
+0 0 0 0`,"-1","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"-1","zero"],["Zeros and positive values",`4
+0 3 0 5`,"5","zero"],["A single zero",`1
+0`,"-1","zero"],["Everything on one line","6 4 3 2 3 11 9","11","layout"],["One value on each line",`6
 4
 3
 2
@@ -1336,7 +1499,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 4 3 2 3 11 x`,0,"bad"],["Almost a number",`6
 4 3 3.5 3 11 9`,0,"bad"],["A number just below the limits",`6
 -1000001 3 2 3 11 9`,0,"out"],["A number just above the limits",`6
-4 3 2 3 11 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+4 3 2 3 11 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,145⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`6
 4 3 2 3 11`,0,"miss"],["A number with 31 digits",`6
 4 3 2 3 11 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -1370,7 +1533,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"-1","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"-1","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"-1","max"],["A single value",`1
--1000000`,"-1","one"],["Everything on one line","4 28 6 5 28","6","layout"],["One value on each line",`4
+-1000000`,"-1","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"6","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"-1","neg"],["Only zeros",`4
+0 0 0 0`,"-1","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"-1","zero"],["Zeros and positive values",`4
+0 3 0 5`,"-1","zero"],["A single zero",`1
+0`,"-1","zero"],["Everything on one line","4 28 6 5 28","6","layout"],["One value on each line",`4
 28
 6
 5
@@ -1379,7 +1548,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 28 6 5 two`,0,"bad"],["Almost a number",`4
 28 1O 5 28`,0,"bad"],["A number just below the limits",`4
 -1000001 6 5 28`,0,"out"],["A number just above the limits",`4
-28 6 5 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+28 6 5 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,146⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`4
 28 6 5`,0,"miss"],["A number with 31 digits",`4
 28 6 5 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -1413,7 +1582,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"1000000","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"-1000000","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"-1000000","max"],["A single value",`1
--1000000`,"-1000000","one"],["Everything on one line","5 9 8 7 6 4","4","layout"],["One value on each line",`5
+-1000000`,"-1000000","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"-2","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"-6","neg"],["Only zeros",`4
+0 0 0 0`,"0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"-4","zero"],["Zeros and positive values",`4
+0 3 0 5`,"0","zero"],["A single zero",`1
+0`,"0","zero"],["Everything on one line","5 9 8 7 6 4","4","layout"],["One value on each line",`5
 9
 8
 7
@@ -1423,7 +1598,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 9 8 7 6 hello`,0,"bad"],["Almost a number",`5
 9 8 --4 6 4`,0,"bad"],["A number just below the limits",`5
 -1000001 8 7 6 4`,0,"out"],["A number just above the limits",`5
-9 8 7 6 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+9 8 7 6 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,147⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 9 8 7 6`,0,"miss"],["A number with 31 digits",`5
 9 8 7 6 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -1438,7 +1613,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if not all(-10**4 <= v <= 10**4 for v in a):
     raise ValueError("a number is out of range")
 `,real:1e-6,t:[["No negatives",`1
-0`,"-1"],["No entry is zero or positive",`3
+0`,"-1","zero"],["No entry is zero or positive",`3
 -1.5 -3 -1.5`,"2"],["Positive and negative values occur together",`5
 2.5 0 -2 2.5 1`,"3"],["One positive entry",`1
 1`,"-1"],["One negative entry",`1
@@ -1458,7 +1633,12 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 -10000 -10000 -10000`,"1","min"],["Largest and smallest values in turn",`5
 10000 -10000 10000 -10000 10000`,"2","max"],["Values very close to zero",`5
 0.01 -0.01 0 0.02 -0.02`,"5","min"],["A single value",`1
--10000`,"1","one"],["Everything on one line","5 2.5 0 -2 2.5 1","3","layout"],["One value on each line",`5
+-10000`,"1","one"],["One negative value among positive ones",`4
+4.5 9.5 -2.5 6.5`,"3","neg"],["One positive value among negative ones",`4
+-4.5 -9.5 2.5 -6.5`,"2","neg"],["Only zeros",`4
+0 0 0 0`,"-1","zero"],["Zeros and negative values",`4
+0 -3.5 0 -4.5`,"4","zero"],["Zeros and positive values",`4
+0 3.5 0 5.5`,"-1","zero"],["Everything on one line","5 2.5 0 -2 2.5 1","3","layout"],["One value on each line",`5
 2.5
 0
 -2
@@ -1468,7 +1648,7 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 2.5 0 -2 2.5 ?`,0,"bad"],["Almost a number",`5
 2.5 0 3.5a 2.5 1`,0,"bad"],["A number just below the limits",`5
 -10000.01 0 -2 2.5 1`,0,"out"],["A number just above the limits",`5
-2.5 0 -2 2.5 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+2.5 0 -2 2.5 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,148⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 2.5 0 -2 2.5`,0,"miss"],["A number too large for a float",`5
 2.5 0 -2 2.5 1e400`,0,"over"],["nan, which stands for “not a number”",`5
@@ -1526,7 +1706,23 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 0.01 -0.01 0 0.02 -0.02
 -10000`,"0.02","min"],["A single value",`1
 -10000
--10000`,"-10000","one"],["Everything on one line","3 -1 4.5 9 2","9","layout"],["One value on each line",`3
+-10000`,"-10000","one"],["One negative value among positive ones",`4
+4.5 9.5 -2.5 6.5
+-2.5`,"9.5","neg"],["One positive value among negative ones",`4
+-4.5 -9.5 2.5 -6.5
+-9.5`,"2.5","neg"],["Only zeros",`4
+0 0 0 0
+0`,"0","zero"],["Zeros and negative values",`4
+0 -3.5 0 -4.5
+0`,"-4.5","zero"],["Zeros and positive values",`4
+0 3.5 0 5.5
+0`,"5.5","zero"],["A single zero",`1
+0
+0`,"0","zero"],["x is 0",`7
+-5 5 0 -2 2 0 -6
+0`,"-6","zero"],["x is negative",`7
+-5 5 0 -2 2 0 -6
+-3`,"5","neg"],["Everything on one line","3 -1 4.5 9 2","9","layout"],["One value on each line",`3
 -1
 4.5
 9
@@ -1541,6 +1737,7 @@ ten`,0,"bad"],["Almost a number",`3
 2`,0,"out"],["A number just above the limits",`3
 -1 4.5 9
 10000.01`,0,"out"],["No numbers: the count is 0",`0
+2`,0,"out"],["A negative count",`-1
 2`,0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,149⟧
 2`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
@@ -1607,7 +1804,23 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 0.01 -0.01 0 0.02 -0.02
 -10000`,"-0.02","min"],["A single value",`1
 -10000
--10000`,"-10000","one"],["Everything on one line","3 -1 4.5 9 4","4.5","layout"],["One value on each line",`3
+-10000`,"-10000","one"],["One negative value among positive ones",`4
+4.5 9.5 -2.5 6.5
+-2.5`,"-2.5","neg"],["One positive value among negative ones",`4
+-4.5 -9.5 2.5 -6.5
+-9.5`,"-9.5","neg"],["Only zeros",`4
+0 0 0 0
+0`,"0","zero"],["Zeros and negative values",`4
+0 -3.5 0 -4.5
+0`,"0","zero"],["Zeros and positive values",`4
+0 3.5 0 5.5
+0`,"0","zero"],["A single zero",`1
+0
+0`,"0","zero"],["x is 0",`7
+-5 5 0 -2 2 0 -6
+0`,"0","zero"],["x is negative",`7
+-5 5 0 -2 2 0 -6
+-3`,"-2","neg"],["Everything on one line","3 -1 4.5 9 4","4.5","layout"],["One value on each line",`3
 -1
 4.5
 9
@@ -1622,6 +1835,7 @@ abc`,0,"bad"],["Almost a number",`3
 4`,0,"out"],["A number just above the limits",`3
 -1 4.5 9
 10000.01`,0,"out"],["No numbers: the count is 0",`0
+4`,0,"out"],["A negative count",`-1
 4`,0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,150⟧
 4`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
@@ -1646,7 +1860,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if not all(-10**4 <= v <= 10**4 for v in a):
     raise ValueError("a number is out of range")
 `,real:1e-6,t:[["A single zero",`1
-0`,"0 0"],["No entry is zero or positive",`3
+0`,"0 0","zero"],["No entry is zero or positive",`3
 -1.5 -3 -1.5`,"-3 -1.5"],["Positive and negative values occur together",`5
 2.5 0 -2 2.5 1`,"-2 2.5"],["One positive entry",`1
 1`,"1 1"],["One negative entry",`1
@@ -1666,7 +1880,12 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 -10000 -10000 -10000`,"-10000 -10000","min"],["Largest and smallest values in turn",`5
 10000 -10000 10000 -10000 10000`,"-10000 10000","max"],["Values very close to zero",`5
 0.01 -0.01 0 0.02 -0.02`,"-0.02 0.02","min"],["A single value",`1
--10000`,"-10000 -10000","one"],["Everything on one line","5 2.5 0 -2 2.5 1","-2 2.5","layout"],["One value on each line",`5
+-10000`,"-10000 -10000","one"],["One negative value among positive ones",`4
+4.5 9.5 -2.5 6.5`,"-2.5 9.5","neg"],["One positive value among negative ones",`4
+-4.5 -9.5 2.5 -6.5`,"-9.5 2.5","neg"],["Only zeros",`4
+0 0 0 0`,"0 0","zero"],["Zeros and negative values",`4
+0 -3.5 0 -4.5`,"-4.5 0","zero"],["Zeros and positive values",`4
+0 3.5 0 5.5`,"0 5.5","zero"],["Everything on one line","5 2.5 0 -2 2.5 1","-2 2.5","layout"],["One value on each line",`5
 2.5
 0
 -2
@@ -1676,7 +1895,7 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 2.5 0 -2 2.5 x`,0,"bad"],["Almost a number",`5
 2.5 0 2,5 2.5 1`,0,"bad"],["A number just below the limits",`5
 -10000.01 0 -2 2.5 1`,0,"out"],["A number just above the limits",`5
-2.5 0 -2 2.5 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+2.5 0 -2 2.5 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,151⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 2.5 0 -2 2.5`,0,"miss"],["A number too large for a float",`5
 2.5 0 -2 2.5 1e400`,0,"over"],["nan, which stands for “not a number”",`5
@@ -1692,7 +1911,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if not all(-10**4 <= v <= 10**4 for v in a):
     raise ValueError("a number is out of range")
 `,real:1e-6,t:[["A single zero",`1
-0`,"0"],["No entry is zero or positive",`3
+0`,"0","zero"],["No entry is zero or positive",`3
 -1.5 -3 -1.5`,"3"],["Positive and negative values occur together",`5
 2.5 0 -2 2.5 1`,"2.5"],["One positive entry",`1
 1`,"1"],["One negative entry",`1
@@ -1712,7 +1931,12 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 -10000 -10000 -10000`,"10000","min"],["Largest and smallest values in turn",`5
 10000 -10000 10000 -10000 10000`,"10000","max"],["Values very close to zero",`5
 0.01 -0.01 0 0.02 -0.02`,"0.02","min"],["A single value",`1
--10000`,"10000","one"],["Everything on one line","5 2.5 0 -2 2.5 1","2.5","layout"],["One value on each line",`5
+-10000`,"10000","one"],["One negative value among positive ones",`4
+4.5 9.5 -2.5 6.5`,"9.5","neg"],["One positive value among negative ones",`4
+-4.5 -9.5 2.5 -6.5`,"9.5","neg"],["Only zeros",`4
+0 0 0 0`,"0","zero"],["Zeros and negative values",`4
+0 -3.5 0 -4.5`,"4.5","zero"],["Zeros and positive values",`4
+0 3.5 0 5.5`,"5.5","zero"],["Everything on one line","5 2.5 0 -2 2.5 1","2.5","layout"],["One value on each line",`5
 2.5
 0
 -2
@@ -1722,7 +1946,7 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 2.5 0 -2 2.5 two`,0,"bad"],["Almost a number",`5
 2.5 0 4..5 2.5 1`,0,"bad"],["A number just below the limits",`5
 -10000.01 0 -2 2.5 1`,0,"out"],["A number just above the limits",`5
-2.5 0 -2 2.5 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+2.5 0 -2 2.5 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,152⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 2.5 0 -2 2.5`,0,"miss"],["A number too large for a float",`5
 2.5 0 -2 2.5 1e400`,0,"over"],["nan, which stands for “not a number”",`5
@@ -1759,7 +1983,13 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 -10000 -10000 -10000`,"-1","min"],["Largest and smallest values in turn",`5
 10000 -10000 10000 -10000 10000`,"10000","max"],["Values very close to zero",`5
 0.01 -0.01 0 0.02 -0.02`,"-1","min"],["A single value",`1
--10000`,"-1","one"],["Everything on one line","3 3 2005 2004","2005","layout"],["One value on each line",`3
+-10000`,"-1","one"],["One negative value among positive ones",`4
+4.5 9.5 -2.5 6.5`,"-1","neg"],["One positive value among negative ones",`4
+-4.5 -9.5 2.5 -6.5`,"-1","neg"],["Only zeros",`4
+0 0 0 0`,"-1","zero"],["Zeros and negative values",`4
+0 -3.5 0 -4.5`,"-1","zero"],["Zeros and positive values",`4
+0 3.5 0 5.5`,"-1","zero"],["A single zero",`1
+0`,"-1","zero"],["Everything on one line","3 3 2005 2004","2005","layout"],["One value on each line",`3
 3
 2005
 2004`,"2005","layout"],["The same numbers, written in unusual ways",`+3
@@ -1767,7 +1997,7 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 3 2005 hello`,0,"bad"],["Almost a number",`3
 3 --1.5 2004`,0,"bad"],["A number just below the limits",`3
 -10000.01 2005 2004`,0,"out"],["A number just above the limits",`3
-3 2005 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+3 2005 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,153⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 3 2005`,0,"miss"],["A number too large for a float",`3
 3 2005 1e400`,0,"over"],["nan, which stands for “not a number”",`3
@@ -1803,7 +2033,13 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 -10000 -10000 -10000`,"-1","min"],["Largest and smallest values in turn",`5
 10000 -10000 10000 -10000 10000`,"-1","max"],["Values very close to zero",`5
 0.01 -0.01 0 0.02 -0.02`,"-0.02","min"],["A single value",`1
--10000`,"-1","one"],["Everything on one line","3 -0.3 -0.8 1","-0.8","layout"],["One value on each line",`3
+-10000`,"-1","one"],["One negative value among positive ones",`4
+4.5 9.5 -2.5 6.5`,"-1","neg"],["One positive value among negative ones",`4
+-4.5 -9.5 2.5 -6.5`,"-1","neg"],["Only zeros",`4
+0 0 0 0`,"-1","zero"],["Zeros and negative values",`4
+0 -3.5 0 -4.5`,"-1","zero"],["Zeros and positive values",`4
+0 3.5 0 5.5`,"-1","zero"],["A single zero",`1
+0`,"-1","zero"],["Everything on one line","3 -0.3 -0.8 1","-0.8","layout"],["One value on each line",`3
 -0.3
 -0.8
 1`,"-0.8","layout"],["The same numbers, written in unusual ways",`+3
@@ -1811,7 +2047,7 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 -0.3 -0.8 ?`,0,"bad"],["Almost a number",`3
 -0.3 3.5a 1`,0,"bad"],["A number just below the limits",`3
 -10000.01 -0.8 1`,0,"out"],["A number just above the limits",`3
--0.3 -0.8 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+-0.3 -0.8 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,154⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 -0.3 -0.8`,0,"miss"],["A number too large for a float",`3
 -0.3 -0.8 1e400`,0,"over"],["nan, which stands for “not a number”",`3
@@ -1869,7 +2105,25 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 0.01 -0.01 0 0.02 -0.02
 -10000 -10000`,"-1","min"],["A single value",`1
 -10000
--10000 10000`,"-10000","one"],["Everything on one line","4 -2 3 4 7 -2 4","-2","layout"],["One value on each line",`4
+-10000 10000`,"-10000","one"],["One negative value among positive ones",`4
+4.5 9.5 -2.5 6.5
+-10 -2`,"-2.5","neg"],["One positive value among negative ones",`4
+-4.5 -9.5 2.5 -6.5
+-10 -2`,"-4.5","neg"],["Only zeros",`4
+0 0 0 0
+-5 0`,"0","zero"],["Zeros and negative values",`4
+0 -3.5 0 -4.5
+-5 0`,"0","zero"],["Zeros and positive values",`4
+0 3.5 0 5.5
+-5 0`,"0","zero"],["A single zero",`1
+0
+-5 0`,"0","zero"],["From a negative number up to 0",`7
+-5 5 0 -2 2 0 -6
+-5 0`,"-5","zero"],["From 0 up to a positive number",`7
+-5 5 0 -2 2 0 -6
+0 5`,"5","zero"],["From 0 to 0",`7
+-5 5 0 -2 2 0 -6
+0 0`,"0","zero"],["Everything on one line","4 -2 3 4 7 -2 4","-2","layout"],["One value on each line",`4
 -2
 3
 4
@@ -1888,6 +2142,7 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 -2 10000.01`,0,"out"],["l is larger than r",`4
 -2 3 4 7
 2.5 -1`,0,"out"],["No numbers: the count is 0",`0
+-2 4`,0,"out"],["A negative count",`-1
 -2 4`,0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,155⟧
 -2 4`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`4
@@ -1934,7 +2189,13 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 0.01 -0.01 0 0.02 -0.02`,"-1","min"],["A single value",`1
 -10000`,"-1","one"],["A product of decimals",`4
 5 0.1 0.03 0.3`,"3","other"],["Two negative neighbours",`3
--0.5 1 -2`,"2","neg"],["Everything on one line","3 2 6 3","2","layout"],["One value on each line",`3
+-0.5 1 -2`,"2","neg"],["One negative value among positive ones",`4
+4.5 9.5 -2.5 6.5`,"-1","neg"],["One positive value among negative ones",`4
+-4.5 -9.5 2.5 -6.5`,"-1","neg"],["Only zeros",`4
+0 0 0 0`,"2","zero"],["Zeros and negative values",`4
+0 -3.5 0 -4.5`,"-1","zero"],["Zeros and positive values",`4
+0 3.5 0 5.5`,"-1","zero"],["A single zero",`1
+0`,"-1","zero"],["Everything on one line","3 2 6 3","2","layout"],["One value on each line",`3
 2
 6
 3`,"2","layout"],["The same numbers, written in unusual ways",`+3
@@ -1942,7 +2203,7 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 2 6 abc`,0,"bad"],["Almost a number",`3
 2 1.2.3 3`,0,"bad"],["A number just below the limits",`3
 -10000.01 6 3`,0,"out"],["A number just above the limits",`3
-2 6 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+2 6 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,156⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 2 6`,0,"miss"],["A number too large for a float",`3
 2 6 1e400`,0,"over"],["nan, which stands for “not a number”",`3
@@ -1959,7 +2220,7 @@ if min(a) < -10**6 or max(a) > 10**6:
     raise ValueError("a number is out of range")
 `,t:[["No matching entry",`2
 -1 2`,"-1"],["Exactly one entry qualifies",`1
-0`,"0"],["More than one entry qualifies",`4
+0`,"0","zero"],["More than one entry qualifies",`4
 9 2 16 9`,"9"],["One positive entry",`1
 1`,"1"],["One negative entry",`1
 -1`,"-1"],["Two zero values",`2
@@ -1978,7 +2239,12 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"1000000","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"-1","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"1000000","max"],["A single value",`1
--1000000`,"-1","one"],["Everything on one line","4 9 2 16 9","9","layout"],["One value on each line",`4
+-1000000`,"-1","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"4","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"-1","neg"],["Only zeros",`4
+0 0 0 0`,"0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"0","zero"],["Zeros and positive values",`4
+0 3 0 5`,"0","zero"],["Everything on one line","4 9 2 16 9","9","layout"],["One value on each line",`4
 9
 2
 16
@@ -1987,7 +2253,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 9 2 16 x`,0,"bad"],["Almost a number",`4
 9 3.5 16 9`,0,"bad"],["A number just below the limits",`4
 -1000001 2 16 9`,0,"out"],["A number just above the limits",`4
-9 2 16 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+9 2 16 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,157⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`4
 9 2 16`,0,"miss"],["A number with 31 digits",`4
 9 2 16 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -2003,7 +2269,7 @@ if min(a) < -10**6 or max(a) > 10**6:
     raise ValueError("a number is out of range")
 `,t:[["No matching entry",`2
 -11 12`,"-1"],["Exactly one entry qualifies",`1
-0`,"0"],["More than one entry qualifies",`3
+0`,"0","zero"],["More than one entry qualifies",`3
 23 121 9`,"121"],["One positive entry",`1
 1`,"1"],["One negative entry",`1
 -1`,"-1"],["Two zero values",`2
@@ -2021,7 +2287,12 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"-1","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"-1","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"-1","max"],["A single value",`1
--1000000`,"-1","one"],["Everything on one line","3 23 121 9","121","layout"],["One value on each line",`3
+-1000000`,"-1","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"4","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"2","neg"],["Only zeros",`4
+0 0 0 0`,"0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"0","zero"],["Zeros and positive values",`4
+0 3 0 5`,"0","zero"],["Everything on one line","3 23 121 9","121","layout"],["One value on each line",`3
 23
 121
 9`,"121","layout"],["The same numbers, written in unusual ways",`+3
@@ -2029,7 +2300,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 23 121 two`,0,"bad"],["Almost a number",`3
 23 1O 9`,0,"bad"],["A number just below the limits",`3
 -1000001 121 9`,0,"out"],["A number just above the limits",`3
-23 121 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+23 121 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,158⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 23 121`,0,"miss"],["A number with 31 digits",`3
 23 121 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -2044,7 +2315,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if min(a) < -10**6 or max(a) > 10**6:
     raise ValueError("a number is out of range")
 `,t:[["No matching entry",`1
-0`,"-1"],["Exactly one entry qualifies",`3
+0`,"-1","zero"],["Exactly one entry qualifies",`3
 -21 11 49`,"11"],["More than one entry qualifies",`4
 123 135 555 -5`,"123"],["One positive entry",`1
 1`,"1"],["One negative entry",`1
@@ -2063,7 +2334,12 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"1000000","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"-1000000","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"1000000","max"],["A single value",`1
--1000000`,"-1000000","one"],["Everything on one line","4 123 135 555 -5","123","layout"],["One value on each line",`4
+-1000000`,"-1000000","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"9","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"-9","neg"],["Only zeros",`4
+0 0 0 0`,"-1","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"-3","zero"],["Zeros and positive values",`4
+0 3 0 5`,"3","zero"],["Everything on one line","4 123 135 555 -5","123","layout"],["One value on each line",`4
 123
 135
 555
@@ -2072,7 +2348,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 123 135 555 hello`,0,"bad"],["Almost a number",`4
 123 --4 555 -5`,0,"bad"],["A number just below the limits",`4
 -1000001 135 555 -5`,0,"out"],["A number just above the limits",`4
-123 135 555 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+123 135 555 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,159⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`4
 123 135 555`,0,"miss"],["A number with 31 digits",`4
 123 135 555 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -2105,7 +2381,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"0","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"0","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"0","max"],["A single value",`1
--1000000`,"0","one"],["Everything on one line","3 3 8 2","8","layout"],["One value on each line",`3
+-1000000`,"0","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"4","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"2","neg"],["Only zeros",`4
+0 0 0 0`,"0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"0","zero"],["Zeros and positive values",`4
+0 3 0 5`,"0","zero"],["A single zero",`1
+0`,"0","zero"],["Everything on one line","3 3 8 2","8","layout"],["One value on each line",`3
 3
 8
 2`,"8","layout"],["The same numbers, written in unusual ways",`+3
@@ -2113,7 +2395,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 3 8 ?`,0,"bad"],["Almost a number",`3
 3 5a 2`,0,"bad"],["A number just below the limits",`3
 -1000001 8 2`,0,"out"],["A number just above the limits",`3
-3 8 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+3 8 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,160⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 3 8`,0,"miss"],["A number with 31 digits",`3
 3 8 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -2128,7 +2410,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if min(a) < -10**6 or max(a) > 10**6:
     raise ValueError("a number is out of range")
 `,t:[["No matching entry",`1
-0`,"0"],["Exactly one entry qualifies",`3
+0`,"0","zero"],["Exactly one entry qualifies",`3
 -21 11 49`,"11"],["More than one entry qualifies",`4
 123 135 555 -5`,"555"],["One positive entry",`1
 1`,"1"],["One negative entry",`1
@@ -2148,7 +2430,12 @@ if min(a) < -10**6 or max(a) > 10**6:
 -1000000 -1000000 -1000000`,"0","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"0","max"],["A single value",`1
 -1000000`,"0","one"],["Only negative entries have odd digits only",`4
--13 -8 -7 20`,"-7","neg"],["Everything on one line","4 123 135 555 -5","555","layout"],["One value on each line",`4
+-13 -8 -7 20`,"-7","neg"],["One negative value among positive ones",`4
+4 9 -2 6`,"9","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"-9","neg"],["Only zeros",`4
+0 0 0 0`,"0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"-3","zero"],["Zeros and positive values",`4
+0 3 0 5`,"5","zero"],["Everything on one line","4 123 135 555 -5","555","layout"],["One value on each line",`4
 123
 135
 555
@@ -2157,7 +2444,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 123 135 555 five`,0,"bad"],["Almost a number",`4
 123 2.0 555 -5`,0,"bad"],["A number just below the limits",`4
 -1000001 135 555 -5`,0,"out"],["A number just above the limits",`4
-123 135 555 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+123 135 555 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,161⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`4
 123 135 555`,0,"miss"],["A number with 31 digits",`4
 123 135 555 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -2190,7 +2477,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"0","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"0","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"0","max"],["A single value",`1
--1000000`,"0","one"],["Everything on one line","3 5 125 25","125","layout"],["One value on each line",`3
+-1000000`,"0","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"0","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"0","neg"],["Only zeros",`4
+0 0 0 0`,"0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"0","zero"],["Zeros and positive values",`4
+0 3 0 5`,"5","zero"],["A single zero",`1
+0`,"0","zero"],["Everything on one line","3 5 125 25","125","layout"],["One value on each line",`3
 5
 125
 25`,"125","layout"],["The same numbers, written in unusual ways",`+3
@@ -2198,7 +2491,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 5 125 abc`,0,"bad"],["Almost a number",`3
 5 12x 25`,0,"bad"],["A number just below the limits",`3
 -1000001 125 25`,0,"out"],["A number just above the limits",`3
-5 125 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+5 125 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,162⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 5 125`,0,"miss"],["A number with 31 digits",`3
 5 125 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -2214,7 +2507,7 @@ if min(a) < -10**6 or max(a) > 10**6:
     raise ValueError("a number is out of range")
 `,t:[["Negative",`1
 -3`,"-2"],["A single zero",`1
-0`,"2"],["Even maximum",`3
+0`,"2","zero"],["Even maximum",`3
 5 6 4`,"8"],["One positive entry",`1
 1`,"2"],["One negative entry",`1
 -1`,"0"],["Two zero values",`2
@@ -2232,7 +2525,12 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"1000002","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"-999998","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"1000002","max"],["A single value",`1
--1000000`,"-999998","one"],["Everything on one line","3 5 6 4","8","layout"],["One value on each line",`3
+-1000000`,"-999998","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"10","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"4","neg"],["Only zeros",`4
+0 0 0 0`,"2","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"2","zero"],["Zeros and positive values",`4
+0 3 0 5`,"6","zero"],["Everything on one line","3 5 6 4","8","layout"],["One value on each line",`3
 5
 6
 4`,"8","layout"],["The same numbers, written in unusual ways",`+3
@@ -2240,7 +2538,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 5 6 x`,0,"bad"],["Almost a number",`3
 5 3.5 4`,0,"bad"],["A number just below the limits",`3
 -1000001 6 4`,0,"out"],["A number just above the limits",`3
-5 6 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+5 6 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,163⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 5 6`,0,"miss"],["A number with 31 digits",`3
 5 6 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -2275,7 +2573,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 -1000000 -1000000 -1000000`,"2","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"1000003","max"],["A single value",`1
 -1000000`,"2","one"],["The largest entry is just above a long gap",`2
-492113 5`,"492227","max"],["Everything on one line","3 7 9 4","11","layout"],["One value on each line",`3
+492113 5`,"492227","max"],["One negative value among positive ones",`4
+4 9 -2 6`,"11","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"3","neg"],["Only zeros",`4
+0 0 0 0`,"2","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"2","zero"],["Zeros and positive values",`4
+0 3 0 5`,"7","zero"],["A single zero",`1
+0`,"2","zero"],["Everything on one line","3 7 9 4","11","layout"],["One value on each line",`3
 7
 9
 4`,"11","layout"],["The same numbers, written in unusual ways",`+3
@@ -2283,7 +2587,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 7 9 two`,0,"bad"],["Almost a number",`3
 7 1O 4`,0,"bad"],["A number just below the limits",`3
 -1000001 9 4`,0,"out"],["A number just above the limits",`3
-7 9 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+7 9 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,164⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 7 9`,0,"miss"],["A number with 31 digits",`3
 7 9 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -2298,7 +2602,7 @@ if not (1 <= n <= 100 and len(a) == n):
 if min(a) < -1000 or max(a) > 1000:
     raise ValueError("a number is out of range")
 `,t:[["A single zero",`1
-0`,"0"],["Positive and negative values occur together",`2
+0`,"0","zero"],["Positive and negative values occur together",`2
 -6 9`,"3"],["Includes zero",`3
 4 0 8`,"4"],["One positive entry",`1
 1`,"1"],["One negative entry",`1
@@ -2318,7 +2622,12 @@ if min(a) < -1000 or max(a) > 1000:
 1000 1000 1000 1000`,"1000","max"],["Every value is the smallest allowed",`3
 -1000 -1000 -1000`,"1000","min"],["Largest and smallest values in turn",`5
 1000 -1000 1000 -1000 1000`,"1000","max"],["A single value",`1
--1000`,"1000","one"],["Everything on one line","3 4 0 8","4","layout"],["One value on each line",`3
+-1000`,"1000","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"1","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"1","neg"],["Only zeros",`4
+0 0 0 0`,"0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"1","zero"],["Zeros and positive values",`4
+0 3 0 5`,"1","zero"],["Everything on one line","3 4 0 8","4","layout"],["One value on each line",`3
 4
 0
 8`,"4","layout"],["The same numbers, written in unusual ways",`+3
@@ -2326,7 +2635,7 @@ if min(a) < -1000 or max(a) > 1000:
 4 0 hello`,0,"bad"],["Almost a number",`3
 4 --4 8`,0,"bad"],["A number just below the limits",`3
 -1001 0 8`,0,"out"],["A number just above the limits",`3
-4 0 1001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`101
+4 0 1001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`101
 ⟦i,101,0,9,165⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 4 0`,0,"miss"],["A number with 31 digits",`3
 4 0 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -2341,7 +2650,7 @@ if not (1 <= n <= 100 and len(a) == n):
 if min(a) < -1000 or max(a) > 1000:
     raise ValueError("a number is out of range")
 `,t:[["All zero",`1
-0`,"0"],["Coprime factors",`2
+0`,"0","zero"],["Coprime factors",`2
 -5 7`,"35"],["Shared factor",`3
 4 6 8`,"24"],["One positive entry",`1
 1`,"1"],["One negative entry",`1
@@ -2363,7 +2672,12 @@ if min(a) < -1000 or max(a) > 1000:
 1000 -1000 1000 -1000 1000`,"1000","max"],["A single value",`1
 -1000`,"1000","one"],["Large entries without common factors",`6
 997 991 983 977 971 967`,"890969009638765049","max"],["Two negative numbers",`2
--4 -6`,"12","neg"],["Everything on one line","3 4 6 8","24","layout"],["One value on each line",`3
+-4 -6`,"12","neg"],["One negative value among positive ones",`4
+4 9 -2 6`,"36","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"36","neg"],["Only zeros",`4
+0 0 0 0`,"0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"0","zero"],["Zeros and positive values",`4
+0 3 0 5`,"0","zero"],["Everything on one line","3 4 6 8","24","layout"],["One value on each line",`3
 4
 6
 8`,"24","layout"],["The same numbers, written in unusual ways",`+3
@@ -2371,7 +2685,7 @@ if min(a) < -1000 or max(a) > 1000:
 4 6 ?`,0,"bad"],["Almost a number",`3
 4 5a 8`,0,"bad"],["A number just below the limits",`3
 -1001 6 8`,0,"out"],["A number just above the limits",`3
-4 6 1001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`101
+4 6 1001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`101
 ⟦i,101,0,9,166⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 4 6`,0,"miss"],["A number with 31 digits",`3
 4 6 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -2386,7 +2700,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if min(a) < -10**6 or max(a) > 10**6:
     raise ValueError("a number is out of range")
 `,t:[["A single zero",`1
-0`,"0"],["Frequency tie",`2
+0`,"0","zero"],["Frequency tie",`2
 12 21`,"1"],["Repeated digits",`3
 -111 20 0`,"2"],["One positive entry",`1
 1`,"1"],["One negative entry",`1
@@ -2405,7 +2719,12 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"1","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"1","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"1","max"],["A single value",`1
--1000000`,"1","one"],["Everything on one line","3 -111 20 0","2","layout"],["One value on each line",`3
+-1000000`,"1","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"2","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"2","neg"],["Only zeros",`4
+0 0 0 0`,"0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"3","zero"],["Zeros and positive values",`4
+0 3 0 5`,"3","zero"],["Everything on one line","3 -111 20 0","2","layout"],["One value on each line",`3
 -111
 20
 0`,"2","layout"],["The same numbers, written in unusual ways",`+3
@@ -2413,7 +2732,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 -111 20 five`,0,"bad"],["Almost a number",`3
 -111 2.0 0`,0,"bad"],["A number just below the limits",`3
 -1000001 20 0`,0,"out"],["A number just above the limits",`3
--111 20 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+-111 20 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,167⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 -111 20`,0,"miss"],["A number with 31 digits",`3
 -111 20 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -2511,7 +2830,25 @@ if len(set(a)) != n:
 -0.01 0.02
 0 0.01
 0 0.02
-0.01 0.02`,"min"],["Everything on one line","4 9 1 7 3",`1 3
+0.01 0.02`,"min"],["One negative value among positive ones",`4
+4.5 9.5 -2.5 6.5`,`-2.5 4.5
+-2.5 6.5
+-2.5 9.5
+4.5 6.5
+4.5 9.5
+6.5 9.5`,"neg"],["One positive value among negative ones",`4
+-4.5 -9.5 2.5 -6.5`,`-9.5 -6.5
+-9.5 -4.5
+-9.5 2.5
+-6.5 -4.5
+-6.5 2.5
+-4.5 2.5`,"neg"],["Zeros and negative values",`3
+0 -3.5 -4.5`,`-4.5 -3.5
+-4.5 0
+-3.5 0`,"zero"],["Zeros and positive values",`3
+0 3.5 5.5`,`0 3.5
+0 5.5
+3.5 5.5`,"zero"],["Everything on one line","4 9 1 7 3",`1 3
 1 7
 1 9
 3 7
@@ -2537,7 +2874,7 @@ if len(set(a)) != n:
 -10000.01 1 7 3`,0,"out"],["A number just above the limits",`4
 9 1 7 10000.01`,0,"out"],["Two equal numbers",`4
 9 1 7 9`,0,"out"],["Two numbers, but there must be more",`2
-5 8`,0,"out"],["One number more than the limits allow",`201
+5 8`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`201
 ⟦i,201,0,9,168,0,u⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`4
 9 1 7`,0,"miss"],["A number too large for a float",`4
 9 1 7 1e400`,0,"over"],["nan, which stands for “not a number”",`4
@@ -2568,7 +2905,11 @@ if len(set(a)) != n:
 -4 -2 0 2 4`,"-4 -2"],["Every value is negative",`4
 -7.5 -3 -12.25 -1`,"-3 -1","neg"],["Negative and positive values of the same size",`5
 5 -5 0 -2.5 2.5`,"-5 -2.5","neg"],["Values very close to zero",`5
-0.01 -0.01 0 0.02 -0.02`,"-0.02 -0.01","min"],["Everything on one line","4 10 0 2 9","9 10","layout"],["One value on each line",`4
+0.01 -0.01 0 0.02 -0.02`,"-0.02 -0.01","min"],["One negative value among positive ones",`4
+4.5 9.5 -2.5 6.5`,"4.5 6.5","neg"],["One positive value among negative ones",`4
+-4.5 -9.5 2.5 -6.5`,"-6.5 -4.5","neg"],["Zeros and negative values",`3
+0 -3.5 -4.5`,"-4.5 -3.5","zero"],["Zeros and positive values",`3
+0 3.5 5.5`,"3.5 5.5","zero"],["Everything on one line","4 10 0 2 9","9 10","layout"],["One value on each line",`4
 10
 0
 2
@@ -2579,7 +2920,7 @@ if len(set(a)) != n:
 -10000.01 0 2 9`,0,"out"],["A number just above the limits",`4
 10 0 2 10000.01`,0,"out"],["Two equal numbers",`4
 10 0 2 10`,0,"out"],["Two numbers, but there must be more",`2
-5 8`,0,"out"],["One number more than the limits allow",`100001
+5 8`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,169,0,u⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`4
 10 0 2`,0,"miss"],["A number too large for a float",`4
 10 0 2 1e400`,0,"over"],["nan, which stands for “not a number”",`4
@@ -2595,7 +2936,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if not all(-10**4 <= v <= 10**4 for v in a):
     raise ValueError("a number is out of range")
 `,real:1e-6,t:[["A single zero",`1
-0`,"EMPTY"],["No entry is zero or positive",`3
+0`,"EMPTY","zero"],["No entry is zero or positive",`3
 -1.5 -3 -1.5`,"-1.5 -3 -1.5"],["Positive and negative values occur together",`5
 2.5 0 -2 2.5 1`,"-2"],["One positive entry",`1
 1`,"EMPTY"],["One negative entry",`1
@@ -2615,7 +2956,12 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 -10000 -10000 -10000`,"-10000 -10000 -10000","min"],["Largest and smallest values in turn",`5
 10000 -10000 10000 -10000 10000`,"-10000 -10000","max"],["Values very close to zero",`5
 0.01 -0.01 0 0.02 -0.02`,"-0.01 -0.02","min"],["A single value",`1
--10000`,"-10000","one"],["Everything on one line","5 2.5 0 -2 2.5 1","-2","layout"],["One value on each line",`5
+-10000`,"-10000","one"],["One negative value among positive ones",`4
+4.5 9.5 -2.5 6.5`,"-2.5","neg"],["One positive value among negative ones",`4
+-4.5 -9.5 2.5 -6.5`,"-4.5 -9.5 -6.5","neg"],["Only zeros",`4
+0 0 0 0`,"EMPTY","zero"],["Zeros and negative values",`4
+0 -3.5 0 -4.5`,"-3.5 -4.5","zero"],["Zeros and positive values",`4
+0 3.5 0 5.5`,"EMPTY","zero"],["Everything on one line","5 2.5 0 -2 2.5 1","-2","layout"],["One value on each line",`5
 2.5
 0
 -2
@@ -2625,7 +2971,7 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 2.5 0 -2 2.5 two`,0,"bad"],["Almost a number",`5
 2.5 0 4..5 2.5 1`,0,"bad"],["A number just below the limits",`5
 -10000.01 0 -2 2.5 1`,0,"out"],["A number just above the limits",`5
-2.5 0 -2 2.5 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+2.5 0 -2 2.5 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,170⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 2.5 0 -2 2.5`,0,"miss"],["A number too large for a float",`5
 2.5 0 -2 2.5 1e400`,0,"over"],["nan, which stands for “not a number”",`5
@@ -2683,7 +3029,25 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 0.01 -0.01 0 0.02 -0.02
 -10000 -10000`,"EMPTY","min"],["A single value",`1
 -10000
--10000 10000`,"-10000","one"],["Everything on one line","4 -2 3 4 7 -2 4","-2 3 4","layout"],["One value on each line",`4
+-10000 10000`,"-10000","one"],["One negative value among positive ones",`4
+4.5 9.5 -2.5 6.5
+-10 -2`,"-2.5","neg"],["One positive value among negative ones",`4
+-4.5 -9.5 2.5 -6.5
+-10 -2`,"-4.5 -9.5 -6.5","neg"],["Only zeros",`4
+0 0 0 0
+-5 0`,"0 0 0 0","zero"],["Zeros and negative values",`4
+0 -3.5 0 -4.5
+-5 0`,"0 -3.5 0 -4.5","zero"],["Zeros and positive values",`4
+0 3.5 0 5.5
+-5 0`,"0 0","zero"],["A single zero",`1
+0
+-5 0`,"0","zero"],["From a negative number up to 0",`7
+-5 5 0 -2 2 0 -6
+-5 0`,"-5 0 -2 0","zero"],["From 0 up to a positive number",`7
+-5 5 0 -2 2 0 -6
+0 5`,"5 0 2 0","zero"],["From 0 to 0",`7
+-5 5 0 -2 2 0 -6
+0 0`,"0 0","zero"],["Everything on one line","4 -2 3 4 7 -2 4","-2 3 4","layout"],["One value on each line",`4
 -2
 3
 4
@@ -2702,6 +3066,7 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 -2 10000.01`,0,"out"],["l is larger than r",`4
 -2 3 4 7
 2.5 -1`,0,"out"],["No numbers: the count is 0",`0
+-2 4`,0,"out"],["A negative count",`-1
 -2 4`,0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,171⟧
 -2 4`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`4
@@ -2766,7 +3131,25 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 -1000000 1000000 -1000000 1000000
 -10000 10000`,"EMPTY","max"],["A single value",`1
 -1000000
--10000 10000`,"EMPTY","one"],["Everything on one line","4 -2 3 4 7 -2 4","-2 4","layout"],["One value on each line",`4
+-10000 10000`,"EMPTY","one"],["One negative value among positive ones",`4
+4 9 -2 6
+-10 -2`,"-2","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6
+-10 -2`,"-4 -6","neg"],["Only zeros",`4
+0 0 0 0
+-5 0`,"0 0 0 0","zero"],["Zeros and negative values",`4
+0 -3 0 -4
+-5 0`,"0 0 -4","zero"],["Zeros and positive values",`4
+0 3 0 5
+-5 0`,"0 0","zero"],["A single zero",`1
+0
+-5 0`,"0","zero"],["From a negative number up to 0",`7
+-5 5 0 -2 2 0 -6
+-5 0`,"0 -2 0","zero"],["From 0 up to a positive number",`7
+-5 5 0 -2 2 0 -6
+0 5`,"0 2 0","zero"],["From 0 to 0",`7
+-5 5 0 -2 2 0 -6
+0 0`,"0 0","zero"],["Everything on one line","4 -2 3 4 7 -2 4","-2 4","layout"],["One value on each line",`4
 -2
 3
 4
@@ -2789,6 +3172,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 -2 10001`,0,"out"],["l is larger than r",`4
 -2 3 4 7
 3 -1`,0,"out"],["No numbers: the count is 0",`0
+-2 4`,0,"out"],["A negative count",`-1
 -2 4`,0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,172⟧
 -2 4`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`4
@@ -2831,7 +3215,13 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 -10000 -10000 -10000`,"EMPTY","min"],["Largest and smallest values in turn",`5
 10000 -10000 10000 -10000 10000`,"EMPTY","max"],["Values very close to zero",`5
 0.01 -0.01 0 0.02 -0.02`,"EMPTY","min"],["A single value",`1
--10000`,"EMPTY","one"],["Everything on one line","4 4 -2 6 1","4 6","layout"],["One value on each line",`4
+-10000`,"EMPTY","one"],["One negative value among positive ones",`4
+4.5 9.5 -2.5 6.5`,"9.5","neg"],["One positive value among negative ones",`4
+-4.5 -9.5 2.5 -6.5`,"EMPTY","neg"],["Only zeros",`4
+0 0 0 0`,"EMPTY","zero"],["Zeros and negative values",`4
+0 -3.5 0 -4.5`,"EMPTY","zero"],["Zeros and positive values",`4
+0 3.5 0 5.5`,"3.5","zero"],["A single zero",`1
+0`,"EMPTY","zero"],["Everything on one line","4 4 -2 6 1","4 6","layout"],["One value on each line",`4
 4
 -2
 6
@@ -2840,7 +3230,7 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 4 -2 6 ten`,0,"bad"],["Almost a number",`4
 4 0.5. 6 1`,0,"bad"],["A number just below the limits",`4
 -10000.01 -2 6 1`,0,"out"],["A number just above the limits",`4
-4 -2 6 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+4 -2 6 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,173⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`4
 4 -2 6`,0,"miss"],["A number too large for a float",`4
 4 -2 6 1e400`,0,"over"],["nan, which stands for “not a number”",`4
@@ -2876,7 +3266,13 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 -10000 -10000 -10000`,"EMPTY","min"],["Largest and smallest values in turn",`5
 10000 -10000 10000 -10000 10000`,"EMPTY","max"],["Values very close to zero",`5
 0.01 -0.01 0 0.02 -0.02`,"EMPTY","min"],["A single value",`1
--10000`,"EMPTY","one"],["Everything on one line","4 2 2 3 4","3","layout"],["One value on each line",`4
+-10000`,"EMPTY","one"],["One negative value among positive ones",`4
+4.5 9.5 -2.5 6.5`,"EMPTY","neg"],["One positive value among negative ones",`4
+-4.5 -9.5 2.5 -6.5`,"EMPTY","neg"],["Only zeros",`4
+0 0 0 0`,"EMPTY","zero"],["Zeros and negative values",`4
+0 -3.5 0 -4.5`,"EMPTY","zero"],["Zeros and positive values",`4
+0 3.5 0 5.5`,"EMPTY","zero"],["A single zero",`1
+0`,"EMPTY","zero"],["Everything on one line","4 2 2 3 4","3","layout"],["One value on each line",`4
 2
 2
 3
@@ -2885,7 +3281,7 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 2 2 3 abc`,0,"bad"],["Almost a number",`4
 2 1.2.3 3 4`,0,"bad"],["A number just below the limits",`4
 -10000.01 2 3 4`,0,"out"],["A number just above the limits",`4
-2 2 3 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+2 2 3 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,174⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`4
 2 2 3`,0,"miss"],["A number too large for a float",`4
 2 2 3 1e400`,0,"over"],["nan, which stands for “not a number”",`4
@@ -2920,7 +3316,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"1000000 1000000 1000000 1000000","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"-1000000 -1000000 -1000000","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"1000000 -1000000 1000000 -1000000 1000000","max"],["A single value",`1
--1000000`,"EMPTY","one"],["Everything on one line","4 2 0 4 1","2 0 4","layout"],["One value on each line",`4
+-1000000`,"EMPTY","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"-2 6","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"2 -6","neg"],["Only zeros",`4
+0 0 0 0`,"0 0 0 0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"0 -4","zero"],["Zeros and positive values",`4
+0 3 0 5`,"EMPTY","zero"],["A single zero",`1
+0`,"EMPTY","zero"],["Everything on one line","4 2 0 4 1","2 0 4","layout"],["One value on each line",`4
 2
 0
 4
@@ -2929,7 +3331,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 2 0 4 x`,0,"bad"],["Almost a number",`4
 2 3.5 4 1`,0,"bad"],["A number just below the limits",`4
 -1000001 0 4 1`,0,"out"],["A number just above the limits",`4
-2 0 4 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+2 0 4 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,175⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`4
 2 0 4`,0,"miss"],["A number with 31 digits",`4
 2 0 4 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -2944,7 +3346,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if not all(-10**4 <= v <= 10**4 for v in a):
     raise ValueError("a number is out of range")
 `,real:1e-6,t:[["Zero has no opposite sign",`1
-0`,"EMPTY"],["Zero separates the two signs",`3
+0`,"EMPTY","zero"],["Zero separates the two signs",`3
 -2 0 3`,"EMPTY"],["Every adjacent pair has opposite signs",`4
 -1 2 -3 4`,"-1 2 -3 4"],["One positive entry",`1
 1`,"EMPTY"],["One negative entry",`1
@@ -2964,7 +3366,12 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 -10000 -10000 -10000`,"EMPTY","min"],["Largest and smallest values in turn",`5
 10000 -10000 10000 -10000 10000`,"10000 -10000 10000 -10000 10000","max"],["Values very close to zero",`5
 0.01 -0.01 0 0.02 -0.02`,"0.01 -0.01 0.02 -0.02","min"],["A single value",`1
--10000`,"EMPTY","one"],["Everything on one line","4 -1 2 -3 4","-1 2 -3 4","layout"],["One value on each line",`4
+-10000`,"EMPTY","one"],["One negative value among positive ones",`4
+4.5 9.5 -2.5 6.5`,"9.5 -2.5 6.5","neg"],["One positive value among negative ones",`4
+-4.5 -9.5 2.5 -6.5`,"-9.5 2.5 -6.5","neg"],["Only zeros",`4
+0 0 0 0`,"EMPTY","zero"],["Zeros and negative values",`4
+0 -3.5 0 -4.5`,"EMPTY","zero"],["Zeros and positive values",`4
+0 3.5 0 5.5`,"EMPTY","zero"],["Everything on one line","4 -1 2 -3 4","-1 2 -3 4","layout"],["One value on each line",`4
 -1
 2
 -3
@@ -2973,7 +3380,7 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 -1 2 -3 two`,0,"bad"],["Almost a number",`4
 -1 4..5 -3 4`,0,"bad"],["A number just below the limits",`4
 -10000.01 2 -3 4`,0,"out"],["A number just above the limits",`4
--1 2 -3 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+-1 2 -3 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,176⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`4
 -1 2 -3`,0,"miss"],["A number too large for a float",`4
 -1 2 -3 1e400`,0,"over"],["nan, which stands for “not a number”",`4
@@ -2989,7 +3396,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if not all(-10**4 <= v <= 10**4 for v in a):
     raise ValueError("a number is out of range")
 `,real:1e-6,t:[["A single zero",`1
-0`,"1"],["No entry is zero or positive",`3
+0`,"1","zero"],["No entry is zero or positive",`3
 -1.5 -3 -1.5`,"1 3"],["Positive and negative values occur together",`5
 2.5 0 -2 2.5 1`,"1 4"],["One positive entry",`1
 1`,"1"],["One negative entry",`1
@@ -3009,7 +3416,12 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 -10000 -10000 -10000`,"1 2 3","min"],["Largest and smallest values in turn",`5
 10000 -10000 10000 -10000 10000`,"1 3 5","max"],["Values very close to zero",`5
 0.01 -0.01 0 0.02 -0.02`,"4","min"],["A single value",`1
--10000`,"1","one"],["Everything on one line","5 2.5 0 -2 2.5 1","1 4","layout"],["One value on each line",`5
+-10000`,"1","one"],["One negative value among positive ones",`4
+4.5 9.5 -2.5 6.5`,"2","neg"],["One positive value among negative ones",`4
+-4.5 -9.5 2.5 -6.5`,"3","neg"],["Only zeros",`4
+0 0 0 0`,"1 2 3 4","zero"],["Zeros and negative values",`4
+0 -3.5 0 -4.5`,"1 3","zero"],["Zeros and positive values",`4
+0 3.5 0 5.5`,"4","zero"],["Everything on one line","5 2.5 0 -2 2.5 1","1 4","layout"],["One value on each line",`5
 2.5
 0
 -2
@@ -3019,7 +3431,7 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 2.5 0 -2 2.5 hello`,0,"bad"],["Almost a number",`5
 2.5 0 --1.5 2.5 1`,0,"bad"],["A number just below the limits",`5
 -10000.01 0 -2 2.5 1`,0,"out"],["A number just above the limits",`5
-2.5 0 -2 2.5 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+2.5 0 -2 2.5 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,177⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 2.5 0 -2 2.5`,0,"miss"],["A number too large for a float",`5
 2.5 0 -2 2.5 1e400`,0,"over"],["nan, which stands for “not a number”",`5
@@ -3054,7 +3466,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"EMPTY","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"EMPTY","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"EMPTY","max"],["A single value",`1
--1000000`,"EMPTY","one"],["Everything on one line","6 4 3 2 3 11 9","2 3 4 5","layout"],["One value on each line",`6
+-1000000`,"EMPTY","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"EMPTY","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"3","neg"],["Only zeros",`4
+0 0 0 0`,"EMPTY","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"EMPTY","zero"],["Zeros and positive values",`4
+0 3 0 5`,"2 4","zero"],["A single zero",`1
+0`,"EMPTY","zero"],["Everything on one line","6 4 3 2 3 11 9","2 3 4 5","layout"],["One value on each line",`6
 4
 3
 2
@@ -3065,7 +3483,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 4 3 2 3 11 ?`,0,"bad"],["Almost a number",`6
 4 3 5a 3 11 9`,0,"bad"],["A number just below the limits",`6
 -1000001 3 2 3 11 9`,0,"out"],["A number just above the limits",`6
-4 3 2 3 11 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+4 3 2 3 11 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,178⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`6
 4 3 2 3 11`,0,"miss"],["A number with 31 digits",`6
 4 3 2 3 11 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -3081,7 +3499,7 @@ if min(a) < -10**6 or max(a) > 10**6:
     raise ValueError("a number is out of range")
 `,t:[["No squares",`2
 -1 2`,"EMPTY"],["A single zero",`1
-0`,"1"],["Multiple positions",`4
+0`,"1","zero"],["Multiple positions",`4
 9 2 16 9`,"1 3 4"],["One positive entry",`1
 1`,"1"],["One negative entry",`1
 -1`,"EMPTY"],["Two zero values",`2
@@ -3100,7 +3518,12 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"1 2 3 4","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"EMPTY","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"1 3 5","max"],["A single value",`1
--1000000`,"EMPTY","one"],["Everything on one line","4 9 2 16 9","1 3 4","layout"],["One value on each line",`4
+-1000000`,"EMPTY","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"1 2","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"EMPTY","neg"],["Only zeros",`4
+0 0 0 0`,"1 2 3 4","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"1 3","zero"],["Zeros and positive values",`4
+0 3 0 5`,"1 3","zero"],["Everything on one line","4 9 2 16 9","1 3 4","layout"],["One value on each line",`4
 9
 2
 16
@@ -3109,7 +3532,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 9 2 16 five`,0,"bad"],["Almost a number",`4
 9 2.0 16 9`,0,"bad"],["A number just below the limits",`4
 -1000001 2 16 9`,0,"out"],["A number just above the limits",`4
-9 2 16 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+9 2 16 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,179⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`4
 9 2 16`,0,"miss"],["A number with 31 digits",`4
 9 2 16 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -3124,7 +3547,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if not all(-10**4 <= v <= 10**4 for v in a):
     raise ValueError("a number is out of range")
 `,real:1e-6,t:[["No matching entry",`1
-0`,"EMPTY"],["Exactly one entry qualifies",`1
+0`,"EMPTY","zero"],["Exactly one entry qualifies",`1
 -1`,"1"],["More than one entry qualifies",`3
 -2 -3 -2`,"1 3"],["One positive entry",`1
 1`,"EMPTY"],["Two zero values",`2
@@ -3143,7 +3566,12 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 -10000 -10000 -10000`,"1 2 3","min"],["Largest and smallest values in turn",`5
 10000 -10000 10000 -10000 10000`,"2 4","max"],["Values very close to zero",`5
 0.01 -0.01 0 0.02 -0.02`,"2","min"],["A single value",`1
--10000`,"1","one"],["Everything on one line","3 -2 -3 -2","1 3","layout"],["One value on each line",`3
+-10000`,"1","one"],["One negative value among positive ones",`4
+4.5 9.5 -2.5 6.5`,"3","neg"],["One positive value among negative ones",`4
+-4.5 -9.5 2.5 -6.5`,"1","neg"],["Only zeros",`4
+0 0 0 0`,"EMPTY","zero"],["Zeros and negative values",`4
+0 -3.5 0 -4.5`,"2","zero"],["Zeros and positive values",`4
+0 3.5 0 5.5`,"EMPTY","zero"],["Everything on one line","3 -2 -3 -2","1 3","layout"],["One value on each line",`3
 -2
 -3
 -2`,"1 3","layout"],["The same numbers, written in unusual ways",`+3
@@ -3151,7 +3579,7 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 -2 -3 abc`,0,"bad"],["Almost a number",`3
 -2 1.2.3 -2`,0,"bad"],["A number just below the limits",`3
 -10000.01 -3 -2`,0,"out"],["A number just above the limits",`3
--2 -3 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+-2 -3 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,180⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 -2 -3`,0,"miss"],["A number too large for a float",`3
 -2 -3 1e400`,0,"over"],["nan, which stands for “not a number”",`3
@@ -3167,7 +3595,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if not all(-10**4 <= v <= 10**4 for v in a):
     raise ValueError("a number is out of range")
 `,real:1e-6,t:[["No matching entry",`1
-0`,"EMPTY"],["Exactly one entry qualifies",`1
+0`,"EMPTY","zero"],["Exactly one entry qualifies",`1
 3`,"1"],["More than one entry qualifies",`4
 1 -3 1 5`,"1 3"],["One positive entry",`1
 1`,"1"],["One negative entry",`1
@@ -3187,7 +3615,12 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 -10000 -10000 -10000`,"EMPTY","min"],["Largest and smallest values in turn",`5
 10000 -10000 10000 -10000 10000`,"1 3 5","max"],["Values very close to zero",`5
 0.01 -0.01 0 0.02 -0.02`,"1","min"],["A single value",`1
--10000`,"EMPTY","one"],["Everything on one line","4 1 -3 1 5","1 3","layout"],["One value on each line",`4
+-10000`,"EMPTY","one"],["One negative value among positive ones",`4
+4.5 9.5 -2.5 6.5`,"1","neg"],["One positive value among negative ones",`4
+-4.5 -9.5 2.5 -6.5`,"3","neg"],["Only zeros",`4
+0 0 0 0`,"EMPTY","zero"],["Zeros and negative values",`4
+0 -3.5 0 -4.5`,"EMPTY","zero"],["Zeros and positive values",`4
+0 3.5 0 5.5`,"2","zero"],["Everything on one line","4 1 -3 1 5","1 3","layout"],["One value on each line",`4
 1
 -3
 1
@@ -3196,7 +3629,7 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 1 -3 1 x`,0,"bad"],["Almost a number",`4
 1 2,5 1 5`,0,"bad"],["A number just below the limits",`4
 -10000.01 -3 1 5`,0,"out"],["A number just above the limits",`4
-1 -3 1 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+1 -3 1 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,181⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`4
 1 -3 1`,0,"miss"],["A number too large for a float",`4
 1 -3 1 1e400`,0,"over"],["nan, which stands for “not a number”",`4
@@ -3213,7 +3646,7 @@ if min(a) < -10**6 or max(a) > 10**6:
     raise ValueError("a number is out of range")
 `,t:[["No matching entry",`1
 3`,"EMPTY"],["Exactly one entry qualifies",`1
-0`,"1"],["The largest even value occurs twice",`4
+0`,"1","zero"],["The largest even value occurs twice",`4
 -4 2 3 2`,"2 4"],["One positive entry",`1
 1`,"EMPTY"],["One negative entry",`1
 -1`,"EMPTY"],["Two zero values",`2
@@ -3231,7 +3664,12 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"1 2 3 4","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"1 2 3","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"1 3 5","max"],["A single value",`1
--1000000`,"1","one"],["Everything on one line","4 -4 2 3 2","2 4","layout"],["One value on each line",`4
+-1000000`,"1","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"4","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"3","neg"],["Only zeros",`4
+0 0 0 0`,"1 2 3 4","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"1 3","zero"],["Zeros and positive values",`4
+0 3 0 5`,"1 3","zero"],["Everything on one line","4 -4 2 3 2","2 4","layout"],["One value on each line",`4
 -4
 2
 3
@@ -3240,7 +3678,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 -4 2 3 two`,0,"bad"],["Almost a number",`4
 -4 1O 3 2`,0,"bad"],["A number just below the limits",`4
 -1000001 2 3 2`,0,"out"],["A number just above the limits",`4
--4 2 3 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+-4 2 3 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,182⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`4
 -4 2 3`,0,"miss"],["A number with 31 digits",`4
 -4 2 3 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -3255,7 +3693,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if min(a) < -10**6 or max(a) > 10**6:
     raise ValueError("a number is out of range")
 `,t:[["A single zero",`1
-0`,"EMPTY"],["Positive and negative values occur together",`3
+0`,"EMPTY","zero"],["Positive and negative values occur together",`3
 -21 11 49`,"11"],["Several digits",`4
 123 135 555 -5`,"123 135 555 -5"],["One positive entry",`1
 1`,"1"],["One negative entry",`1
@@ -3274,7 +3712,12 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"1000000 1000000 1000000 1000000","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"-1000000 -1000000 -1000000","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"1000000 -1000000 1000000 -1000000 1000000","max"],["A single value",`1
--1000000`,"-1000000","one"],["Everything on one line","4 123 135 555 -5","123 135 555 -5","layout"],["One value on each line",`4
+-1000000`,"-1000000","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"9","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"-9","neg"],["Only zeros",`4
+0 0 0 0`,"EMPTY","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"-3","zero"],["Zeros and positive values",`4
+0 3 0 5`,"3 5","zero"],["Everything on one line","4 123 135 555 -5","123 135 555 -5","layout"],["One value on each line",`4
 123
 135
 555
@@ -3283,7 +3726,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 123 135 555 hello`,0,"bad"],["Almost a number",`4
 123 --4 555 -5`,0,"bad"],["A number just below the limits",`4
 -1000001 135 555 -5`,0,"out"],["A number just above the limits",`4
-123 135 555 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+123 135 555 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,183⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`4
 123 135 555`,0,"miss"],["A number with 31 digits",`4
 123 135 555 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -3298,7 +3741,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if min(a) < -10**6 or max(a) > 10**6:
     raise ValueError("a number is out of range")
 `,t:[["A single zero",`1
-0`,"EMPTY"],["Positive and negative values occur together",`3
+0`,"EMPTY","zero"],["Positive and negative values occur together",`3
 -21 11 49`,"11"],["Several digits",`4
 123 135 555 -5`,"135 555 -5"],["One positive entry",`1
 1`,"1"],["One negative entry",`1
@@ -3317,7 +3760,12 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"EMPTY","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"EMPTY","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"EMPTY","max"],["A single value",`1
--1000000`,"EMPTY","one"],["Everything on one line","4 123 135 555 -5","135 555 -5","layout"],["One value on each line",`4
+-1000000`,"EMPTY","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"9","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"-9","neg"],["Only zeros",`4
+0 0 0 0`,"EMPTY","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"-3","zero"],["Zeros and positive values",`4
+0 3 0 5`,"3 5","zero"],["Everything on one line","4 123 135 555 -5","135 555 -5","layout"],["One value on each line",`4
 123
 135
 555
@@ -3326,7 +3774,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 123 135 555 ?`,0,"bad"],["Almost a number",`4
 123 5a 555 -5`,0,"bad"],["A number just below the limits",`4
 -1000001 135 555 -5`,0,"out"],["A number just above the limits",`4
-123 135 555 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+123 135 555 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,184⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`4
 123 135 555`,0,"miss"],["A number with 31 digits",`4
 123 135 555 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -3362,7 +3810,13 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 -10000 -10000 -10000`,"EMPTY","min"],["Largest and smallest values in turn",`5
 10000 -10000 10000 -10000 10000`,"10000 10000 10000","max"],["Values very close to zero",`5
 0.01 -0.01 0 0.02 -0.02`,"0.01 0.02","min"],["A single value",`1
--10000`,"EMPTY","one"],["Everything on one line","5 0 -1 3 1 0","0 3","layout"],["One value on each line",`5
+-10000`,"EMPTY","one"],["One negative value among positive ones",`4
+4.5 9.5 -2.5 6.5`,"9.5 6.5","neg"],["One positive value among negative ones",`4
+-4.5 -9.5 2.5 -6.5`,"-4.5 2.5","neg"],["Only zeros",`4
+0 0 0 0`,"EMPTY","zero"],["Zeros and negative values",`4
+0 -3.5 0 -4.5`,"0 0","zero"],["Zeros and positive values",`4
+0 3.5 0 5.5`,"3.5 5.5","zero"],["A single zero",`1
+0`,"EMPTY","zero"],["Everything on one line","5 0 -1 3 1 0","0 3","layout"],["One value on each line",`5
 0
 -1
 3
@@ -3372,7 +3826,7 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 0 -1 3 1 ten`,0,"bad"],["Almost a number",`5
 0 -1 0.5. 1 0`,0,"bad"],["A number just below the limits",`5
 -10000.01 -1 3 1 0`,0,"out"],["A number just above the limits",`5
-0 -1 3 1 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+0 -1 3 1 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,185⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 0 -1 3 1`,0,"miss"],["A number too large for a float",`5
 0 -1 3 1 1e400`,0,"over"],["nan, which stands for “not a number”",`5
@@ -3388,7 +3842,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if min(a) < -10**6 or max(a) > 10**6:
     raise ValueError("a number is out of range")
 `,t:[["A single zero",`1
-0`,"0"],["Positive and negative values occur together",`3
+0`,"0","zero"],["Positive and negative values occur together",`3
 -21 11 49`,"-21 49"],["Several digits",`4
 123 135 555 -5`,"EMPTY"],["One positive entry",`1
 1`,"EMPTY"],["One negative entry",`1
@@ -3407,7 +3861,12 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"EMPTY","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"EMPTY","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"EMPTY","max"],["A single value",`1
--1000000`,"EMPTY","one"],["Everything on one line","4 123 135 555 -5","EMPTY","layout"],["One value on each line",`4
+-1000000`,"EMPTY","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"4 -2 6","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"-4 2 -6","neg"],["Only zeros",`4
+0 0 0 0`,"0 0 0 0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"0 0 -4","zero"],["Zeros and positive values",`4
+0 3 0 5`,"0 0","zero"],["Everything on one line","4 123 135 555 -5","EMPTY","layout"],["One value on each line",`4
 123
 135
 555
@@ -3416,7 +3875,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 123 135 555 abc`,0,"bad"],["Almost a number",`4
 123 12x 555 -5`,0,"bad"],["A number just below the limits",`4
 -1000001 135 555 -5`,0,"out"],["A number just above the limits",`4
-123 135 555 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+123 135 555 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,186⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`4
 123 135 555`,0,"miss"],["A number with 31 digits",`4
 123 135 555 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -3449,7 +3908,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"0","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"0","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"0","max"],["A single value",`1
--1000000`,"0","one"],["Everything on one line","4 3 9 10 27","3 9 27","layout"],["One value on each line",`4
+-1000000`,"0","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"9","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"0","neg"],["Only zeros",`4
+0 0 0 0`,"0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"0","zero"],["Zeros and positive values",`4
+0 3 0 5`,"3","zero"],["A single zero",`1
+0`,"0","zero"],["Everything on one line","4 3 9 10 27","3 9 27","layout"],["One value on each line",`4
 3
 9
 10
@@ -3458,7 +3923,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 3 9 10 x`,0,"bad"],["Almost a number",`4
 3 3.5 10 27`,0,"bad"],["A number just below the limits",`4
 -1000001 9 10 27`,0,"out"],["A number just above the limits",`4
-3 9 10 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+3 9 10 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,187⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`4
 3 9 10`,0,"miss"],["A number with 31 digits",`4
 3 9 10 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -3507,7 +3972,12 @@ if min(a) < -10**4 or max(a) > 10**4:
 0 2
 2 4`,"neg"],["Equal values more than once",`7
 4 4 4 1 1 9 0`,`1 1
-4 4`,"one"],["Everything on one line","4 7 7 8 8",`7 7
+4 4`,"one"],["One negative value among positive ones",`4
+4 9 -2 6`,"4 6","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"-6 -4","neg"],["Only zeros",`4
+0 0 0 0`,"0 0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"0 0","zero"],["Zeros and positive values",`4
+0 3 0 5`,"0 0","zero"],["Everything on one line","4 7 7 8 8",`7 7
 8 8`,"layout"],["One value on each line",`4
 7
 7
@@ -3520,7 +3990,7 @@ if min(a) < -10**4 or max(a) > 10**4:
 7 1O 8 8`,0,"bad"],["A number just below the limits",`4
 -10001 7 8 8`,0,"out"],["A number just above the limits",`4
 7 7 8 10001`,0,"out"],["Two numbers, but there must be more",`2
-5 8`,0,"out"],["One number more than the limits allow",`100001
+5 8`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,188⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`4
 7 7 8`,0,"miss"],["A number with 31 digits",`4
 7 7 8 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -3535,7 +4005,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if min(a) < -10**6 or max(a) > 10**6:
     raise ValueError("a number is out of range")
 `,t:[["A single zero",`1
-0`,"EMPTY"],["No entry is zero or positive",`3
+0`,"EMPTY","zero"],["No entry is zero or positive",`3
 -3 -1 -3`,"-3 -1 -3"],["Positive and negative values occur together",`5
 5 0 -2 5 1`,"-2"],["One positive entry",`1
 1`,"EMPTY"],["One negative entry",`1
@@ -3554,7 +4024,12 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"EMPTY","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"-1000000 -1000000 -1000000","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"-1000000 -1000000","max"],["A single value",`1
--1000000`,"-1000000","one"],["Everything on one line","5 5 0 -2 5 1","-2","layout"],["One value on each line",`5
+-1000000`,"-1000000","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"-2","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"-4 -9 -6","neg"],["Only zeros",`4
+0 0 0 0`,"EMPTY","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"-3 -4","zero"],["Zeros and positive values",`4
+0 3 0 5`,"EMPTY","zero"],["Everything on one line","5 5 0 -2 5 1","-2","layout"],["One value on each line",`5
 5
 0
 -2
@@ -3564,7 +4039,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 5 0 -2 5 hello`,0,"bad"],["Almost a number",`5
 5 0 --4 5 1`,0,"bad"],["A number just below the limits",`5
 -1000001 0 -2 5 1`,0,"out"],["A number just above the limits",`5
-5 0 -2 5 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+5 0 -2 5 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,189⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 5 0 -2 5`,0,"miss"],["A number with 31 digits",`5
 5 0 -2 5 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -3579,7 +4054,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if min(a) < -10**6 or max(a) > 10**6:
     raise ValueError("a number is out of range")
 `,t:[["A single zero",`1
-0`,"EMPTY"],["Positive and negative values occur together",`3
+0`,"EMPTY","zero"],["Positive and negative values occur together",`3
 -21 11 49`,"11"],["Several digits",`4
 123 135 555 -5`,"123 135 555 -5"],["One positive entry",`1
 1`,"1"],["One negative entry",`1
@@ -3598,7 +4073,12 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"1000000 1000000 1000000 1000000","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"-1000000 -1000000 -1000000","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"1000000 -1000000 1000000 -1000000 1000000","max"],["A single value",`1
--1000000`,"-1000000","one"],["Everything on one line","4 123 135 555 -5","123 135 555 -5","layout"],["One value on each line",`4
+-1000000`,"-1000000","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"9","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"-9","neg"],["Only zeros",`4
+0 0 0 0`,"EMPTY","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"-3","zero"],["Zeros and positive values",`4
+0 3 0 5`,"3 5","zero"],["Everything on one line","4 123 135 555 -5","123 135 555 -5","layout"],["One value on each line",`4
 123
 135
 555
@@ -3607,7 +4087,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 123 135 555 ?`,0,"bad"],["Almost a number",`4
 123 5a 555 -5`,0,"bad"],["A number just below the limits",`4
 -1000001 135 555 -5`,0,"out"],["A number just above the limits",`4
-123 135 555 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+123 135 555 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,190⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`4
 123 135 555`,0,"miss"],["A number with 31 digits",`4
 123 135 555 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -3622,7 +4102,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if not all(-10**4 <= v <= 10**4 for v in a):
     raise ValueError("a number is out of range")
 `,real:1e-6,t:[["A single zero",`1
-0`,"1"],["No entry is zero or positive",`3
+0`,"1","zero"],["No entry is zero or positive",`3
 -1.5 -3 -1.5`,"1 3"],["Positive and negative values occur together",`5
 2.5 0 -2 2.5 1`,"1 4"],["One positive entry",`1
 1`,"1"],["One negative entry",`1
@@ -3642,7 +4122,12 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 -10000 -10000 -10000`,"1 2 3","min"],["Largest and smallest values in turn",`5
 10000 -10000 10000 -10000 10000`,"1 3 5","max"],["Values very close to zero",`5
 0.01 -0.01 0 0.02 -0.02`,"4","min"],["A single value",`1
--10000`,"1","one"],["Everything on one line","5 2.5 0 -2 2.5 1","1 4","layout"],["One value on each line",`5
+-10000`,"1","one"],["One negative value among positive ones",`4
+4.5 9.5 -2.5 6.5`,"2","neg"],["One positive value among negative ones",`4
+-4.5 -9.5 2.5 -6.5`,"3","neg"],["Only zeros",`4
+0 0 0 0`,"1 2 3 4","zero"],["Zeros and negative values",`4
+0 -3.5 0 -4.5`,"1 3","zero"],["Zeros and positive values",`4
+0 3.5 0 5.5`,"4","zero"],["Everything on one line","5 2.5 0 -2 2.5 1","1 4","layout"],["One value on each line",`5
 2.5
 0
 -2
@@ -3652,7 +4137,7 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 2.5 0 -2 2.5 ten`,0,"bad"],["Almost a number",`5
 2.5 0 0.5. 2.5 1`,0,"bad"],["A number just below the limits",`5
 -10000.01 0 -2 2.5 1`,0,"out"],["A number just above the limits",`5
-2.5 0 -2 2.5 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+2.5 0 -2 2.5 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,191⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 2.5 0 -2 2.5`,0,"miss"],["A number too large for a float",`5
 2.5 0 -2 2.5 1e400`,0,"over"],["nan, which stands for “not a number”",`5
@@ -3687,7 +4172,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"EMPTY","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"EMPTY","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"EMPTY","max"],["A single value",`1
--1000000`,"EMPTY","one"],["Everything on one line","6 4 3 2 3 11 9","2 3 4 5","layout"],["One value on each line",`6
+-1000000`,"EMPTY","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"EMPTY","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"3","neg"],["Only zeros",`4
+0 0 0 0`,"EMPTY","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"EMPTY","zero"],["Zeros and positive values",`4
+0 3 0 5`,"2 4","zero"],["A single zero",`1
+0`,"EMPTY","zero"],["Everything on one line","6 4 3 2 3 11 9","2 3 4 5","layout"],["One value on each line",`6
 4
 3
 2
@@ -3698,7 +4189,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 4 3 2 3 11 abc`,0,"bad"],["Almost a number",`6
 4 3 12x 3 11 9`,0,"bad"],["A number just below the limits",`6
 -1000001 3 2 3 11 9`,0,"out"],["A number just above the limits",`6
-4 3 2 3 11 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+4 3 2 3 11 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,192⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`6
 4 3 2 3 11`,0,"miss"],["A number with 31 digits",`6
 4 3 2 3 11 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -3713,7 +4204,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if min(a) < -10**6 or max(a) > 10**6:
     raise ValueError("a number is out of range")
 `,t:[["A single zero",`1
-0`,"0"],["No entry is zero or positive",`3
+0`,"0","zero"],["No entry is zero or positive",`3
 -3 -1 -3`,"-7"],["Positive and negative values occur together",`5
 5 0 -2 5 1`,"9"],["One positive entry",`1
 1`,"1"],["One negative entry",`1
@@ -3732,7 +4223,12 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"4000000","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"-3000000","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"1000000","max"],["A single value",`1
--1000000`,"-1000000","one"],["Everything on one line","5 5 0 -2 5 1","9","layout"],["One value on each line",`5
+-1000000`,"-1000000","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"17","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"-17","neg"],["Only zeros",`4
+0 0 0 0`,"0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"-7","zero"],["Zeros and positive values",`4
+0 3 0 5`,"8","zero"],["Everything on one line","5 5 0 -2 5 1","9","layout"],["One value on each line",`5
 5
 0
 -2
@@ -3742,7 +4238,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 5 0 -2 5 x`,0,"bad"],["Almost a number",`5
 5 0 3.5 5 1`,0,"bad"],["A number just below the limits",`5
 -1000001 0 -2 5 1`,0,"out"],["A number just above the limits",`5
-5 0 -2 5 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+5 0 -2 5 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,193⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 5 0 -2 5`,0,"miss"],["A number with 31 digits",`5
 5 0 -2 5 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -3777,7 +4273,13 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 -10000 -10000 -10000`,"0","min"],["Largest and smallest values in turn",`5
 10000 -10000 10000 -10000 10000`,"30000","max"],["Values very close to zero",`5
 0.01 -0.01 0 0.02 -0.02`,"0.03","min"],["A single value",`1
--10000`,"0","one"],["Everything on one line","4 1 -5 4 16","21","layout"],["One value on each line",`4
+-10000`,"0","one"],["One negative value among positive ones",`4
+4.5 9.5 -2.5 6.5`,"20.5","neg"],["One positive value among negative ones",`4
+-4.5 -9.5 2.5 -6.5`,"2.5","neg"],["Only zeros",`4
+0 0 0 0`,"0","zero"],["Zeros and negative values",`4
+0 -3.5 0 -4.5`,"0","zero"],["Zeros and positive values",`4
+0 3.5 0 5.5`,"9","zero"],["A single zero",`1
+0`,"0","zero"],["Everything on one line","4 1 -5 4 16","21","layout"],["One value on each line",`4
 1
 -5
 4
@@ -3786,7 +4288,7 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 1 -5 4 two`,0,"bad"],["Almost a number",`4
 1 4..5 4 16`,0,"bad"],["A number just below the limits",`4
 -10000.01 -5 4 16`,0,"out"],["A number just above the limits",`4
-1 -5 4 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+1 -5 4 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,194⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`4
 1 -5 4`,0,"miss"],["A number too large for a float",`4
 1 -5 4 1e400`,0,"over"],["nan, which stands for “not a number”",`4
@@ -3802,7 +4304,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if min(a) < -10**6 or max(a) > 10**6:
     raise ValueError("a number is out of range")
 `,t:[["A single zero",`1
-0`,"0"],["Positive and negative values occur together",`3
+0`,"0","zero"],["Positive and negative values occur together",`3
 -21 11 49`,"11"],["Several digits",`4
 123 135 555 -5`,"808"],["One positive entry",`1
 1`,"1"],["One negative entry",`1
@@ -3821,7 +4323,12 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"4000000","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"-3000000","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"1000000","max"],["A single value",`1
--1000000`,"-1000000","one"],["Everything on one line","4 123 135 555 -5","808","layout"],["One value on each line",`4
+-1000000`,"-1000000","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"9","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"-9","neg"],["Only zeros",`4
+0 0 0 0`,"0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"-3","zero"],["Zeros and positive values",`4
+0 3 0 5`,"8","zero"],["Everything on one line","4 123 135 555 -5","808","layout"],["One value on each line",`4
 123
 135
 555
@@ -3830,7 +4337,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 123 135 555 hello`,0,"bad"],["Almost a number",`4
 123 --4 555 -5`,0,"bad"],["A number just below the limits",`4
 -1000001 135 555 -5`,0,"out"],["A number just above the limits",`4
-123 135 555 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+123 135 555 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,195⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`4
 123 135 555`,0,"miss"],["A number with 31 digits",`4
 123 135 555 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -3864,7 +4371,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"0","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"0","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"0","max"],["A single value",`1
--1000000`,"0","one"],["Everything on one line","3 150 15 55","205","layout"],["One value on each line",`3
+-1000000`,"0","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"0","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"0","neg"],["Only zeros",`4
+0 0 0 0`,"0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"0","zero"],["Zeros and positive values",`4
+0 3 0 5`,"0","zero"],["A single zero",`1
+0`,"0","zero"],["Everything on one line","3 150 15 55","205","layout"],["One value on each line",`3
 150
 15
 55`,"205","layout"],["The same numbers, written in unusual ways",`+3
@@ -3872,7 +4385,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 150 15 ?`,0,"bad"],["Almost a number",`3
 150 5a 55`,0,"bad"],["A number just below the limits",`3
 -1000001 15 55`,0,"out"],["A number just above the limits",`3
-150 15 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+150 15 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,196⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 150 15`,0,"miss"],["A number with 31 digits",`3
 150 15 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -3906,7 +4419,13 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 -10000 -10000 -10000`,"0","min"],["Largest and smallest values in turn",`5
 10000 -10000 10000 -10000 10000`,"20000","max"],["Values very close to zero",`5
 0.01 -0.01 0 0.02 -0.02`,"0.02","min"],["A single value",`1
--10000`,"0","one"],["Everything on one line","4 1 3 2 5","8","layout"],["One value on each line",`4
+-10000`,"0","one"],["One negative value among positive ones",`4
+4.5 9.5 -2.5 6.5`,"16","neg"],["One positive value among negative ones",`4
+-4.5 -9.5 2.5 -6.5`,"2.5","neg"],["Only zeros",`4
+0 0 0 0`,"0","zero"],["Zeros and negative values",`4
+0 -3.5 0 -4.5`,"0","zero"],["Zeros and positive values",`4
+0 3.5 0 5.5`,"9","zero"],["A single zero",`1
+0`,"0","zero"],["Everything on one line","4 1 3 2 5","8","layout"],["One value on each line",`4
 1
 3
 2
@@ -3915,7 +4434,7 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 1 3 2 ten`,0,"bad"],["Almost a number",`4
 1 0.5. 2 5`,0,"bad"],["A number just below the limits",`4
 -10000.01 3 2 5`,0,"out"],["A number just above the limits",`4
-1 3 2 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+1 3 2 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,197⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`4
 1 3 2`,0,"miss"],["A number too large for a float",`4
 1 3 2 1e400`,0,"over"],["nan, which stands for “not a number”",`4
@@ -3951,7 +4470,13 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 -10000 -10000 -10000`,"0","min"],["Largest and smallest values in turn",`5
 10000 -10000 10000 -10000 10000`,"0","max"],["Values very close to zero",`5
 0.01 -0.01 0 0.02 -0.02`,"0","min"],["A single value",`1
--10000`,"0","one"],["Everything on one line","4 4 -2 6 1","10","layout"],["One value on each line",`4
+-10000`,"0","one"],["One negative value among positive ones",`4
+4.5 9.5 -2.5 6.5`,"9.5","neg"],["One positive value among negative ones",`4
+-4.5 -9.5 2.5 -6.5`,"0","neg"],["Only zeros",`4
+0 0 0 0`,"0","zero"],["Zeros and negative values",`4
+0 -3.5 0 -4.5`,"0","zero"],["Zeros and positive values",`4
+0 3.5 0 5.5`,"3.5","zero"],["A single zero",`1
+0`,"0","zero"],["Everything on one line","4 4 -2 6 1","10","layout"],["One value on each line",`4
 4
 -2
 6
@@ -3960,7 +4485,7 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 4 -2 6 abc`,0,"bad"],["Almost a number",`4
 4 1.2.3 6 1`,0,"bad"],["A number just below the limits",`4
 -10000.01 -2 6 1`,0,"out"],["A number just above the limits",`4
-4 -2 6 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+4 -2 6 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,198⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`4
 4 -2 6`,0,"miss"],["A number too large for a float",`4
 4 -2 6 1e400`,0,"over"],["nan, which stands for “not a number”",`4
@@ -3997,7 +4522,13 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 -10000 -10000 -10000`,"0","min"],["Largest and smallest values in turn",`5
 10000 -10000 10000 -10000 10000`,"30000","max"],["Values very close to zero",`5
 0.01 -0.01 0 0.02 -0.02`,"0.03","min"],["A single value",`1
--10000`,"0","one"],["Everything on one line","5 0 -1 3 1 0","3","layout"],["One value on each line",`5
+-10000`,"0","one"],["One negative value among positive ones",`4
+4.5 9.5 -2.5 6.5`,"16","neg"],["One positive value among negative ones",`4
+-4.5 -9.5 2.5 -6.5`,"-2","neg"],["Only zeros",`4
+0 0 0 0`,"0","zero"],["Zeros and negative values",`4
+0 -3.5 0 -4.5`,"0","zero"],["Zeros and positive values",`4
+0 3.5 0 5.5`,"9","zero"],["A single zero",`1
+0`,"0","zero"],["Everything on one line","5 0 -1 3 1 0","3","layout"],["One value on each line",`5
 0
 -1
 3
@@ -4007,7 +4538,7 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 0 -1 3 1 x`,0,"bad"],["Almost a number",`5
 0 -1 2,5 1 0`,0,"bad"],["A number just below the limits",`5
 -10000.01 -1 3 1 0`,0,"out"],["A number just above the limits",`5
-0 -1 3 1 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+0 -1 3 1 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,199⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 0 -1 3 1`,0,"miss"],["A number too large for a float",`5
 0 -1 3 1 1e400`,0,"over"],["nan, which stands for “not a number”",`5
@@ -4044,7 +4575,13 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 -10000 -10000 -10000`,"0","min"],["Largest and smallest values in turn",`5
 10000 -10000 10000 -10000 10000`,"10000","max"],["Values very close to zero",`5
 0.01 -0.01 0 0.02 -0.02`,"0","min"],["A single value",`1
--10000`,"0","one"],["Everything on one line","5 0 -1 3 1 0","2","layout"],["One value on each line",`5
+-10000`,"0","one"],["One negative value among positive ones",`4
+4.5 9.5 -2.5 6.5`,"18","neg"],["One positive value among negative ones",`4
+-4.5 -9.5 2.5 -6.5`,"-18","neg"],["Only zeros",`4
+0 0 0 0`,"0","zero"],["Zeros and negative values",`4
+0 -3.5 0 -4.5`,"-8","zero"],["Zeros and positive values",`4
+0 3.5 0 5.5`,"9","zero"],["A single zero",`1
+0`,"0","zero"],["Everything on one line","5 0 -1 3 1 0","2","layout"],["One value on each line",`5
 0
 -1
 3
@@ -4054,7 +4591,7 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 0 -1 3 1 two`,0,"bad"],["Almost a number",`5
 0 -1 4..5 1 0`,0,"bad"],["A number just below the limits",`5
 -10000.01 -1 3 1 0`,0,"out"],["A number just above the limits",`5
-0 -1 3 1 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+0 -1 3 1 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,200⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 0 -1 3 1`,0,"miss"],["A number too large for a float",`5
 0 -1 3 1 1e400`,0,"over"],["nan, which stands for “not a number”",`5
@@ -4071,7 +4608,7 @@ if min(a) < -10**6 or max(a) > 10**6:
     raise ValueError("a number is out of range")
 `,t:[["No squares",`2
 -1 2`,"0"],["A single zero",`1
-0`,"0"],["Repeated squares",`4
+0`,"0","zero"],["Repeated squares",`4
 9 2 16 9`,"34"],["One positive entry",`1
 1`,"1"],["One negative entry",`1
 -1`,"0"],["Two zero values",`2
@@ -4090,7 +4627,12 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"4000000","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"0","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"3000000","max"],["A single value",`1
--1000000`,"0","one"],["Everything on one line","4 9 2 16 9","34","layout"],["One value on each line",`4
+-1000000`,"0","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"13","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"0","neg"],["Only zeros",`4
+0 0 0 0`,"0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"0","zero"],["Zeros and positive values",`4
+0 3 0 5`,"0","zero"],["Everything on one line","4 9 2 16 9","34","layout"],["One value on each line",`4
 9
 2
 16
@@ -4099,7 +4641,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 9 2 16 hello`,0,"bad"],["Almost a number",`4
 9 --4 16 9`,0,"bad"],["A number just below the limits",`4
 -1000001 2 16 9`,0,"out"],["A number just above the limits",`4
-9 2 16 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+9 2 16 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,201⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`4
 9 2 16`,0,"miss"],["A number with 31 digits",`4
 9 2 16 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -4114,7 +4656,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if min(a) < -10**6 or max(a) > 10**6:
     raise ValueError("a number is out of range")
 `,t:[["A single zero",`1
-0`,"0"],["Negative excluded",`2
+0`,"0","zero"],["Negative excluded",`2
 12 -11`,"0"],["All palindromes",`3
 101 44 6`,"151"],["One positive entry",`1
 1`,"1"],["One negative entry",`1
@@ -4133,7 +4675,12 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"0","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"0","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"0","max"],["A single value",`1
--1000000`,"0","one"],["Everything on one line","3 101 44 6","151","layout"],["One value on each line",`3
+-1000000`,"0","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"19","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"2","neg"],["Only zeros",`4
+0 0 0 0`,"0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"0","zero"],["Zeros and positive values",`4
+0 3 0 5`,"8","zero"],["Everything on one line","3 101 44 6","151","layout"],["One value on each line",`3
 101
 44
 6`,"151","layout"],["The same numbers, written in unusual ways",`+3
@@ -4141,7 +4688,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 101 44 ?`,0,"bad"],["Almost a number",`3
 101 5a 6`,0,"bad"],["A number just below the limits",`3
 -1000001 44 6`,0,"out"],["A number just above the limits",`3
-101 44 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+101 44 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,202⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 101 44`,0,"miss"],["A number with 31 digits",`3
 101 44 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -4156,7 +4703,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if min(a) < -10**6 or max(a) > 10**6:
     raise ValueError("a number is out of range")
 `,t:[["A single zero",`1
-0`,"0"],["Positive and negative values occur together",`3
+0`,"0","zero"],["Positive and negative values occur together",`3
 -21 11 49`,"28"],["Several digits",`4
 123 135 555 -5`,"0"],["One positive entry",`1
 1`,"0"],["One negative entry",`1
@@ -4175,7 +4722,12 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"0","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"0","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"0","max"],["A single value",`1
--1000000`,"0","one"],["Everything on one line","4 123 135 555 -5","0","layout"],["One value on each line",`4
+-1000000`,"0","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"8","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"-8","neg"],["Only zeros",`4
+0 0 0 0`,"0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"-4","zero"],["Zeros and positive values",`4
+0 3 0 5`,"0","zero"],["Everything on one line","4 123 135 555 -5","0","layout"],["One value on each line",`4
 123
 135
 555
@@ -4184,7 +4736,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 123 135 555 five`,0,"bad"],["Almost a number",`4
 123 2.0 555 -5`,0,"bad"],["A number just below the limits",`4
 -1000001 135 555 -5`,0,"out"],["A number just above the limits",`4
-123 135 555 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+123 135 555 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,203⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`4
 123 135 555`,0,"miss"],["A number with 31 digits",`4
 123 135 555 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -4219,7 +4771,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"NONE","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"NONE","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"NONE","max"],["A single value",`1
--1000000`,"NONE","one"],["Everything on one line","6 4 3 2 3 11 9","4.75","layout"],["One value on each line",`6
+-1000000`,"NONE","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"NONE","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"2","neg"],["Only zeros",`4
+0 0 0 0`,"NONE","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"NONE","zero"],["Zeros and positive values",`4
+0 3 0 5`,"4","zero"],["A single zero",`1
+0`,"NONE","zero"],["Everything on one line","6 4 3 2 3 11 9","4.75","layout"],["One value on each line",`6
 4
 3
 2
@@ -4230,7 +4788,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 4 3 2 3 11 abc`,0,"bad"],["Almost a number",`6
 4 3 12x 3 11 9`,0,"bad"],["A number just below the limits",`6
 -1000001 3 2 3 11 9`,0,"out"],["A number just above the limits",`6
-4 3 2 3 11 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+4 3 2 3 11 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,204⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`6
 4 3 2 3 11`,0,"miss"],["A number with 31 digits",`6
 4 3 2 3 11 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -4265,7 +4823,13 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 -10000 -10000 -10000`,"NONE","min"],["Largest and smallest values in turn",`5
 10000 -10000 10000 -10000 10000`,"10000","max"],["Values very close to zero",`5
 0.01 -0.01 0 0.02 -0.02`,"0.015","min"],["A single value",`1
--10000`,"NONE","one"],["Everything on one line","4 1 -5 4 16","7","layout"],["One value on each line",`4
+-10000`,"NONE","one"],["One negative value among positive ones",`4
+4.5 9.5 -2.5 6.5`,"6.833333","neg"],["One positive value among negative ones",`4
+-4.5 -9.5 2.5 -6.5`,"2.5","neg"],["Only zeros",`4
+0 0 0 0`,"NONE","zero"],["Zeros and negative values",`4
+0 -3.5 0 -4.5`,"NONE","zero"],["Zeros and positive values",`4
+0 3.5 0 5.5`,"4.5","zero"],["A single zero",`1
+0`,"NONE","zero"],["Everything on one line","4 1 -5 4 16","7","layout"],["One value on each line",`4
 1
 -5
 4
@@ -4274,7 +4838,7 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 1 -5 4 x`,0,"bad"],["Almost a number",`4
 1 2,5 4 16`,0,"bad"],["A number just below the limits",`4
 -10000.01 -5 4 16`,0,"out"],["A number just above the limits",`4
-1 -5 4 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+1 -5 4 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,205⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`4
 1 -5 4`,0,"miss"],["A number too large for a float",`4
 1 -5 4 1e400`,0,"over"],["nan, which stands for “not a number”",`4
@@ -4292,7 +4856,7 @@ if not all(-10**4 <= v <= 10**4 for v in a):
     raise ValueError("a number is out of range")
 `,m:'<math display="block"><mrow><mi>A</mi><mo>=</mo><mfrac><mrow><msub><mi>v</mi><mn>1</mn></msub><mo>+</mo><msub><mi>v</mi><mn>2</mn></msub><mo>+</mo><mi>⋯</mi><mo>+</mo><msub><mi>v</mi><mi>k</mi></msub></mrow><mi>k</mi></mfrac></mrow></math>',real:1e-6,t:[["Equality with x does not qualify",`1
 0
-0`,"NONE"],["Only one entry exceeds x",`2
+0`,"NONE","zero"],["Only one entry exceeds x",`2
 1 2
 1`,"2"],["Several entries exceed x",`3
 2 3 -1
@@ -4332,7 +4896,21 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 0.01 -0.01 0 0.02 -0.02
 -10000`,"0","min"],["A single value",`1
 -10000
--10000`,"NONE","one"],["Everything on one line","3 2 3 -1 -1","2.5","layout"],["One value on each line",`3
+-10000`,"NONE","one"],["One negative value among positive ones",`4
+4.5 9.5 -2.5 6.5
+-2.5`,"6.833333","neg"],["One positive value among negative ones",`4
+-4.5 -9.5 2.5 -6.5
+-9.5`,"-2.833333","neg"],["Only zeros",`4
+0 0 0 0
+0`,"NONE","zero"],["Zeros and negative values",`4
+0 -3.5 0 -4.5
+0`,"NONE","zero"],["Zeros and positive values",`4
+0 3.5 0 5.5
+0`,"4.5","zero"],["x is 0",`7
+-5 5 0 -2 2 0 -6
+0`,"3.5","zero"],["x is negative",`7
+-5 5 0 -2 2 0 -6
+-3`,"1","neg"],["Everything on one line","3 2 3 -1 -1","2.5","layout"],["One value on each line",`3
 2
 3
 -1
@@ -4347,6 +4925,7 @@ two`,0,"bad"],["Almost a number",`3
 -1`,0,"out"],["A number just above the limits",`3
 2 3 -1
 10000.01`,0,"out"],["No numbers: the count is 0",`0
+-1`,0,"out"],["A negative count",`-1
 -1`,0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,206⟧
 -1`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
@@ -4391,7 +4970,13 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 -10000 -10000 -10000`,"NONE","min"],["Largest and smallest values in turn",`5
 10000 -10000 10000 -10000 10000`,"10000","max"],["Values very close to zero",`5
 0.01 -0.01 0 0.02 -0.02`,"0.014142","min"],["A single value",`1
--10000`,"NONE","one"],["Everything on one line","4 1 -5 4 16","4","layout"],["One value on each line",`4
+-10000`,"NONE","one"],["One negative value among positive ones",`4
+4.5 9.5 -2.5 6.5`,"6.525541","neg"],["One positive value among negative ones",`4
+-4.5 -9.5 2.5 -6.5`,"2.5","neg"],["Only zeros",`4
+0 0 0 0`,"NONE","zero"],["Zeros and negative values",`4
+0 -3.5 0 -4.5`,"NONE","zero"],["Zeros and positive values",`4
+0 3.5 0 5.5`,"4.387482","zero"],["A single zero",`1
+0`,"NONE","zero"],["Everything on one line","4 1 -5 4 16","4","layout"],["One value on each line",`4
 1
 -5
 4
@@ -4400,7 +4985,7 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 1 -5 4 hello`,0,"bad"],["Almost a number",`4
 1 --1.5 4 16`,0,"bad"],["A number just below the limits",`4
 -10000.01 -5 4 16`,0,"out"],["A number just above the limits",`4
-1 -5 4 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+1 -5 4 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,207⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`4
 1 -5 4`,0,"miss"],["A number too large for a float",`4
 1 -5 4 1e400`,0,"over"],["nan, which stands for “not a number”",`4
@@ -4433,7 +5018,12 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 10000 10000 10000 10000`,"0","max"],["Every value is the smallest allowed",`3
 -10000 -10000 -10000`,"0","min"],["Largest and smallest values in turn",`5
 10000 -10000 10000 -10000 10000`,"12000","max"],["Values very close to zero",`5
-0.01 -0.01 0 0.02 -0.02`,"0.02","min"],["Everything on one line","3 1 2 5","2.666667","layout"],["One value on each line",`3
+0.01 -0.01 0 0.02 -0.02`,"0.02","min"],["One negative value among positive ones",`4
+4.5 9.5 -2.5 6.5`,"6.333333","neg"],["One positive value among negative ones",`4
+-4.5 -9.5 2.5 -6.5`,"6.333333","neg"],["Only zeros",`4
+0 0 0 0`,"0","zero"],["Zeros and negative values",`4
+0 -3.5 0 -4.5`,"2.833333","zero"],["Zeros and positive values",`4
+0 3.5 0 5.5`,"3.333333","zero"],["Everything on one line","3 1 2 5","2.666667","layout"],["One value on each line",`3
 1
 2
 5`,"2.666667","layout"],["The same numbers, written in unusual ways",`+3
@@ -4442,7 +5032,7 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 1 3.5a 5`,0,"bad"],["A number just below the limits",`3
 -10000.01 2 5`,0,"out"],["A number just above the limits",`3
 1 2 10000.01`,0,"out"],["One number, but there must be more",`1
-5`,0,"out"],["One number more than the limits allow",`100001
+5`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,208⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 1 2`,0,"miss"],["A number too large for a float",`3
 1 2 1e400`,0,"over"],["nan, which stands for “not a number”",`3
@@ -4477,7 +5067,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"4","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"3","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"5","max"],["A single value",`1
--1000000`,"1","one"],["Everything on one line","5 9 8 7 6 4","3","layout"],["One value on each line",`5
+-1000000`,"1","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"3","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"3","neg"],["Only zeros",`4
+0 0 0 0`,"4","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"3","zero"],["Zeros and positive values",`4
+0 3 0 5`,"2","zero"],["A single zero",`1
+0`,"1","zero"],["Everything on one line","5 9 8 7 6 4","3","layout"],["One value on each line",`5
 9
 8
 7
@@ -4487,7 +5083,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 9 8 7 6 five`,0,"bad"],["Almost a number",`5
 9 8 2.0 6 4`,0,"bad"],["A number just below the limits",`5
 -1000001 8 7 6 4`,0,"out"],["A number just above the limits",`5
-9 8 7 6 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+9 8 7 6 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,209⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 9 8 7 6`,0,"miss"],["A number with 31 digits",`5
 9 8 7 6 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -4502,7 +5098,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if min(a) < -10**6 or max(a) > 10**6:
     raise ValueError("a number is out of range")
 `,t:[["A single zero",`1
-0`,"0"],["Opposite signs",`2
+0`,"0","zero"],["Opposite signs",`2
 -7 7`,"1"],["Repeated multiple",`3
 14 14 3`,"2"],["One positive entry",`1
 1`,"0"],["One negative entry",`1
@@ -4521,7 +5117,12 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"0","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"0","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"0","max"],["A single value",`1
--1000000`,"0","one"],["Everything on one line","3 14 14 3","2","layout"],["One value on each line",`3
+-1000000`,"0","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"0","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"0","neg"],["Only zeros",`4
+0 0 0 0`,"0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"0","zero"],["Zeros and positive values",`4
+0 3 0 5`,"0","zero"],["Everything on one line","3 14 14 3","2","layout"],["One value on each line",`3
 14
 14
 3`,"2","layout"],["The same numbers, written in unusual ways",`+3
@@ -4529,7 +5130,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 14 14 abc`,0,"bad"],["Almost a number",`3
 14 12x 3`,0,"bad"],["A number just below the limits",`3
 -1000001 14 3`,0,"out"],["A number just above the limits",`3
-14 14 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+14 14 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,210⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 14 14`,0,"miss"],["A number with 31 digits",`3
 14 14 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -4544,7 +5145,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if min(a) < -10**6 or max(a) > 10**6:
     raise ValueError("a number is out of range")
 `,t:[["A single zero",`1
-0`,"1"],["Negative excluded",`2
+0`,"1","zero"],["Negative excluded",`2
 12 -11`,"0"],["All palindromes",`3
 101 44 6`,"3"],["One positive entry",`1
 1`,"1"],["One negative entry",`1
@@ -4563,7 +5164,12 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"0","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"0","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"0","max"],["A single value",`1
--1000000`,"0","one"],["Everything on one line","3 101 44 6","3","layout"],["One value on each line",`3
+-1000000`,"0","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"3","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"1","neg"],["Only zeros",`4
+0 0 0 0`,"4","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"2","zero"],["Zeros and positive values",`4
+0 3 0 5`,"4","zero"],["Everything on one line","3 101 44 6","3","layout"],["One value on each line",`3
 101
 44
 6`,"3","layout"],["The same numbers, written in unusual ways",`+3
@@ -4571,7 +5177,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 101 44 x`,0,"bad"],["Almost a number",`3
 101 3.5 6`,0,"bad"],["A number just below the limits",`3
 -1000001 44 6`,0,"out"],["A number just above the limits",`3
-101 44 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+101 44 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,211⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 101 44`,0,"miss"],["A number with 31 digits",`3
 101 44 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -4624,7 +5230,23 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 -1000000 1000000 -1000000 1000000
 1000000`,"3","max"],["A single value",`1
 -1000000
--1000000`,"1","one"],["Everything on one line","3 0 -1 0 0","2","layout"],["One value on each line",`3
+-1000000`,"1","one"],["One negative value among positive ones",`4
+4 9 -2 6
+-2`,"1","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6
+-9`,"1","neg"],["Only zeros",`4
+0 0 0 0
+0`,"4","zero"],["Zeros and negative values",`4
+0 -3 0 -4
+0`,"2","zero"],["Zeros and positive values",`4
+0 3 0 5
+0`,"2","zero"],["A single zero",`1
+0
+0`,"1","zero"],["x is 0",`7
+-5 5 0 -2 2 0 -6
+0`,"2","zero"],["x is negative",`7
+-5 5 0 -2 2 0 -6
+-3`,"0","neg"],["Everything on one line","3 0 -1 0 0","2","layout"],["One value on each line",`3
 0
 -1
 0
@@ -4639,6 +5261,7 @@ two`,0,"bad"],["Almost a number",`3
 0`,0,"out"],["A number just above the limits",`3
 0 -1 0
 1000001`,0,"out"],["No numbers: the count is 0",`0
+0`,0,"out"],["A negative count",`-1
 0`,0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,212⟧
 0`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
@@ -4661,7 +5284,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if min(a) < -10**6 or max(a) > 10**6:
     raise ValueError("a number is out of range")
 `,t:[["A single zero",`1
-0`,"0"],["Negative ending",`1
+0`,"0","zero"],["Negative ending",`1
 -5`,"1"],["Mixed endings",`3
 15 25 52`,"2"],["One positive entry",`1
 1`,"0"],["One negative entry",`1
@@ -4680,7 +5303,12 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"0","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"0","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"0","max"],["A single value",`1
--1000000`,"0","one"],["Everything on one line","3 15 25 52","2","layout"],["One value on each line",`3
+-1000000`,"0","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"0","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"0","neg"],["Only zeros",`4
+0 0 0 0`,"0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"0","zero"],["Zeros and positive values",`4
+0 3 0 5`,"1","zero"],["Everything on one line","3 15 25 52","2","layout"],["One value on each line",`3
 15
 25
 52`,"2","layout"],["The same numbers, written in unusual ways",`+3
@@ -4688,7 +5316,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 15 25 hello`,0,"bad"],["Almost a number",`3
 15 --4 52`,0,"bad"],["A number just below the limits",`3
 -1000001 25 52`,0,"out"],["A number just above the limits",`3
-15 25 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+15 25 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,213⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 15 25`,0,"miss"],["A number with 31 digits",`3
 15 25 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -4703,7 +5331,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if min(a) < -10**6 or max(a) > 10**6:
     raise ValueError("a number is out of range")
 `,t:[["Even values outnumber odd values",`1
-0`,"-1"],["Equal counts",`2
+0`,"-1","zero"],["Equal counts",`2
 1 2`,"0"],["Odd values outnumber even values",`3
 1 3 4`,"1"],["One positive entry",`1
 1`,"1"],["One negative entry",`1
@@ -4722,7 +5350,12 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"-1","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"-1","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"-1","max"],["A single value",`1
--1000000`,"-1","one"],["Everything on one line","3 1 3 4","1","layout"],["One value on each line",`3
+-1000000`,"-1","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"-1","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"-1","neg"],["Only zeros",`4
+0 0 0 0`,"-1","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"-1","zero"],["Zeros and positive values",`4
+0 3 0 5`,"0","zero"],["Everything on one line","3 1 3 4","1","layout"],["One value on each line",`3
 1
 3
 4`,"1","layout"],["The same numbers, written in unusual ways",`+3
@@ -4730,7 +5363,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 1 3 ?`,0,"bad"],["Almost a number",`3
 1 5a 4`,0,"bad"],["A number just below the limits",`3
 -1000001 3 4`,0,"out"],["A number just above the limits",`3
-1 3 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+1 3 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,214⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 1 3`,0,"miss"],["A number with 31 digits",`3
 1 3 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -4764,7 +5397,13 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 -10000 -10000 -10000`,"0","min"],["Largest and smallest values in turn",`5
 10000 -10000 10000 -10000 10000`,"5","max"],["Values very close to zero",`5
 0.01 -0.01 0 0.02 -0.02`,"4","min"],["A single value",`1
--10000`,"0","one"],["Everything on one line","5 0 -1 3 1 0","4","layout"],["One value on each line",`5
+-10000`,"0","one"],["One negative value among positive ones",`4
+4.5 9.5 -2.5 6.5`,"4","neg"],["One positive value among negative ones",`4
+-4.5 -9.5 2.5 -6.5`,"4","neg"],["Only zeros",`4
+0 0 0 0`,"0","zero"],["Zeros and negative values",`4
+0 -3.5 0 -4.5`,"4","zero"],["Zeros and positive values",`4
+0 3.5 0 5.5`,"4","zero"],["A single zero",`1
+0`,"0","zero"],["Everything on one line","5 0 -1 3 1 0","4","layout"],["One value on each line",`5
 0
 -1
 3
@@ -4774,7 +5413,7 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 0 -1 3 1 ten`,0,"bad"],["Almost a number",`5
 0 -1 0.5. 1 0`,0,"bad"],["A number just below the limits",`5
 -10000.01 -1 3 1 0`,0,"out"],["A number just above the limits",`5
-0 -1 3 1 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+0 -1 3 1 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,215⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 0 -1 3 1`,0,"miss"],["A number too large for a float",`5
 0 -1 3 1 1e400`,0,"over"],["nan, which stands for “not a number”",`5
@@ -4810,7 +5449,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"0","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"0","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"0","max"],["A single value",`1
--1000000`,"0","one"],["Everything on one line","6 4 3 2 3 11 9","4","layout"],["One value on each line",`6
+-1000000`,"0","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"0","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"1","neg"],["Only zeros",`4
+0 0 0 0`,"0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"0","zero"],["Zeros and positive values",`4
+0 3 0 5`,"2","zero"],["A single zero",`1
+0`,"0","zero"],["Everything on one line","6 4 3 2 3 11 9","4","layout"],["One value on each line",`6
 4
 3
 2
@@ -4821,7 +5466,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 4 3 2 3 11 abc`,0,"bad"],["Almost a number",`6
 4 3 12x 3 11 9`,0,"bad"],["A number just below the limits",`6
 -1000001 3 2 3 11 9`,0,"out"],["A number just above the limits",`6
-4 3 2 3 11 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+4 3 2 3 11 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,216⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`6
 4 3 2 3 11`,0,"miss"],["A number with 31 digits",`6
 4 3 2 3 11 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -4855,7 +5500,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"0","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"0","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"0","max"],["A single value",`1
--1000000`,"0","one"],["Everything on one line","4 28 6 5 28","3","layout"],["One value on each line",`4
+-1000000`,"0","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"1","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"0","neg"],["Only zeros",`4
+0 0 0 0`,"0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"0","zero"],["Zeros and positive values",`4
+0 3 0 5`,"0","zero"],["A single zero",`1
+0`,"0","zero"],["Everything on one line","4 28 6 5 28","3","layout"],["One value on each line",`4
 28
 6
 5
@@ -4864,7 +5515,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 28 6 5 x`,0,"bad"],["Almost a number",`4
 28 3.5 5 28`,0,"bad"],["A number just below the limits",`4
 -1000001 6 5 28`,0,"out"],["A number just above the limits",`4
-28 6 5 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+28 6 5 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,217⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`4
 28 6 5`,0,"miss"],["A number with 31 digits",`4
 28 6 5 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -4879,7 +5530,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if not all(-10**4 <= v <= 10**4 for v in a):
     raise ValueError("a number is out of range")
 `,real:1e-6,t:[["A single zero",`1
-0`,"1"],["No entry is zero or positive",`3
+0`,"1","zero"],["No entry is zero or positive",`3
 -1.5 -3 -1.5`,"2"],["Positive and negative values occur together",`5
 2.5 0 -2 2.5 1`,"2"],["One positive entry",`1
 1`,"1"],["One negative entry",`1
@@ -4899,7 +5550,12 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 -10000 -10000 -10000`,"3","min"],["Largest and smallest values in turn",`5
 10000 -10000 10000 -10000 10000`,"3","max"],["Values very close to zero",`5
 0.01 -0.01 0 0.02 -0.02`,"1","min"],["A single value",`1
--10000`,"1","one"],["Everything on one line","5 2.5 0 -2 2.5 1","2","layout"],["One value on each line",`5
+-10000`,"1","one"],["One negative value among positive ones",`4
+4.5 9.5 -2.5 6.5`,"1","neg"],["One positive value among negative ones",`4
+-4.5 -9.5 2.5 -6.5`,"1","neg"],["Only zeros",`4
+0 0 0 0`,"4","zero"],["Zeros and negative values",`4
+0 -3.5 0 -4.5`,"2","zero"],["Zeros and positive values",`4
+0 3.5 0 5.5`,"1","zero"],["Everything on one line","5 2.5 0 -2 2.5 1","2","layout"],["One value on each line",`5
 2.5
 0
 -2
@@ -4909,7 +5565,7 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 2.5 0 -2 2.5 two`,0,"bad"],["Almost a number",`5
 2.5 0 4..5 2.5 1`,0,"bad"],["A number just below the limits",`5
 -10000.01 0 -2 2.5 1`,0,"out"],["A number just above the limits",`5
-2.5 0 -2 2.5 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+2.5 0 -2 2.5 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,218⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 2.5 0 -2 2.5`,0,"miss"],["A number too large for a float",`5
 2.5 0 -2 2.5 1e400`,0,"over"],["nan, which stands for “not a number”",`5
@@ -4944,7 +5600,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"3","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"2","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"4","max"],["A single value",`1
--1000000`,"0","one"],["Everything on one line","3 2 3 4","0","layout"],["One value on each line",`3
+-1000000`,"0","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"1","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"1","neg"],["Only zeros",`4
+0 0 0 0`,"3","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"1","zero"],["Zeros and positive values",`4
+0 3 0 5`,"0","zero"],["A single zero",`1
+0`,"0","zero"],["Everything on one line","3 2 3 4","0","layout"],["One value on each line",`3
 2
 3
 4`,"0","layout"],["The same numbers, written in unusual ways",`+3
@@ -4952,7 +5614,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 2 3 hello`,0,"bad"],["Almost a number",`3
 2 --4 4`,0,"bad"],["A number just below the limits",`3
 -1000001 3 4`,0,"out"],["A number just above the limits",`3
-2 3 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+2 3 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,219⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 2 3`,0,"miss"],["A number with 31 digits",`3
 2 3 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -4985,7 +5647,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"0","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"0","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"4","max"],["A single value",`1
--1000000`,"0","one"],["Everything on one line","3 -1 0 1","0","layout"],["One value on each line",`3
+-1000000`,"0","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"2","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"2","neg"],["Only zeros",`4
+0 0 0 0`,"0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"0","zero"],["Zeros and positive values",`4
+0 3 0 5`,"0","zero"],["A single zero",`1
+0`,"0","zero"],["Everything on one line","3 -1 0 1","0","layout"],["One value on each line",`3
 -1
 0
 1`,"0","layout"],["The same numbers, written in unusual ways",`+3
@@ -4993,7 +5661,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 -1 0 ?`,0,"bad"],["Almost a number",`3
 -1 5a 1`,0,"bad"],["A number just below the limits",`3
 -1000001 0 1`,0,"out"],["A number just above the limits",`3
--1 0 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+-1 0 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,220⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 -1 0`,0,"miss"],["A number with 31 digits",`3
 -1 0 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -5027,7 +5695,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"0","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"0","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"0","max"],["A single value",`1
--1000000`,"0","one"],["Everything on one line","4 -2 -3 1 4","2","layout"],["One value on each line",`4
+-1000000`,"0","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"1","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"1","neg"],["Only zeros",`4
+0 0 0 0`,"0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"0","zero"],["Zeros and positive values",`4
+0 3 0 5`,"0","zero"],["A single zero",`1
+0`,"0","zero"],["Everything on one line","4 -2 -3 1 4","2","layout"],["One value on each line",`4
 -2
 -3
 1
@@ -5036,7 +5710,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 -2 -3 1 five`,0,"bad"],["Almost a number",`4
 -2 2.0 1 4`,0,"bad"],["A number just below the limits",`4
 -1000001 -3 1 4`,0,"out"],["A number just above the limits",`4
--2 -3 1 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+-2 -3 1 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,221⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`4
 -2 -3 1`,0,"miss"],["A number with 31 digits",`4
 -2 -3 1 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -5051,7 +5725,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if min(a) < -10**6 or max(a) > 10**6:
     raise ValueError("a number is out of range")
 `,t:[["The array contains a single entry",`1
-0`,"1"],["All positions hold the same value",`3
+0`,"1","zero"],["All positions hold the same value",`3
 3 3 3`,"1"],["Several distinct values share a count",`5
 5 1 1 5 2`,"3"],["One positive entry",`1
 1`,"1"],["One negative entry",`1
@@ -5070,7 +5744,12 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"1","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"1","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"2","max"],["A single value",`1
--1000000`,"1","one"],["Everything on one line","5 5 1 1 5 2","3","layout"],["One value on each line",`5
+-1000000`,"1","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"4","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"4","neg"],["Only zeros",`4
+0 0 0 0`,"1","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"3","zero"],["Zeros and positive values",`4
+0 3 0 5`,"3","zero"],["Everything on one line","5 5 1 1 5 2","3","layout"],["One value on each line",`5
 5
 1
 1
@@ -5080,7 +5759,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 5 1 1 5 abc`,0,"bad"],["Almost a number",`5
 5 1 12x 5 2`,0,"bad"],["A number just below the limits",`5
 -1000001 1 1 5 2`,0,"out"],["A number just above the limits",`5
-5 1 1 5 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+5 1 1 5 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,222⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 5 1 1 5`,0,"miss"],["A number with 31 digits",`5
 5 1 1 5 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -5095,7 +5774,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if min(a) < -10**6 or max(a) > 10**6:
     raise ValueError("a number is out of range")
 `,t:[["The array contains a single entry",`1
-0`,"0 1"],["All positions hold the same value",`3
+0`,"0 1","zero"],["All positions hold the same value",`3
 3 3 3`,"3 3"],["Several distinct values share a count",`5
 5 1 1 5 2`,`5 2
 1 2
@@ -5142,7 +5821,22 @@ if min(a) < -10**6 or max(a) > 10**6:
 -1000000 -1000000 -1000000`,"-1000000 3","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,`1000000 3
 -1000000 2`,"max"],["A single value",`1
--1000000`,"-1000000 1","one"],["Everything on one line","5 5 1 1 5 2",`5 2
+-1000000`,"-1000000 1","one"],["One negative value among positive ones",`4
+4 9 -2 6`,`4 1
+9 1
+-2 1
+6 1`,"neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,`-4 1
+-9 1
+2 1
+-6 1`,"neg"],["Only zeros",`4
+0 0 0 0`,"0 4","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,`0 2
+-3 1
+-4 1`,"zero"],["Zeros and positive values",`4
+0 3 0 5`,`0 2
+3 1
+5 1`,"zero"],["Everything on one line","5 5 1 1 5 2",`5 2
 1 2
 2 1`,"layout"],["One value on each line",`5
 5
@@ -5158,7 +5852,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 5 1 1 5 x`,0,"bad"],["Almost a number",`5
 5 1 3.5 5 2`,0,"bad"],["A number just below the limits",`5
 -1000001 1 1 5 2`,0,"out"],["A number just above the limits",`5
-5 1 1 5 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+5 1 1 5 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,223⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 5 1 1 5`,0,"miss"],["A number with 31 digits",`5
 5 1 1 5 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -5173,7 +5867,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if min(a) < -10**6 or max(a) > 10**6:
     raise ValueError("a number is out of range")
 `,t:[["The array contains a single entry",`1
-0`,"0"],["All positions hold the same value",`3
+0`,"0","zero"],["All positions hold the same value",`3
 3 3 3`,"EMPTY"],["Several distinct values share a count",`5
 5 1 1 5 2`,"2"],["One positive entry",`1
 1`,"1"],["One negative entry",`1
@@ -5192,7 +5886,12 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"EMPTY","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"EMPTY","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"EMPTY","max"],["A single value",`1
--1000000`,"-1000000","one"],["Everything on one line","5 5 1 1 5 2","2","layout"],["One value on each line",`5
+-1000000`,"-1000000","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"4 9 -2 6","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"-4 -9 2 -6","neg"],["Only zeros",`4
+0 0 0 0`,"EMPTY","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"-3 -4","zero"],["Zeros and positive values",`4
+0 3 0 5`,"3 5","zero"],["Everything on one line","5 5 1 1 5 2","2","layout"],["One value on each line",`5
 5
 1
 1
@@ -5202,7 +5901,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 5 1 1 5 two`,0,"bad"],["Almost a number",`5
 5 1 1O 5 2`,0,"bad"],["A number just below the limits",`5
 -1000001 1 1 5 2`,0,"out"],["A number just above the limits",`5
-5 1 1 5 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+5 1 1 5 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,224⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 5 1 1 5`,0,"miss"],["A number with 31 digits",`5
 5 1 1 5 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -5217,7 +5916,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if min(a) < -10**6 or max(a) > 10**6:
     raise ValueError("a number is out of range")
 `,t:[["The array contains a single entry",`1
-0`,"EMPTY"],["All positions hold the same value",`3
+0`,"EMPTY","zero"],["All positions hold the same value",`3
 3 3 3`,"3"],["Several distinct values share a count",`5
 5 1 1 5 2`,"5 1"],["One positive entry",`1
 1`,"EMPTY"],["One negative entry",`1
@@ -5236,7 +5935,12 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"1000000","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"-1000000","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"1000000 -1000000","max"],["A single value",`1
--1000000`,"EMPTY","one"],["Everything on one line","5 5 1 1 5 2","5 1","layout"],["One value on each line",`5
+-1000000`,"EMPTY","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"EMPTY","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"EMPTY","neg"],["Only zeros",`4
+0 0 0 0`,"0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"0","zero"],["Zeros and positive values",`4
+0 3 0 5`,"0","zero"],["Everything on one line","5 5 1 1 5 2","5 1","layout"],["One value on each line",`5
 5
 1
 1
@@ -5246,7 +5950,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 5 1 1 5 hello`,0,"bad"],["Almost a number",`5
 5 1 --4 5 2`,0,"bad"],["A number just below the limits",`5
 -1000001 1 1 5 2`,0,"out"],["A number just above the limits",`5
-5 1 1 5 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+5 1 1 5 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,225⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 5 1 1 5`,0,"miss"],["A number with 31 digits",`5
 5 1 1 5 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -5261,7 +5965,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if min(a) < -10**6 or max(a) > 10**6:
     raise ValueError("a number is out of range")
 `,t:[["The array contains a single entry",`1
-0`,"0 1"],["All positions hold the same value",`3
+0`,"0 1","zero"],["All positions hold the same value",`3
 3 3 3`,"3 3"],["Several distinct values share a count",`5
 5 1 1 5 2`,`5 2
 1 2
@@ -5308,7 +6012,22 @@ if min(a) < -10**6 or max(a) > 10**6:
 -1000000 -1000000 -1000000`,"-1000000 3","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,`1000000 3
 -1000000 2`,"max"],["A single value",`1
--1000000`,"-1000000 1","one"],["Everything on one line","5 5 1 1 5 2",`5 2
+-1000000`,"-1000000 1","one"],["One negative value among positive ones",`4
+4 9 -2 6`,`4 1
+9 1
+-2 1
+6 1`,"neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,`-4 1
+-9 1
+2 1
+-6 1`,"neg"],["Only zeros",`4
+0 0 0 0`,"0 4","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,`0 2
+-3 1
+-4 1`,"zero"],["Zeros and positive values",`4
+0 3 0 5`,`0 2
+3 1
+5 1`,"zero"],["Everything on one line","5 5 1 1 5 2",`5 2
 1 2
 2 1`,"layout"],["One value on each line",`5
 5
@@ -5324,7 +6043,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 5 1 1 5 ?`,0,"bad"],["Almost a number",`5
 5 1 5a 5 2`,0,"bad"],["A number just below the limits",`5
 -1000001 1 1 5 2`,0,"out"],["A number just above the limits",`5
-5 1 1 5 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+5 1 1 5 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,226⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 5 1 1 5`,0,"miss"],["A number with 31 digits",`5
 5 1 1 5 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -5397,7 +6116,25 @@ if min(a + b) < -10**6 or max(a + b) > 10**6:
 1000000 -1000000 1000000 -1000000 1000000 1000000`,"0","max"],["A single value",`1
 -1000000
 2
--1000000 -1000000`,"0","one"],["Everything on one line","3 1 1 2 2 2 3","2","layout"],["One value on each line",`3
+-1000000 -1000000`,"0","one"],["One negative value among positive ones",`4
+4 9 -2 6
+5
+9 -2 6 4 6`,"0","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6
+5
+-9 2 -6 -4 -6`,"0","neg"],["Only zeros",`4
+0 0 0 0
+5
+0 0 0 0 0`,"0","zero"],["Zeros and negative values",`4
+0 -3 0 -4
+5
+-3 0 -4 0 -4`,"0","zero"],["Zeros and positive values",`4
+0 3 0 5
+5
+3 0 5 0 5`,"0","zero"],["A single zero",`1
+0
+2
+0 0`,"0","zero"],["Everything on one line","3 1 1 2 2 2 3","2","layout"],["One value on each line",`3
 1
 1
 2
@@ -5420,12 +6157,16 @@ if min(a + b) < -10**6 or max(a + b) > 10**6:
 2
 2 1000001`,0,"out"],["No numbers: the count is 0",`0
 2
+2 3`,0,"out"],["A negative count",`-1
+2
 2 3`,0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,227⟧
 2
 2 3`,0,"out"],["The second array is empty",`3
 1 1 2
-0`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
+0`,0,"out"],["The second count is negative",`3
+1 1 2
+-1`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 1 1 2
 2
 2`,0,"miss"],["The second array is missing",`3
@@ -5506,7 +6247,25 @@ if min(a + b) < -10**6 or max(a + b) > 10**6:
 1000000 -1000000 1000000 -1000000 1000000 1000000`,"EMPTY","max"],["A single value",`1
 -1000000
 2
--1000000 -1000000`,"EMPTY","one"],["Everything on one line","3 1 1 2 2 2 3","1 3","layout"],["One value on each line",`3
+-1000000 -1000000`,"EMPTY","one"],["One negative value among positive ones",`4
+4 9 -2 6
+5
+9 -2 6 4 6`,"EMPTY","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6
+5
+-9 2 -6 -4 -6`,"EMPTY","neg"],["Only zeros",`4
+0 0 0 0
+5
+0 0 0 0 0`,"EMPTY","zero"],["Zeros and negative values",`4
+0 -3 0 -4
+5
+-3 0 -4 0 -4`,"EMPTY","zero"],["Zeros and positive values",`4
+0 3 0 5
+5
+3 0 5 0 5`,"EMPTY","zero"],["A single zero",`1
+0
+2
+0 0`,"EMPTY","zero"],["Everything on one line","3 1 1 2 2 2 3","1 3","layout"],["One value on each line",`3
 1
 1
 2
@@ -5529,12 +6288,16 @@ if min(a + b) < -10**6 or max(a + b) > 10**6:
 2
 2 1000001`,0,"out"],["No numbers: the count is 0",`0
 2
+2 3`,0,"out"],["A negative count",`-1
+2
 2 3`,0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,228⟧
 2
 2 3`,0,"out"],["The second array is empty",`3
 1 1 2
-0`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
+0`,0,"out"],["The second count is negative",`3
+1 1 2
+-1`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 1 1 2
 2
 2`,0,"miss"],["The second array is missing",`3
@@ -5630,7 +6393,25 @@ if min(a + b) < -10**6 or max(a + b) > 10**6:
 1 1 1 1 1 2 1 1 1`,"1","max"],["Negative values",`2
 -1 -2
 5
--1 -1 -2 -1 -2`,"2","neg"],["Everything on one line","2 1 1 3 1 1 1","2","layout"],["One value on each line",`2
+-1 -1 -2 -1 -2`,"2","neg"],["One negative value among positive ones",`4
+4 9 -2 6
+5
+9 -2 6 4 6`,"0","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6
+5
+-9 2 -6 -4 -6`,"0","neg"],["Only zeros",`4
+0 0 0 0
+5
+0 0 0 0 0`,"2","zero"],["Zeros and negative values",`4
+0 -3 0 -4
+5
+-3 0 -4 0 -4`,"0","zero"],["Zeros and positive values",`4
+0 3 0 5
+5
+3 0 5 0 5`,"0","zero"],["A single zero",`1
+0
+2
+0 0`,"2","zero"],["Everything on one line","2 1 1 3 1 1 1","2","layout"],["One value on each line",`2
 1
 1
 3
@@ -5653,12 +6434,16 @@ if min(a + b) < -10**6 or max(a + b) > 10**6:
 3
 1 1 1000001`,0,"out"],["No numbers: the count is 0",`0
 3
+1 1 1`,0,"out"],["A negative count",`-1
+3
 1 1 1`,0,"out"],["One number more than the limits allow",`1001
 ⟦i,1001,0,9,229⟧
 3
 1 1 1`,0,"out"],["The second array is empty",`2
 1 1
-0`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2
+0`,0,"out"],["The second count is negative",`2
+1 1
+-1`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2
 1 1
 3
 1 1`,0,"miss"],["The second array is missing",`2
@@ -5681,7 +6466,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if min(a) < -10**6 or max(a) > 10**6:
     raise ValueError("a number is out of range")
 `,t:[["The array contains a single entry",`1
-0`,"0"],["All positions hold the same value",`3
+0`,"0","zero"],["All positions hold the same value",`3
 3 3 3`,"3"],["Several distinct values share a count",`5
 5 1 1 5 2`,"5 1"],["One positive entry",`1
 1`,"1"],["One negative entry",`1
@@ -5700,7 +6485,12 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"1000000","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"-1000000","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"1000000","max"],["A single value",`1
--1000000`,"-1000000","one"],["Everything on one line","5 5 1 1 5 2","5 1","layout"],["One value on each line",`5
+-1000000`,"-1000000","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"4 9 -2 6","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"-4 -9 2 -6","neg"],["Only zeros",`4
+0 0 0 0`,"0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"0","zero"],["Zeros and positive values",`4
+0 3 0 5`,"0","zero"],["Everything on one line","5 5 1 1 5 2","5 1","layout"],["One value on each line",`5
 5
 1
 1
@@ -5710,7 +6500,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 5 1 1 5 two`,0,"bad"],["Almost a number",`5
 5 1 1O 5 2`,0,"bad"],["A number just below the limits",`5
 -1000001 1 1 5 2`,0,"out"],["A number just above the limits",`5
-5 1 1 5 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+5 1 1 5 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,230⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 5 1 1 5`,0,"miss"],["A number with 31 digits",`5
 5 1 1 5 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -5725,7 +6515,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if min(a) < -10**6 or max(a) > 10**6:
     raise ValueError("a number is out of range")
 `,t:[["The array contains a single entry",`1
-0`,"0"],["All positions hold the same value",`3
+0`,"0","zero"],["All positions hold the same value",`3
 3 3 3`,"3"],["Several distinct values share a count",`5
 5 1 1 5 2`,"5 1"],["One positive entry",`1
 1`,"1"],["One negative entry",`1
@@ -5744,7 +6534,12 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"1000000","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"-1000000","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"1000000","max"],["A single value",`1
--1000000`,"-1000000","one"],["Everything on one line","5 5 1 1 5 2","5 1","layout"],["One value on each line",`5
+-1000000`,"-1000000","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"4 9 -2 6","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"-4 -9 2 -6","neg"],["Only zeros",`4
+0 0 0 0`,"0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"0","zero"],["Zeros and positive values",`4
+0 3 0 5`,"0","zero"],["Everything on one line","5 5 1 1 5 2","5 1","layout"],["One value on each line",`5
 5
 1
 1
@@ -5754,7 +6549,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 5 1 1 5 hello`,0,"bad"],["Almost a number",`5
 5 1 --4 5 2`,0,"bad"],["A number just below the limits",`5
 -1000001 1 1 5 2`,0,"out"],["A number just above the limits",`5
-5 1 1 5 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+5 1 1 5 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,231⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 5 1 1 5`,0,"miss"],["A number with 31 digits",`5
 5 1 1 5 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -5789,7 +6584,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"0","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"0","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"0","max"],["A single value",`1
--1000000`,"0","one"],["Everything on one line","6 4 3 2 3 11 9","3","layout"],["One value on each line",`6
+-1000000`,"0","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"0","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"1","neg"],["Only zeros",`4
+0 0 0 0`,"0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"0","zero"],["Zeros and positive values",`4
+0 3 0 5`,"2","zero"],["A single zero",`1
+0`,"0","zero"],["Everything on one line","6 4 3 2 3 11 9","3","layout"],["One value on each line",`6
 4
 3
 2
@@ -5800,7 +6601,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 4 3 2 3 11 ?`,0,"bad"],["Almost a number",`6
 4 3 5a 3 11 9`,0,"bad"],["A number just below the limits",`6
 -1000001 3 2 3 11 9`,0,"out"],["A number just above the limits",`6
-4 3 2 3 11 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+4 3 2 3 11 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,232⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`6
 4 3 2 3 11`,0,"miss"],["A number with 31 digits",`6
 4 3 2 3 11 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -5815,7 +6616,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if min(a) < -10**6 or max(a) > 10**6:
     raise ValueError("a number is out of range")
 `,t:[["Zero alone",`1
-0`,"1"],["No matching entry",`1
+0`,"1","zero"],["No matching entry",`1
 1`,"0"],["Interior zero",`3
 1 0 -1`,"1"],["One negative entry",`1
 -1`,"0"],["Two zero values",`2
@@ -5833,7 +6634,12 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"0","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"0","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"0","max"],["A single value",`1
--1000000`,"0","one"],["Everything on one line","3 1 0 -1","1","layout"],["One value on each line",`3
+-1000000`,"0","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"0","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"0","neg"],["Only zeros",`4
+0 0 0 0`,"1","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"1","zero"],["Zeros and positive values",`4
+0 3 0 5`,"1","zero"],["Everything on one line","3 1 0 -1","1","layout"],["One value on each line",`3
 1
 0
 -1`,"1","layout"],["The same numbers, written in unusual ways",`+3
@@ -5841,7 +6647,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 1 0 five`,0,"bad"],["Almost a number",`3
 1 2.0 -1`,0,"bad"],["A number just below the limits",`3
 -1000001 0 -1`,0,"out"],["A number just above the limits",`3
-1 0 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+1 0 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,233⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 1 0`,0,"miss"],["A number with 31 digits",`3
 1 0 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -5856,7 +6662,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if min(a) < -10**6 or max(a) > 10**6:
     raise ValueError("a number is out of range")
 `,t:[["Single zero",`1
-0`,"0"],["Separated",`3
+0`,"0","zero"],["Separated",`3
 0 1 0`,"0"],["Consecutive",`3
 1 0 0`,"1"],["One positive entry",`1
 1`,"0"],["One negative entry",`1
@@ -5875,7 +6681,12 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"0","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"0","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"0","max"],["A single value",`1
--1000000`,"0","one"],["Everything on one line","3 0 1 0","0","layout"],["One value on each line",`3
+-1000000`,"0","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"0","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"0","neg"],["Only zeros",`4
+0 0 0 0`,"1","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"0","zero"],["Zeros and positive values",`4
+0 3 0 5`,"0","zero"],["Everything on one line","3 0 1 0","0","layout"],["One value on each line",`3
 0
 1
 0`,"0","layout"],["The same numbers, written in unusual ways",`+3
@@ -5883,7 +6694,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 0 1 abc`,0,"bad"],["Almost a number",`3
 0 12x 0`,0,"bad"],["A number just below the limits",`3
 -1000001 1 0`,0,"out"],["A number just above the limits",`3
-0 1 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+0 1 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,234⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 0 1`,0,"miss"],["A number with 31 digits",`3
 0 1 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -5917,7 +6728,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"1","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"1","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"1","max"],["A single value",`1
--1000000`,"1","one"],["Everything on one line","5 9 8 7 6 4","1","layout"],["One value on each line",`5
+-1000000`,"1","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"1","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"1","neg"],["Only zeros",`4
+0 0 0 0`,"1","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"1","zero"],["Zeros and positive values",`4
+0 3 0 5`,"1","zero"],["A single zero",`1
+0`,"1","zero"],["Everything on one line","5 9 8 7 6 4","1","layout"],["One value on each line",`5
 9
 8
 7
@@ -5927,7 +6744,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 9 8 7 6 x`,0,"bad"],["Almost a number",`5
 9 8 3.5 6 4`,0,"bad"],["A number just below the limits",`5
 -1000001 8 7 6 4`,0,"out"],["A number just above the limits",`5
-9 8 7 6 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+9 8 7 6 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,235⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 9 8 7 6`,0,"miss"],["A number with 31 digits",`5
 9 8 7 6 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -5962,7 +6779,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"0","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"0","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"0","max"],["A single value",`1
--1000000`,"0","one"],["Everything on one line","6 4 3 2 3 11 9","1","layout"],["One value on each line",`6
+-1000000`,"0","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"0","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"1","neg"],["Only zeros",`4
+0 0 0 0`,"0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"0","zero"],["Zeros and positive values",`4
+0 3 0 5`,"1","zero"],["A single zero",`1
+0`,"0","zero"],["Everything on one line","6 4 3 2 3 11 9","1","layout"],["One value on each line",`6
 4
 3
 2
@@ -5973,7 +6796,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 4 3 2 3 11 two`,0,"bad"],["Almost a number",`6
 4 3 1O 3 11 9`,0,"bad"],["A number just below the limits",`6
 -1000001 3 2 3 11 9`,0,"out"],["A number just above the limits",`6
-4 3 2 3 11 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+4 3 2 3 11 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,236⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`6
 4 3 2 3 11`,0,"miss"],["A number with 31 digits",`6
 4 3 2 3 11 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -6007,14 +6830,20 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"1","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"1","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"1","max"],["A single value",`1
--1000000`,"1","one"],["Everything on one line","2 6 496","0","layout"],["One value on each line",`2
+-1000000`,"1","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"1","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"1","neg"],["Only zeros",`4
+0 0 0 0`,"1","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"1","zero"],["Zeros and positive values",`4
+0 3 0 5`,"1","zero"],["A single zero",`1
+0`,"1","zero"],["Everything on one line","2 6 496","0","layout"],["One value on each line",`2
 6
 496`,"0","layout"],["The same numbers, written in unusual ways",`+2
 006 +0496`,"0","odd"],["Text where a number should be",`2
 6 hello`,0,"bad"],["Almost a number",`2
 --4 496`,0,"bad"],["A number just below the limits",`2
 -1000001 496`,0,"out"],["A number just above the limits",`2
-6 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+6 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,237⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2
 6`,0,"miss"],["A number with 31 digits",`2
 6 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -6048,7 +6877,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"1","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"1","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"1","max"],["A single value",`1
--1000000`,"1","one"],["Everything on one line","5 9 8 7 6 4","0","layout"],["One value on each line",`5
+-1000000`,"1","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"0","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"0","neg"],["Only zeros",`4
+0 0 0 0`,"1","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"0","zero"],["Zeros and positive values",`4
+0 3 0 5`,"0","zero"],["A single zero",`1
+0`,"1","zero"],["Everything on one line","5 9 8 7 6 4","0","layout"],["One value on each line",`5
 9
 8
 7
@@ -6058,7 +6893,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 9 8 7 6 ?`,0,"bad"],["Almost a number",`5
 9 8 5a 6 4`,0,"bad"],["A number just below the limits",`5
 -1000001 8 7 6 4`,0,"out"],["A number just above the limits",`5
-9 8 7 6 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+9 8 7 6 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,238⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 9 8 7 6`,0,"miss"],["A number with 31 digits",`5
 9 8 7 6 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -6092,7 +6927,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"1","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"1","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"1","max"],["A single value",`1
--1000000`,"1","one"],["Everything on one line","4 1 2 2 1","1","layout"],["One value on each line",`4
+-1000000`,"1","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"0","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"0","neg"],["Only zeros",`4
+0 0 0 0`,"1","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"0","zero"],["Zeros and positive values",`4
+0 3 0 5`,"0","zero"],["A single zero",`1
+0`,"1","zero"],["Everything on one line","4 1 2 2 1","1","layout"],["One value on each line",`4
 1
 2
 2
@@ -6101,7 +6942,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 1 2 2 five`,0,"bad"],["Almost a number",`4
 1 2.0 2 1`,0,"bad"],["A number just below the limits",`4
 -1000001 2 2 1`,0,"out"],["A number just above the limits",`4
-1 2 2 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+1 2 2 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,239⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`4
 1 2 2`,0,"miss"],["A number with 31 digits",`4
 1 2 2 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -6134,7 +6975,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"0","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"0","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"0","max"],["A single value",`1
--1000000`,"1","one"],["Everything on one line","3 1 2 3","1","layout"],["One value on each line",`3
+-1000000`,"1","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"0","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"0","neg"],["Only zeros",`4
+0 0 0 0`,"0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"0","zero"],["Zeros and positive values",`4
+0 3 0 5`,"1","zero"],["A single zero",`1
+0`,"1","zero"],["Everything on one line","3 1 2 3","1","layout"],["One value on each line",`3
 1
 2
 3`,"1","layout"],["The same numbers, written in unusual ways",`+3
@@ -6142,7 +6989,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 1 2 abc`,0,"bad"],["Almost a number",`3
 1 12x 3`,0,"bad"],["A number just below the limits",`3
 -1000001 2 3`,0,"out"],["A number just above the limits",`3
-1 2 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+1 2 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,240⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 1 2`,0,"miss"],["A number with 31 digits",`3
 1 2 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -6175,7 +7022,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"0","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"0","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"0","max"],["A single value",`1
--1000000`,"1","one"],["Everything on one line","3 1 2 3","1","layout"],["One value on each line",`3
+-1000000`,"1","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"0","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"0","neg"],["Only zeros",`4
+0 0 0 0`,"0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"0","zero"],["Zeros and positive values",`4
+0 3 0 5`,"0","zero"],["A single zero",`1
+0`,"1","zero"],["Everything on one line","3 1 2 3","1","layout"],["One value on each line",`3
 1
 2
 3`,"1","layout"],["The same numbers, written in unusual ways",`+3
@@ -6183,7 +7036,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 1 2 x`,0,"bad"],["Almost a number",`3
 1 3.5 3`,0,"bad"],["A number just below the limits",`3
 -1000001 2 3`,0,"out"],["A number just above the limits",`3
-1 2 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+1 2 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,241⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 1 2`,0,"miss"],["A number with 31 digits",`3
 1 2 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -6216,7 +7069,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"0","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"0","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"0","max"],["A single value",`1
--1000000`,"1","one"],["Everything on one line","3 3 2 1","1","layout"],["One value on each line",`3
+-1000000`,"1","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"0","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"0","neg"],["Only zeros",`4
+0 0 0 0`,"0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"0","zero"],["Zeros and positive values",`4
+0 3 0 5`,"0","zero"],["A single zero",`1
+0`,"1","zero"],["Everything on one line","3 3 2 1","1","layout"],["One value on each line",`3
 3
 2
 1`,"1","layout"],["The same numbers, written in unusual ways",`+3
@@ -6224,7 +7083,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 3 2 two`,0,"bad"],["Almost a number",`3
 3 1O 1`,0,"bad"],["A number just below the limits",`3
 -1000001 2 1`,0,"out"],["A number just above the limits",`3
-3 2 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+3 2 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,242⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 3 2`,0,"miss"],["A number with 31 digits",`3
 3 2 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -6258,7 +7117,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"1 0","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"1 0","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"0","max"],["A single value",`1
--1000000`,"1 0","one"],["Everything on one line","3 5 3 1","1 -2","layout"],["One value on each line",`3
+-1000000`,"1 0","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"0","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"0","neg"],["Only zeros",`4
+0 0 0 0`,"1 0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"0","zero"],["Zeros and positive values",`4
+0 3 0 5`,"0","zero"],["A single zero",`1
+0`,"1 0","zero"],["Everything on one line","3 5 3 1","1 -2","layout"],["One value on each line",`3
 5
 3
 1`,"1 -2","layout"],["The same numbers, written in unusual ways",`+3
@@ -6266,7 +7131,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 5 3 hello`,0,"bad"],["Almost a number",`3
 5 --4 1`,0,"bad"],["A number just below the limits",`3
 -1000001 3 1`,0,"out"],["A number just above the limits",`3
-5 3 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+5 3 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,243⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 5 3`,0,"miss"],["A number with 31 digits",`3
 5 3 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -6281,7 +7146,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if min(a) < -10**6 or max(a) > 10**6:
     raise ValueError("a number is out of range")
 `,t:[["The array contains a single entry",`1
-0`,"1"],["All positions hold the same value",`3
+0`,"1","zero"],["All positions hold the same value",`3
 3 3 3`,"1"],["Several distinct values share a count",`5
 5 1 1 5 2`,"0"],["One positive entry",`1
 1`,"1"],["One negative entry",`1
@@ -6300,7 +7165,12 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"1","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"1","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"0","max"],["A single value",`1
--1000000`,"1","one"],["Everything on one line","5 5 1 1 5 2","0","layout"],["One value on each line",`5
+-1000000`,"1","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"0","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"0","neg"],["Only zeros",`4
+0 0 0 0`,"1","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"0","zero"],["Zeros and positive values",`4
+0 3 0 5`,"0","zero"],["Everything on one line","5 5 1 1 5 2","0","layout"],["One value on each line",`5
 5
 1
 1
@@ -6310,7 +7180,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 5 1 1 5 ?`,0,"bad"],["Almost a number",`5
 5 1 5a 5 2`,0,"bad"],["A number just below the limits",`5
 -1000001 1 1 5 2`,0,"out"],["A number just above the limits",`5
-5 1 1 5 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+5 1 1 5 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,244⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 5 1 1 5`,0,"miss"],["A number with 31 digits",`5
 5 1 1 5 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -6346,7 +7216,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"0","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"0","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"1","max"],["A single value",`1
--1000000`,"1","one"],["Everything on one line","4 1 3 1 4","1","layout"],["One value on each line",`4
+-1000000`,"1","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"1","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"1","neg"],["Only zeros",`4
+0 0 0 0`,"0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"1","zero"],["Zeros and positive values",`4
+0 3 0 5`,"1","zero"],["A single zero",`1
+0`,"1","zero"],["Everything on one line","4 1 3 1 4","1","layout"],["One value on each line",`4
 1
 3
 1
@@ -6355,7 +7231,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 1 3 1 five`,0,"bad"],["Almost a number",`4
 1 2.0 1 4`,0,"bad"],["A number just below the limits",`4
 -1000001 3 1 4`,0,"out"],["A number just above the limits",`4
-1 3 1 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+1 3 1 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,245⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`4
 1 3 1`,0,"miss"],["A number with 31 digits",`4
 1 3 1 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -6428,7 +7304,25 @@ if min(a + b) < -10**6 or max(a + b) > 10**6:
 1000000 -1000000 1000000 -1000000 1000000 1000000`,"1","max"],["A single value",`1
 -1000000
 2
--1000000 -1000000`,"1","one"],["Everything on one line","2 2 1 3 1 2 4","1","layout"],["One value on each line",`2
+-1000000 -1000000`,"1","one"],["One negative value among positive ones",`4
+4 9 -2 6
+5
+9 -2 6 4 6`,"1","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6
+5
+-9 2 -6 -4 -6`,"1","neg"],["Only zeros",`4
+0 0 0 0
+5
+0 0 0 0 0`,"1","zero"],["Zeros and negative values",`4
+0 -3 0 -4
+5
+-3 0 -4 0 -4`,"1","zero"],["Zeros and positive values",`4
+0 3 0 5
+5
+3 0 5 0 5`,"1","zero"],["A single zero",`1
+0
+2
+0 0`,"1","zero"],["Everything on one line","2 2 1 3 1 2 4","1","layout"],["One value on each line",`2
 2
 1
 3
@@ -6451,12 +7345,16 @@ if min(a + b) < -10**6 or max(a + b) > 10**6:
 3
 1 2 1000001`,0,"out"],["No numbers: the count is 0",`0
 3
+1 2 4`,0,"out"],["A negative count",`-1
+3
 1 2 4`,0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,246⟧
 3
 1 2 4`,0,"out"],["The second array is empty",`2
 2 1
-0`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2
+0`,0,"out"],["The second count is negative",`2
+2 1
+-1`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2
 2 1
 3
 1 2`,0,"miss"],["The second array is missing",`2
@@ -6498,7 +7396,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"1","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"1","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"1","max"],["A single value",`1
--1000000`,"1","one"],["Everything on one line","4 -3 -1 -2 4","3","layout"],["One value on each line",`4
+-1000000`,"1","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"2","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"2","neg"],["Only zeros",`4
+0 0 0 0`,"1","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"1","zero"],["Zeros and positive values",`4
+0 3 0 5`,"3","zero"],["A single zero",`1
+0`,"1","zero"],["Everything on one line","4 -3 -1 -2 4","3","layout"],["One value on each line",`4
 -3
 -1
 -2
@@ -6507,7 +7411,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 -3 -1 -2 x`,0,"bad"],["Almost a number",`4
 -3 3.5 -2 4`,0,"bad"],["A number just below the limits",`4
 -1000001 -1 -2 4`,0,"out"],["A number just above the limits",`4
--3 -1 -2 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+-3 -1 -2 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,247⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`4
 -3 -1 -2`,0,"miss"],["A number with 31 digits",`4
 -3 -1 -2 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -6540,7 +7444,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"1000000 1000000 1000000 1000000","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"-1000000 -1000000 -1000000","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"-1000000 -1000000 1000000 1000000 1000000","max"],["A single value",`1
--1000000`,"-1000000","one"],["Everything on one line","6 5 -4 3 0 -2 1","-4 -2 0 1 3 5","layout"],["One value on each line",`6
+-1000000`,"-1000000","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"-2 4 6 9","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"-9 -6 -4 2","neg"],["Only zeros",`4
+0 0 0 0`,"0 0 0 0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"-4 -3 0 0","zero"],["Zeros and positive values",`4
+0 3 0 5`,"0 0 3 5","zero"],["A single zero",`1
+0`,"0","zero"],["Everything on one line","6 5 -4 3 0 -2 1","-4 -2 0 1 3 5","layout"],["One value on each line",`6
 5
 -4
 3
@@ -6551,7 +7461,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 5 -4 3 0 -2 two`,0,"bad"],["Almost a number",`6
 5 -4 1O 0 -2 1`,0,"bad"],["A number just below the limits",`6
 -1000001 -4 3 0 -2 1`,0,"out"],["A number just above the limits",`6
-5 -4 3 0 -2 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+5 -4 3 0 -2 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,248⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`6
 5 -4 3 0 -2`,0,"miss"],["A number with 31 digits",`6
 5 -4 3 0 -2 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -6584,7 +7494,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"1000000 1000000 1000000 1000000","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"-1000000 -1000000 -1000000","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"1000000 1000000 1000000 -1000000 -1000000","max"],["A single value",`1
--1000000`,"-1000000","one"],["Everything on one line","6 5 -4 3 0 -2 1","5 3 1 0 -2 -4","layout"],["One value on each line",`6
+-1000000`,"-1000000","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"9 6 4 -2","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"2 -4 -6 -9","neg"],["Only zeros",`4
+0 0 0 0`,"0 0 0 0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"0 0 -3 -4","zero"],["Zeros and positive values",`4
+0 3 0 5`,"5 3 0 0","zero"],["A single zero",`1
+0`,"0","zero"],["Everything on one line","6 5 -4 3 0 -2 1","5 3 1 0 -2 -4","layout"],["One value on each line",`6
 5
 -4
 3
@@ -6595,7 +7511,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 5 -4 3 0 -2 hello`,0,"bad"],["Almost a number",`6
 5 -4 --4 0 -2 1`,0,"bad"],["A number just below the limits",`6
 -1000001 -4 3 0 -2 1`,0,"out"],["A number just above the limits",`6
-5 -4 3 0 -2 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+5 -4 3 0 -2 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,249⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`6
 5 -4 3 0 -2`,0,"miss"],["A number with 31 digits",`6
 5 -4 3 0 -2 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -6628,7 +7544,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"1000000 1000000 1000000 1000000","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"-1000000 -1000000 -1000000","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"1000000 -1000000 1000000 -1000000 1000000","max"],["A single value",`1
--1000000`,"-1000000","one"],["Everything on one line","6 5 -4 3 0 -2 1","1 -4 3 0 -2 5","layout"],["One value on each line",`6
+-1000000`,"-1000000","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"4 9 -2 6","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"-4 -9 2 -6","neg"],["Only zeros",`4
+0 0 0 0`,"0 0 0 0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"0 -3 0 -4","zero"],["Zeros and positive values",`4
+0 3 0 5`,"0 3 0 5","zero"],["A single zero",`1
+0`,"0","zero"],["Everything on one line","6 5 -4 3 0 -2 1","1 -4 3 0 -2 5","layout"],["One value on each line",`6
 5
 -4
 3
@@ -6639,7 +7561,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 5 -4 3 0 -2 ?`,0,"bad"],["Almost a number",`6
 5 -4 5a 0 -2 1`,0,"bad"],["A number just below the limits",`6
 -1000001 -4 3 0 -2 1`,0,"out"],["A number just above the limits",`6
-5 -4 3 0 -2 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+5 -4 3 0 -2 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,250⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`6
 5 -4 3 0 -2`,0,"miss"],["A number with 31 digits",`6
 5 -4 3 0 -2 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -6673,7 +7595,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"1000000 1000000 1000000 1000000","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"-1000000 -1000000 -1000000","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"1000000 -1000000 1000000 -1000000 1000000","max"],["A single value",`1
--1000000`,"-1000000","one"],["Everything on one line","4 7 4 3 2","2 4 3 7","layout"],["One value on each line",`4
+-1000000`,"-1000000","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"4 9 -2 6","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"-4 -9 2 -6","neg"],["Only zeros",`4
+0 0 0 0`,"0 0 0 0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"0 -3 0 -4","zero"],["Zeros and positive values",`4
+0 3 0 5`,"0 3 0 5","zero"],["A single zero",`1
+0`,"0","zero"],["Everything on one line","4 7 4 3 2","2 4 3 7","layout"],["One value on each line",`4
 7
 4
 3
@@ -6682,7 +7610,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 7 4 3 five`,0,"bad"],["Almost a number",`4
 7 2.0 3 2`,0,"bad"],["A number just below the limits",`4
 -1000001 4 3 2`,0,"out"],["A number just above the limits",`4
-7 4 3 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+7 4 3 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,251⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`4
 7 4 3`,0,"miss"],["A number with 31 digits",`4
 7 4 3 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -6715,7 +7643,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"1000000 1000000 1000000 1000000","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"-1000000 -1000000 -1000000","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"1000000 -1000000 1000000 -1000000 1000000","max"],["A single value",`1
--1000000`,"-1000000","one"],["Everything on one line","4 6 7 28 496","496 7 28 6","layout"],["One value on each line",`4
+-1000000`,"-1000000","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"4 9 -2 6","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"-4 -9 2 -6","neg"],["Only zeros",`4
+0 0 0 0`,"0 0 0 0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"0 -3 0 -4","zero"],["Zeros and positive values",`4
+0 3 0 5`,"0 3 0 5","zero"],["A single zero",`1
+0`,"0","zero"],["Everything on one line","4 6 7 28 496","496 7 28 6","layout"],["One value on each line",`4
 6
 7
 28
@@ -6724,7 +7658,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 6 7 28 abc`,0,"bad"],["Almost a number",`4
 6 12x 28 496`,0,"bad"],["A number just below the limits",`4
 -1000001 7 28 496`,0,"out"],["A number just above the limits",`4
-6 7 28 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+6 7 28 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,252⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`4
 6 7 28`,0,"miss"],["A number with 31 digits",`4
 6 7 28 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -6797,7 +7731,25 @@ if min(a + b) < -10**6 or max(a + b) > 10**6:
 1000000 -1000000 1000000 -1000000 1000000 1000000`,"0","max"],["A single value",`1
 -1000000
 2
--1000000 -1000000`,"0","one"],["Everything on one line","3 1 1 2 3 1 2 2","0","layout"],["One value on each line",`3
+-1000000 -1000000`,"0","one"],["One negative value among positive ones",`4
+4 9 -2 6
+5
+9 -2 6 4 6`,"0","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6
+5
+-9 2 -6 -4 -6`,"0","neg"],["Only zeros",`4
+0 0 0 0
+5
+0 0 0 0 0`,"0","zero"],["Zeros and negative values",`4
+0 -3 0 -4
+5
+-3 0 -4 0 -4`,"0","zero"],["Zeros and positive values",`4
+0 3 0 5
+5
+3 0 5 0 5`,"0","zero"],["A single zero",`1
+0
+2
+0 0`,"0","zero"],["Everything on one line","3 1 1 2 3 1 2 2","0","layout"],["One value on each line",`3
 1
 1
 2
@@ -6821,12 +7773,16 @@ if min(a + b) < -10**6 or max(a + b) > 10**6:
 3
 1 2 1000001`,0,"out"],["No numbers: the count is 0",`0
 3
+1 2 2`,0,"out"],["A negative count",`-1
+3
 1 2 2`,0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,253⟧
 3
 1 2 2`,0,"out"],["The second array is empty",`3
 1 1 2
-0`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
+0`,0,"out"],["The second count is negative",`3
+1 1 2
+-1`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 1 1 2
 3
 1 2`,0,"miss"],["The second array is missing",`3
@@ -6867,7 +7823,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"1000000 1000000 1000000 1000000","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"-1000000 -1000000 -1000000","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"1000000 -1000000 1000000 -1000000 1000000","max"],["A single value",`1
--1000000`,"-1000000","one"],["Everything on one line","6 5 -4 3 0 -2 1","1 -4 3 0 -2 5","layout"],["One value on each line",`6
+-1000000`,"-1000000","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"4 6 -2 9","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"-4 -9 2 -6","neg"],["Only zeros",`4
+0 0 0 0`,"0 0 0 0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"0 -3 0 -4","zero"],["Zeros and positive values",`4
+0 3 0 5`,"0 3 0 5","zero"],["A single zero",`1
+0`,"0","zero"],["Everything on one line","6 5 -4 3 0 -2 1","1 -4 3 0 -2 5","layout"],["One value on each line",`6
 5
 -4
 3
@@ -6878,7 +7840,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 5 -4 3 0 -2 two`,0,"bad"],["Almost a number",`6
 5 -4 1O 0 -2 1`,0,"bad"],["A number just below the limits",`6
 -1000001 -4 3 0 -2 1`,0,"out"],["A number just above the limits",`6
-5 -4 3 0 -2 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+5 -4 3 0 -2 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,254⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`6
 5 -4 3 0 -2`,0,"miss"],["A number with 31 digits",`6
 5 -4 3 0 -2 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -6911,7 +7873,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"1000000 1000000 1000000 1000000","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"-1000000 -1000000 -1000000","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"-1000000 -1000000 1000000 1000000 1000000","max"],["A single value",`1
--1000000`,"-1000000","one"],["Everything on one line","6 5 -4 3 0 -2 1","1 -4 3 -2 0 5","layout"],["One value on each line",`6
+-1000000`,"-1000000","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"-2 9 4 6","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"-6 -9 -4 2","neg"],["Only zeros",`4
+0 0 0 0`,"0 0 0 0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"-4 -3 0 0","zero"],["Zeros and positive values",`4
+0 3 0 5`,"0 3 0 5","zero"],["A single zero",`1
+0`,"0","zero"],["Everything on one line","6 5 -4 3 0 -2 1","1 -4 3 -2 0 5","layout"],["One value on each line",`6
 5
 -4
 3
@@ -6922,7 +7890,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 5 -4 3 0 -2 hello`,0,"bad"],["Almost a number",`6
 5 -4 --4 0 -2 1`,0,"bad"],["A number just below the limits",`6
 -1000001 -4 3 0 -2 1`,0,"out"],["A number just above the limits",`6
-5 -4 3 0 -2 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+5 -4 3 0 -2 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,255⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`6
 5 -4 3 0 -2`,0,"miss"],["A number with 31 digits",`6
 5 -4 3 0 -2 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -6955,7 +7923,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"1000000 1000000 1000000 1000000","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"-1000000 -1000000 -1000000","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"1000000 -1000000 1000000 -1000000 1000000","max"],["A single value",`1
--1000000`,"-1000000","one"],["Everything on one line","6 5 -4 3 0 -2 1","1 -2 3 0 -4 5","layout"],["One value on each line",`6
+-1000000`,"-1000000","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"4 6 -2 9","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"-4 -6 2 -9","neg"],["Only zeros",`4
+0 0 0 0`,"0 0 0 0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"0 -3 0 -4","zero"],["Zeros and positive values",`4
+0 3 0 5`,"0 3 0 5","zero"],["A single zero",`1
+0`,"0","zero"],["Everything on one line","6 5 -4 3 0 -2 1","1 -2 3 0 -4 5","layout"],["One value on each line",`6
 5
 -4
 3
@@ -6966,7 +7940,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 5 -4 3 0 -2 ?`,0,"bad"],["Almost a number",`6
 5 -4 5a 0 -2 1`,0,"bad"],["A number just below the limits",`6
 -1000001 -4 3 0 -2 1`,0,"out"],["A number just above the limits",`6
-5 -4 3 0 -2 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+5 -4 3 0 -2 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,256⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`6
 5 -4 3 0 -2`,0,"miss"],["A number with 31 digits",`6
 5 -4 3 0 -2 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -6996,7 +7970,7 @@ if a != sorted(a) or b != sorted(b):
 0 1`,"-2 0 1 1 3"],["Equal zeros",`1
 0
 1
-0`,"0 0"],["Disjoint singletons",`1
+0`,"0 0","zero"],["Disjoint singletons",`1
 0
 1
 1`,"0 1"],["Longer first array",`2
@@ -7041,7 +8015,22 @@ if a != sorted(a) or b != sorted(b):
 -1000000 1000000 1000000 1000000 1000000`,"-1000000 -1000000 -1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000","max"],["A single value",`1
 -1000000
 1
--1000000`,"-1000000 -1000000","one"],["Everything on one line","3 -2 1 3 2 0 1","-2 0 1 1 3","layout"],["One value on each line",`3
+-1000000`,"-1000000 -1000000","one"],["One negative value among positive ones",`4
+-2 4 6 9
+4
+4 6 9 9`,"-2 4 4 6 6 9 9 9","neg"],["One positive value among negative ones",`4
+-9 -6 -4 2
+4
+-6 -4 2 2`,"-9 -6 -6 -4 -4 2 2 2","neg"],["Only zeros",`4
+0 0 0 0
+4
+0 0 0 0`,"0 0 0 0 0 0 0 0","zero"],["Zeros and negative values",`4
+-4 -3 0 0
+4
+-3 0 0 0`,"-4 -3 -3 0 0 0 0 0","zero"],["Zeros and positive values",`4
+0 0 3 5
+4
+0 3 5 5`,"0 0 0 3 3 5 5 5","zero"],["Everything on one line","3 -2 1 3 2 0 1","-2 0 1 1 3","layout"],["One value on each line",`3
 -2
 1
 3
@@ -7067,12 +8056,16 @@ if a != sorted(a) or b != sorted(b):
 3
 1 5 4`,0,"out"],["No numbers: the count is 0",`0
 2
+0 1`,0,"out"],["A negative count",`-1
+2
 0 1`,0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,257,0,s⟧
 2
 0 1`,0,"out"],["The second array is empty",`3
 -2 1 3
-0`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
+0`,0,"out"],["The second count is negative",`3
+-2 1 3
+-1`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 -2 1 3
 2
 0`,0,"miss"],["The second array is missing",`3
@@ -7110,7 +8103,7 @@ if a != sorted(a) or b != sorted(b):
 0 1`,"3 1 1 0 -2"],["Equal zeros",`1
 0
 1
-0`,"0 0"],["Disjoint singletons",`1
+0`,"0 0","zero"],["Disjoint singletons",`1
 0
 1
 1`,"1 0"],["Longer first array",`2
@@ -7155,7 +8148,22 @@ if a != sorted(a) or b != sorted(b):
 -1000000 1000000 1000000 1000000 1000000`,"1000000 1000000 1000000 1000000 1000000 1000000 1000000 -1000000 -1000000 -1000000","max"],["A single value",`1
 -1000000
 1
--1000000`,"-1000000 -1000000","one"],["Everything on one line","3 -2 1 3 2 0 1","3 1 1 0 -2","layout"],["One value on each line",`3
+-1000000`,"-1000000 -1000000","one"],["One negative value among positive ones",`4
+-2 4 6 9
+4
+4 6 9 9`,"9 9 9 6 6 4 4 -2","neg"],["One positive value among negative ones",`4
+-9 -6 -4 2
+4
+-6 -4 2 2`,"2 2 2 -4 -4 -6 -6 -9","neg"],["Only zeros",`4
+0 0 0 0
+4
+0 0 0 0`,"0 0 0 0 0 0 0 0","zero"],["Zeros and negative values",`4
+-4 -3 0 0
+4
+-3 0 0 0`,"0 0 0 0 0 -3 -3 -4","zero"],["Zeros and positive values",`4
+0 0 3 5
+4
+0 3 5 5`,"5 5 5 3 3 0 0 0","zero"],["Everything on one line","3 -2 1 3 2 0 1","3 1 1 0 -2","layout"],["One value on each line",`3
 -2
 1
 3
@@ -7181,12 +8189,16 @@ if a != sorted(a) or b != sorted(b):
 3
 1 5 4`,0,"out"],["No numbers: the count is 0",`0
 2
+0 1`,0,"out"],["A negative count",`-1
+2
 0 1`,0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,258,0,s⟧
 2
 0 1`,0,"out"],["The second array is empty",`3
 -2 1 3
-0`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
+0`,0,"out"],["The second count is negative",`3
+-2 1 3
+-1`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 -2 1 3
 2
 0`,0,"miss"],["The second array is missing",`3
@@ -7249,7 +8261,23 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 -1000000 1000000 -1000000 1000000
 5 1000000`,"1000000 -1000000 1000000 -1000000 1000000 1000000","max"],["A single value",`1
 -1000000
-1 -1000000`,"-1000000 -1000000","one"],["Everything on one line","2 1 2 3 5","1 2 5","layout"],["One value on each line",`2
+1 -1000000`,"-1000000 -1000000","one"],["One negative value among positive ones",`4
+4 9 -2 6
+3 -2`,"4 9 -2 -2 6","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6
+3 -9`,"-4 -9 -9 2 -6","neg"],["Only zeros",`4
+0 0 0 0
+3 0`,"0 0 0 0 0","zero"],["Zeros and negative values",`4
+0 -3 0 -4
+3 0`,"0 -3 0 0 -4","zero"],["Zeros and positive values",`4
+0 3 0 5
+3 0`,"0 3 0 0 5","zero"],["A single zero",`1
+0
+1 0`,"0 0","zero"],["x is 0",`7
+-5 5 0 -2 2 0 -6
+4 0`,"-5 5 0 0 -2 2 0 -6","zero"],["x is negative",`7
+-5 5 0 -2 2 0 -6
+4 -3`,"-5 5 0 -3 -2 2 0 -6","neg"],["Everything on one line","2 1 2 3 5","1 2 5","layout"],["One value on each line",`2
 1
 2
 3
@@ -7267,7 +8295,10 @@ if min(a) < -10**6 or max(a) > 10**6:
 1 2
 0 5`,0,"out"],["k is just above its limits",`2
 1 2
-4 5`,0,"out"],["No numbers: the count is 0",`0
+4 5`,0,"out"],["k is negative",`2
+1 2
+-3 5`,0,"out"],["No numbers: the count is 0",`0
+3 5`,0,"out"],["A negative count",`-1
 3 5`,0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,259⟧
 3 5`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2
@@ -7309,7 +8340,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"1000000 1000000 1000000 1000000","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"-1000000 -1000000 -1000000","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"1000000 1000000 1000000 -1000000 -1000000","max"],["A single value",`1
--1000000`,"-1000000","one"],["Everything on one line","6 5 -4 3 0 -2 1","5 3 1 0 -2 -4","layout"],["One value on each line",`6
+-1000000`,"-1000000","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"9 6 4 -2","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"2 -4 -6 -9","neg"],["Only zeros",`4
+0 0 0 0`,"0 0 0 0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"0 0 -3 -4","zero"],["Zeros and positive values",`4
+0 3 0 5`,"5 3 0 0","zero"],["A single zero",`1
+0`,"0","zero"],["Everything on one line","6 5 -4 3 0 -2 1","5 3 1 0 -2 -4","layout"],["One value on each line",`6
 5
 -4
 3
@@ -7320,7 +8357,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 5 -4 3 0 -2 two`,0,"bad"],["Almost a number",`6
 5 -4 1O 0 -2 1`,0,"bad"],["A number just below the limits",`6
 -1000001 -4 3 0 -2 1`,0,"out"],["A number just above the limits",`6
-5 -4 3 0 -2 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`3001
+5 -4 3 0 -2 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`3001
 ⟦i,3001,0,9,260⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`6
 5 -4 3 0 -2`,0,"miss"],["A number with 31 digits",`6
 5 -4 3 0 -2 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -7354,7 +8391,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"0 0 0 0","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"0 0 0","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"0 0 0 0 0","max"],["A single value",`1
--1000000`,"0","one"],["Everything on one line","5 9 8 7 6 4","1 0 1 0 0","layout"],["One value on each line",`5
+-1000000`,"0","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"0 1 0 0","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"0 1 0 0","neg"],["Only zeros",`4
+0 0 0 0`,"0 0 0 0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"0 1 0 0","zero"],["Zeros and positive values",`4
+0 3 0 5`,"0 1 0 1","zero"],["A single zero",`1
+0`,"0","zero"],["Everything on one line","5 9 8 7 6 4","1 0 1 0 0","layout"],["One value on each line",`5
 9
 8
 7
@@ -7364,7 +8407,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 9 8 7 6 hello`,0,"bad"],["Almost a number",`5
 9 8 --4 6 4`,0,"bad"],["A number just below the limits",`5
 -1000001 8 7 6 4`,0,"out"],["A number just above the limits",`5
-9 8 7 6 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+9 8 7 6 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,261⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 9 8 7 6`,0,"miss"],["A number with 31 digits",`5
 9 8 7 6 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -7421,7 +8464,19 @@ if a != sorted(a):
 -1000000 -1000000 1000000 1000000 1000000
 1000000`,"-1000000 -1000000 1000000 1000000 1000000 1000000","max"],["A single value",`1
 -1000000
--1000000`,"-1000000 -1000000","one"],["Everything on one line","3 1 2 2 2","1 2 2 2","layout"],["One value on each line",`3
+-1000000`,"-1000000 -1000000","one"],["One negative value among positive ones",`4
+-2 4 6 9
+-2`,"-2 -2 4 6 9","neg"],["One positive value among negative ones",`4
+-9 -6 -4 2
+-9`,"-9 -9 -6 -4 2","neg"],["Only zeros",`4
+0 0 0 0
+0`,"0 0 0 0 0","zero"],["Zeros and negative values",`4
+-4 -3 0 0
+0`,"-4 -3 0 0 0","zero"],["Zeros and positive values",`4
+0 0 3 5
+0`,"0 0 0 3 5","zero"],["A single zero",`1
+0
+0`,"0 0","zero"],["Everything on one line","3 1 2 2 2","1 2 2 2","layout"],["One value on each line",`3
 1
 2
 2
@@ -7438,6 +8493,7 @@ if a != sorted(a):
 1000001`,0,"out"],["The numbers are not sorted",`3
 1 5 4
 2`,0,"out"],["No numbers: the count is 0",`0
+2`,0,"out"],["A negative count",`-1
 2`,0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,262,0,s⟧
 2`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
@@ -7479,7 +8535,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"1000000 1000000 1000000 1000000","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"-1000000 -1000000 -1000000","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"-1000000 -1000000 1000000 1000000 1000000","max"],["A single value",`1
--1000000`,"-1000000","one"],["Everything on one line","6 5 -4 3 0 -2 1","-4 -2 0 1 3 5","layout"],["One value on each line",`6
+-1000000`,"-1000000","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"-2 4 6 9","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"-9 -6 -4 2","neg"],["Only zeros",`4
+0 0 0 0`,"0 0 0 0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"-4 -3 0 0","zero"],["Zeros and positive values",`4
+0 3 0 5`,"0 0 3 5","zero"],["A single zero",`1
+0`,"0","zero"],["Everything on one line","6 5 -4 3 0 -2 1","-4 -2 0 1 3 5","layout"],["One value on each line",`6
 5
 -4
 3
@@ -7490,7 +8552,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 5 -4 3 0 -2 five`,0,"bad"],["Almost a number",`6
 5 -4 2.0 0 -2 1`,0,"bad"],["A number just below the limits",`6
 -1000001 -4 3 0 -2 1`,0,"out"],["A number just above the limits",`6
-5 -4 3 0 -2 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`3001
+5 -4 3 0 -2 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`3001
 ⟦i,3001,0,9,263⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`6
 5 -4 3 0 -2`,0,"miss"],["A number with 31 digits",`6
 5 -4 3 0 -2 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -7545,7 +8607,19 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 -1000000 1000000 -1000000 1000000
 5`,"1000000 -1000000 1000000 -1000000","max"],["A single value",`1
 -1000000
-1`,"EMPTY","one"],["Everything on one line","3 1 2 3 1","2 3","layout"],["One value on each line",`3
+1`,"EMPTY","one"],["One negative value among positive ones",`4
+4 9 -2 6
+3`,"4 9 6","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6
+3`,"-4 -9 -6","neg"],["Only zeros",`4
+0 0 0 0
+3`,"0 0 0","zero"],["Zeros and negative values",`4
+0 -3 0 -4
+3`,"0 -3 -4","zero"],["Zeros and positive values",`4
+0 3 0 5
+3`,"0 3 5","zero"],["A single zero",`1
+0
+1`,"EMPTY","zero"],["Everything on one line","3 1 2 3 1","2 3","layout"],["One value on each line",`3
 1
 2
 3
@@ -7563,7 +8637,10 @@ abc`,0,"bad"],["Almost a number",`3
 1 2 3
 0`,0,"out"],["k is just above its limits",`3
 1 2 3
-4`,0,"out"],["No numbers: the count is 0",`0
+4`,0,"out"],["k is negative",`3
+1 2 3
+-3`,0,"out"],["No numbers: the count is 0",`0
+1`,0,"out"],["A negative count",`-1
 1`,0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,264⟧
 1`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
@@ -7586,7 +8663,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if not all(-10**4 <= v <= 10**4 for v in a):
     raise ValueError("a number is out of range")
 `,real:1e-6,t:[["A single zero",`1
-0`,"EMPTY"],["No entry is zero or positive",`3
+0`,"EMPTY","zero"],["No entry is zero or positive",`3
 -1.5 -3 -1.5`,"-3"],["Positive and negative values occur together",`5
 2.5 0 -2 2.5 1`,"0 -2 1"],["One positive entry",`1
 1`,"EMPTY"],["One negative entry",`1
@@ -7606,7 +8683,12 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 -10000 -10000 -10000`,"EMPTY","min"],["Largest and smallest values in turn",`5
 10000 -10000 10000 -10000 10000`,"-10000 -10000","max"],["Values very close to zero",`5
 0.01 -0.01 0 0.02 -0.02`,"0.01 -0.01 0 -0.02","min"],["A single value",`1
--10000`,"EMPTY","one"],["Everything on one line","5 2.5 0 -2 2.5 1","0 -2 1","layout"],["One value on each line",`5
+-10000`,"EMPTY","one"],["One negative value among positive ones",`4
+4.5 9.5 -2.5 6.5`,"4.5 -2.5 6.5","neg"],["One positive value among negative ones",`4
+-4.5 -9.5 2.5 -6.5`,"-4.5 -9.5 -6.5","neg"],["Only zeros",`4
+0 0 0 0`,"EMPTY","zero"],["Zeros and negative values",`4
+0 -3.5 0 -4.5`,"-3.5 -4.5","zero"],["Zeros and positive values",`4
+0 3.5 0 5.5`,"0 3.5 0","zero"],["Everything on one line","5 2.5 0 -2 2.5 1","0 -2 1","layout"],["One value on each line",`5
 2.5
 0
 -2
@@ -7616,7 +8698,7 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 2.5 0 -2 2.5 x`,0,"bad"],["Almost a number",`5
 2.5 0 2,5 2.5 1`,0,"bad"],["A number just below the limits",`5
 -10000.01 0 -2 2.5 1`,0,"out"],["A number just above the limits",`5
-2.5 0 -2 2.5 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+2.5 0 -2 2.5 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,265⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 2.5 0 -2 2.5`,0,"miss"],["A number too large for a float",`5
 2.5 0 -2 2.5 1e400`,0,"over"],["nan, which stands for “not a number”",`5
@@ -7632,7 +8714,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if min(a) < -10**6 or max(a) > 10**6:
     raise ValueError("a number is out of range")
 `,t:[["A single zero",`1
-0`,"0"],["No entry is zero or positive",`3
+0`,"0","zero"],["No entry is zero or positive",`3
 -3 -1 -3`,"EMPTY"],["Positive and negative values occur together",`5
 5 0 -2 5 1`,"5 0 5 1"],["One positive entry",`1
 1`,"1"],["One negative entry",`1
@@ -7651,7 +8733,12 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"1000000 1000000 1000000 1000000","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"EMPTY","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"1000000 1000000 1000000","max"],["A single value",`1
--1000000`,"EMPTY","one"],["Everything on one line","5 5 0 -2 5 1","5 0 5 1","layout"],["One value on each line",`5
+-1000000`,"EMPTY","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"4 9 6","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"2","neg"],["Only zeros",`4
+0 0 0 0`,"0 0 0 0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"0 0","zero"],["Zeros and positive values",`4
+0 3 0 5`,"0 3 0 5","zero"],["Everything on one line","5 5 0 -2 5 1","5 0 5 1","layout"],["One value on each line",`5
 5
 0
 -2
@@ -7661,7 +8748,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 5 0 -2 5 two`,0,"bad"],["Almost a number",`5
 5 0 1O 5 1`,0,"bad"],["A number just below the limits",`5
 -1000001 0 -2 5 1`,0,"out"],["A number just above the limits",`5
-5 0 -2 5 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+5 0 -2 5 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,266⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 5 0 -2 5`,0,"miss"],["A number with 31 digits",`5
 5 0 -2 5 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -7695,7 +8782,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"EMPTY","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"EMPTY","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"EMPTY","max"],["A single value",`1
--1000000`,"EMPTY","one"],["Everything on one line","5 9 8 7 6 4","9 7","layout"],["One value on each line",`5
+-1000000`,"EMPTY","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"9","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"-9","neg"],["Only zeros",`4
+0 0 0 0`,"EMPTY","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"-3","zero"],["Zeros and positive values",`4
+0 3 0 5`,"3 5","zero"],["A single zero",`1
+0`,"EMPTY","zero"],["Everything on one line","5 9 8 7 6 4","9 7","layout"],["One value on each line",`5
 9
 8
 7
@@ -7705,7 +8798,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 9 8 7 6 hello`,0,"bad"],["Almost a number",`5
 9 8 --4 6 4`,0,"bad"],["A number just below the limits",`5
 -1000001 8 7 6 4`,0,"out"],["A number just above the limits",`5
-9 8 7 6 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+9 8 7 6 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,267⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 9 8 7 6`,0,"miss"],["A number with 31 digits",`5
 9 8 7 6 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -7721,7 +8814,7 @@ if min(a) < -10**6 or max(a) > 10**6:
     raise ValueError("a number is out of range")
 `,t:[["No squares",`2
 -1 2`,"-1 2"],["A single zero",`1
-0`,"EMPTY"],["Repeated squares",`4
+0`,"EMPTY","zero"],["Repeated squares",`4
 9 2 16 9`,"2"],["One positive entry",`1
 1`,"EMPTY"],["One negative entry",`1
 -1`,"-1"],["Two zero values",`2
@@ -7740,7 +8833,12 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"EMPTY","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"-1000000 -1000000 -1000000","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"-1000000 -1000000","max"],["A single value",`1
--1000000`,"-1000000","one"],["Everything on one line","4 9 2 16 9","2","layout"],["One value on each line",`4
+-1000000`,"-1000000","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"-2 6","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"-4 -9 2 -6","neg"],["Only zeros",`4
+0 0 0 0`,"EMPTY","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"-3 -4","zero"],["Zeros and positive values",`4
+0 3 0 5`,"3 5","zero"],["Everything on one line","4 9 2 16 9","2","layout"],["One value on each line",`4
 9
 2
 16
@@ -7749,7 +8847,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 9 2 16 ?`,0,"bad"],["Almost a number",`4
 9 5a 16 9`,0,"bad"],["A number just below the limits",`4
 -1000001 2 16 9`,0,"out"],["A number just above the limits",`4
-9 2 16 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+9 2 16 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,268⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`4
 9 2 16`,0,"miss"],["A number with 31 digits",`4
 9 2 16 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -7804,7 +8902,23 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 -1000000 1000000 -1000000 1000000
 1000000`,"-1000000 -1000000","max"],["A single value",`1
 -1000000
--1000000`,"EMPTY","one"],["Everything on one line","3 2 2 3 2","3","layout"],["One value on each line",`3
+-1000000`,"EMPTY","one"],["One negative value among positive ones",`4
+4 9 -2 6
+-2`,"4 9 6","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6
+-9`,"-4 2 -6","neg"],["Only zeros",`4
+0 0 0 0
+0`,"EMPTY","zero"],["Zeros and negative values",`4
+0 -3 0 -4
+0`,"-3 -4","zero"],["Zeros and positive values",`4
+0 3 0 5
+0`,"3 5","zero"],["A single zero",`1
+0
+0`,"EMPTY","zero"],["x is 0",`7
+-5 5 0 -2 2 0 -6
+0`,"-5 5 -2 2 -6","zero"],["x is negative",`7
+-5 5 0 -2 2 0 -6
+-3`,"-5 5 0 -2 2 0 -6","neg"],["Everything on one line","3 2 2 3 2","3","layout"],["One value on each line",`3
 2
 2
 3
@@ -7819,6 +8933,7 @@ five`,0,"bad"],["Almost a number",`3
 2`,0,"out"],["A number just above the limits",`3
 2 2 3
 1000001`,0,"out"],["No numbers: the count is 0",`0
+2`,0,"out"],["A negative count",`-1
 2`,0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,269⟧
 2`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
@@ -7861,7 +8976,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"1000000 1000000 1000000 1000000","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"-1000000 -1000000 -1000000","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"1000000 -1000000 1000000 -1000000 1000000","max"],["A single value",`1
--1000000`,"-1000000","one"],["Everything on one line","6 4 3 2 3 11 9","4 9","layout"],["One value on each line",`6
+-1000000`,"-1000000","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"4 9 -2 6","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"-4 -9 -6","neg"],["Only zeros",`4
+0 0 0 0`,"0 0 0 0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"0 -3 0 -4","zero"],["Zeros and positive values",`4
+0 3 0 5`,"0 0","zero"],["A single zero",`1
+0`,"0","zero"],["Everything on one line","6 4 3 2 3 11 9","4 9","layout"],["One value on each line",`6
 4
 3
 2
@@ -7872,7 +8993,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 4 3 2 3 11 abc`,0,"bad"],["Almost a number",`6
 4 3 12x 3 11 9`,0,"bad"],["A number just below the limits",`6
 -1000001 3 2 3 11 9`,0,"out"],["A number just above the limits",`6
-4 3 2 3 11 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+4 3 2 3 11 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,270⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`6
 4 3 2 3 11`,0,"miss"],["A number with 31 digits",`6
 4 3 2 3 11 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -7887,7 +9008,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if min(a) < -10**6 or max(a) > 10**6:
     raise ValueError("a number is out of range")
 `,t:[["The array contains a single entry",`1
-0`,"0"],["All positions hold the same value",`3
+0`,"0","zero"],["All positions hold the same value",`3
 3 3 3`,"3"],["Several distinct values share a count",`5
 5 1 1 5 2`,"5 1 2"],["One positive entry",`1
 1`,"1"],["One negative entry",`1
@@ -7907,7 +9028,12 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"1000000","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"-1000000","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"1000000 -1000000","max"],["A single value",`1
--1000000`,"-1000000","one"],["Everything on one line","5 5 1 1 5 2","5 1 2","layout"],["One value on each line",`5
+-1000000`,"-1000000","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"4 9 -2 6","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"-4 -9 2 -6","neg"],["Only zeros",`4
+0 0 0 0`,"0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"0 -3 -4","zero"],["Zeros and positive values",`4
+0 3 0 5`,"0 3 5","zero"],["Everything on one line","5 5 1 1 5 2","5 1 2","layout"],["One value on each line",`5
 5
 1
 1
@@ -7917,7 +9043,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 5 1 1 5 x`,0,"bad"],["Almost a number",`5
 5 1 3.5 5 2`,0,"bad"],["A number just below the limits",`5
 -1000001 1 1 5 2`,0,"out"],["A number just above the limits",`5
-5 1 1 5 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+5 1 1 5 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,271⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 5 1 1 5`,0,"miss"],["A number with 31 digits",`5
 5 1 1 5 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -7932,7 +9058,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if min(a) < -10**6 or max(a) > 10**6:
     raise ValueError("a number is out of range")
 `,t:[["The array contains a single entry",`1
-0`,"0"],["All positions hold the same value",`3
+0`,"0","zero"],["All positions hold the same value",`3
 3 3 3`,"EMPTY"],["Several distinct values share a count",`5
 5 1 1 5 2`,"2"],["One positive entry",`1
 1`,"1"],["One negative entry",`1
@@ -7952,7 +9078,12 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"EMPTY","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"EMPTY","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"EMPTY","max"],["A single value",`1
--1000000`,"-1000000","one"],["Everything on one line","5 5 1 1 5 2","2","layout"],["One value on each line",`5
+-1000000`,"-1000000","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"4 9 -2 6","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"-4 -9 2 -6","neg"],["Only zeros",`4
+0 0 0 0`,"EMPTY","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"-3 -4","zero"],["Zeros and positive values",`4
+0 3 0 5`,"3 5","zero"],["Everything on one line","5 5 1 1 5 2","2","layout"],["One value on each line",`5
 5
 1
 1
@@ -7962,7 +9093,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 5 1 1 5 two`,0,"bad"],["Almost a number",`5
 5 1 1O 5 2`,0,"bad"],["A number just below the limits",`5
 -1000001 1 1 5 2`,0,"out"],["A number just above the limits",`5
-5 1 1 5 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+5 1 1 5 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,272⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 5 1 1 5`,0,"miss"],["A number with 31 digits",`5
 5 1 1 5 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -7977,7 +9108,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if min(a) < -10**6 or max(a) > 10**6:
     raise ValueError("a number is out of range")
 `,t:[["A single zero",`1
-0`,"0"],["All ones",`3
+0`,"0","zero"],["All ones",`3
 1 1 1`,"1 1 1"],["Mixed values",`7
 3 0 4 1 -6 0 5`,"1 3 0 4 -6 0 5"],["One positive entry",`1
 1`,"1"],["One negative entry",`1
@@ -7996,7 +9127,12 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"1000000 1000000 1000000 1000000","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"-1000000 -1000000 -1000000","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"1000000 -1000000 1000000 -1000000 1000000","max"],["A single value",`1
--1000000`,"-1000000","one"],["Everything on one line","7 3 0 4 1 -6 0 5","1 3 0 4 -6 0 5","layout"],["One value on each line",`7
+-1000000`,"-1000000","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"4 9 -2 6","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"-4 -9 2 -6","neg"],["Only zeros",`4
+0 0 0 0`,"0 0 0 0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"0 -3 0 -4","zero"],["Zeros and positive values",`4
+0 3 0 5`,"0 3 0 5","zero"],["Everything on one line","7 3 0 4 1 -6 0 5","1 3 0 4 -6 0 5","layout"],["One value on each line",`7
 3
 0
 4
@@ -8008,7 +9144,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 3 0 4 1 -6 0 hello`,0,"bad"],["Almost a number",`7
 3 0 4 --4 -6 0 5`,0,"bad"],["A number just below the limits",`7
 -1000001 0 4 1 -6 0 5`,0,"out"],["A number just above the limits",`7
-3 0 4 1 -6 0 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+3 0 4 1 -6 0 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,273⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`7
 3 0 4 1 -6 0`,0,"miss"],["A number with 31 digits",`7
 3 0 4 1 -6 0 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -8023,7 +9159,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if min(a) < -10**6 or max(a) > 10**6:
     raise ValueError("a number is out of range")
 `,t:[["A single zero",`1
-0`,"0"],["All ones",`3
+0`,"0","zero"],["All ones",`3
 1 1 1`,"1 1 1"],["Mixed values",`7
 3 0 4 1 -6 0 5`,"4 -6 0 0 3 1 5"],["One positive entry",`1
 1`,"1"],["One negative entry",`1
@@ -8042,7 +9178,12 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"1000000 1000000 1000000 1000000","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"-1000000 -1000000 -1000000","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"1000000 -1000000 1000000 -1000000 1000000","max"],["A single value",`1
--1000000`,"-1000000","one"],["Everything on one line","7 3 0 4 1 -6 0 5","4 -6 0 0 3 1 5","layout"],["One value on each line",`7
+-1000000`,"-1000000","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"4 -2 6 9","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"-4 2 -6 -9","neg"],["Only zeros",`4
+0 0 0 0`,"0 0 0 0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"-4 0 0 -3","zero"],["Zeros and positive values",`4
+0 3 0 5`,"0 0 3 5","zero"],["Everything on one line","7 3 0 4 1 -6 0 5","4 -6 0 0 3 1 5","layout"],["One value on each line",`7
 3
 0
 4
@@ -8054,7 +9195,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 3 0 4 1 -6 0 ?`,0,"bad"],["Almost a number",`7
 3 0 4 5a -6 0 5`,0,"bad"],["A number just below the limits",`7
 -1000001 0 4 1 -6 0 5`,0,"out"],["A number just above the limits",`7
-3 0 4 1 -6 0 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+3 0 4 1 -6 0 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,274⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`7
 3 0 4 1 -6 0`,0,"miss"],["A number with 31 digits",`7
 3 0 4 1 -6 0 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -8069,7 +9210,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if min(a) < -10**6 or max(a) > 10**6:
     raise ValueError("a number is out of range")
 `,t:[["A single zero",`1
-0`,"0"],["All ones",`3
+0`,"0","zero"],["All ones",`3
 1 1 1`,"1 1 1"],["Mixed values",`7
 3 0 4 1 -6 0 5`,"3 0 -6 0 4 1 5"],["One positive entry",`1
 1`,"1"],["One negative entry",`1
@@ -8088,7 +9229,12 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"1000000 1000000 1000000 1000000","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"-1000000 -1000000 -1000000","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"1000000 -1000000 1000000 -1000000 1000000","max"],["A single value",`1
--1000000`,"-1000000","one"],["Everything on one line","7 3 0 4 1 -6 0 5","3 0 -6 0 4 1 5","layout"],["One value on each line",`7
+-1000000`,"-1000000","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"9 6 4 -2","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"-9 -6 -4 2","neg"],["Only zeros",`4
+0 0 0 0`,"0 0 0 0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"0 -3 0 -4","zero"],["Zeros and positive values",`4
+0 3 0 5`,"0 3 0 5","zero"],["Everything on one line","7 3 0 4 1 -6 0 5","3 0 -6 0 4 1 5","layout"],["One value on each line",`7
 3
 0
 4
@@ -8100,7 +9246,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 3 0 4 1 -6 0 five`,0,"bad"],["Almost a number",`7
 3 0 4 2.0 -6 0 5`,0,"bad"],["A number just below the limits",`7
 -1000001 0 4 1 -6 0 5`,0,"out"],["A number just above the limits",`7
-3 0 4 1 -6 0 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+3 0 4 1 -6 0 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,275⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`7
 3 0 4 1 -6 0`,0,"miss"],["A number with 31 digits",`7
 3 0 4 1 -6 0 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -8133,7 +9279,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"1000000 1000000 1000000 1000000","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"-1000000 -1000000 -1000000","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"1000000 -1000000 1000000 -1000000 1000000","max"],["A single value",`1
--1000000`,"-1000000","one"],["Everything on one line","6 5 -4 3 0 -2 1","1 -2 0 3 -4 5","layout"],["One value on each line",`6
+-1000000`,"-1000000","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"6 -2 9 4","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"-6 2 -9 -4","neg"],["Only zeros",`4
+0 0 0 0`,"0 0 0 0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"-4 0 -3 0","zero"],["Zeros and positive values",`4
+0 3 0 5`,"5 0 3 0","zero"],["A single zero",`1
+0`,"0","zero"],["Everything on one line","6 5 -4 3 0 -2 1","1 -2 0 3 -4 5","layout"],["One value on each line",`6
 5
 -4
 3
@@ -8144,7 +9296,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 5 -4 3 0 -2 abc`,0,"bad"],["Almost a number",`6
 5 -4 12x 0 -2 1`,0,"bad"],["A number just below the limits",`6
 -1000001 -4 3 0 -2 1`,0,"out"],["A number just above the limits",`6
-5 -4 3 0 -2 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+5 -4 3 0 -2 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,276⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`6
 5 -4 3 0 -2`,0,"miss"],["A number with 31 digits",`6
 5 -4 3 0 -2 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -8177,7 +9329,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"1000000 1000000 1000000 1000000","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"-1000000 -1000000 -1000000","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"1000000 -1000000 1000000 -1000000 1000000","max"],["A single value",`1
--1000000`,"-1000000","one"],["Everything on one line","6 5 -4 3 0 -2 1","5 -2 3 0 -4 1","layout"],["One value on each line",`6
+-1000000`,"-1000000","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"6 9 -2 4","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"-6 -9 2 -4","neg"],["Only zeros",`4
+0 0 0 0`,"0 0 0 0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"-4 -3 0 0","zero"],["Zeros and positive values",`4
+0 3 0 5`,"0 3 0 5","zero"],["A single zero",`1
+0`,"0","zero"],["Everything on one line","6 5 -4 3 0 -2 1","5 -2 3 0 -4 1","layout"],["One value on each line",`6
 5
 -4
 3
@@ -8188,7 +9346,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 5 -4 3 0 -2 x`,0,"bad"],["Almost a number",`6
 5 -4 3.5 0 -2 1`,0,"bad"],["A number just below the limits",`6
 -1000001 -4 3 0 -2 1`,0,"out"],["A number just above the limits",`6
-5 -4 3 0 -2 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+5 -4 3 0 -2 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,277⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`6
 5 -4 3 0 -2`,0,"miss"],["A number with 31 digits",`6
 5 -4 3 0 -2 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -8221,7 +9379,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"1000000 1000000 1000000 1000000","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"-1000000 -1000000 -1000000","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"1000000 -1000000 1000000 -1000000 1000000","max"],["A single value",`1
--1000000`,"-1000000","one"],["Everything on one line","6 5 -4 3 0 -2 1","1 -4 3 0 -2 5","layout"],["One value on each line",`6
+-1000000`,"-1000000","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"6 9 -2 4","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"-4 -9 2 -6","neg"],["Only zeros",`4
+0 0 0 0`,"0 0 0 0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"0 -3 0 -4","zero"],["Zeros and positive values",`4
+0 3 0 5`,"0 5 0 3","zero"],["A single zero",`1
+0`,"0","zero"],["Everything on one line","6 5 -4 3 0 -2 1","1 -4 3 0 -2 5","layout"],["One value on each line",`6
 5
 -4
 3
@@ -8232,7 +9396,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 5 -4 3 0 -2 two`,0,"bad"],["Almost a number",`6
 5 -4 1O 0 -2 1`,0,"bad"],["A number just below the limits",`6
 -1000001 -4 3 0 -2 1`,0,"out"],["A number just above the limits",`6
-5 -4 3 0 -2 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+5 -4 3 0 -2 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,278⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`6
 5 -4 3 0 -2`,0,"miss"],["A number with 31 digits",`6
 5 -4 3 0 -2 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -8287,7 +9451,21 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 -1000000 1000000 -1000000 1000000
 1000000000`,"1000000 -1000000 1000000 -1000000 1000000","max"],["A single value",`1
 -1000000
-7`,"-1000000","one"],["Everything on one line","3 1 2 3 4","2 3 1","layout"],["One value on each line",`3
+7`,"-1000000","one"],["One negative value among positive ones",`4
+4 9 -2 6
+3`,"6 4 9 -2","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6
+3`,"-6 -4 -9 2","neg"],["Only zeros",`4
+0 0 0 0
+3`,"0 0 0 0","zero"],["Zeros and negative values",`4
+0 -3 0 -4
+3`,"-4 0 -3 0","zero"],["Zeros and positive values",`4
+0 3 0 5
+3`,"5 0 3 0","zero"],["A single zero",`1
+0
+3`,"0","zero"],["k is 0",`7
+-5 5 0 -2 2 0 -6
+0`,"-5 5 0 -2 2 0 -6","zero"],["Everything on one line","3 1 2 3 4","2 3 1","layout"],["One value on each line",`3
 1
 2
 3
@@ -8306,6 +9484,7 @@ hello`,0,"bad"],["Almost a number",`3
 -1`,0,"out"],["k is just above its limits",`3
 1 2 3
 1000000001`,0,"out"],["No numbers: the count is 0",`0
+4`,0,"out"],["A negative count",`-1
 4`,0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,279⟧
 4`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
@@ -8368,7 +9547,21 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 -1000000 1000000 -1000000 1000000
 1000000000`,"1000000 -1000000 1000000 -1000000 1000000","max"],["A single value",`1
 -1000000
-7`,"-1000000","one"],["Everything on one line","3 1 2 3 4","3 1 2","layout"],["One value on each line",`3
+7`,"-1000000","one"],["One negative value among positive ones",`4
+4 9 -2 6
+3`,"9 -2 6 4","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6
+3`,"-9 2 -6 -4","neg"],["Only zeros",`4
+0 0 0 0
+3`,"0 0 0 0","zero"],["Zeros and negative values",`4
+0 -3 0 -4
+3`,"-3 0 -4 0","zero"],["Zeros and positive values",`4
+0 3 0 5
+3`,"3 0 5 0","zero"],["A single zero",`1
+0
+3`,"0","zero"],["k is 0",`7
+-5 5 0 -2 2 0 -6
+0`,"-5 5 0 -2 2 0 -6","zero"],["Everything on one line","3 1 2 3 4","3 1 2","layout"],["One value on each line",`3
 1
 2
 3
@@ -8387,6 +9580,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 -1`,0,"out"],["k is just above its limits",`3
 1 2 3
 1000000001`,0,"out"],["No numbers: the count is 0",`0
+4`,0,"out"],["A negative count",`-1
 4`,0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,280⟧
 4`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
@@ -8428,7 +9622,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"Y:1000000 Y:1000000 Y:1000000 Y:1000000","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"Y:-1000000 Y:-1000000 Y:-1000000","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"Y:1000000 Y:-1000000 Y:1000000 Y:-1000000 Y:1000000","max"],["A single value",`1
--1000000`,"Y:-1000000","one"],["Everything on one line","5 9 8 7 6 4","W:9 Y:8 W:7 Y:6 Y:4","layout"],["One value on each line",`5
+-1000000`,"Y:-1000000","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"Y:4 W:9 Y:-2 Y:6","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"Y:-4 W:-9 Y:2 Y:-6","neg"],["Only zeros",`4
+0 0 0 0`,"Y:0 Y:0 Y:0 Y:0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"Y:0 W:-3 Y:0 Y:-4","zero"],["Zeros and positive values",`4
+0 3 0 5`,"Y:0 W:3 Y:0 W:5","zero"],["A single zero",`1
+0`,"Y:0","zero"],["Everything on one line","5 9 8 7 6 4","W:9 Y:8 W:7 Y:6 Y:4","layout"],["One value on each line",`5
 9
 8
 7
@@ -8438,7 +9638,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 9 8 7 6 five`,0,"bad"],["Almost a number",`5
 9 8 2.0 6 4`,0,"bad"],["A number just below the limits",`5
 -1000001 8 7 6 4`,0,"out"],["A number just above the limits",`5
-9 8 7 6 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+9 8 7 6 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,281⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 9 8 7 6`,0,"miss"],["A number with 31 digits",`5
 9 8 7 6 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -8492,7 +9692,19 @@ EMPTY`,"min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,`1000000 -1000000 1000000 -1000000 1000000
 EMPTY`,"max"],["A single value",`1
 -1000000`,`-1000000
-EMPTY`,"one"],["Everything on one line","5 9 8 7 6 4",`8 6 4
+EMPTY`,"one"],["One negative value among positive ones",`4
+4 9 -2 6`,`4 -2 6
+9`,"neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,`-4 2 -6
+-9`,"neg"],["Only zeros",`4
+0 0 0 0`,`0 0 0 0
+EMPTY`,"zero"],["Zeros and negative values",`4
+0 -3 0 -4`,`0 0 -4
+-3`,"zero"],["Zeros and positive values",`4
+0 3 0 5`,`0 0
+3 5`,"zero"],["A single zero",`1
+0`,`0
+EMPTY`,"zero"],["Everything on one line","5 9 8 7 6 4",`8 6 4
 9 7`,"layout"],["One value on each line",`5
 9
 8
@@ -8505,7 +9717,7 @@ EMPTY`,"one"],["Everything on one line","5 9 8 7 6 4",`8 6 4
 9 8 7 6 abc`,0,"bad"],["Almost a number",`5
 9 8 12x 6 4`,0,"bad"],["A number just below the limits",`5
 -1000001 8 7 6 4`,0,"out"],["A number just above the limits",`5
-9 8 7 6 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+9 8 7 6 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,282⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 9 8 7 6`,0,"miss"],["A number with 31 digits",`5
 9 8 7 6 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -8539,7 +9751,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"1000000 1000000 1000000 1000000","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"-1000000 -1000000 -1000000","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"1000000 -1000000 1000000 -1000000 1000000","max"],["A single value",`1
--1000000`,"-1000000","one"],["Everything on one line","6 5 -4 3 0 -2 1","1 -2 3 0 -4 5","layout"],["One value on each line",`6
+-1000000`,"-1000000","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"6 9 -2 4","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"-6 -9 2 -4","neg"],["Only zeros",`4
+0 0 0 0`,"0 0 0 0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"-4 -3 0 0","zero"],["Zeros and positive values",`4
+0 3 0 5`,"0 5 0 3","zero"],["A single zero",`1
+0`,"0","zero"],["Everything on one line","6 5 -4 3 0 -2 1","1 -2 3 0 -4 5","layout"],["One value on each line",`6
 5
 -4
 3
@@ -8550,7 +9768,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 5 -4 3 0 -2 x`,0,"bad"],["Almost a number",`6
 5 -4 3.5 0 -2 1`,0,"bad"],["A number just below the limits",`6
 -1000001 -4 3 0 -2 1`,0,"out"],["A number just above the limits",`6
-5 -4 3 0 -2 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+5 -4 3 0 -2 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,283⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`6
 5 -4 3 0 -2`,0,"miss"],["A number with 31 digits",`6
 5 -4 3 0 -2 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -8565,7 +9783,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if min(a) < -10**6 or max(a) > 10**6:
     raise ValueError("a number is out of range")
 `,t:[["The array contains a single entry",`1
-0`,"0"],["All positions hold the same value",`3
+0`,"0","zero"],["All positions hold the same value",`3
 3 3 3`,"3 3 3"],["Several distinct values share a count",`5
 5 1 1 5 2`,"1 5 5 1 2"],["One positive entry",`1
 1`,"1"],["One negative entry",`1
@@ -8585,7 +9803,12 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"1000000 1000000 1000000 1000000","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"-1000000 -1000000 -1000000","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"-1000000 1000000 -1000000 1000000 -1000000","max"],["A single value",`1
--1000000`,"-1000000","one"],["Everything on one line","5 5 1 1 5 2","1 5 5 1 2","layout"],["One value on each line",`5
+-1000000`,"-1000000","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"4 -2 9 6","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"-4 2 -9 -6","neg"],["Only zeros",`4
+0 0 0 0`,"0 0 0 0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"-4 -3 -4 0","zero"],["Zeros and positive values",`4
+0 3 0 5`,"5 3 5 0","zero"],["Everything on one line","5 5 1 1 5 2","1 5 5 1 2","layout"],["One value on each line",`5
 5
 1
 1
@@ -8595,7 +9818,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 5 1 1 5 two`,0,"bad"],["Almost a number",`5
 5 1 1O 5 2`,0,"bad"],["A number just below the limits",`5
 -1000001 1 1 5 2`,0,"out"],["A number just above the limits",`5
-5 1 1 5 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+5 1 1 5 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,284⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 5 1 1 5`,0,"miss"],["A number with 31 digits",`5
 5 1 1 5 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -8610,7 +9833,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if not all(-10**4 <= v <= 10**4 for v in a):
     raise ValueError("a number is out of range")
 `,real:1e-6,t:[["Zero remains zero",`1
-0`,"0"],["Exact halves round away from zero",`2
+0`,"0","zero"],["Exact halves round away from zero",`2
 -1.5 1.5`,"-2 2"],["Values on opposite sides of a half",`3
 1.49 -1.51 2`,"1 -2 2"],["One positive entry",`1
 1`,"1"],["One negative entry",`1
@@ -8633,7 +9856,12 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 0.01 -0.01 0 0.02 -0.02`,"0 0 0 0 0","min"],["A single value",`1
 -10000`,"-10000","one"],["Halves on both sides of zero",`6
 0.5 -0.5 2.5 -2.5 3.5 -0.49`,"1 -1 3 -3 4 0","neg"],["Just below and above a half",`4
-0.49 0.51 9999.5 -9999.5`,"0 1 10000 -10000","min"],["Everything on one line","3 1.49 -1.51 2","1 -2 2","layout"],["One value on each line",`3
+0.49 0.51 9999.5 -9999.5`,"0 1 10000 -10000","min"],["One negative value among positive ones",`4
+4.5 9.5 -2.5 6.5`,"5 10 -3 7","neg"],["One positive value among negative ones",`4
+-4.5 -9.5 2.5 -6.5`,"-5 -10 3 -7","neg"],["Only zeros",`4
+0 0 0 0`,"0 0 0 0","zero"],["Zeros and negative values",`4
+0 -3.5 0 -4.5`,"0 -4 0 -5","zero"],["Zeros and positive values",`4
+0 3.5 0 5.5`,"0 4 0 6","zero"],["Everything on one line","3 1.49 -1.51 2","1 -2 2","layout"],["One value on each line",`3
 1.49
 -1.51
 2`,"1 -2 2","layout"],["The same numbers, written in unusual ways",`+3
@@ -8641,7 +9869,7 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 1.49 -1.51 hello`,0,"bad"],["Almost a number",`3
 1.49 --1.5 2`,0,"bad"],["A number just below the limits",`3
 -10000.01 -1.51 2`,0,"out"],["A number just above the limits",`3
-1.49 -1.51 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+1.49 -1.51 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,285⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 1.49 -1.51`,0,"miss"],["A number too large for a float",`3
 1.49 -1.51 1e400`,0,"over"],["nan, which stands for “not a number”",`3
@@ -8810,7 +10038,58 @@ if min(a) < -10**6 or max(a) > 10**6:
 4 4
 4 5
 5 5`,"max"],["A single value",`1
--1000000`,"1 1","one"],["Everything on one line","3 3 1 2",`1 1
+-1000000`,"1 1","one"],["One negative value among positive ones",`4
+4 9 -2 6`,`1 1
+1 2
+1 3
+1 4
+2 2
+2 3
+2 4
+3 3
+3 4
+4 4`,"neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,`1 1
+1 2
+1 3
+1 4
+2 2
+2 3
+2 4
+3 3
+3 4
+4 4`,"neg"],["Only zeros",`4
+0 0 0 0`,`1 1
+1 2
+1 3
+1 4
+2 2
+2 3
+2 4
+3 3
+3 4
+4 4`,"zero"],["Zeros and negative values",`4
+0 -3 0 -4`,`1 1
+1 2
+1 3
+1 4
+2 2
+2 3
+2 4
+3 3
+3 4
+4 4`,"zero"],["Zeros and positive values",`4
+0 3 0 5`,`1 1
+1 2
+1 3
+1 4
+2 2
+2 3
+2 4
+3 3
+3 4
+4 4`,"zero"],["A single zero",`1
+0`,"1 1","zero"],["Everything on one line","3 3 1 2",`1 1
 1 2
 1 3
 2 2
@@ -8833,7 +10112,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 3 1 ?`,0,"bad"],["Almost a number",`3
 3 5a 2`,0,"bad"],["A number just below the limits",`3
 -1000001 1 2`,0,"out"],["A number just above the limits",`3
-3 1 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`101
+3 1 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`101
 ⟦i,101,0,9,286⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 3 1`,0,"miss"],["A number with 31 digits",`3
 3 1 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -8904,7 +10183,23 @@ if min(a) < -10**6 or max(a) > 10**6:
 2 4
 2 5
 3 5`,"max"],["A single value",`1
--1000000`,"EMPTY","one"],["Everything on one line","4 1 1 2 4",`1 3
+-1000000`,"EMPTY","one"],["One negative value among positive ones",`4
+4 9 -2 6`,`1 3
+1 4
+2 4`,"neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,`1 3
+1 4
+2 4`,"neg"],["Only zeros",`4
+0 0 0 0`,`1 3
+1 4
+2 4`,"zero"],["Zeros and negative values",`4
+0 -3 0 -4`,`1 3
+1 4
+2 4`,"zero"],["Zeros and positive values",`4
+0 3 0 5`,`1 3
+1 4
+2 4`,"zero"],["A single zero",`1
+0`,"EMPTY","zero"],["Everything on one line","4 1 1 2 4",`1 3
 1 4
 2 4`,"layout"],["One value on each line",`4
 1
@@ -8919,7 +10214,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 1 1 2 five`,0,"bad"],["Almost a number",`4
 1 2.0 2 4`,0,"bad"],["A number just below the limits",`4
 -1000001 1 2 4`,0,"out"],["A number just above the limits",`4
-1 1 2 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`101
+1 1 2 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`101
 ⟦i,101,0,9,287⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`4
 1 1 2`,0,"miss"],["A number with 31 digits",`4
 1 1 2 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -9024,7 +10319,34 @@ if min(a) < -10**6 or max(a) > 10**6:
 4 4
 4 5
 5 5`,"max"],["A single value",`1
--1000000`,"1 1","one"],["Everything on one line","3 1 3 2",`1 1
+-1000000`,"1 1","one"],["One negative value among positive ones",`4
+4 9 -2 6`,`1 1
+1 2
+2 2
+3 3
+3 4
+4 4`,"neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,`1 1
+2 2
+2 3
+3 3
+4 4`,"neg"],["Only zeros",`4
+0 0 0 0`,`1 1
+2 2
+3 3
+4 4`,"zero"],["Zeros and negative values",`4
+0 -3 0 -4`,`1 1
+2 2
+2 3
+3 3
+4 4`,"zero"],["Zeros and positive values",`4
+0 3 0 5`,`1 1
+1 2
+2 2
+3 3
+3 4
+4 4`,"zero"],["A single zero",`1
+0`,"1 1","zero"],["Everything on one line","3 1 3 2",`1 1
 1 2
 2 2
 3 3`,"layout"],["One value on each line",`3
@@ -9041,7 +10363,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 1 3 abc`,0,"bad"],["Almost a number",`3
 1 12x 2`,0,"bad"],["A number just below the limits",`3
 -1000001 3 2`,0,"out"],["A number just above the limits",`3
-1 3 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`101
+1 3 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`101
 ⟦i,101,0,9,288⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 1 3`,0,"miss"],["A number with 31 digits",`3
 1 3 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -9100,7 +10422,21 @@ if min(a) < -10**6 or max(a) > 10**6:
 3 3
 4 5
 5 5`,"max"],["A single value",`1
--1000000`,"1 1","one"],["Everything on one line","3 1 3 2",`1 2
+-1000000`,"1 1","one"],["One negative value among positive ones",`4
+4 9 -2 6`,`1 2
+2 2`,"neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,`2 3
+3 3`,"neg"],["Only zeros",`4
+0 0 0 0`,`1 1
+2 2
+3 3
+4 4`,"zero"],["Zeros and negative values",`4
+0 -3 0 -4`,`1 1
+2 3
+3 3`,"zero"],["Zeros and positive values",`4
+0 3 0 5`,`3 4
+4 4`,"zero"],["A single zero",`1
+0`,"1 1","zero"],["Everything on one line","3 1 3 2",`1 2
 2 2`,"layout"],["One value on each line",`3
 1
 3
@@ -9111,7 +10447,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 1 3 x`,0,"bad"],["Almost a number",`3
 1 3.5 2`,0,"bad"],["A number just below the limits",`3
 -1000001 3 2`,0,"out"],["A number just above the limits",`3
-1 3 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`101
+1 3 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`101
 ⟦i,101,0,9,289⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 1 3`,0,"miss"],["A number with 31 digits",`3
 1 3 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -9126,7 +10462,7 @@ if not (1 <= n <= 100 and len(a) == n):
 if min(a) < -10**6 or max(a) > 10**6:
     raise ValueError("a number is out of range")
 `,t:[["A single zero",`1
-0`,"0"],["Tied neighbors",`2
+0`,"0","zero"],["Tied neighbors",`2
 2 2`,"2 2"],["Positive and negative values occur together",`3
 -1 2 3`,"-1 1 4 2 5 3"],["One positive entry",`1
 1`,"1"],["One negative entry",`1
@@ -9145,7 +10481,12 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"1000000 1000000 1000000 1000000","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"-1000000 -1000000 -1000000","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"1000000 -1000000 0 1000000 -1000000 0 1000000","max"],["A single value",`1
--1000000`,"-1000000","one"],["Everything on one line","3 -1 2 3","-1 1 4 2 5 3","layout"],["One value on each line",`3
+-1000000`,"-1000000","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"4 13 9 -2 4 6","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"-4 -9 -7 2 -6","neg"],["Only zeros",`4
+0 0 0 0`,"0 0 0 0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"0 -3 -3 0 -4","zero"],["Zeros and positive values",`4
+0 3 0 5`,"0 3 3 0 5 5","zero"],["Everything on one line","3 -1 2 3","-1 1 4 2 5 3","layout"],["One value on each line",`3
 -1
 2
 3`,"-1 1 4 2 5 3","layout"],["The same numbers, written in unusual ways",`+3
@@ -9153,7 +10494,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 -1 2 two`,0,"bad"],["Almost a number",`3
 -1 1O 3`,0,"bad"],["A number just below the limits",`3
 -1000001 2 3`,0,"out"],["A number just above the limits",`3
--1 2 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`101
+-1 2 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`101
 ⟦i,101,0,9,290⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 -1 2`,0,"miss"],["A number with 31 digits",`3
 -1 2 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -9186,7 +10527,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"0","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"0","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"2","max"],["A single value",`1
--1000000`,"0","one"],["Everything on one line","3 1 2 3","3","layout"],["One value on each line",`3
+-1000000`,"0","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"2","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"1","neg"],["Only zeros",`4
+0 0 0 0`,"0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"1","zero"],["Zeros and positive values",`4
+0 3 0 5`,"2","zero"],["A single zero",`1
+0`,"0","zero"],["Everything on one line","3 1 2 3","3","layout"],["One value on each line",`3
 1
 2
 3`,"3","layout"],["The same numbers, written in unusual ways",`+3
@@ -9194,7 +10541,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 1 2 hello`,0,"bad"],["Almost a number",`3
 1 --4 3`,0,"bad"],["A number just below the limits",`3
 -1000001 2 3`,0,"out"],["A number just above the limits",`3
-1 2 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`1501
+1 2 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`1501
 ⟦i,1501,0,9,291⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 1 2`,0,"miss"],["A number with 31 digits",`3
 1 2 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -9252,7 +10599,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 3 4`,"max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"EMPTY","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"EMPTY","max"],["A single value",`1
--1000000`,"EMPTY","one"],["Everything on one line","3 2 0 3","EMPTY","layout"],["One value on each line",`3
+-1000000`,"EMPTY","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"1 2","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"EMPTY","neg"],["Only zeros",`4
+0 0 0 0`,"EMPTY","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"EMPTY","zero"],["Zeros and positive values",`4
+0 3 0 5`,"EMPTY","zero"],["A single zero",`1
+0`,"EMPTY","zero"],["Everything on one line","3 2 0 3","EMPTY","layout"],["One value on each line",`3
 2
 0
 3`,"EMPTY","layout"],["The same numbers, written in unusual ways",`+3
@@ -9260,7 +10613,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 2 0 ?`,0,"bad"],["Almost a number",`3
 2 5a 3`,0,"bad"],["A number just below the limits",`3
 -1000001 0 3`,0,"out"],["A number just above the limits",`3
-2 0 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`101
+2 0 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`101
 ⟦i,101,0,9,292⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 2 0`,0,"miss"],["A number with 31 digits",`3
 2 0 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -9294,7 +10647,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"4","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"3","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"7","max"],["A single value",`1
--1000000`,"1","one"],["Everything on one line","3 3 2 1","6","layout"],["One value on each line",`3
+-1000000`,"1","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"5","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"6","neg"],["Only zeros",`4
+0 0 0 0`,"4","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"6","zero"],["Zeros and positive values",`4
+0 3 0 5`,"5","zero"],["A single zero",`1
+0`,"1","zero"],["Everything on one line","3 3 2 1","6","layout"],["One value on each line",`3
 3
 2
 1`,"6","layout"],["The same numbers, written in unusual ways",`+3
@@ -9302,7 +10661,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 3 2 five`,0,"bad"],["Almost a number",`3
 3 2.0 1`,0,"bad"],["A number just below the limits",`3
 -1000001 2 1`,0,"out"],["A number just above the limits",`3
-3 2 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`1501
+3 2 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`1501
 ⟦i,1501,0,9,293⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 3 2`,0,"miss"],["A number with 31 digits",`3
 3 2 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -9390,7 +10749,25 @@ if min(a + b) < -10**6 or max(a + b) > 10**6:
 1 1 1 1 1 2 1 1 1`,"1","max"],["Negative values",`2
 -1 -2
 5
--1 -1 -2 -1 -2`,"1","neg"],["Everything on one line","2 1 1 3 1 1 1","1","layout"],["One value on each line",`2
+-1 -1 -2 -1 -2`,"1","neg"],["One negative value among positive ones",`4
+4 9 -2 6
+5
+9 -2 6 4 6`,"0","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6
+5
+-9 2 -6 -4 -6`,"0","neg"],["Only zeros",`4
+0 0 0 0
+5
+0 0 0 0 0`,"1","zero"],["Zeros and negative values",`4
+0 -3 0 -4
+5
+-3 0 -4 0 -4`,"0","zero"],["Zeros and positive values",`4
+0 3 0 5
+5
+3 0 5 0 5`,"0","zero"],["A single zero",`1
+0
+2
+0 0`,"1","zero"],["Everything on one line","2 1 1 3 1 1 1","1","layout"],["One value on each line",`2
 1
 1
 3
@@ -9413,12 +10790,16 @@ if min(a + b) < -10**6 or max(a + b) > 10**6:
 3
 1 1 1000001`,0,"out"],["No numbers: the count is 0",`0
 3
+1 1 1`,0,"out"],["A negative count",`-1
+3
 1 1 1`,0,"out"],["One number more than the limits allow",`1001
 ⟦i,1001,0,9,294⟧
 3
 1 1 1`,0,"out"],["The second array is empty",`2
 1 1
-0`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2
+0`,0,"out"],["The second count is negative",`2
+1 1
+-1`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2
 1 1
 3
 1 1`,0,"miss"],["The second array is missing",`2
@@ -9514,7 +10895,25 @@ if min(a + b) < -10**6 or max(a + b) > 10**6:
 1 1 1 1 1 2 1 1 1`,"1","max"],["Negative values",`2
 -1 -2
 5
--1 -1 -2 -1 -2`,"2","neg"],["Everything on one line","2 1 1 3 1 1 1","2","layout"],["One value on each line",`2
+-1 -1 -2 -1 -2`,"2","neg"],["One negative value among positive ones",`4
+4 9 -2 6
+5
+9 -2 6 4 6`,"0","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6
+5
+-9 2 -6 -4 -6`,"0","neg"],["Only zeros",`4
+0 0 0 0
+5
+0 0 0 0 0`,"2","zero"],["Zeros and negative values",`4
+0 -3 0 -4
+5
+-3 0 -4 0 -4`,"0","zero"],["Zeros and positive values",`4
+0 3 0 5
+5
+3 0 5 0 5`,"0","zero"],["A single zero",`1
+0
+2
+0 0`,"2","zero"],["Everything on one line","2 1 1 3 1 1 1","2","layout"],["One value on each line",`2
 1
 1
 3
@@ -9537,12 +10936,16 @@ if min(a + b) < -10**6 or max(a + b) > 10**6:
 3
 1 1 1000001`,0,"out"],["No numbers: the count is 0",`0
 3
+1 1 1`,0,"out"],["A negative count",`-1
+3
 1 1 1`,0,"out"],["One number more than the limits allow",`1001
 ⟦i,1001,0,9,295⟧
 3
 1 1 1`,0,"out"],["The second array is empty",`2
 1 1
-0`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2
+0`,0,"out"],["The second count is negative",`2
+1 1
+-1`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2
 1 1
 3
 1 1`,0,"miss"],["The second array is missing",`2
@@ -9586,7 +10989,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 -1000000 -1000000 -1000000`,"NONE","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"1 1","max"],["A single value",`1
 -1000000`,"NONE","one"],["Two runs of the same length",`7
-1 2 0 3 4 0 5`,"1 2","one"],["Everything on one line","3 2 0 3","1 1","layout"],["One value on each line",`3
+1 2 0 3 4 0 5`,"1 2","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"1 2","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"3 3","neg"],["Only zeros",`4
+0 0 0 0`,"NONE","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"NONE","zero"],["Zeros and positive values",`4
+0 3 0 5`,"2 2","zero"],["A single zero",`1
+0`,"NONE","zero"],["Everything on one line","3 2 0 3","1 1","layout"],["One value on each line",`3
 2
 0
 3`,"1 1","layout"],["The same numbers, written in unusual ways",`+3
@@ -9594,7 +11003,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 2 0 two`,0,"bad"],["Almost a number",`3
 2 1O 3`,0,"bad"],["A number just below the limits",`3
 -1000001 0 3`,0,"out"],["A number just above the limits",`3
-2 0 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`1501
+2 0 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`1501
 ⟦i,1501,0,9,296⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 2 0`,0,"miss"],["A number with 31 digits",`3
 2 0 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -9651,7 +11060,23 @@ if min(a) < -10**6 or max(a) > 10**6:
 3 -4 1 -2 5
 -5`,"2 4","neg"],["A target that is out of reach",`3
 1000000 1000000 1000000
-1000000000`,"NONE","max"],["Everything on one line","3 2 -1 3 1","1 2","layout"],["One value on each line",`3
+1000000000`,"NONE","max"],["One negative value among positive ones",`4
+4 9 -2 6
+-2`,"3 3","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6
+-9`,"2 2","neg"],["Only zeros",`4
+0 0 0 0
+0`,"1 1","zero"],["Zeros and negative values",`4
+0 -3 0 -4
+0`,"1 1","zero"],["Zeros and positive values",`4
+0 3 0 5
+0`,"1 1","zero"],["A single zero",`1
+0
+0`,"1 1","zero"],["M is 0",`7
+-5 5 0 -2 2 0 -6
+0`,"1 2","zero"],["M is negative",`7
+-5 5 0 -2 2 0 -6
+-3`,"NONE","neg"],["Everything on one line","3 2 -1 3 1","1 2","layout"],["One value on each line",`3
 2
 -1
 3
@@ -9670,6 +11095,7 @@ hello`,0,"bad"],["Almost a number",`3
 -1000000001`,0,"out"],["M is just above its limits",`3
 2 -1 3
 1000000001`,0,"out"],["No numbers: the count is 0",`0
+1`,0,"out"],["A negative count",`-1
 1`,0,"out"],["One number more than the limits allow",`1501
 ⟦i,1501,0,9,297⟧
 1`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
@@ -9713,7 +11139,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 -1000000 -1000000 -1000000`,"NONE","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"1 1","max"],["A single value",`1
 -1000000`,"NONE","one"],["Two runs with the same sum",`5
-2 3 -1 4 1`,"1 2","one"],["Everything on one line","4 1 2 -1 5","4 4","layout"],["One value on each line",`4
+2 3 -1 4 1`,"1 2","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"1 2","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"3 3","neg"],["Only zeros",`4
+0 0 0 0`,"NONE","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"NONE","zero"],["Zeros and positive values",`4
+0 3 0 5`,"4 4","zero"],["A single zero",`1
+0`,"NONE","zero"],["Everything on one line","4 1 2 -1 5","4 4","layout"],["One value on each line",`4
 1
 2
 -1
@@ -9722,7 +11154,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 1 2 -1 ?`,0,"bad"],["Almost a number",`4
 1 5a -1 5`,0,"bad"],["A number just below the limits",`4
 -1000001 2 -1 5`,0,"out"],["A number just above the limits",`4
-1 2 -1 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`1501
+1 2 -1 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`1501
 ⟦i,1501,0,9,298⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`4
 1 2 -1`,0,"miss"],["A number with 31 digits",`4
 1 2 -1 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -9758,7 +11190,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 -1000000 1000000 -1000000 1000000`,"1 1","max"],["A single value",`1
 -1000000`,"1 1","one"],["Zeros before the best part",`5
 -1 0 0 5 -9`,"2 4","one"],["The best sum crosses a negative entry",`5
-4 -1 2 -7 5`,"1 3","neg"],["Everything on one line","4 2 -1 3 -5","1 3","layout"],["One value on each line",`4
+4 -1 2 -7 5`,"1 3","neg"],["One negative value among positive ones",`4
+4 9 -2 6`,"1 4","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"3 3","neg"],["Only zeros",`4
+0 0 0 0`,"1 1","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"1 1","zero"],["Zeros and positive values",`4
+0 3 0 5`,"1 4","zero"],["A single zero",`1
+0`,"1 1","zero"],["Everything on one line","4 2 -1 3 -5","1 3","layout"],["One value on each line",`4
 2
 -1
 3
@@ -9767,7 +11205,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 2 -1 3 five`,0,"bad"],["Almost a number",`4
 2 2.0 3 -5`,0,"bad"],["A number just below the limits",`4
 -1000001 -1 3 -5`,0,"out"],["A number just above the limits",`4
-2 -1 3 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`1501
+2 -1 3 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`1501
 ⟦i,1501,0,9,299⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`4
 2 -1 3`,0,"miss"],["A number with 31 digits",`4
 2 -1 3 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -9801,7 +11239,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"EMPTY","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"EMPTY","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"EMPTY","max"],["A single value",`1
--1000000`,"EMPTY","one"],["Everything on one line","5 9 8 7 6 4","9 7","layout"],["One value on each line",`5
+-1000000`,"EMPTY","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"9","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"-9","neg"],["Only zeros",`4
+0 0 0 0`,"EMPTY","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"-3","zero"],["Zeros and positive values",`4
+0 3 0 5`,"3 5","zero"],["A single zero",`1
+0`,"EMPTY","zero"],["Everything on one line","5 9 8 7 6 4","9 7","layout"],["One value on each line",`5
 9
 8
 7
@@ -9811,7 +11255,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 9 8 7 6 abc`,0,"bad"],["Almost a number",`5
 9 8 12x 6 4`,0,"bad"],["A number just below the limits",`5
 -1000001 8 7 6 4`,0,"out"],["A number just above the limits",`5
-9 8 7 6 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+9 8 7 6 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,300⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 9 8 7 6`,0,"miss"],["A number with 31 digits",`5
 9 8 7 6 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -9826,7 +11270,7 @@ if not (1 <= n <= 10**5 and len(a) == n):
 if min(a) < -10**6 or max(a) > 10**6:
     raise ValueError("a number is out of range")
 `,t:[["A single zero",`1
-0`,"EMPTY"],["No entry is zero or positive",`3
+0`,"EMPTY","zero"],["No entry is zero or positive",`3
 -3 -1 -3`,"-3 -1 -3"],["Positive and negative values occur together",`5
 5 0 -2 5 1`,"-2"],["One positive entry",`1
 1`,"EMPTY"],["One negative entry",`1
@@ -9845,7 +11289,12 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"EMPTY","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"-1000000 -1000000 -1000000","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"-1000000 -1000000","max"],["A single value",`1
--1000000`,"-1000000","one"],["Everything on one line","5 5 0 -2 5 1","-2","layout"],["One value on each line",`5
+-1000000`,"-1000000","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"-2","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"-4 -9 -6","neg"],["Only zeros",`4
+0 0 0 0`,"EMPTY","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"-3 -4","zero"],["Zeros and positive values",`4
+0 3 0 5`,"EMPTY","zero"],["Everything on one line","5 5 0 -2 5 1","-2","layout"],["One value on each line",`5
 5
 0
 -2
@@ -9855,7 +11304,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 5 0 -2 5 x`,0,"bad"],["Almost a number",`5
 5 0 3.5 5 1`,0,"bad"],["A number just below the limits",`5
 -1000001 0 -2 5 1`,0,"out"],["A number just above the limits",`5
-5 0 -2 5 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+5 0 -2 5 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,301⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 5 0 -2 5`,0,"miss"],["A number with 31 digits",`5
 5 0 -2 5 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -9889,7 +11338,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"1000000 2000000 2000000 1000000","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"-1000000 -2000000 -1000000","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"-1000000 2000000 -2000000 2000000 -1000000","max"],["A single value",`1
--1000000`,"0","one"],["Everything on one line","4 1 -5 2 0","-5 3 -5 2","layout"],["One value on each line",`4
+-1000000`,"0","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"9 2 15 -2","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"-9 -2 -15 2","neg"],["Only zeros",`4
+0 0 0 0`,"0 0 0 0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"-3 0 -7 0","zero"],["Zeros and positive values",`4
+0 3 0 5`,"3 0 8 0","zero"],["A single zero",`1
+0`,"0","zero"],["Everything on one line","4 1 -5 2 0","-5 3 -5 2","layout"],["One value on each line",`4
 1
 -5
 2
@@ -9898,7 +11353,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 1 -5 2 two`,0,"bad"],["Almost a number",`4
 1 1O 2 0`,0,"bad"],["A number just below the limits",`4
 -1000001 -5 2 0`,0,"out"],["A number just above the limits",`4
-1 -5 2 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+1 -5 2 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,302⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`4
 1 -5 2`,0,"miss"],["A number with 31 digits",`4
 1 -5 2 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -9933,7 +11388,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"EMPTY","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"EMPTY","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"EMPTY","max"],["A single value",`1
--1000000`,"EMPTY","one"],["Everything on one line","6 4 3 2 3 11 9","3 2 3 11","layout"],["One value on each line",`6
+-1000000`,"EMPTY","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"EMPTY","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"2","neg"],["Only zeros",`4
+0 0 0 0`,"EMPTY","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"EMPTY","zero"],["Zeros and positive values",`4
+0 3 0 5`,"3 5","zero"],["A single zero",`1
+0`,"EMPTY","zero"],["Everything on one line","6 4 3 2 3 11 9","3 2 3 11","layout"],["One value on each line",`6
 4
 3
 2
@@ -9944,7 +11405,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 4 3 2 3 11 hello`,0,"bad"],["Almost a number",`6
 4 3 --4 3 11 9`,0,"bad"],["A number just below the limits",`6
 -1000001 3 2 3 11 9`,0,"out"],["A number just above the limits",`6
-4 3 2 3 11 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`100001
+4 3 2 3 11 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,303⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`6
 4 3 2 3 11`,0,"miss"],["A number with 31 digits",`6
 4 3 2 3 11 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000

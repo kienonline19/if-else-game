@@ -12,7 +12,7 @@ data = sys.stdin.read().split()
 n = int(data[0])
 if not 0 <= n <= 400:
     raise ValueError("n is out of range")
-`,t:[["Zero","0","1","min"],["One","1","1"],["Large result","20","2432902008176640000"],["2! has 1 decimal digit","2","2"],["3! has 1 decimal digit","3","6"],["4! has 2 decimal digits","4","24"],["The last factor is 5","5","120"],["7! has 4 decimal digits","7","5040"],["10! has 7 decimal digits","10","3628800"],["12! has 9 decimal digits","12","479001600"],["31! has 34 decimal digits","31","8222838654177922817725562880000000"],["50! has 65 decimal digits","50","30414093201713378043612608166064768844377641568960512000000000000"],["400! has 869 decimal digits","400","64034522846623895262347970319503005850702583026002959458684445942802397169186831436278478647463264676294350575035856810848298162883517435228961988646802997937341654150838162426461942352307046244325015114448670890662773914918117331955996440709549671345290477020322434911210797593280795101545372667251627877890009349763765710326350331533965349868386831339352024373788157786791506311858702618270169819740062983025308591298346162272304558339520759611505302236086810433297255194852674432232438669948422404232599805551610635942376961399231917134063858996537970147827206606320217379472010321356624613809077942304597360699567595836096158715129913822286578579549361617654480453222007825818400848436415591229454275384803558374518022675900061399560145595206127211192918105032491008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","max"],["Spaces around the number and blank lines after it",`   0   
+`,t:[["Zero","0","1","zero"],["One","1","1"],["Large result","20","2432902008176640000"],["2! has 1 decimal digit","2","2"],["3! has 1 decimal digit","3","6"],["4! has 2 decimal digits","4","24"],["The last factor is 5","5","120"],["7! has 4 decimal digits","7","5040"],["10! has 7 decimal digits","10","3628800"],["12! has 9 decimal digits","12","479001600"],["31! has 34 decimal digits","31","8222838654177922817725562880000000"],["50! has 65 decimal digits","50","30414093201713378043612608166064768844377641568960512000000000000"],["400! has 869 decimal digits","400","64034522846623895262347970319503005850702583026002959458684445942802397169186831436278478647463264676294350575035856810848298162883517435228961988646802997937341654150838162426461942352307046244325015114448670890662773914918117331955996440709549671345290477020322434911210797593280795101545372667251627877890009349763765710326350331533965349868386831339352024373788157786791506311858702618270169819740062983025308591298346162272304558339520759611505302236086810433297255194852674432232438669948422404232599805551610635942376961399231917134063858996537970147827206606320217379472010321356624613809077942304597360699567595836096158715129913822286578579549361617654480453222007825818400848436415591229454275384803558374518022675900061399560145595206127211192918105032491008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","max"],["Spaces around the number and blank lines after it",`   0   
 
 `,"1","layout"],["The same numbers, written in unusual ways","-0","1","odd"],["Text where a number should be","?",0,"bad"],["Almost a number","5a",0,"bad"],["Just below the smallest allowed value","-1",0,"out"],["Just above the largest allowed value","401",0,"out"],["No input at all","",0,"miss"],["A number with 31 digits","1000000000000000000000000000000",0,"over"]],big:{plain:1,i:"400"},s:"fV0iMDA0IiwiMDAyIiwiMDAxIls6InBuaSIsXTAwNCwwMDIsMDAxWzoibiIsMDoiZmVyIixdfV02NTUwLjAsMzQxMC4wLDc2MDAuMFs6InlwIixdODA4LDgwNCw4MDJbOiJzcGV0cyIsIi5lbWl0IGVtYXMgZWh0IHRhIG4gb3QgcHUgOmtjYXRzIGxsYWMgZWh0IG5vIGVjYXBzIHB1IGVrYXQgcmV3c25hIG5hIHJvZiB0aWF3IHRhaHQgc2xsYWMgZWhUIC5zdGlnaWQgOTY4IHNhaCB0bHVzZXIgZWh0IDAwNCA9IG4gcm9GIC4wIG90IG53b2QgbiBtb3JmIHJlYm11biBoY2FlIHJvZiBub2l0YWNpbHBpdGx1bSBlbm8gZG5hIGxsYWMgZW5PIjoieWh3IiwiKW4oTyI6ImVjYXBzIiwiKW4oTyI6ImVtaXQiLCJuXCkpbihsYWlyb3RjYWYodG5pcnBuXG5cblwpMSAtIG4obGFpcm90Y2FmICogbiBucnV0ZXIgICAgblwxIHNpICEwICMgICAgICAgICAgICAgMSBucnV0ZXIgICAgICAgIG5cOjAgPT0gbiBmaSAgICBuXDopbihsYWlyb3RjYWYgZmVkblxuXG5cKSJcZWduYXIgZm8gdHVvIHNpIG4iXChyb3JyRWV1bGFWIGVzaWFyICAgIG5cOjAwNCA9PCBuID08IDAgdG9uIGZpblwpXTBbYXRhZCh0bmkgPSBublwpKHRpbHBzLikoZGFlci5uaWR0cy5zeXMgPSBhdGFkblxuXHN5cyB0cm9wbWkiOiJjIiwiZmxlc3RpIG5vaXRjbnVmIGVodCBvdCBwZXRzIGVubyBldmFlTCI6InQie1s6InRzaWwiew=="},704:{x:"Use recursion to sum even entries.",in:"One integer array A.",out:"Print the value.",lim:"1 ≤ n ≤ 400, −10⁶ ≤ aᵢ ≤ 10⁶.",rd:`import sys
 
@@ -43,7 +43,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"4000000","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"-3000000","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"1000000","max"],["A single value",`1
--1000000`,"-1000000","one"],["Everything on one line","5 9 8 7 6 4","18","layout"],["One value on each line",`5
+-1000000`,"-1000000","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"8","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"-8","neg"],["Only zeros",`4
+0 0 0 0`,"0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"-4","zero"],["Zeros and positive values",`4
+0 3 0 5`,"0","zero"],["A single zero",`1
+0`,"0","zero"],["Everything on one line","5 9 8 7 6 4","18","layout"],["One value on each line",`5
 9
 8
 7
@@ -53,7 +59,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 9 8 7 6 five`,0,"bad"],["Almost a number",`5
 9 8 2.0 6 4`,0,"bad"],["A number just below the limits",`5
 -1000001 8 7 6 4`,0,"out"],["A number just above the limits",`5
-9 8 7 6 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`401
+9 8 7 6 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`401
 ⟦i,401,0,9,617⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 9 8 7 6`,0,"miss"],["A number with 31 digits",`5
 9 8 7 6 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -68,7 +74,7 @@ if not (1 <= n <= 400 and len(a) == n):
 if not all(-10**4 <= v <= 10**4 for v in a):
     raise ValueError("a number is out of range")
 `,real:1e-6,t:[["Zero",`1
-0`,"0"],["No entry is zero or positive",`3
+0`,"0","zero"],["No entry is zero or positive",`3
 -1.5 -3 -1.5`,"0"],["Positive and negative values occur together",`5
 2.5 0 -2 2.5 1`,"3"],["One positive entry",`1
 1`,"1"],["One negative entry",`1
@@ -88,7 +94,12 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 -10000 -10000 -10000`,"0","min"],["Largest and smallest values in turn",`5
 10000 -10000 10000 -10000 10000`,"3","max"],["Values very close to zero",`5
 0.01 -0.01 0 0.02 -0.02`,"2","min"],["A single value",`1
--10000`,"0","one"],["Everything on one line","5 2.5 0 -2 2.5 1","3","layout"],["One value on each line",`5
+-10000`,"0","one"],["One negative value among positive ones",`4
+4.5 9.5 -2.5 6.5`,"3","neg"],["One positive value among negative ones",`4
+-4.5 -9.5 2.5 -6.5`,"1","neg"],["Only zeros",`4
+0 0 0 0`,"0","zero"],["Zeros and negative values",`4
+0 -3.5 0 -4.5`,"0","zero"],["Zeros and positive values",`4
+0 3.5 0 5.5`,"2","zero"],["Everything on one line","5 2.5 0 -2 2.5 1","3","layout"],["One value on each line",`5
 2.5
 0
 -2
@@ -98,7 +109,7 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 2.5 0 -2 2.5 abc`,0,"bad"],["Almost a number",`5
 2.5 0 1.2.3 2.5 1`,0,"bad"],["A number just below the limits",`5
 -10000.01 0 -2 2.5 1`,0,"out"],["A number just above the limits",`5
-2.5 0 -2 2.5 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`401
+2.5 0 -2 2.5 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`401
 ⟦i,401,0,9,618⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 2.5 0 -2 2.5`,0,"miss"],["A number too large for a float",`5
 2.5 0 -2 2.5 1e400`,0,"over"],["nan, which stands for “not a number”",`5
@@ -118,7 +129,7 @@ data = sys.stdin.read().split()
 n = int(data[0])
 if not 0 <= n <= 300:
     raise ValueError("n is out of range")
-`,m:'<math display="block"><mrow><msub><mi>F</mi><mn>0</mn></msub><mo>=</mo><mn>0</mn><mo>,</mo><mspace width="1em"></mspace><msub><mi>F</mi><mn>1</mn></msub><mo>=</mo><mn>1</mn><mo>,</mo><mspace width="1em"></mspace><msub><mi>F</mi><mi>n</mi></msub><mo>=</mo><msub><mi>F</mi><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>F</mi><mrow><mi>n</mi><mo>−</mo><mn>2</mn></mrow></msub><mspace width="1em"></mspace><mrow><mo stretchy="false">(</mo><mrow><mi>n</mi><mo>≥</mo><mn>2</mn></mrow><mo stretchy="false">)</mo></mrow></mrow></math>',t:[["Index zero","0","0","min"],["Index one","1","1"],["Later term","30","832040"],["Index 2","2","1"],["Index 3","3","2"],["Index 4","4","3"],["Index 5","5","5"],["Index 6","6","8"],["Index 7","7","13"],["Index 8","8","21"],["Index 9","9","34"],["Index 10","10","55"],["Largest allowed index","300","222232244629420445529739893461909967206666939096499764990979600","max"],["Spaces around the number and blank lines after it",`   0   
+`,m:'<math display="block"><mrow><msub><mi>F</mi><mn>0</mn></msub><mo>=</mo><mn>0</mn><mo>,</mo><mspace width="1em"></mspace><msub><mi>F</mi><mn>1</mn></msub><mo>=</mo><mn>1</mn><mo>,</mo><mspace width="1em"></mspace><msub><mi>F</mi><mi>n</mi></msub><mo>=</mo><msub><mi>F</mi><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>F</mi><mrow><mi>n</mi><mo>−</mo><mn>2</mn></mrow></msub><mspace width="1em"></mspace><mrow><mo stretchy="false">(</mo><mrow><mi>n</mi><mo>≥</mo><mn>2</mn></mrow><mo stretchy="false">)</mo></mrow></mrow></math>',t:[["Index zero","0","0","zero"],["Index one","1","1"],["Later term","30","832040"],["Index 2","2","1"],["Index 3","3","2"],["Index 4","4","3"],["Index 5","5","5"],["Index 6","6","8"],["Index 7","7","13"],["Index 8","8","21"],["Index 9","9","34"],["Index 10","10","55"],["Largest allowed index","300","222232244629420445529739893461909967206666939096499764990979600","max"],["Spaces around the number and blank lines after it",`   0   
 
 `,"0","layout"],["The same numbers, written in unusual ways","-0","0","odd"],["Text where a number should be","two",0,"bad"],["Almost a number","1O",0,"bad"],["Just below the smallest allowed value","-1",0,"out"],["Just above the largest allowed value","301",0,"out"],["No input at all","",0,"miss"],["A number with 31 digits","1000000000000000000000000000000",0,"over"]],big:{plain:1,i:"300"},s:"fV0iMDAzIiwiMDUxIiwiNTciWzoicG5pIixdMDAzLDA1MSw1N1s6Im4iLDI6ImZlciIsXX1dNDIwMC4wLDIyMDAuMCw4MTAwLjBbOiJ5cCIsXTM1LDg0LDM0Wzoic3BldHMiLCIuMDAzID0gbiByb2YgaGd1b25lIGVyYSB0c3JpZiBlaHQgcmV0ZmEgc2xsYWMgOSBvcyAseGVkbmkgZWh0IHNldmxhaCBsbGFjIGhjYUUiOiJ5aHciLCIpbiBnb2woTyI6ImVjYXBzIiwiKW4gZ29sKE8iOiJlbWl0IiwiblwpXTBbKW4oYmlmKHRuaXJwblxuXG5cKWQgKyBjICxkKCBlc2xlIDAgPT0gMiAlIGsgZmkgKWQgLGMoIG5ydXRlciAgICBuXCkxICsgaDIoRiAjICAgICAgICBiICogYiArIGEgKiBhID0gZCAgICBuXCloMihGICMgICAgICApYSAtIGIgKiAyKCAqIGEgPSBjICAgIG5ceGVkbmkgZWh0IGZsYWggcm9mICkxICsgaChGIGRuYSApaChGICMgICAgICAgKTIgLy8gayhiaWYgPSBiICxhICAgIG5cMSAsMCBucnV0ZXIgICAgICAgIG5cOjAgPT0gayBmaSAgICBuXCkxICsgayhGIGRuYSApayhGIHNucnV0ZXIgIyAgICAgICAgICAgICAgICAgIDopayhiaWYgZmVkblxuXG5cKSJcZWduYXIgZm8gdHVvIHNpIG4iXChyb3JyRWV1bGFWIGVzaWFyICAgIG5cOjAwMyA9PCBuID08IDAgdG9uIGZpblwpXTBbYXRhZCh0bmkgPSBublwpKHRpbHBzLikoZGFlci5uaWR0cy5zeXMgPSBhdGFkblxuXHN5cyB0cm9wbWkiOiJjIiwieGVkbmkgZWh0IGVsYnVvRCI6InQieyx9XTg3NDAuMCwyMjAuMCw1MjEwLjBbOiJ5cCIsXTQwNTEsNDU3LDk3M1s6InNwZXRzIiwiLmVtaXQgZW1hcyBlaHQgdGEgbiBvdCBwdSA6a2NhdHMgbGxhYyBlaHQgbm8gZWNhcHMgcHUgZWthdCByZXdzbmEgbmEgcm9mIHRpYXcgdGFodCBzbGxhYyBlaFQgLnNyZWJtdW4gMSArIG4gc2Rsb2ggaGNpaHcgLHlyYW5vaXRjaWQgZWh0IG5pIHB1IGRla29vbCBuZWh0IGRuYSBlY25vIHR1byBkZWtyb3cgc2kgcmVibXVuIGhjYUUiOiJ5aHciLCIpbihPIjoiZWNhcHMiLCIpbihPIjoiZW1pdCIsIm5cKSluKGJpZih0bmlycG5cblxuXF1rW253b25rIG5ydXRlciAgICBuXCkyIC0gayhiaWYgKyApMSAtIGsoYmlmID0gXWtbbndvbmsgICAgICAgIG5cOm53b25rIG5pIHRvbiBrIGZpICAgIG5cOilrKGJpZiBmZWRuXG5cblx9MSA6MSAsMCA6MHsgPSBud29ua25cblwpIlxlZ25hciBmbyB0dW8gc2kgbiJcKHJvcnJFZXVsYVYgZXNpYXIgICAgblw6MDAzID08IG4gPTwgMCB0b24gZmluXCldMFthdGFkKHRuaSA9IG5uXCkodGlscHMuKShkYWVyLm5pZHRzLnN5cyA9IGF0YWRuXG5cc3lzIHRyb3BtaSI6ImMiLCJ0dW8gZGVrcm93IHlkYWVybGEgc2F3IHRhaHcgcmVibWVtZVIiOiJ0InssfV03MzIwLjAsNTkwMC4wLDM1MDAuMFs6InlwIixdODA5LDg1NCwzMzJbOiJzcGV0cyIsIi5lbWl0IGVtYXMgZWh0IHRhIG4gb3QgcHUgOmtjYXRzIGxsYWMgZWh0IG5vIGVjYXBzIHB1IGVrYXQgcmV3c25hIG5hIHJvZiB0aWF3IHRhaHQgc2xsYWMgZWhUIC4wMDMgPSBuIHJvZiBzbGxhYyCywraB4jAxIHJldm8gOm5pYWdhIGRuYSBuaWFnYSBrcm93IGVtYXMgZWh0IHRhZXBlciBkbHVvdyB5bGV0YXJhcGVzICkyIJKI4iBrKGJpZiBkbmEgKTEgkojiIGsoYmlmIGduaWxsYUMgLm4gb3QgcHUgcmVibXVuIGhjYWUgcm9mIGxsYWMgZW5PIjoieWh3IiwiKW4oTyI6ImVjYXBzIiwiKW4oTyI6ImVtaXQiLCJuXCldMFspbihiaWYodG5pcnBuXG5cblxiICsgYSAsYiBucnV0ZXIgICAgblwpMSAtIGsoYmlmID0gYiAsYSAgICBuXDEgLDAgbnJ1dGVyICAgICAgICBuXDowID09IGsgZmkgICAgblwpMSArIGsoRiBkbmEgKWsoRiA6c3J1b2JoZ2llbiBvd3Qgc25ydXRlciAjICAgICAgICAgICAgICAgICAgOilrKGJpZiBmZWRuXG5cblwpIlxlZ25hciBmbyB0dW8gc2kgbiJcKHJvcnJFZXVsYVYgZXNpYXIgICAgblw6MDAzID08IG4gPTwgMCB0b24gZmluXCldMFthdGFkKHRuaSA9IG5uXCkodGlscHMuKShkYWVyLm5pZHRzLnN5cyA9IGF0YWRuXG5cc3lzIHRyb3BtaSI6ImMiLCJnbm9sYSBzcnVvYmhnaWVuIG93dCB5cnJhQyI6InQie1s6InRzaWwiew=="},708:{x:"Build a doubly linked list and traverse it in both directions.",in:"An integer array, possibly empty.",out:"Print the forward and backward traversals on separate lines. Use `EMPTY` per empty line.",lim:"0 ≤ n ≤ 10⁵, −10⁶ ≤ aᵢ ≤ 10⁶.",rd:`import sys
 
@@ -166,7 +177,19 @@ EMPTY`],["Only one entry is present",`1
 1000000 -1000000 1000000 -1000000 1000000`,`1000000 -1000000 1000000 -1000000 1000000
 1000000 -1000000 1000000 -1000000 1000000`,"max"],["A single value",`1
 -1000000`,`-1000000
--1000000`,"one"],["Everything on one line","3 4 0 -1",`4 0 -1
+-1000000`,"one"],["One negative value among positive ones",`4
+4 9 -2 6`,`4 9 -2 6
+6 -2 9 4`,"neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,`-4 -9 2 -6
+-6 2 -9 -4`,"neg"],["Only zeros",`4
+0 0 0 0`,`0 0 0 0
+0 0 0 0`,"zero"],["Zeros and negative values",`4
+0 -3 0 -4`,`0 -3 0 -4
+-4 0 -3 0`,"zero"],["Zeros and positive values",`4
+0 3 0 5`,`0 3 0 5
+5 0 3 0`,"zero"],["A single zero",`1
+0`,`0
+0`,"zero"],["Everything on one line","3 4 0 -1",`4 0 -1
 -1 0 4`,"layout"],["One value on each line",`3
 4
 0
@@ -191,7 +214,7 @@ if len(values) > 400 or len(data) != 2 * len(values) + 1:    # one more dot than
 if values and (min(values) < -10**6 or max(values) > 10**6):
     raise ValueError("a value is out of range")
 words = iter(data)           # next(words) gives the next word
-`,t:[["Empty",".","EMPTY"],["Leaf","5 . .","5"],["Asymmetric","4 2 . 3 . . 7 . .","2 3 4 7"],["Zero leaf","0 . .","0","one"],["Negative leaf","-5 . .","-5"],["Left child","1 2 . . .","2 1"],["Right child","1 . 2 . .","1 2"],["Two children","2 1 . . 3 . .","1 2 3"],["Equal values","1 1 . . 1 . .","1 1 1"],["Right chain","0 . -1 . 2 . .","0 -1 2"],["Left chain","4 2 1 . . . .","1 2 4"],["Inner left branch","8 3 . 5 . . 10 . .","3 5 8 10"],["Inner right branch","6 2 . . 9 7 . . .","2 6 7 9"],["Only negative values","-5 -8 . . -2 . .","-8 -5 -2","neg"],["A chain of 400 nodes to the left","400 399 398 397 396 395 394 393 392 391 390 389 388 387 386 385 384 383 382 381 380 379 378 377 376 375 374 373 372 371 370 369 368 367 366 365 364 363 362 361 360 359 358 357 356 355 354 353 352 351 350 349 348 347 346 345 344 343 342 341 340 339 338 337 336 335 334 333 332 331 330 329 328 327 326 325 324 323 322 321 320 319 318 317 316 315 314 313 312 311 310 309 308 307 306 305 304 303 302 301 300 299 298 297 296 295 294 293 292 291 290 289 288 287 286 285 284 283 282 281 280 279 278 277 276 275 274 273 272 271 270 269 268 267 266 265 264 263 262 261 260 259 258 257 256 255 254 253 252 251 250 249 248 247 246 245 244 243 242 241 240 239 238 237 236 235 234 233 232 231 230 229 228 227 226 225 224 223 222 221 220 219 218 217 216 215 214 213 212 211 210 209 208 207 206 205 204 203 202 201 200 199 198 197 196 195 194 193 192 191 190 189 188 187 186 185 184 183 182 181 180 179 178 177 176 175 174 173 172 171 170 169 168 167 166 165 164 163 162 161 160 159 158 157 156 155 154 153 152 151 150 149 148 147 146 145 144 143 142 141 140 139 138 137 136 135 134 133 132 131 130 129 128 127 126 125 124 123 122 121 120 119 118 117 116 115 114 113 112 111 110 109 108 107 106 105 104 103 102 101 100 99 98 97 96 95 94 93 92 91 90 89 88 87 86 85 84 83 82 81 80 79 78 77 76 75 74 73 72 71 70 69 68 67 66 65 64 63 62 61 60 59 58 57 56 55 54 53 52 51 50 49 48 47 46 45 44 43 42 41 40 39 38 37 36 35 34 33 32 31 30 29 28 27 26 25 24 23 22 21 20 19 18 17 16 15 14 13 12 11 10 9 8 7 6 5 4 3 2 1 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .","1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78 79 80 81 82 83 84 85 86 87 88 89 90 91 92 93 94 95 96 97 98 99 100 101 102 103 104 105 106 107 108 109 110 111 112 113 114 115 116 117 118 119 120 121 122 123 124 125 126 127 128 129 130 131 132 133 134 135 136 137 138 139 140 141 142 143 144 145 146 147 148 149 150 151 152 153 154 155 156 157 158 159 160 161 162 163 164 165 166 167 168 169 170 171 172 173 174 175 176 177 178 179 180 181 182 183 184 185 186 187 188 189 190 191 192 193 194 195 196 197 198 199 200 201 202 203 204 205 206 207 208 209 210 211 212 213 214 215 216 217 218 219 220 221 222 223 224 225 226 227 228 229 230 231 232 233 234 235 236 237 238 239 240 241 242 243 244 245 246 247 248 249 250 251 252 253 254 255 256 257 258 259 260 261 262 263 264 265 266 267 268 269 270 271 272 273 274 275 276 277 278 279 280 281 282 283 284 285 286 287 288 289 290 291 292 293 294 295 296 297 298 299 300 301 302 303 304 305 306 307 308 309 310 311 312 313 314 315 316 317 318 319 320 321 322 323 324 325 326 327 328 329 330 331 332 333 334 335 336 337 338 339 340 341 342 343 344 345 346 347 348 349 350 351 352 353 354 355 356 357 358 359 360 361 362 363 364 365 366 367 368 369 370 371 372 373 374 375 376 377 378 379 380 381 382 383 384 385 386 387 388 389 390 391 392 393 394 395 396 397 398 399 400","max"],["Largest and smallest values","0 -1000000 . . 1000000 . .","-1000000 0 1000000","max"],["One value on each line",`4
+`,t:[["Empty",".","EMPTY"],["Leaf","5 . .","5"],["Asymmetric","4 2 . 3 . . 7 . .","2 3 4 7"],["Zero leaf","0 . .","0","one"],["Negative leaf","-5 . .","-5"],["Left child","1 2 . . .","2 1"],["Right child","1 . 2 . .","1 2"],["Two children","2 1 . . 3 . .","1 2 3"],["Equal values","1 1 . . 1 . .","1 1 1"],["Right chain","0 . -1 . 2 . .","0 -1 2"],["Left chain","4 2 1 . . . .","1 2 4"],["Inner left branch","8 3 . 5 . . 10 . .","3 5 8 10"],["Inner right branch","6 2 . . 9 7 . . .","2 6 7 9"],["Only negative values","-5 -8 . . -2 . .","-8 -5 -2","neg"],["Negative values, zero and positive values","0 -5 . . 5 . .","-5 0 5","neg"],["Only zeros","0 0 . . 0 . .","0 0 0","zero"],["A chain of 400 nodes to the left","400 399 398 397 396 395 394 393 392 391 390 389 388 387 386 385 384 383 382 381 380 379 378 377 376 375 374 373 372 371 370 369 368 367 366 365 364 363 362 361 360 359 358 357 356 355 354 353 352 351 350 349 348 347 346 345 344 343 342 341 340 339 338 337 336 335 334 333 332 331 330 329 328 327 326 325 324 323 322 321 320 319 318 317 316 315 314 313 312 311 310 309 308 307 306 305 304 303 302 301 300 299 298 297 296 295 294 293 292 291 290 289 288 287 286 285 284 283 282 281 280 279 278 277 276 275 274 273 272 271 270 269 268 267 266 265 264 263 262 261 260 259 258 257 256 255 254 253 252 251 250 249 248 247 246 245 244 243 242 241 240 239 238 237 236 235 234 233 232 231 230 229 228 227 226 225 224 223 222 221 220 219 218 217 216 215 214 213 212 211 210 209 208 207 206 205 204 203 202 201 200 199 198 197 196 195 194 193 192 191 190 189 188 187 186 185 184 183 182 181 180 179 178 177 176 175 174 173 172 171 170 169 168 167 166 165 164 163 162 161 160 159 158 157 156 155 154 153 152 151 150 149 148 147 146 145 144 143 142 141 140 139 138 137 136 135 134 133 132 131 130 129 128 127 126 125 124 123 122 121 120 119 118 117 116 115 114 113 112 111 110 109 108 107 106 105 104 103 102 101 100 99 98 97 96 95 94 93 92 91 90 89 88 87 86 85 84 83 82 81 80 79 78 77 76 75 74 73 72 71 70 69 68 67 66 65 64 63 62 61 60 59 58 57 56 55 54 53 52 51 50 49 48 47 46 45 44 43 42 41 40 39 38 37 36 35 34 33 32 31 30 29 28 27 26 25 24 23 22 21 20 19 18 17 16 15 14 13 12 11 10 9 8 7 6 5 4 3 2 1 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .","1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78 79 80 81 82 83 84 85 86 87 88 89 90 91 92 93 94 95 96 97 98 99 100 101 102 103 104 105 106 107 108 109 110 111 112 113 114 115 116 117 118 119 120 121 122 123 124 125 126 127 128 129 130 131 132 133 134 135 136 137 138 139 140 141 142 143 144 145 146 147 148 149 150 151 152 153 154 155 156 157 158 159 160 161 162 163 164 165 166 167 168 169 170 171 172 173 174 175 176 177 178 179 180 181 182 183 184 185 186 187 188 189 190 191 192 193 194 195 196 197 198 199 200 201 202 203 204 205 206 207 208 209 210 211 212 213 214 215 216 217 218 219 220 221 222 223 224 225 226 227 228 229 230 231 232 233 234 235 236 237 238 239 240 241 242 243 244 245 246 247 248 249 250 251 252 253 254 255 256 257 258 259 260 261 262 263 264 265 266 267 268 269 270 271 272 273 274 275 276 277 278 279 280 281 282 283 284 285 286 287 288 289 290 291 292 293 294 295 296 297 298 299 300 301 302 303 304 305 306 307 308 309 310 311 312 313 314 315 316 317 318 319 320 321 322 323 324 325 326 327 328 329 330 331 332 333 334 335 336 337 338 339 340 341 342 343 344 345 346 347 348 349 350 351 352 353 354 355 356 357 358 359 360 361 362 363 364 365 366 367 368 369 370 371 372 373 374 375 376 377 378 379 380 381 382 383 384 385 386 387 388 389 390 391 392 393 394 395 396 397 398 399 400","max"],["Largest and smallest values","0 -1000000 . . 1000000 . .","-1000000 0 1000000","max"],["One value on each line",`4
 2
 .
 3
@@ -210,7 +233,7 @@ if not (-5 <= x <= 5 and 1 <= n <= 60):
 `,m:'<math display="block"><mrow><msub><mi>S</mi><mi>n</mi></msub><mrow><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mo>=</mo><mi>x</mi><mo>+</mo><mfrac><msup><mi>x</mi><mn>2</mn></msup><mrow><mn>2</mn><mo lspace="0" rspace="0">!</mo></mrow></mfrac><mo>+</mo><mfrac><msup><mi>x</mi><mn>3</mn></msup><mrow><mn>3</mn><mo lspace="0" rspace="0">!</mo></mrow></mfrac><mo>+</mo><mi>⋯</mi><mo>+</mo><mfrac><msup><mi>x</mi><mi>n</mi></msup><mrow><mi>n</mi><mo lspace="0" rspace="0">!</mo></mrow></mfrac></mrow></math>',sm:'<math display="block"><mrow><msub><mi>S</mi><mn>3</mn></msub><mrow><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mo>=</mo><mi>x</mi><mo>+</mo><mfrac><msup><mi>x</mi><mn>2</mn></msup><mn>2</mn></mfrac><mo>+</mo><mfrac><msup><mi>x</mi><mn>3</mn></msup><mn>6</mn></mfrac></mrow></math>',real:1e-6,t:[["Only the term at k = 1 is in the sum","2 1","2"],["All powers have positive exponents and base zero","0 3","0"],["Negative base with even last index 4","-2 4","-0.666667"],["All powers have positive exponents and base zero","0 2","0"],["Only the term at k = 1 is in the sum","1 1","1"],["Base 1 with 4 terms in the sum","1 4","1.708333"],["Two terms with indices 1 and 2","2 2","4"],["Base 3 with 3 terms in the sum","3 3","12"],["Two terms with indices 1 and 2","5 2","17.5"],["Base 2 with 5 terms in the sum","2 5","6.266667"],["Base 3 with 6 terms in the sum","3 6","18.4125"],["Largest index with x = 1","1 60","1.718282"],["Negative base with odd last index 3","-1 3","-0.666667"],["Negative base with even last index 4","-1 4","-0.625"],["Negative base with odd last index 3","-5 3","-13.333333","neg"],["Negative base with even last index 2","-2 2","0"],["Largest index with x = 5","5 60","147.413159","max"],["Largest index with x = −5","-5 60","-0.993262","neg"],["Smallest allowed values","-5 1","-5","min"],["Largest and smallest values in turn","5 1","5","max"],["One value on each line",`2
 1`,"2","layout"],["Extra spaces and blank lines",`
 2   1
-`,"2","layout"],["The same numbers, written in unusual ways","+2 001","2","odd"],["Text where a number should be","2 five",0,"bad"],["Almost a number","2 2.0",0,"bad"],["x is just below its limits","-6 1",0,"out"],["x is just above its limits","6 1",0,"out"],["n is just below its limits","2 0",0,"out"],["n is just above its limits","2 61",0,"out"],["No input at all","",0,"miss"],["The last number is missing","2",0,"miss"],["A number with 31 digits","2 1000000000000000000000000000000",0,"over"]],big:{plain:1,i:"5 60"},s:"fV0iMDYgNSIsIjAzIDUiLCI1MSA1Ils6InBuaSIsXTA2LDAzLDUxWzoibiIsMDoiZmVyIixdfV03NjAwLjAsMzQwMC4wLDkyMDAuMFs6InlwIixdODQyLDgyMSw4Nls6InNwZXRzIiwiLmVtaXQgZW1hcyBlaHQgdGEgbiBvdCBwdSA6a2NhdHMgbGxhYyBlaHQgbm8gZWNhcHMgcHUgZWthdCByZXdzbmEgbmEgcm9mIHRpYXcgdGFodCBzbGxhYyBlaFQgLmduaW5uaWdlYiBlaHQgbW9yZiBzdHJhdHMgbGFpcm90Y2FmIHJvIHJld29wIG9uIG9zICxzbm9pdGFyZXBvIGZvIHJlYm11biBkZXhpZiBhIGh0aXcgZXJvZmViIGVubyBlaHQgbW9yZiBzZW1vYyBtcmV0IHlyZXZFIC5tcmV0IGhjYWUgcm9mIGxsYWMgZW5PIjoieWh3IiwiKW4oTyI6ImVjYXBzIiwiKW4oTyI6ImVtaXQiLCJuXCldMFspbihsYXRvdCh0bmlycG5cblxuXG1yZXQgLG1yZXQgKyBzIG5ydXRlciAgICBuXHdvbGViIGsgcm90Y2FmIGVyb20gZW5vICxldm9iYSB4IHJvdGNhZiBlcm9tIGVubyAjICAgICAgICAgICAgIGsgLyB4ID0qIG1yZXQgICAgblwpMSAtIGsobGF0b3QgPSBtcmV0ICxzICAgIG5cMSAsMCBucnV0ZXIgICAgICAgIG5cOjAgPT0gayBmaSAgICBuXG1yZXQgdGFodCBkbmEgLGsgbXJldCBvdCBwdSBtdXMgZWh0IHNucnV0ZXIgIyAgICAgICAgICAgICAgICA6KWsobGF0b3QgZmVkblxuXG5cKSJcZWduYXIgZm8gdHVvIHNpIG4gcm8geCJcKHJvcnJFZXVsYVYgZXNpYXIgICAgblw6KTA2ID08IG4gPTwgMSBkbmEgNSA9PCB4ID08IDUtKCB0b24gZmluXCldMjpbYXRhZCAsdG5pKHBhbSA9IG4gLHhuXCkodGlscHMuKShkYWVyLm5pZHRzLnN5cyA9IGF0YWRuXG5cc3lzIHRyb3BtaSI6ImMiLCJtcmV0IHRzYWwgZWh0IGRuYSBtdXMgZWh0IG5ydXRlUiI6InQie1s6InRzaWwiew=="},711:{x:"Insert fractions into a binary search tree in input order. Ignore equal values and count the leaves recursively.",in:"Count n on line 1, followed by n pairs p, q for p/q, one pair per line.",out:"Print the count.",lim:"0 ≤ n ≤ 400. −10⁶ ≤ p, q ≤ 10⁶, q ≠ 0.",rd:`import sys
+`,"2","layout"],["The same numbers, written in unusual ways","+2 001","2","odd"],["Text where a number should be","2 five",0,"bad"],["Almost a number","2 2.0",0,"bad"],["x is just below its limits","-6 1",0,"out"],["x is just above its limits","6 1",0,"out"],["n is just below its limits","2 0",0,"out"],["n is just above its limits","2 61",0,"out"],["n is negative","2 -3",0,"out"],["No input at all","",0,"miss"],["The last number is missing","2",0,"miss"],["A number with 31 digits","2 1000000000000000000000000000000",0,"over"]],big:{plain:1,i:"5 60"},s:"fV0iMDYgNSIsIjAzIDUiLCI1MSA1Ils6InBuaSIsXTA2LDAzLDUxWzoibiIsMDoiZmVyIixdfV03NjAwLjAsMzQwMC4wLDkyMDAuMFs6InlwIixdODQyLDgyMSw4Nls6InNwZXRzIiwiLmVtaXQgZW1hcyBlaHQgdGEgbiBvdCBwdSA6a2NhdHMgbGxhYyBlaHQgbm8gZWNhcHMgcHUgZWthdCByZXdzbmEgbmEgcm9mIHRpYXcgdGFodCBzbGxhYyBlaFQgLmduaW5uaWdlYiBlaHQgbW9yZiBzdHJhdHMgbGFpcm90Y2FmIHJvIHJld29wIG9uIG9zICxzbm9pdGFyZXBvIGZvIHJlYm11biBkZXhpZiBhIGh0aXcgZXJvZmViIGVubyBlaHQgbW9yZiBzZW1vYyBtcmV0IHlyZXZFIC5tcmV0IGhjYWUgcm9mIGxsYWMgZW5PIjoieWh3IiwiKW4oTyI6ImVjYXBzIiwiKW4oTyI6ImVtaXQiLCJuXCldMFspbihsYXRvdCh0bmlycG5cblxuXG1yZXQgLG1yZXQgKyBzIG5ydXRlciAgICBuXHdvbGViIGsgcm90Y2FmIGVyb20gZW5vICxldm9iYSB4IHJvdGNhZiBlcm9tIGVubyAjICAgICAgICAgICAgIGsgLyB4ID0qIG1yZXQgICAgblwpMSAtIGsobGF0b3QgPSBtcmV0ICxzICAgIG5cMSAsMCBucnV0ZXIgICAgICAgIG5cOjAgPT0gayBmaSAgICBuXG1yZXQgdGFodCBkbmEgLGsgbXJldCBvdCBwdSBtdXMgZWh0IHNucnV0ZXIgIyAgICAgICAgICAgICAgICA6KWsobGF0b3QgZmVkblxuXG5cKSJcZWduYXIgZm8gdHVvIHNpIG4gcm8geCJcKHJvcnJFZXVsYVYgZXNpYXIgICAgblw6KTA2ID08IG4gPTwgMSBkbmEgNSA9PCB4ID08IDUtKCB0b24gZmluXCldMjpbYXRhZCAsdG5pKHBhbSA9IG4gLHhuXCkodGlscHMuKShkYWVyLm5pZHRzLnN5cyA9IGF0YWRuXG5cc3lzIHRyb3BtaSI6ImMiLCJtcmV0IHRzYWwgZWh0IGRuYSBtdXMgZWh0IG5ydXRlUiI6InQie1s6InRzaWwiew=="},711:{x:"Insert fractions into a binary search tree in input order. Ignore equal values and count the leaves recursively.",in:"Count n on line 1, followed by n pairs p, q for p/q, one pair per line.",out:"Print the count.",lim:"0 ≤ n ≤ 400. −10⁶ ≤ p, q ≤ 10⁶, q ≠ 0.",rd:`import sys
 
 data = sys.stdin.read().split()
 n = int(data[0])
@@ -250,7 +273,16 @@ if not all(-10**6 <= p <= 10**6 and -10**6 <= q <= 10**6 and q != 0 for p, q in 
 6 9`,"1"],["The same negative value written in two ways",`3
 -1 2
 1 -2
--3 4`,"1","neg"],["Largest and smallest values",`4
+-3 4`,"1","neg"],["Negative, zero and positive fractions",`3
+0 1
+-1 2
+1 2`,"2","neg"],["A negative value comes again after a larger one",`3
+-1 2
+1 3
+1 -2`,"1","neg"],["Zero written in three ways",`3
+0 1
+0 -5
+0 7`,"1","zero"],["Largest and smallest values",`4
 1000000 1
 -1000000 1
 1 1000000
@@ -689,7 +721,7 @@ data = sys.stdin.read().split()
 n = int(data[0])
 if not 0 <= n <= 300:
     raise ValueError("n is out of range")
-`,m:'<math display="block"><mrow><msub><mi>X</mi><mi>k</mi></msub><mo>=</mo><msub><mi>X</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>Y</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><mspace width="2em"></mspace><msub><mi>Y</mi><mi>k</mi></msub><mo>=</mo><mn>3</mn><msub><mi>X</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><mn>2</mn><msub><mi>Y</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mspace width="1em"></mspace><mrow><mo stretchy="false">(</mo><mrow><mi>k</mi><mo>≥</mo><mn>1</mn></mrow><mo stretchy="false">)</mo></mrow></mrow></math>',t:[["Initial pair","0","1 0","min"],["First step","1","1 3"],["Later pair","5","142 327"],["Index 2","2","4 9"],["Index 3","3","13 30"],["Index 4","4","43 99"],["Index 6","6","469 1080"],["Index 7","7","1549 3567"],["Index 8","8","5116 11781"],["Index 9","9","16897 38910"],["Index 10","10","55807 128511"],["Largest allowed index","300","166578783824106933653809647581036664368074521556974771102352947490631302895917709100610612562036870004505209546701025607868843335311023205960372900885459001 383593565153177918090425188633888448417121268362655203760885605403398595226474599446378909683420514353747602663681994516070004324944605334235170028246246000","max"],["Spaces around the number and blank lines after it",`   0   
+`,m:'<math display="block"><mrow><msub><mi>X</mi><mi>k</mi></msub><mo>=</mo><msub><mi>X</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>Y</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><mspace width="2em"></mspace><msub><mi>Y</mi><mi>k</mi></msub><mo>=</mo><mn>3</mn><msub><mi>X</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><mn>2</mn><msub><mi>Y</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mspace width="1em"></mspace><mrow><mo stretchy="false">(</mo><mrow><mi>k</mi><mo>≥</mo><mn>1</mn></mrow><mo stretchy="false">)</mo></mrow></mrow></math>',t:[["Initial pair","0","1 0","zero"],["First step","1","1 3"],["Later pair","5","142 327"],["Index 2","2","4 9"],["Index 3","3","13 30"],["Index 4","4","43 99"],["Index 6","6","469 1080"],["Index 7","7","1549 3567"],["Index 8","8","5116 11781"],["Index 9","9","16897 38910"],["Index 10","10","55807 128511"],["Largest allowed index","300","166578783824106933653809647581036664368074521556974771102352947490631302895917709100610612562036870004505209546701025607868843335311023205960372900885459001 383593565153177918090425188633888448417121268362655203760885605403398595226474599446378909683420514353747602663681994516070004324944605334235170028246246000","max"],["Spaces around the number and blank lines after it",`   0   
 
 `,"1 0","layout"],["The same numbers, written in unusual ways","-0","1 0","odd"],["Text where a number should be","x",0,"bad"],["Almost a number","3.5",0,"bad"],["Just below the smallest allowed value","-1",0,"out"],["Just above the largest allowed value","301",0,"out"],["No input at all","",0,"miss"],["A number with 31 digits","1000000000000000000000000000000",0,"over"]],big:{plain:1,i:"300"},s:"fV0iMDAzIiwiMDUxIiwiNTciWzoicG5pIixdMDAzLDA1MSw1N1s6Im4iLDA6ImZlciIsXX1dNDQ0MC4wLDY3MTAuMCwzOTAwLjBbOiJ5cCIsXTAxOSwwNjQsNTMyWzoic3BldHMiLCIuZW1pdCBlbWFzIGVodCB0YSBuIG90IHB1IDprY2F0cyBsbGFjIGVodCBubyBlY2FwcyBwdSBla2F0IHJld3NuYSBuYSByb2YgdGlhdyB0YWh0IHNsbGFjIGVoVCAubGV2ZWwgeXJldmUgdGEgc2xsYWMgZWh0IGVsYnVvZCBkbHVvdyBzbm9pdGNudWYgZXRhcmFwZXMgbmkgWSBkbmEgWCB0dW8gZ25pa3JvVyAueGVkbmkgaGNhZSByb2YgbGxhYyBlbk8iOiJ5aHciLCIpbihPIjoiZWNhcHMiLCIpbihPIjoiZW1pdCIsIm5cKSluKHJpYXAqKHRuaXJwblxuXG5ceSAqIDIgKyB4ICogMyAseSArIHggbnJ1dGVyICAgIG5cKTEgLSBrKHJpYXAgPSB5ICx4ICAgIG5cMCAsMSBucnV0ZXIgICAgICAgIG5cOjAgPT0gayBmaSAgICBuXClrKFkgZG5hIClrKFggc25ydXRlciAjICAgICAgICAgICAgICAgICA6KWsocmlhcCBmZWRuXG5cblwpIlxlZ25hciBmbyB0dW8gc2kgbiJcKHJvcnJFZXVsYVYgZXNpYXIgICAgblw6MDAzID08IG4gPTwgMCB0b24gZmluXCldMFthdGFkKHRuaSA9IG5uXCkodGlscHMuKShkYWVyLm5pZHRzLnN5cyA9IGF0YWRuXG5cc3lzIHRyb3BtaSI6ImMiLCJyZWh0ZWdvdCBzcmVibXVuIGh0b2IgdHVvIGtyb1ciOiJ0IntbOiJ0c2lsIns="},713:{x:"Find Xₙ for the sequence starting at X₀ = 1.",in:"One integer n.",out:"Print one integer.",lim:"0 ≤ n ≤ 200.",rd:`import sys
 
@@ -697,7 +729,7 @@ data = sys.stdin.read().split()
 n = int(data[0])
 if not 0 <= n <= 200:
     raise ValueError("n is out of range")
-`,m:'<math display="block"><mrow><msub><mi>X</mi><mi>k</mi></msub><mo>=</mo><msup><mi>k</mi><mn>2</mn></msup><msub><mi>X</mi><mn>0</mn></msub><mo>+</mo><msup><mrow><mo stretchy="false">(</mo><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><msub><mi>X</mi><mn>1</mn></msub><mo>+</mo><msup><mrow><mo stretchy="false">(</mo><mrow><mi>k</mi><mo>−</mo><mn>2</mn></mrow><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><msub><mi>X</mi><mn>2</mn></msub><mo>+</mo><mi>⋯</mi><mo>+</mo><msup><mn>1</mn><mn>2</mn></msup><msub><mi>X</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mspace width="1em"></mspace><mrow><mo stretchy="false">(</mo><mrow><mi>k</mi><mo>≥</mo><mn>1</mn></mrow><mo stretchy="false">)</mo></mrow></mrow></math>',t:[["Initial term","0","1","min"],["First step","1","1"],["Later term","4","63"],["Index 2","2","5"],["Index 3","3","18"],["Index 5","5","221"],["Index 6","6","776"],["Index 7","7","2725"],["Index 8","8","9569"],["Index 9","9","33602"],["Index 10","10","117995"],["Largest allowed index","200","5206899400382174928379250155985664375455412719298890905213695916195223094244961413578080218792939741266286049","max"],["Spaces around the number and blank lines after it",`   0   
+`,m:'<math display="block"><mrow><msub><mi>X</mi><mi>k</mi></msub><mo>=</mo><msup><mi>k</mi><mn>2</mn></msup><msub><mi>X</mi><mn>0</mn></msub><mo>+</mo><msup><mrow><mo stretchy="false">(</mo><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><msub><mi>X</mi><mn>1</mn></msub><mo>+</mo><msup><mrow><mo stretchy="false">(</mo><mrow><mi>k</mi><mo>−</mo><mn>2</mn></mrow><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><msub><mi>X</mi><mn>2</mn></msub><mo>+</mo><mi>⋯</mi><mo>+</mo><msup><mn>1</mn><mn>2</mn></msup><msub><mi>X</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mspace width="1em"></mspace><mrow><mo stretchy="false">(</mo><mrow><mi>k</mi><mo>≥</mo><mn>1</mn></mrow><mo stretchy="false">)</mo></mrow></mrow></math>',t:[["Initial term","0","1","zero"],["First step","1","1"],["Later term","4","63"],["Index 2","2","5"],["Index 3","3","18"],["Index 5","5","221"],["Index 6","6","776"],["Index 7","7","2725"],["Index 8","8","9569"],["Index 9","9","33602"],["Index 10","10","117995"],["Largest allowed index","200","5206899400382174928379250155985664375455412719298890905213695916195223094244961413578080218792939741266286049","max"],["Spaces around the number and blank lines after it",`   0   
 
 `,"1","layout"],["The same numbers, written in unusual ways","-0","1","odd"],["Text where a number should be","two",0,"bad"],["Almost a number","1O",0,"bad"],["Just below the smallest allowed value","-1",0,"out"],["Just above the largest allowed value","201",0,"out"],["No input at all","",0,"miss"],["A number with 31 digits","1000000000000000000000000000000",0,"over"]],big:{plain:1,i:"200"},s:"fV0iMDAyIiwiMDAxIiwiMDUiWzoicG5pIixdMDAyLDAwMSwwNVs6Im4iLDE6ImZlciIsXX1dNDAzMC4wLDM1MTAuMCw0NzAwLjBbOiJ5cCIsXTgwMjEsODA2LDgwM1s6InNwZXRzIiwiLmVtaXQgZW1hcyBlaHQgdGEgbiBvdCBwdSA6a2NhdHMgbGxhYyBlaHQgbm8gZWNhcHMgcHUgZWthdCByZXdzbmEgbmEgcm9mIHRpYXcgdGFodCBzbGxhYyBlaFQgLnhlZG5pIGhjYWUgcm9mIGxsYWMgZW5PIC50aSB3b2xsb2Ygb3QgaGd1b25lIGVyYSBzbXVzIGVlcmh0IG9zICwxICsgKWkgkojiIDEgkojiIGsoMiB5YiBzd29yZyCywilpIJKI4iBrKCAsZW5vIHliIHN3b3JnIGsgbmVoVyI6InlodyIsIiluKE8iOiJlY2FwcyIsIiluKE8iOiJlbWl0IiwiblwpXTBbKW4oeCh0bmlycG5cblxuXDJzICwxcyAsMHMgLDJzIG5ydXRlciAgICBuXDBzID0rIDFzICAgIG5cMHMgKyAxcyAqIDIgPSsgMnMgICAgblxuaSBzbmlvaiAxIC0gayA9IGkgZG5hICxpIHlyZXZlIHJvZiByZWdyYWwgZW5vIHNpIClpIC0gayggd29uICMgICAgICAgICAgICAgICB0c2FsID0rIDBzICAgIG5cKTEgLSBrKHggPSAycyAsMXMgLDBzICx0c2FsICAgIG5cMCAsMCAsMCAsMSBucnV0ZXIgICAgICAgIG5cOjAgPT0gayBmaSAgICBuXClpKFggssIpaSAtIGsoIGRuYSApaShYIClpIC0gayggLClpKFggZm8gOmsgPCBpIGxsYSByZXZvIHNtdXMgZWVyaHQgZG5hIClrKFggc25ydXRlciAjICAgICAgICAgICAgICAgICAgICA6KWsoeCBmZWRuXG5cblwpIlxlZ25hciBmbyB0dW8gc2kgbiJcKHJvcnJFZXVsYVYgZXNpYXIgICAgblw6MDAyID08IG4gPTwgMCB0b24gZmluXCldMFthdGFkKHRuaSA9IG5uXCkodGlscHMuKShkYWVyLm5pZHRzLnN5cyA9IGF0YWRuXG5cc3lzIHRyb3BtaSI6ImMiLCJzbXVzIGduaW5udXIgZWVyaHQgZXRhZHBVIjoidCJ7LH1dMTQuMyw3LjAsNTcxLjBbOiJ5cCIsXTkwNjA4LDkwMzAyLDk1MTVbOiJzcGV0cyIsIi5zcmVibXVuIDEgKyBuIHNkbG9oIHlyYW5vaXRjaWQgZWhUIC5zZW1pdCC/geIyIHR1b2JhIGZsZXN0aSBsbGFjIGRsdW93IHggLHlyYW5vaXRjaWQgZWh0IHR1b2h0aVcgLjAwMiA9IG4gcm9mIDAwMSwwMiA6c25vaXRhY2lscGl0bHVtIDIvKTEgKyBuKG4gZWthdCByZWh0ZWdvdCBtZWh0IGZvIGxsYSBvcyAsc21yZXQgayBzZGRhIClrKFgiOiJ5aHciLCIpbihPIjoiZWNhcHMiLCIpssJuKE8iOiJlbWl0IiwiblwpKW4oeCh0bmlycG5cblxuXF1rW253b25rIG5ydXRlciAgICBuXCkpayhlZ25hciBuaSBpIHJvZiApaSh4ICogMiAqKiApaSAtIGsoKG11cyA9IF1rW253b25rICAgICAgICBuXDpud29uayBuaSB0b24gayBmaSAgICBuXDopayh4IGZlZG5cblxuXH0xIDoweyA9IG53b25rblxuXCkiXGVnbmFyIGZvIHR1byBzaSBuIlwocm9yckVldWxhViBlc2lhciAgICBuXDowMDIgPTwgbiA9PCAwIHRvbiBmaW5cKV0wW2F0YWQodG5pID0gbm5cKSh0aWxwcy4pKGRhZXIubmlkdHMuc3lzID0gYXRhZG5cblxzeXMgdHJvcG1pIjoiYyIsInR1byBkZWtyb3cgeWRhZXJsYSBzYXcgdGFodyByZWJtZW1lUiI6InQie1s6InRzaWwiew=="},714:{x:"Move all n disks from peg 1 to peg 3 using peg 2. Move one top disk at a time and never place a larger disk above a smaller one.",in:"One integer n.",out:"Print a shortest move list, one source and destination peg per line.",lim:"1 ≤ n ≤ 15.",rd:`import sys
 
@@ -1387,7 +1419,32 @@ if len(set(values)) != n or min(values) < -100 or max(values) > 100:
 -7 -100 -3
 -7 -3 -100
 -3 -100 -7
--3 -7 -100`,"neg"],["Largest and smallest values",`2
+-3 -7 -100`,"neg"],["Negative values, zero and positive values",`4
+5 -5 0 -1`,`-5 -1 0 5
+-5 -1 5 0
+-5 0 -1 5
+-5 0 5 -1
+-5 5 -1 0
+-5 5 0 -1
+-1 -5 0 5
+-1 -5 5 0
+-1 0 -5 5
+-1 0 5 -5
+-1 5 -5 0
+-1 5 0 -5
+0 -5 -1 5
+0 -5 5 -1
+0 -1 -5 5
+0 -1 5 -5
+0 5 -5 -1
+0 5 -1 -5
+5 -5 -1 0
+5 -5 0 -1
+5 -1 -5 0
+5 -1 0 -5
+5 0 -5 -1
+5 0 -1 -5`,"neg"],["A single zero",`1
+0`,"0","zero"],["Largest and smallest values",`2
 100 -100`,`-100 100
 100 -100`,"max"],["A single value",`1
 -100`,"-100","one"],["Spaces around the number and blank lines after it",`   1   
@@ -1398,7 +1455,7 @@ if len(set(values)) != n or min(values) < -100 or max(values) > 100:
 1 -2 7
 1 7 -2
 7 -2 1
-7 1 -2`,"odd"],["Text where a number should be","?",0,"bad"],["Almost a number","5a",0,"bad"],["Just below the smallest allowed value","0",0,"out"],["Just above the largest allowed value","9",0,"out"],["Two equal numbers",`3
+7 1 -2`,"odd"],["Text where a number should be","?",0,"bad"],["Almost a number","5a",0,"bad"],["Just below the smallest allowed value","0",0,"out"],["Just above the largest allowed value","9",0,"out"],["A negative count","-3",0,"out"],["Two equal numbers",`3
 1 2 1`,0,"out"],["A number just below the limits",`2
 -101 5`,0,"out"],["A number just above the limits",`2
 5 101`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
@@ -1412,7 +1469,7 @@ if not (1 <= c <= 8 and 1 <= r <= 8):
     raise ValueError("c or r is out of range")
 `,t:[["The queen in row 1 must be in column 1","1","1 5 8 6 3 7 2 4"],["The queen in row 1 must be in column 4","4","4 1 5 8 2 7 3 6"],["The queen in row 1 must be in column 8","8","8 2 4 1 7 5 3 6"],["The queen in row 1 must be in column 2","2","2 4 6 8 3 1 7 5"],["The queen in row 1 must be in column 3","3","3 1 7 5 8 2 4 6"],["The queen in row 1 must be in column 5","5","5 1 4 6 8 2 7 3"],["The queen in row 1 must be in column 6","6","6 1 5 2 8 3 7 4"],["The queen in row 1 must be in column 7","7","7 1 3 8 6 4 2 5"],["The queen in row 8 must be in column 1","1 8","3 5 2 8 6 4 7 1"],["The queen in row 8 must be in column 8","8 8","4 7 5 2 6 1 3 8"],["The queen in row 4 must be in column 4","4 4","2 5 7 4 1 8 6 3"],["The queen in row 5 must be in column 5","5 5","3 6 2 7 5 1 8 4"],["The last row","4 8","1 5 8 6 3 7 2 4","other"],["The other corners","1 1","1 5 8 6 3 7 2 4","other"],["A row in the middle","6 3","2 4 6 8 3 1 7 5","other"],["Spaces around the number and blank lines after it",`   1   
 
-`,"1 5 8 6 3 7 2 4","layout"],["The same numbers, written in unusual ways","+3 004","1 6 8 3 7 4 2 5","odd"],["Text where a number should be","five",0,"bad"],["Almost a number","2.0",0,"bad"],["c is just below its limits","0",0,"out"],["c is just above its limits","9",0,"out"],["r is just below its limits","3 0",0,"out"],["r is just above its limits","3 9",0,"out"],["No input at all","",0,"miss"],["A number with 31 digits","3 1000000000000000000000000000000",0,"over"]],s:"fTk6InRzZXQiLDA6ImZlciIsXX1dNTQuNFs6InlwIixdMzE3MTZbOiJzcGV0cyIsIi50c3JpZiB0c2lsIHRzZWxsYW1zIGVodCBzZG5pZiB0aGdpciBvdCB0ZmVsIG1vcmYgc25tdWxvYyBlaHQgZ25peXJUIC5uZXZpZyBlcmEgbm11bG9jIGRuYSB3b3IgcmV2ZXRhaHcgLGRlY2FscCBlcmEgc25lZXVxIDYzOSB0c29tIHRhIDpyZXdlZiByYWYgc2V2YWVsIHlscmFlIGtjYWIgZ25pcHBldFMgLmRyYW9iIGVodCBsbGlmIG90IHN5YXcgMDIzLDA0ID0gITggdHNvbSB0YSBlcmEgZXJlaHQgb3MgLG5tdWxvYyB3ZW4gYSBzZXN1IHdvciBoY2FFIjoieWh3IiwiKTgoTyI6ImVjYXBzIiwiKSE4KE8iOiJlbWl0IiwiblwpXSJcRU5PTiJcWyBlc2xlICkxKGVjYWxwIGZpIHNuZWV1cSoodG5pcnBuXG5cblxlc2xhRiBucnV0ZXIgICAgblxrY2FiIG5lZXVxIGVodCBla2F0IDpkbmUgZGFlZCBhICMgICAgICkocG9wLnNuZWV1cSAgICAgICAgICAgIG5cZXVyVCBucnV0ZXIgICAgICAgICAgICAgICAgblw6KTEgKyB3b3IoZWNhbHAgZmkgICAgICAgICAgICBuXClsb2MoZG5lcHBhLnNuZWV1cSAgICAgICAgICAgIG5cOilsb2MgLHdvcihlZmFzIGZpICAgICAgICBuXG5ldmlnIHNpIHdvciBlbm8gIyAgICAgOik5ICwxKGVnbmFyIGVzbGUgciA9PSB3b3IgZmkgXWNbIG5pIGxvYyByb2YgICAgblxldXJUIG5ydXRlciAgICAgICAgblw6OCA+IHdvciBmaSAgICBuXHdvbGViIHN3b3IgZWh0IGxsYSBkbmEgd29yIHNpaHQgbGxpZiAjICAgICAgICAgICAgICA6KXdvcihlY2FscCBmZWRuXG5cblwpKTEgLHNuZWV1cShldGFyZW11bmUgbmkgayAsaSByb2YgaSAtIHdvciA9ISApayAtIGxvYyhzYmEgZG5hIGsgPSEgbG9jKGxsYSBucnV0ZXIgICAgblxsYW5vZ2FpZCBhIG5vIHJvIG5tdWxvYyBlbWFzIGVodCBuaSBldm9iYSBuZWV1cSBvbiAjICAgICAgICAgIDopbG9jICx3b3IoZWZhcyBmZWRuXG5cblxyYWYgb3Mgd29yIGhjYWUgbmkgbmVldXEgZWh0IGZvIG5tdWxvYyBlaHQgIyAgICAgICAgICAgICAgICAgIF1bID0gc25lZXVxblxuXCkiXGVnbmFyIGZvIHR1byBzaSByIHJvIGMiXChyb3JyRWV1bGFWIGVzaWFyICAgIG5cOik4ID08IHIgPTwgMSBkbmEgOCA9PCBjID08IDEoIHRvbiBmaW5cMSBlc2xlIDEgPiApYXRhZChuZWwgZmkgKV0xW2F0YWQodG5pID0gcm5cKV0wW2F0YWQodG5pID0gY25cKSh0aWxwcy4pKGRhZXIubmlkdHMuc3lzID0gYXRhZG5cblxzeXMgdHJvcG1pIjoiYyIsImtjdXRzIG5laHcga2NhYiBwZXRzIGRuYSB3b3IgeWIgd29yIG9HIjoidCJ7WzoidHNpbCJ7"},717:{x:"Visit every cell of an 8 × 8 board once by legal knight moves, starting at (r, c). A move changes one coordinate by 1 and the other by 2 in absolute value.",in:"Integers r, c.",out:"Print any valid tour as eight rows of visit numbers from 1 to 64. Each example shows one possible output.",lim:"1 ≤ r, c ≤ 8.",rd:`import sys
+`,"1 5 8 6 3 7 2 4","layout"],["The same numbers, written in unusual ways","+3 004","1 6 8 3 7 4 2 5","odd"],["Text where a number should be","five",0,"bad"],["Almost a number","2.0",0,"bad"],["c is just below its limits","0",0,"out"],["c is just above its limits","9",0,"out"],["c is negative","-3",0,"out"],["r is just below its limits","3 0",0,"out"],["r is negative","3 -2",0,"out"],["r is just above its limits","3 9",0,"out"],["No input at all","",0,"miss"],["A number with 31 digits","3 1000000000000000000000000000000",0,"over"]],s:"fTk6InRzZXQiLDA6ImZlciIsXX1dNTQuNFs6InlwIixdMzE3MTZbOiJzcGV0cyIsIi50c3JpZiB0c2lsIHRzZWxsYW1zIGVodCBzZG5pZiB0aGdpciBvdCB0ZmVsIG1vcmYgc25tdWxvYyBlaHQgZ25peXJUIC5uZXZpZyBlcmEgbm11bG9jIGRuYSB3b3IgcmV2ZXRhaHcgLGRlY2FscCBlcmEgc25lZXVxIDYzOSB0c29tIHRhIDpyZXdlZiByYWYgc2V2YWVsIHlscmFlIGtjYWIgZ25pcHBldFMgLmRyYW9iIGVodCBsbGlmIG90IHN5YXcgMDIzLDA0ID0gITggdHNvbSB0YSBlcmEgZXJlaHQgb3MgLG5tdWxvYyB3ZW4gYSBzZXN1IHdvciBoY2FFIjoieWh3IiwiKTgoTyI6ImVjYXBzIiwiKSE4KE8iOiJlbWl0IiwiblwpXSJcRU5PTiJcWyBlc2xlICkxKGVjYWxwIGZpIHNuZWV1cSoodG5pcnBuXG5cblxlc2xhRiBucnV0ZXIgICAgblxrY2FiIG5lZXVxIGVodCBla2F0IDpkbmUgZGFlZCBhICMgICAgICkocG9wLnNuZWV1cSAgICAgICAgICAgIG5cZXVyVCBucnV0ZXIgICAgICAgICAgICAgICAgblw6KTEgKyB3b3IoZWNhbHAgZmkgICAgICAgICAgICBuXClsb2MoZG5lcHBhLnNuZWV1cSAgICAgICAgICAgIG5cOilsb2MgLHdvcihlZmFzIGZpICAgICAgICBuXG5ldmlnIHNpIHdvciBlbm8gIyAgICAgOik5ICwxKGVnbmFyIGVzbGUgciA9PSB3b3IgZmkgXWNbIG5pIGxvYyByb2YgICAgblxldXJUIG5ydXRlciAgICAgICAgblw6OCA+IHdvciBmaSAgICBuXHdvbGViIHN3b3IgZWh0IGxsYSBkbmEgd29yIHNpaHQgbGxpZiAjICAgICAgICAgICAgICA6KXdvcihlY2FscCBmZWRuXG5cblwpKTEgLHNuZWV1cShldGFyZW11bmUgbmkgayAsaSByb2YgaSAtIHdvciA9ISApayAtIGxvYyhzYmEgZG5hIGsgPSEgbG9jKGxsYSBucnV0ZXIgICAgblxsYW5vZ2FpZCBhIG5vIHJvIG5tdWxvYyBlbWFzIGVodCBuaSBldm9iYSBuZWV1cSBvbiAjICAgICAgICAgIDopbG9jICx3b3IoZWZhcyBmZWRuXG5cblxyYWYgb3Mgd29yIGhjYWUgbmkgbmVldXEgZWh0IGZvIG5tdWxvYyBlaHQgIyAgICAgICAgICAgICAgICAgIF1bID0gc25lZXVxblxuXCkiXGVnbmFyIGZvIHR1byBzaSByIHJvIGMiXChyb3JyRWV1bGFWIGVzaWFyICAgIG5cOik4ID08IHIgPTwgMSBkbmEgOCA9PCBjID08IDEoIHRvbiBmaW5cMSBlc2xlIDEgPiApYXRhZChuZWwgZmkgKV0xW2F0YWQodG5pID0gcm5cKV0wW2F0YWQodG5pID0gY25cKSh0aWxwcy4pKGRhZXIubmlkdHMuc3lzID0gYXRhZG5cblxzeXMgdHJvcG1pIjoiYyIsImtjdXRzIG5laHcga2NhYiBwZXRzIGRuYSB3b3IgeWIgd29yIG9HIjoidCJ7WzoidHNpbCJ7"},717:{x:"Visit every cell of an 8 × 8 board once by legal knight moves, starting at (r, c). A move changes one coordinate by 1 and the other by 2 in absolute value.",in:"Integers r, c.",out:"Print any valid tour as eight rows of visit numbers from 1 to 64. Each example shows one possible output.",lim:"1 ≤ r, c ≤ 8.",rd:`import sys
 
 data = sys.stdin.read().split()
 r, c = map(int, data[:2])
@@ -1519,7 +1576,7 @@ if not (1 <= r <= 8 and 1 <= c <= 8):
 49 14 55 36 61 38 45 24
 32 17 52 47 54 27 62 9
 13 50 15 30 11 64 25 28
-16 31 12 51 26 29 10 63`,"odd"],["Text where a number should be","1 abc",0,"bad"],["Almost a number","1 12x",0,"bad"],["r is just below its limits","0 1",0,"out"],["c is just above its limits","1 9",0,"out"],["No input at all","",0,"miss"],["The last number is missing","1",0,"miss"],["A number with 31 digits","1 1000000000000000000000000000000",0,"over"]],s:"fTA6InRzZXQiLDA6ImZlciIsXX1dNDIuMFs6InlwIixdOTk5Mls6InNwZXRzIiwiLjQ2IHJldGZhIHlsdHNvbSBkbmEgLHJld2VmIHJvIHN0aXNpdiAwMTEgcmV0ZmEgc2Voc2luaWYgdGkgbGxlYyBnbml0cmF0cyB5cmV2ZSBtb3JmIDpoZ3VvbmUgc2kgdGFodCBkbmEgLHRzcmlmIHNsbGVjIGRyYWggZWh0IHN0aXNpdiBlbHVyIGVoVCAuc3BldHMgNDYgZm8gaGNhZSB0YSBzZXZvbSA4IG90IHB1IHlydCBkbHVvYyBoY3JhZXMgZWh0ICxlbHVyIGEgdHVvaHRpVyI6InlodyIsIik0NihPIjoiZWNhcHMiLCJ0c3JvdyB0YSAptIHitoHiOChPIjoiZW1pdCIsIm5cKXdvcioodG5pcnAgICAgblw6ZHJhb2Igbmkgd29yIHJvZm5cKTEgLDEgLSBjICwxIC0gcih0aXNpdm5cblxuXGVzbGFGIG5ydXRlciAgICBuXGtjYWIgcmVibXVuIGVodCBla2F0IDpkbmUgZGFlZCBhICMgICAgICAgICAgMCA9IF1qW11pW2RyYW9iICAgIG5cZXVyVCBucnV0ZXIgICAgICAgICAgICBuXDopMSArIHBldHMgLHkgLHgodGlzaXYgZmkgICAgICAgIG5cOikpKWxsZWMqKGVlcmYobmVsIDpsbGVjIGFkYm1hbD15ZWsgLClqICxpKGVlcmYoZGV0cm9zIG5pIHkgLHggcm9mICAgIG5cLm5vIG9nIG90IHN5YXcgdHNld2VmIGVodCBzYWggdGFodCBsbGVjIGVodCB5cnQgdHNyaWYgOmVsdXIgcydmZnJvZHNucmFXICMgICAgblxldXJUIG5ydXRlciAgICAgICAgblw6NDYgPT0gcGV0cyBmaSAgICBuXHBldHMgPSBdaltdaVtkcmFvYiAgICBuXHJ1b3QgZWh0IGhzaW5pZiBvdCB5cnQgbmVodCAsZXJlaCByZWJtdW4gZWh0IGV0aXJ3ICMgICAgICAgOilwZXRzICxqICxpKHRpc2l2IGZlZG5cblxuXF0wID09IF15ICsgaltdeCArIGlbZHJhb2IgZG5hIDggPCB5ICsgaiA9PCAwIGRuYSA4IDwgeCArIGkgPTwgMCBmaSBzZXZvbSBuaSB5ICx4IHJvZiApeSArIGogLHggKyBpKFsgbnJ1dGVyICAgIG5ceWF3YSBldm9tIGVubyBzbGxlYyB5dHBtZSBlaHQgIyAgICAgICAgICAgICAgOilqICxpKGVlcmYgZmVkblxuXG5cXSk4KGVnbmFyIG5pIF8gcm9mIDggKiBdMFtbID0gZHJhb2JuXF0pMiAsMS0oICwpMSAsMi0oICwpMS0gLDItKCAsKTItICwxLSggLCkyLSAsMSggLCkxLSAsMiggLCkxICwyKCAsKTIgLDEoWyA9IHNldm9tblxuXCkiXGVnbmFyIGZvIHR1byBzaSBjIHJvIHIiXChyb3JyRWV1bGFWIGVzaWFyICAgIG5cOik4ID08IGMgPTwgMSBkbmEgOCA9PCByID08IDEoIHRvbiBmaW5cKV0yOlthdGFkICx0bmkocGFtID0gYyAscm5cKSh0aWxwcy4pKGRhZXIubmlkdHMuc3lzID0gYXRhZG5cblxzeXMgdHJvcG1pIjoiYyIsImduaWtjYXJ0a2NhYiBodGl3IGVsdXIgcydmZnJvZHNucmFXIjoidCJ7WzoidHNpbCJ7"},718:{x:"Use recursion to print the array in input order.",in:"One integer array A.",out:"Print the resulting array.",lim:"1 ≤ n ≤ 400, −10⁶ ≤ aᵢ ≤ 10⁶.",rd:`import sys
+16 31 12 51 26 29 10 63`,"odd"],["Text where a number should be","1 abc",0,"bad"],["Almost a number","1 12x",0,"bad"],["r is just below its limits","0 1",0,"out"],["c is just above its limits","1 9",0,"out"],["r is negative","-3 1",0,"out"],["c is 0","1 0",0,"out"],["c is negative","1 -3",0,"out"],["No input at all","",0,"miss"],["The last number is missing","1",0,"miss"],["A number with 31 digits","1 1000000000000000000000000000000",0,"over"]],s:"fTA6InRzZXQiLDA6ImZlciIsXX1dNDIuMFs6InlwIixdOTk5Mls6InNwZXRzIiwiLjQ2IHJldGZhIHlsdHNvbSBkbmEgLHJld2VmIHJvIHN0aXNpdiAwMTEgcmV0ZmEgc2Voc2luaWYgdGkgbGxlYyBnbml0cmF0cyB5cmV2ZSBtb3JmIDpoZ3VvbmUgc2kgdGFodCBkbmEgLHRzcmlmIHNsbGVjIGRyYWggZWh0IHN0aXNpdiBlbHVyIGVoVCAuc3BldHMgNDYgZm8gaGNhZSB0YSBzZXZvbSA4IG90IHB1IHlydCBkbHVvYyBoY3JhZXMgZWh0ICxlbHVyIGEgdHVvaHRpVyI6InlodyIsIik0NihPIjoiZWNhcHMiLCJ0c3JvdyB0YSAptIHitoHiOChPIjoiZW1pdCIsIm5cKXdvcioodG5pcnAgICAgblw6ZHJhb2Igbmkgd29yIHJvZm5cKTEgLDEgLSBjICwxIC0gcih0aXNpdm5cblxuXGVzbGFGIG5ydXRlciAgICBuXGtjYWIgcmVibXVuIGVodCBla2F0IDpkbmUgZGFlZCBhICMgICAgICAgICAgMCA9IF1qW11pW2RyYW9iICAgIG5cZXVyVCBucnV0ZXIgICAgICAgICAgICBuXDopMSArIHBldHMgLHkgLHgodGlzaXYgZmkgICAgICAgIG5cOikpKWxsZWMqKGVlcmYobmVsIDpsbGVjIGFkYm1hbD15ZWsgLClqICxpKGVlcmYoZGV0cm9zIG5pIHkgLHggcm9mICAgIG5cLm5vIG9nIG90IHN5YXcgdHNld2VmIGVodCBzYWggdGFodCBsbGVjIGVodCB5cnQgdHNyaWYgOmVsdXIgcydmZnJvZHNucmFXICMgICAgblxldXJUIG5ydXRlciAgICAgICAgblw6NDYgPT0gcGV0cyBmaSAgICBuXHBldHMgPSBdaltdaVtkcmFvYiAgICBuXHJ1b3QgZWh0IGhzaW5pZiBvdCB5cnQgbmVodCAsZXJlaCByZWJtdW4gZWh0IGV0aXJ3ICMgICAgICAgOilwZXRzICxqICxpKHRpc2l2IGZlZG5cblxuXF0wID09IF15ICsgaltdeCArIGlbZHJhb2IgZG5hIDggPCB5ICsgaiA9PCAwIGRuYSA4IDwgeCArIGkgPTwgMCBmaSBzZXZvbSBuaSB5ICx4IHJvZiApeSArIGogLHggKyBpKFsgbnJ1dGVyICAgIG5ceWF3YSBldm9tIGVubyBzbGxlYyB5dHBtZSBlaHQgIyAgICAgICAgICAgICAgOilqICxpKGVlcmYgZmVkblxuXG5cXSk4KGVnbmFyIG5pIF8gcm9mIDggKiBdMFtbID0gZHJhb2JuXF0pMiAsMS0oICwpMSAsMi0oICwpMS0gLDItKCAsKTItICwxLSggLCkyLSAsMSggLCkxLSAsMiggLCkxICwyKCAsKTIgLDEoWyA9IHNldm9tblxuXCkiXGVnbmFyIGZvIHR1byBzaSBjIHJvIHIiXChyb3JyRWV1bGFWIGVzaWFyICAgIG5cOik4ID08IGMgPTwgMSBkbmEgOCA9PCByID08IDEoIHRvbiBmaW5cKV0yOlthdGFkICx0bmkocGFtID0gYyAscm5cKSh0aWxwcy4pKGRhZXIubmlkdHMuc3lzID0gYXRhZG5cblxzeXMgdHJvcG1pIjoiYyIsImduaWtjYXJ0a2NhYiBodGl3IGVsdXIgcydmZnJvZHNucmFXIjoidCJ7WzoidHNpbCJ7"},718:{x:"Use recursion to print the array in input order.",in:"One integer array A.",out:"Print the resulting array.",lim:"1 ≤ n ≤ 400, −10⁶ ≤ aᵢ ≤ 10⁶.",rd:`import sys
 
 data = sys.stdin.read().split()
 n = int(data[0])
@@ -1529,7 +1586,7 @@ if not (1 <= n <= 400 and len(a) == n):
 if min(a) < -10**6 or max(a) > 10**6:
     raise ValueError("a number is out of range")
 `,t:[["Zero",`1
-0`,"0"],["No entry is zero or positive",`3
+0`,"0","zero"],["No entry is zero or positive",`3
 -3 -1 -3`,"-3 -1 -3"],["Positive and negative values occur together",`5
 5 0 -2 5 1`,"5 0 -2 5 1"],["One positive entry",`1
 1`,"1"],["One negative entry",`1
@@ -1548,7 +1605,12 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"1000000 1000000 1000000 1000000 ","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"-1000000 -1000000 -1000000 ","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"1000000 -1000000 1000000 -1000000 1000000 ","max"],["A single value",`1
--1000000`,"-1000000 ","one"],["Everything on one line","5 5 0 -2 5 1","5 0 -2 5 1 ","layout"],["One value on each line",`5
+-1000000`,"-1000000 ","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"4 9 -2 6 ","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"-4 -9 2 -6 ","neg"],["Only zeros",`4
+0 0 0 0`,"0 0 0 0 ","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"0 -3 0 -4 ","zero"],["Zeros and positive values",`4
+0 3 0 5`,"0 3 0 5 ","zero"],["Everything on one line","5 5 0 -2 5 1","5 0 -2 5 1 ","layout"],["One value on each line",`5
 5
 0
 -2
@@ -1558,7 +1620,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 5 0 -2 5 x`,0,"bad"],["Almost a number",`5
 5 0 3.5 5 1`,0,"bad"],["A number just below the limits",`5
 -1000001 0 -2 5 1`,0,"out"],["A number just above the limits",`5
-5 0 -2 5 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`401
+5 0 -2 5 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`401
 ⟦i,401,0,9,631⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 5 0 -2 5`,0,"miss"],["A number with 31 digits",`5
 5 0 -2 5 -1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -1573,7 +1635,7 @@ if not (1 <= n <= 400 and len(a) == n):
 if min(a) < -10**6 or max(a) > 10**6:
     raise ValueError("a number is out of range")
 `,t:[["Zero",`1
-0`,"0"],["No entry is zero or positive",`3
+0`,"0","zero"],["No entry is zero or positive",`3
 -3 -1 -3`,"-3 -1 -3"],["Positive and negative values occur together",`5
 5 0 -2 5 1`,"1 5 -2 0 5"],["One positive entry",`1
 1`,"1"],["One negative entry",`1
@@ -1592,7 +1654,12 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"1000000 1000000 1000000 1000000 ","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"-1000000 -1000000 -1000000 ","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"1000000 -1000000 1000000 -1000000 1000000 ","max"],["A single value",`1
--1000000`,"-1000000 ","one"],["Everything on one line","5 5 0 -2 5 1","1 5 -2 0 5 ","layout"],["One value on each line",`5
+-1000000`,"-1000000 ","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"6 -2 9 4 ","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"-6 2 -9 -4 ","neg"],["Only zeros",`4
+0 0 0 0`,"0 0 0 0 ","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"-4 0 -3 0 ","zero"],["Zeros and positive values",`4
+0 3 0 5`,"5 0 3 0 ","zero"],["Everything on one line","5 5 0 -2 5 1","1 5 -2 0 5 ","layout"],["One value on each line",`5
 5
 0
 -2
@@ -1602,7 +1669,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 5 0 -2 5 two`,0,"bad"],["Almost a number",`5
 5 0 1O 5 1`,0,"bad"],["A number just below the limits",`5
 -1000001 0 -2 5 1`,0,"out"],["A number just above the limits",`5
-5 0 -2 5 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`401
+5 0 -2 5 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`401
 ⟦i,401,0,9,632⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 5 0 -2 5`,0,"miss"],["A number with 31 digits",`5
 5 0 -2 5 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -1617,7 +1684,7 @@ if not (1 <= n <= 400 and len(a) == n):
 if not all(-10**4 <= v <= 10**4 for v in a):
     raise ValueError("a number is out of range")
 `,real:1e-6,t:[["Zero",`1
-0`,"0"],["No entry is zero or positive",`3
+0`,"0","zero"],["No entry is zero or positive",`3
 -1.5 -3 -1.5`,"0"],["Positive and negative values occur together",`5
 2.5 0 -2 2.5 1`,"3"],["One positive entry",`1
 1`,"1"],["One negative entry",`1
@@ -1637,7 +1704,12 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 -10000 -10000 -10000`,"0","min"],["Largest and smallest values in turn",`5
 10000 -10000 10000 -10000 10000`,"3","max"],["Values very close to zero",`5
 0.01 -0.01 0 0.02 -0.02`,"2","min"],["A single value",`1
--10000`,"0","one"],["Everything on one line","5 2.5 0 -2 2.5 1","3","layout"],["One value on each line",`5
+-10000`,"0","one"],["One negative value among positive ones",`4
+4.5 9.5 -2.5 6.5`,"3","neg"],["One positive value among negative ones",`4
+-4.5 -9.5 2.5 -6.5`,"1","neg"],["Only zeros",`4
+0 0 0 0`,"0","zero"],["Zeros and negative values",`4
+0 -3.5 0 -4.5`,"0","zero"],["Zeros and positive values",`4
+0 3.5 0 5.5`,"2","zero"],["Everything on one line","5 2.5 0 -2 2.5 1","3","layout"],["One value on each line",`5
 2.5
 0
 -2
@@ -1647,7 +1719,7 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 2.5 0 -2 2.5 hello`,0,"bad"],["Almost a number",`5
 2.5 0 --1.5 2.5 1`,0,"bad"],["A number just below the limits",`5
 -10000.01 0 -2 2.5 1`,0,"out"],["A number just above the limits",`5
-2.5 0 -2 2.5 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`401
+2.5 0 -2 2.5 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`401
 ⟦i,401,0,9,633⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 2.5 0 -2 2.5`,0,"miss"],["A number too large for a float",`5
 2.5 0 -2 2.5 1e400`,0,"over"],["nan, which stands for “not a number”",`5
@@ -1663,7 +1735,7 @@ if not (1 <= n <= 400 and len(a) == n):
 if min(a) < -10**6 or max(a) > 10**6:
     raise ValueError("a number is out of range")
 `,t:[["One value",`1
-0`,"1"],["All positions hold the same value",`3
+0`,"1","zero"],["All positions hold the same value",`3
 3 3 3`,"1"],["Several distinct values share a count",`5
 5 1 1 5 2`,"3"],["One positive entry",`1
 1`,"1"],["One negative entry",`1
@@ -1682,7 +1754,12 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"1","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"1","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"2","max"],["A single value",`1
--1000000`,"1","one"],["Everything on one line","5 5 1 1 5 2","3","layout"],["One value on each line",`5
+-1000000`,"1","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"4","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"4","neg"],["Only zeros",`4
+0 0 0 0`,"1","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"3","zero"],["Zeros and positive values",`4
+0 3 0 5`,"3","zero"],["Everything on one line","5 5 1 1 5 2","3","layout"],["One value on each line",`5
 5
 1
 1
@@ -1692,7 +1769,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 5 1 1 5 ?`,0,"bad"],["Almost a number",`5
 5 1 5a 5 2`,0,"bad"],["A number just below the limits",`5
 -1000001 1 1 5 2`,0,"out"],["A number just above the limits",`5
-5 1 1 5 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`401
+5 1 1 5 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`401
 ⟦i,401,0,9,634⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 5 1 1 5`,0,"miss"],["A number with 31 digits",`5
 5 1 1 5 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -1707,7 +1784,7 @@ if not (1 <= n <= 400 and len(a) == n):
 if not all(-10**4 <= v <= 10**4 for v in a):
     raise ValueError("a number is out of range")
 `,real:1e-6,t:[["Zero",`1
-0`,"0"],["No entry is zero or positive",`3
+0`,"0","zero"],["No entry is zero or positive",`3
 -1.5 -3 -1.5`,"-6"],["Positive and negative values occur together",`5
 2.5 0 -2 2.5 1`,"4"],["One positive entry",`1
 1`,"1"],["One negative entry",`1
@@ -1727,7 +1804,12 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 -10000 -10000 -10000`,"-30000","min"],["Largest and smallest values in turn",`5
 10000 -10000 10000 -10000 10000`,"10000","max"],["Values very close to zero",`5
 0.01 -0.01 0 0.02 -0.02`,"0","min"],["A single value",`1
--10000`,"-10000","one"],["Everything on one line","5 2.5 0 -2 2.5 1","4","layout"],["One value on each line",`5
+-10000`,"-10000","one"],["One negative value among positive ones",`4
+4.5 9.5 -2.5 6.5`,"18","neg"],["One positive value among negative ones",`4
+-4.5 -9.5 2.5 -6.5`,"-18","neg"],["Only zeros",`4
+0 0 0 0`,"0","zero"],["Zeros and negative values",`4
+0 -3.5 0 -4.5`,"-8","zero"],["Zeros and positive values",`4
+0 3.5 0 5.5`,"9","zero"],["Everything on one line","5 2.5 0 -2 2.5 1","4","layout"],["One value on each line",`5
 2.5
 0
 -2
@@ -1737,7 +1819,7 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 2.5 0 -2 2.5 ten`,0,"bad"],["Almost a number",`5
 2.5 0 0.5. 2.5 1`,0,"bad"],["A number just below the limits",`5
 -10000.01 0 -2 2.5 1`,0,"out"],["A number just above the limits",`5
-2.5 0 -2 2.5 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`401
+2.5 0 -2 2.5 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`401
 ⟦i,401,0,9,635⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 2.5 0 -2 2.5`,0,"miss"],["A number too large for a float",`5
 2.5 0 -2 2.5 1e400`,0,"over"],["nan, which stands for “not a number”",`5
@@ -1753,7 +1835,7 @@ if not (1 <= n <= 400 and len(a) == n):
 if not all(-10**4 <= v <= 10**4 for v in a):
     raise ValueError("a number is out of range")
 `,real:1e-6,t:[["Zero",`1
-0`,"0"],["No entry is zero or positive",`3
+0`,"0","zero"],["No entry is zero or positive",`3
 -1.5 -3 -1.5`,"0"],["Positive and negative values occur together",`5
 2.5 0 -2 2.5 1`,"6"],["One positive entry",`1
 1`,"1"],["One negative entry",`1
@@ -1773,7 +1855,12 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 -10000 -10000 -10000`,"0","min"],["Largest and smallest values in turn",`5
 10000 -10000 10000 -10000 10000`,"30000","max"],["Values very close to zero",`5
 0.01 -0.01 0 0.02 -0.02`,"0.03","min"],["A single value",`1
--10000`,"0","one"],["Everything on one line","5 2.5 0 -2 2.5 1","6","layout"],["One value on each line",`5
+-10000`,"0","one"],["One negative value among positive ones",`4
+4.5 9.5 -2.5 6.5`,"20.5","neg"],["One positive value among negative ones",`4
+-4.5 -9.5 2.5 -6.5`,"2.5","neg"],["Only zeros",`4
+0 0 0 0`,"0","zero"],["Zeros and negative values",`4
+0 -3.5 0 -4.5`,"0","zero"],["Zeros and positive values",`4
+0 3.5 0 5.5`,"9","zero"],["Everything on one line","5 2.5 0 -2 2.5 1","6","layout"],["One value on each line",`5
 2.5
 0
 -2
@@ -1783,7 +1870,7 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 2.5 0 -2 2.5 abc`,0,"bad"],["Almost a number",`5
 2.5 0 1.2.3 2.5 1`,0,"bad"],["A number just below the limits",`5
 -10000.01 0 -2 2.5 1`,0,"out"],["A number just above the limits",`5
-2.5 0 -2 2.5 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`401
+2.5 0 -2 2.5 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`401
 ⟦i,401,0,9,636⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 2.5 0 -2 2.5`,0,"miss"],["A number too large for a float",`5
 2.5 0 -2 2.5 1e400`,0,"over"],["nan, which stands for “not a number”",`5
@@ -1818,7 +1905,13 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 -10000 -10000 -10000`,"1","min"],["Largest and smallest values in turn",`5
 10000 -10000 10000 -10000 10000`,"100000000","max"],["Values very close to zero",`5
 0.01 -0.01 0 0.02 -0.02`,"0","min"],["A single value",`1
--10000`,"1","one"],["Everything on one line","4 -3 -2 1.5 3","-9","layout"],["One value on each line",`4
+-10000`,"1","one"],["One negative value among positive ones",`4
+4.5 9.5 -2.5 6.5`,"61.75","neg"],["One positive value among negative ones",`4
+-4.5 -9.5 2.5 -6.5`,"2.5","neg"],["Only zeros",`4
+0 0 0 0`,"1","zero"],["Zeros and negative values",`4
+0 -3.5 0 -4.5`,"0","zero"],["Zeros and positive values",`4
+0 3.5 0 5.5`,"19.25","zero"],["A single zero",`1
+0`,"1","zero"],["Everything on one line","4 -3 -2 1.5 3","-9","layout"],["One value on each line",`4
 -3
 -2
 1.5
@@ -1827,7 +1920,7 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 -3 -2 1.5 x`,0,"bad"],["Almost a number",`4
 -3 2,5 1.5 3`,0,"bad"],["A number just below the limits",`4
 -10000.01 -2 1.5 3`,0,"out"],["A number just above the limits",`4
--3 -2 1.5 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`401
+-3 -2 1.5 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`401
 ⟦i,401,0,9,637⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`4
 -3 -2 1.5`,0,"miss"],["A number too large for a float",`4
 -3 -2 1.5 1e400`,0,"over"],["nan, which stands for “not a number”",`4
@@ -1843,7 +1936,7 @@ if not (1 <= n <= 400 and len(a) == n):
 if not all(-10**4 <= v <= 10**4 for v in a):
     raise ValueError("a number is out of range")
 `,real:1e-6,t:[["Zero",`1
-0`,"0"],["No entry is zero or positive",`3
+0`,"0","zero"],["No entry is zero or positive",`3
 -1.5 -3 -1.5`,"1"],["Positive and negative values occur together",`5
 2.5 0 -2 2.5 1`,"0"],["One positive entry",`1
 1`,"0"],["One negative entry",`1
@@ -1863,7 +1956,12 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 -10000 -10000 -10000`,"1","min"],["Largest and smallest values in turn",`5
 10000 -10000 10000 -10000 10000`,"0","max"],["Values very close to zero",`5
 0.01 -0.01 0 0.02 -0.02`,"0","min"],["A single value",`1
--10000`,"1","one"],["Everything on one line","5 2.5 0 -2 2.5 1","0","layout"],["One value on each line",`5
+-10000`,"1","one"],["One negative value among positive ones",`4
+4.5 9.5 -2.5 6.5`,"0","neg"],["One positive value among negative ones",`4
+-4.5 -9.5 2.5 -6.5`,"0","neg"],["Only zeros",`4
+0 0 0 0`,"0","zero"],["Zeros and negative values",`4
+0 -3.5 0 -4.5`,"0","zero"],["Zeros and positive values",`4
+0 3.5 0 5.5`,"0","zero"],["Everything on one line","5 2.5 0 -2 2.5 1","0","layout"],["One value on each line",`5
 2.5
 0
 -2
@@ -1873,7 +1971,7 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 2.5 0 -2 2.5 two`,0,"bad"],["Almost a number",`5
 2.5 0 4..5 2.5 1`,0,"bad"],["A number just below the limits",`5
 -10000.01 0 -2 2.5 1`,0,"out"],["A number just above the limits",`5
-2.5 0 -2 2.5 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`401
+2.5 0 -2 2.5 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`401
 ⟦i,401,0,9,638⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 2.5 0 -2 2.5`,0,"miss"],["A number too large for a float",`5
 2.5 0 -2 2.5 1e400`,0,"over"],["nan, which stands for “not a number”",`5
@@ -1889,7 +1987,7 @@ if not (1 <= n <= 400 and len(a) == n):
 if not all(-10**4 <= v <= 10**4 for v in a):
     raise ValueError("a number is out of range")
 `,real:1e-6,t:[["Zero",`1
-0`,"0"],["No entry is zero or positive",`3
+0`,"0","zero"],["No entry is zero or positive",`3
 -1.5 -3 -1.5`,"-1.5"],["Positive and negative values occur together",`5
 2.5 0 -2 2.5 1`,"2.5"],["One positive entry",`1
 1`,"1"],["One negative entry",`1
@@ -1909,7 +2007,12 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 -10000 -10000 -10000`,"-10000","min"],["Largest and smallest values in turn",`5
 10000 -10000 10000 -10000 10000`,"10000","max"],["Values very close to zero",`5
 0.01 -0.01 0 0.02 -0.02`,"0.02","min"],["A single value",`1
--10000`,"-10000","one"],["Everything on one line","5 2.5 0 -2 2.5 1","2.5","layout"],["One value on each line",`5
+-10000`,"-10000","one"],["One negative value among positive ones",`4
+4.5 9.5 -2.5 6.5`,"9.5","neg"],["One positive value among negative ones",`4
+-4.5 -9.5 2.5 -6.5`,"2.5","neg"],["Only zeros",`4
+0 0 0 0`,"0","zero"],["Zeros and negative values",`4
+0 -3.5 0 -4.5`,"0","zero"],["Zeros and positive values",`4
+0 3.5 0 5.5`,"5.5","zero"],["Everything on one line","5 2.5 0 -2 2.5 1","2.5","layout"],["One value on each line",`5
 2.5
 0
 -2
@@ -1919,7 +2022,7 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 2.5 0 -2 2.5 hello`,0,"bad"],["Almost a number",`5
 2.5 0 --1.5 2.5 1`,0,"bad"],["A number just below the limits",`5
 -10000.01 0 -2 2.5 1`,0,"out"],["A number just above the limits",`5
-2.5 0 -2 2.5 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`401
+2.5 0 -2 2.5 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`401
 ⟦i,401,0,9,639⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 2.5 0 -2 2.5`,0,"miss"],["A number too large for a float",`5
 2.5 0 -2 2.5 1e400`,0,"over"],["nan, which stands for “not a number”",`5
@@ -1935,7 +2038,7 @@ if not (1 <= n <= 400 and len(a) == n):
 if not all(-10**4 <= v <= 10**4 for v in a):
     raise ValueError("a number is out of range")
 `,real:1e-6,t:[["One value",`1
-0`,"1"],["Tied maximum",`3
+0`,"1","zero"],["Tied maximum",`3
 -2 -1 -1`,"2"],["Final maximum",`3
 1 2 3`,"3"],["One positive entry",`1
 1`,"1"],["One negative entry",`1
@@ -1955,7 +2058,12 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 -10000 -10000 -10000`,"1","min"],["Largest and smallest values in turn",`5
 10000 -10000 10000 -10000 10000`,"1","max"],["Values very close to zero",`5
 0.01 -0.01 0 0.02 -0.02`,"4","min"],["A single value",`1
--10000`,"1","one"],["Everything on one line","3 1 2 3","3","layout"],["One value on each line",`3
+-10000`,"1","one"],["One negative value among positive ones",`4
+4.5 9.5 -2.5 6.5`,"2","neg"],["One positive value among negative ones",`4
+-4.5 -9.5 2.5 -6.5`,"3","neg"],["Only zeros",`4
+0 0 0 0`,"1","zero"],["Zeros and negative values",`4
+0 -3.5 0 -4.5`,"1","zero"],["Zeros and positive values",`4
+0 3.5 0 5.5`,"4","zero"],["Everything on one line","3 1 2 3","3","layout"],["One value on each line",`3
 1
 2
 3`,"3","layout"],["The same numbers, written in unusual ways",`+3
@@ -1963,7 +2071,7 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 1 2 ?`,0,"bad"],["Almost a number",`3
 1 3.5a 3`,0,"bad"],["A number just below the limits",`3
 -10000.01 2 3`,0,"out"],["A number just above the limits",`3
-1 2 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`401
+1 2 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`401
 ⟦i,401,0,9,640⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
 1 2`,0,"miss"],["A number too large for a float",`3
 1 2 1e400`,0,"over"],["nan, which stands for “not a number”",`3
@@ -1979,7 +2087,7 @@ if not (1 <= n <= 400 and len(a) == n):
 if not all(-10**4 <= v <= 10**4 for v in a):
     raise ValueError("a number is out of range")
 `,real:1e-6,t:[["Zero",`1
-0`,"0"],["No entry is zero or positive",`3
+0`,"0","zero"],["No entry is zero or positive",`3
 -1.5 -3 -1.5`,"-3 -1.5 -1.5"],["Positive and negative values occur together",`5
 2.5 0 -2 2.5 1`,"-2 0 1 2.5 2.5"],["One positive entry",`1
 1`,"1"],["One negative entry",`1
@@ -1999,7 +2107,12 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 -10000 -10000 -10000`,"-10000 -10000 -10000","min"],["Largest and smallest values in turn",`5
 10000 -10000 10000 -10000 10000`,"-10000 -10000 10000 10000 10000","max"],["Values very close to zero",`5
 0.01 -0.01 0 0.02 -0.02`,"-0.02 -0.01 0 0.01 0.02","min"],["A single value",`1
--10000`,"-10000","one"],["Everything on one line","5 2.5 0 -2 2.5 1","-2 0 1 2.5 2.5","layout"],["One value on each line",`5
+-10000`,"-10000","one"],["One negative value among positive ones",`4
+4.5 9.5 -2.5 6.5`,"-2.5 4.5 6.5 9.5","neg"],["One positive value among negative ones",`4
+-4.5 -9.5 2.5 -6.5`,"-9.5 -6.5 -4.5 2.5","neg"],["Only zeros",`4
+0 0 0 0`,"0 0 0 0","zero"],["Zeros and negative values",`4
+0 -3.5 0 -4.5`,"-4.5 -3.5 0 0","zero"],["Zeros and positive values",`4
+0 3.5 0 5.5`,"0 0 3.5 5.5","zero"],["Everything on one line","5 2.5 0 -2 2.5 1","-2 0 1 2.5 2.5","layout"],["One value on each line",`5
 2.5
 0
 -2
@@ -2009,7 +2122,7 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 2.5 0 -2 2.5 ten`,0,"bad"],["Almost a number",`5
 2.5 0 0.5. 2.5 1`,0,"bad"],["A number just below the limits",`5
 -10000.01 0 -2 2.5 1`,0,"out"],["A number just above the limits",`5
-2.5 0 -2 2.5 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`401
+2.5 0 -2 2.5 10000.01`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`401
 ⟦i,401,0,9,641⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 2.5 0 -2 2.5`,0,"miss"],["A number too large for a float",`5
 2.5 0 -2 2.5 1e400`,0,"over"],["nan, which stands for “not a number”",`5
@@ -2043,7 +2156,13 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"1000000 1000000 1000000 1000000","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"-1000000 -1000000 -1000000","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"-1000000 -1000000 1000000 1000000 1000000","max"],["A single value",`1
--1000000`,"-1000000","one"],["Everything on one line","6 5 -4 3 0 -2 1","5 -4 3 -2 0 1","layout"],["One value on each line",`6
+-1000000`,"-1000000","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"-2 9 4 6","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"-6 -9 -4 2","neg"],["Only zeros",`4
+0 0 0 0`,"0 0 0 0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"-4 -3 0 0","zero"],["Zeros and positive values",`4
+0 3 0 5`,"0 3 0 5","zero"],["A single zero",`1
+0`,"0","zero"],["Everything on one line","6 5 -4 3 0 -2 1","5 -4 3 -2 0 1","layout"],["One value on each line",`6
 5
 -4
 3
@@ -2054,7 +2173,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 5 -4 3 0 -2 abc`,0,"bad"],["Almost a number",`6
 5 -4 12x 0 -2 1`,0,"bad"],["A number just below the limits",`6
 -1000001 -4 3 0 -2 1`,0,"out"],["A number just above the limits",`6
-5 -4 3 0 -2 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`401
+5 -4 3 0 -2 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`401
 ⟦i,401,0,9,642⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`6
 5 -4 3 0 -2`,0,"miss"],["A number with 31 digits",`6
 5 -4 3 0 -2 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -2097,7 +2216,7 @@ data = sys.stdin.read().split()
 n = int(data[0])
 if not 0 <= n <= 400:
     raise ValueError("n is out of range")
-`,m:'<math display="block"><mrow><msub><mi>S</mi><mi>n</mi></msub><mo>=</mo><mn>1</mn><mo>+</mo><mfrac><mn>1</mn><mn>3</mn></mfrac><mo>+</mo><mfrac><mn>1</mn><mn>5</mn></mfrac><mo>+</mo><mi>⋯</mi><mo>+</mo><mfrac><mn>1</mn><mrow><mn>2</mn><mi>n</mi><mo>+</mo><mn>1</mn></mrow></mfrac></mrow></math>',sm:'<math display="block"><mrow><msub><mi>S</mi><mn>3</mn></msub><mo>=</mo><mn>1</mn><mo>+</mo><mfrac><mn>1</mn><mn>3</mn></mfrac><mo>+</mo><mfrac><mn>1</mn><mn>5</mn></mfrac><mo>+</mo><mfrac><mn>1</mn><mn>7</mn></mfrac><mo>≈</mo><mn>1.67619</mn></mrow></math>',real:1e-6,t:[["The sum has only the term at k = 0","0","1","min"],["Two terms with indices 0 and 1","1","1.333333"],["Fractional sum with 11 terms","10","2.180875"],["Indices 0 through 2 give 3 terms","2","1.533333"],["Fractional sum with 4 terms","3","1.67619"],["Fractional sum with 5 terms","4","1.787302"],["Fractional sum with 6 terms","5","1.878211"],["Fractional sum with 8 terms","7","2.0218"],["Fractional sum with 13 terms","12","2.264353"],["Fractional sum with 21 terms","20","2.504063"],["Fractional sum with 32 terms","31","2.714643"],["Fractional sum with 51 terms","50","2.947676"],["Largest allowed index","400","3.978736","max"],["Spaces around the number and blank lines after it",`   0   
+`,m:'<math display="block"><mrow><msub><mi>S</mi><mi>n</mi></msub><mo>=</mo><mn>1</mn><mo>+</mo><mfrac><mn>1</mn><mn>3</mn></mfrac><mo>+</mo><mfrac><mn>1</mn><mn>5</mn></mfrac><mo>+</mo><mi>⋯</mi><mo>+</mo><mfrac><mn>1</mn><mrow><mn>2</mn><mi>n</mi><mo>+</mo><mn>1</mn></mrow></mfrac></mrow></math>',sm:'<math display="block"><mrow><msub><mi>S</mi><mn>3</mn></msub><mo>=</mo><mn>1</mn><mo>+</mo><mfrac><mn>1</mn><mn>3</mn></mfrac><mo>+</mo><mfrac><mn>1</mn><mn>5</mn></mfrac><mo>+</mo><mfrac><mn>1</mn><mn>7</mn></mfrac><mo>≈</mo><mn>1.67619</mn></mrow></math>',real:1e-6,t:[["The sum has only the term at k = 0","0","1","zero"],["Two terms with indices 0 and 1","1","1.333333"],["Fractional sum with 11 terms","10","2.180875"],["Indices 0 through 2 give 3 terms","2","1.533333"],["Fractional sum with 4 terms","3","1.67619"],["Fractional sum with 5 terms","4","1.787302"],["Fractional sum with 6 terms","5","1.878211"],["Fractional sum with 8 terms","7","2.0218"],["Fractional sum with 13 terms","12","2.264353"],["Fractional sum with 21 terms","20","2.504063"],["Fractional sum with 32 terms","31","2.714643"],["Fractional sum with 51 terms","50","2.947676"],["Largest allowed index","400","3.978736","max"],["Spaces around the number and blank lines after it",`   0   
 
 `,"1","layout"],["The same numbers, written in unusual ways","-0","1","odd"],["Text where a number should be","five",0,"bad"],["Almost a number","2.0",0,"bad"],["Just below the smallest allowed value","-1",0,"out"],["Just above the largest allowed value","401",0,"out"],["No input at all","",0,"miss"],["A number with 31 digits","1000000000000000000000000000000",0,"over"]],big:{plain:1,i:"400"},s:"fV0iMDA0IiwiMDAyIiwiMDAxIls6InBuaSIsXTAwNCwwMDIsMDAxWzoibiIsMDoiZmVyIixdfV00NDMwLjAsNzIxMC4wLDk2MDAuMFs6InlwIixdODA4LDgwNCw4MDJbOiJzcGV0cyIsIi5lbWl0IGVtYXMgZWh0IHRhIG4gb3QgcHUgOmtjYXRzIGxsYWMgZWh0IG5vIGVjYXBzIHB1IGVrYXQgcmV3c25hIG5hIHJvZiB0aWF3IHRhaHQgc2xsYWMgZWhUIC5ub2l0aWRkYSBlbm8gaHRpdyAsbXJldCBoY2FlIHJvZiBsbGFjIGVuTyI6InlodyIsIiluKE8iOiJlY2FwcyIsIiluKE8iOiJlbWl0IiwiblwpKW4obGF0b3QodG5pcnBuXG5cblwpMSArIGsgKiAyKCAvIDEgKyApMSAtIGsobGF0b3QgbnJ1dGVyICAgIG5cMCA9IGsgcm9mIG1yZXQgZWh0ICMgICAgICAgICAgICAgMSBucnV0ZXIgICAgICAgIG5cOjAgPT0gayBmaSAgICBuXGsgcmVibXVuIG90IHB1IHNtcmV0IGVodCBmbyBtdXMgZWh0ICMgICAgICAgICAgICAgICAgOilrKGxhdG90IGZlZG5cblxuXCkiXGVnbmFyIGZvIHR1byBzaSBuIlwocm9yckVldWxhViBlc2lhciAgICBuXDowMDQgPTwgbiA9PCAwIHRvbiBmaW5cKV0wW2F0YWQodG5pID0gbm5cKSh0aWxwcy4pKGRhZXIubmlkdHMuc3lzID0gYXRhZG5cblxzeXMgdHJvcG1pIjoiYyIsImZsZXN0aSBub2l0Y251ZiBlaHQgb3QgcGV0cyBlbm8gZXZhZUwiOiJ0IntbOiJ0c2lsIns="},735:{x:"Use recursion to find the sum of the reciprocals of consecutive products.",in:"One integer n.",out:"Print the value.",lim:"1 ≤ n ≤ 400.",rd:`import sys
 
@@ -2121,7 +2240,7 @@ data = sys.stdin.read().split()
 n = int(data[0])
 if not 0 <= n <= 400:
     raise ValueError("n is out of range")
-`,m:'<math display="block"><mrow><msub><mi>S</mi><mi>n</mi></msub><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>+</mo><mfrac><mn>3</mn><mn>4</mn></mfrac><mo>+</mo><mfrac><mn>5</mn><mn>6</mn></mfrac><mo>+</mo><mi>⋯</mi><mo>+</mo><mfrac><mrow><mn>2</mn><mi>n</mi><mo>+</mo><mn>1</mn></mrow><mrow><mn>2</mn><mi>n</mi><mo>+</mo><mn>2</mn></mrow></mfrac></mrow></math>',sm:'<math display="block"><mrow><msub><mi>S</mi><mn>3</mn></msub><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>+</mo><mfrac><mn>3</mn><mn>4</mn></mfrac><mo>+</mo><mfrac><mn>5</mn><mn>6</mn></mfrac><mo>+</mo><mfrac><mn>7</mn><mn>8</mn></mfrac><mo>≈</mo><mn>2.958333</mn></mrow></math>',real:1e-6,t:[["The sum has only the term at k = 0","0","0.5","min"],["Two terms with indices 0 and 1","1","1.25"],["Fractional sum with 11 terms","10","9.490061"],["Indices 0 through 2 give 3 terms","2","2.083333"],["Fractional sum with 4 terms","3","2.958333"],["Fractional sum with 5 terms","4","3.858333"],["Fractional sum with 6 terms","5","4.775"],["Fractional sum with 8 terms","7","6.641071"],["Fractional sum with 13 terms","12","11.409933"],["Fractional sum with 21 terms","20","19.177321"],["Fractional sum with 32 terms","31","29.970752"],["Fractional sum with 51 terms","50","48.740593"],["Largest allowed index","400","397.713788","max"],["Spaces around the number and blank lines after it",`   0   
+`,m:'<math display="block"><mrow><msub><mi>S</mi><mi>n</mi></msub><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>+</mo><mfrac><mn>3</mn><mn>4</mn></mfrac><mo>+</mo><mfrac><mn>5</mn><mn>6</mn></mfrac><mo>+</mo><mi>⋯</mi><mo>+</mo><mfrac><mrow><mn>2</mn><mi>n</mi><mo>+</mo><mn>1</mn></mrow><mrow><mn>2</mn><mi>n</mi><mo>+</mo><mn>2</mn></mrow></mfrac></mrow></math>',sm:'<math display="block"><mrow><msub><mi>S</mi><mn>3</mn></msub><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>+</mo><mfrac><mn>3</mn><mn>4</mn></mfrac><mo>+</mo><mfrac><mn>5</mn><mn>6</mn></mfrac><mo>+</mo><mfrac><mn>7</mn><mn>8</mn></mfrac><mo>≈</mo><mn>2.958333</mn></mrow></math>',real:1e-6,t:[["The sum has only the term at k = 0","0","0.5","zero"],["Two terms with indices 0 and 1","1","1.25"],["Fractional sum with 11 terms","10","9.490061"],["Indices 0 through 2 give 3 terms","2","2.083333"],["Fractional sum with 4 terms","3","2.958333"],["Fractional sum with 5 terms","4","3.858333"],["Fractional sum with 6 terms","5","4.775"],["Fractional sum with 8 terms","7","6.641071"],["Fractional sum with 13 terms","12","11.409933"],["Fractional sum with 21 terms","20","19.177321"],["Fractional sum with 32 terms","31","29.970752"],["Fractional sum with 51 terms","50","48.740593"],["Largest allowed index","400","397.713788","max"],["Spaces around the number and blank lines after it",`   0   
 
 `,"0.5","layout"],["The same numbers, written in unusual ways","-0","0.5","odd"],["Text where a number should be","two",0,"bad"],["Almost a number","1O",0,"bad"],["Just below the smallest allowed value","-1",0,"out"],["Just above the largest allowed value","401",0,"out"],["No input at all","",0,"miss"],["A number with 31 digits","1000000000000000000000000000000",0,"over"]],big:{plain:1,i:"400"},s:"fV0iMDA0IiwiMDAyIiwiMDAxIls6InBuaSIsXTAwNCwwMDIsMDAxWzoibiIsMDoiZmVyIixdfV05MTQwLjAsMjUxMC4wLDk3MDAuMFs6InlwIixdODA4LDgwNCw4MDJbOiJzcGV0cyIsIi5lbWl0IGVtYXMgZWh0IHRhIG4gb3QgcHUgOmtjYXRzIGxsYWMgZWh0IG5vIGVjYXBzIHB1IGVrYXQgcmV3c25hIG5hIHJvZiB0aWF3IHRhaHQgc2xsYWMgZWhUIC5ub2l0aWRkYSBlbm8gaHRpdyAsbXJldCBoY2FlIHJvZiBsbGFjIGVuTyI6InlodyIsIiluKE8iOiJlY2FwcyIsIiluKE8iOiJlbWl0IiwiblwpKW4obGF0b3QodG5pcnBuXG5cblwpMiArIGsgKiAyKCAvICkxICsgayAqIDIoICsgKTEgLSBrKGxhdG90IG5ydXRlciAgICBuXDAgPSBrIHJvZiBtcmV0IGVodCAjICAgICAgICAgMiAvIDEgbnJ1dGVyICAgICAgICBuXDowID09IGsgZmkgICAgblxrIHJlYm11biBvdCBwdSBzbXJldCBlaHQgZm8gbXVzIGVodCAjICAgICAgICAgICAgICAgIDopayhsYXRvdCBmZWRuXG5cblwpIlxlZ25hciBmbyB0dW8gc2kgbiJcKHJvcnJFZXVsYVYgZXNpYXIgICAgblw6MDA0ID08IG4gPTwgMCB0b24gZmluXCldMFthdGFkKHRuaSA9IG5uXCkodGlscHMuKShkYWVyLm5pZHRzLnN5cyA9IGF0YWRuXG5cc3lzIHRyb3BtaSI6ImMiLCJmbGVzdGkgbm9pdGNudWYgZWh0IG90IHBldHMgZW5vIGV2YWVMIjoidCJ7WzoidHNpbCJ7"},738:{x:"Compute n! recursively.",in:"One integer n.",out:"Print one integer.",lim:"0 ≤ n ≤ 400.",rd:`import sys
 
@@ -2129,7 +2248,7 @@ data = sys.stdin.read().split()
 n = int(data[0])
 if not 0 <= n <= 400:
     raise ValueError("n is out of range")
-`,t:[["Empty product","0","1","min"],["One factor","1","1"],["Large result","21","51090942171709440000"],["2! has 1 decimal digit","2","2"],["3! has 1 decimal digit","3","6"],["4! has 2 decimal digits","4","24"],["The last factor is 5","5","120"],["7! has 4 decimal digits","7","5040"],["10! has 7 decimal digits","10","3628800"],["12! has 9 decimal digits","12","479001600"],["20! has 19 decimal digits","20","2432902008176640000"],["31! has 34 decimal digits","31","8222838654177922817725562880000000"],["50! has 65 decimal digits","50","30414093201713378043612608166064768844377641568960512000000000000"],["400! has 869 decimal digits","400","64034522846623895262347970319503005850702583026002959458684445942802397169186831436278478647463264676294350575035856810848298162883517435228961988646802997937341654150838162426461942352307046244325015114448670890662773914918117331955996440709549671345290477020322434911210797593280795101545372667251627877890009349763765710326350331533965349868386831339352024373788157786791506311858702618270169819740062983025308591298346162272304558339520759611505302236086810433297255194852674432232438669948422404232599805551610635942376961399231917134063858996537970147827206606320217379472010321356624613809077942304597360699567595836096158715129913822286578579549361617654480453222007825818400848436415591229454275384803558374518022675900061399560145595206127211192918105032491008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","max"],["Spaces around the number and blank lines after it",`   0   
+`,t:[["Empty product","0","1","zero"],["One factor","1","1"],["Large result","21","51090942171709440000"],["2! has 1 decimal digit","2","2"],["3! has 1 decimal digit","3","6"],["4! has 2 decimal digits","4","24"],["The last factor is 5","5","120"],["7! has 4 decimal digits","7","5040"],["10! has 7 decimal digits","10","3628800"],["12! has 9 decimal digits","12","479001600"],["20! has 19 decimal digits","20","2432902008176640000"],["31! has 34 decimal digits","31","8222838654177922817725562880000000"],["50! has 65 decimal digits","50","30414093201713378043612608166064768844377641568960512000000000000"],["400! has 869 decimal digits","400","64034522846623895262347970319503005850702583026002959458684445942802397169186831436278478647463264676294350575035856810848298162883517435228961988646802997937341654150838162426461942352307046244325015114448670890662773914918117331955996440709549671345290477020322434911210797593280795101545372667251627877890009349763765710326350331533965349868386831339352024373788157786791506311858702618270169819740062983025308591298346162272304558339520759611505302236086810433297255194852674432232438669948422404232599805551610635942376961399231917134063858996537970147827206606320217379472010321356624613809077942304597360699567595836096158715129913822286578579549361617654480453222007825818400848436415591229454275384803558374518022675900061399560145595206127211192918105032491008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","max"],["Spaces around the number and blank lines after it",`   0   
 
 `,"1","layout"],["The same numbers, written in unusual ways","-0","1","odd"],["Text where a number should be","hello",0,"bad"],["Almost a number","--4",0,"bad"],["Just below the smallest allowed value","-1",0,"out"],["Just above the largest allowed value","401",0,"out"],["No input at all","",0,"miss"],["A number with 31 digits","1000000000000000000000000000000",0,"over"]],big:{plain:1,i:"400"},s:"fV0iMDA0IiwiMDAyIiwiMDAxIls6InBuaSIsXTAwNCwwMDIsMDAxWzoibiIsMDoiZmVyIixdfV00MjUwLjAsNjQxMC4wLDY2MDAuMFs6InlwIixdODA4LDgwNCw4MDJbOiJzcGV0cyIsIi5lbWl0IGVtYXMgZWh0IHRhIG4gb3QgcHUgOmtjYXRzIGxsYWMgZWh0IG5vIGVjYXBzIHB1IGVrYXQgcmV3c25hIG5hIHJvZiB0aWF3IHRhaHQgc2xsYWMgZWhUIC5zdGlnaWQgOTY4IHNhaCB0bHVzZXIgZWh0IDAwNCA9IG4gcm9GIC4wIG90IG53b2QgbiBtb3JmIHJlYm11biBoY2FlIHJvZiBub2l0YWNpbHBpdGx1bSBlbm8gZG5hIGxsYWMgZW5PIjoieWh3IiwiKW4oTyI6ImVjYXBzIiwiKW4oTyI6ImVtaXQiLCJuXCkpbihsYWlyb3RjYWYodG5pcnBuXG5cblwpMSAtIG4obGFpcm90Y2FmICogbiBucnV0ZXIgICAgblwxIHNpICEwICMgICAgICAgICAgICAgMSBucnV0ZXIgICAgICAgIG5cOjAgPT0gbiBmaSAgICBuXDopbihsYWlyb3RjYWYgZmVkblxuXG5cKSJcZWduYXIgZm8gdHVvIHNpIG4iXChyb3JyRWV1bGFWIGVzaWFyICAgIG5cOjAwNCA9PCBuID08IDAgdG9uIGZpblwpXTBbYXRhZCh0bmkgPSBublwpKHRpbHBzLikoZGFlci5uaWR0cy5zeXMgPSBhdGFkblxuXHN5cyB0cm9wbWkiOiJjIiwiZmxlc3RpIG5vaXRjbnVmIGVodCBvdCBwZXRzIGVubyBldmFlTCI6InQie1s6InRzaWwiew=="},739:{x:"Evaluate xⁿ recursively.",in:"Two integers x, n.",out:"Print one integer.",lim:"−100 ≤ x ≤ 100, 0 ≤ n ≤ 500, (x, n) ≠ (0, 0).",rd:`import sys
 
@@ -2159,7 +2278,7 @@ if not (-5 <= x <= 5 and 1 <= n <= 60):
 `,m:'<math display="block"><mrow><msub><mi>S</mi><mi>n</mi></msub><mrow><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mo>=</mo><mi>x</mi><mo>+</mo><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><msup><mi>x</mi><mn>3</mn></msup><mo>+</mo><mi>⋯</mi><mo>+</mo><msup><mi>x</mi><mi>n</mi></msup></mrow></math>',sm:'<math display="block"><mrow><msub><mi>S</mi><mn>3</mn></msub><mrow><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mo>=</mo><mi>x</mi><mo>+</mo><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><msup><mi>x</mi><mn>3</mn></msup></mrow></math>',t:[["Only the term at k = 1 is in the sum","2 1","2"],["All powers have positive exponents and base zero","0 3","0"],["Negative base with even last index 4","-2 4","10"],["All powers have positive exponents and base zero","0 2","0"],["Only the term at k = 1 is in the sum","1 1","1"],["Base 1 with 4 terms in the sum","1 4","4"],["Two terms with indices 1 and 2","2 2","6"],["Base 3 with 3 terms in the sum","3 3","39"],["Two terms with indices 1 and 2","5 2","30"],["Base 2 with 5 terms in the sum","2 5","62"],["Base 3 with 6 terms in the sum","3 6","1092"],["Largest index with x = 1","1 60","60"],["Negative base with odd last index 3","-1 3","-1"],["Negative base with even last index 4","-1 4","0"],["Negative base with odd last index 3","-5 3","-105","neg"],["Negative base with even last index 2","-2 2","2"],["Largest index with x = 5","5 60","1084202172485504434007452800869941711425780","max"],["Largest index with x = −5","-5 60","722801448323669622671635200579961140950520","neg"],["Smallest allowed values","-5 1","-5","min"],["Largest and smallest values in turn","5 1","5","max"],["One value on each line",`2
 1`,"2","layout"],["Extra spaces and blank lines",`
 2   1
-`,"2","layout"],["The same numbers, written in unusual ways","+2 001","2","odd"],["Text where a number should be","2 abc",0,"bad"],["Almost a number","2 12x",0,"bad"],["x is just below its limits","-6 1",0,"out"],["x is just above its limits","6 1",0,"out"],["n is just below its limits","2 0",0,"out"],["n is just above its limits","2 61",0,"out"],["No input at all","",0,"miss"],["The last number is missing","2",0,"miss"],["A number with 31 digits","2 1000000000000000000000000000000",0,"over"]],big:{plain:1,i:"5 60"},s:"fV0iMDYgNSIsIjAzIDUiLCI1MSA1Ils6InBuaSIsXTA2LDAzLDUxWzoibiIsMDoiZmVyIixdfV05NjAwLjAsNDAwLjAsNTIwMC4wWzoieXAiLF04NDIsODIxLDg2Wzoic3BldHMiLCIuZW1pdCBlbWFzIGVodCB0YSBuIG90IHB1IDprY2F0cyBsbGFjIGVodCBubyBlY2FwcyBwdSBla2F0IHJld3NuYSBuYSByb2YgdGlhdyB0YWh0IHNsbGFjIGVoVCAuZ25pbm5pZ2ViIGVodCBtb3JmIHN0cmF0cyBsYWlyb3RjYWYgcm8gcmV3b3Agb24gb3MgLHNub2l0YXJlcG8gZm8gcmVibXVuIGRleGlmIGEgaHRpdyBlcm9mZWIgZW5vIGVodCBtb3JmIHNlbW9jIG1yZXQgeXJldkUgLm1yZXQgaGNhZSByb2YgbGxhYyBlbk8iOiJ5aHciLCIpbihPIjoiZWNhcHMiLCIpbihPIjoiZW1pdCIsIm5cKV0wWyluKGxhdG90KHRuaXJwblxuXG5cbXJldCAsbXJldCArIHMgbnJ1dGVyICAgIG5ceCA9KiBtcmV0ICAgIG5cKTEgLSBrKGxhdG90ID0gbXJldCAscyAgICBuXDEgLDAgbnJ1dGVyICAgICAgICBuXDowID09IGsgZmkgICAgblxtcmV0IHRhaHQgZG5hICxrIG1yZXQgb3QgcHUgbXVzIGVodCBzbnJ1dGVyICMgICAgICAgICAgICAgICAgOilrKGxhdG90IGZlZG5cblxuXCkiXGVnbmFyIGZvIHR1byBzaSBuIHJvIHgiXChyb3JyRWV1bGFWIGVzaWFyICAgIG5cOikwNiA9PCBuID08IDEgZG5hIDUgPTwgeCA9PCA1LSggdG9uIGZpblwpXTI6W2F0YWQgLHRuaShwYW0gPSBuICx4blwpKHRpbHBzLikoZGFlci5uaWR0cy5zeXMgPSBhdGFkblxuXHN5cyB0cm9wbWkiOiJjIiwibXJldCB0c2FsIGVodCBkbmEgbXVzIGVodCBucnV0ZVIiOiJ0IntbOiJ0c2lsIns="},742:{x:"Use recursion to find the sum of the first n positive even powers of x.",in:"Two integers x, n.",out:"Print the value.",lim:"1 ≤ n ≤ 60, −5 ≤ x ≤ 5.",rd:`import sys
+`,"2","layout"],["The same numbers, written in unusual ways","+2 001","2","odd"],["Text where a number should be","2 abc",0,"bad"],["Almost a number","2 12x",0,"bad"],["x is just below its limits","-6 1",0,"out"],["x is just above its limits","6 1",0,"out"],["n is just below its limits","2 0",0,"out"],["n is just above its limits","2 61",0,"out"],["n is negative","2 -3",0,"out"],["No input at all","",0,"miss"],["The last number is missing","2",0,"miss"],["A number with 31 digits","2 1000000000000000000000000000000",0,"over"]],big:{plain:1,i:"5 60"},s:"fV0iMDYgNSIsIjAzIDUiLCI1MSA1Ils6InBuaSIsXTA2LDAzLDUxWzoibiIsMDoiZmVyIixdfV05NjAwLjAsNDAwLjAsNTIwMC4wWzoieXAiLF04NDIsODIxLDg2Wzoic3BldHMiLCIuZW1pdCBlbWFzIGVodCB0YSBuIG90IHB1IDprY2F0cyBsbGFjIGVodCBubyBlY2FwcyBwdSBla2F0IHJld3NuYSBuYSByb2YgdGlhdyB0YWh0IHNsbGFjIGVoVCAuZ25pbm5pZ2ViIGVodCBtb3JmIHN0cmF0cyBsYWlyb3RjYWYgcm8gcmV3b3Agb24gb3MgLHNub2l0YXJlcG8gZm8gcmVibXVuIGRleGlmIGEgaHRpdyBlcm9mZWIgZW5vIGVodCBtb3JmIHNlbW9jIG1yZXQgeXJldkUgLm1yZXQgaGNhZSByb2YgbGxhYyBlbk8iOiJ5aHciLCIpbihPIjoiZWNhcHMiLCIpbihPIjoiZW1pdCIsIm5cKV0wWyluKGxhdG90KHRuaXJwblxuXG5cbXJldCAsbXJldCArIHMgbnJ1dGVyICAgIG5ceCA9KiBtcmV0ICAgIG5cKTEgLSBrKGxhdG90ID0gbXJldCAscyAgICBuXDEgLDAgbnJ1dGVyICAgICAgICBuXDowID09IGsgZmkgICAgblxtcmV0IHRhaHQgZG5hICxrIG1yZXQgb3QgcHUgbXVzIGVodCBzbnJ1dGVyICMgICAgICAgICAgICAgICAgOilrKGxhdG90IGZlZG5cblxuXCkiXGVnbmFyIGZvIHR1byBzaSBuIHJvIHgiXChyb3JyRWV1bGFWIGVzaWFyICAgIG5cOikwNiA9PCBuID08IDEgZG5hIDUgPTwgeCA9PCA1LSggdG9uIGZpblwpXTI6W2F0YWQgLHRuaShwYW0gPSBuICx4blwpKHRpbHBzLikoZGFlci5uaWR0cy5zeXMgPSBhdGFkblxuXHN5cyB0cm9wbWkiOiJjIiwibXJldCB0c2FsIGVodCBkbmEgbXVzIGVodCBucnV0ZVIiOiJ0IntbOiJ0c2lsIns="},742:{x:"Use recursion to find the sum of the first n positive even powers of x.",in:"Two integers x, n.",out:"Print the value.",lim:"1 ≤ n ≤ 60, −5 ≤ x ≤ 5.",rd:`import sys
 
 data = sys.stdin.read().split()
 x, n = map(int, data[:2])
@@ -2168,13 +2287,13 @@ if not (-5 <= x <= 5 and 1 <= n <= 60):
 `,m:'<math display="block"><mrow><msub><mi>S</mi><mi>n</mi></msub><mrow><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mo>=</mo><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><msup><mi>x</mi><mn>4</mn></msup><mo>+</mo><msup><mi>x</mi><mn>6</mn></msup><mo>+</mo><mi>⋯</mi><mo>+</mo><msup><mi>x</mi><mrow><mn>2</mn><mi>n</mi></mrow></msup></mrow></math>',sm:'<math display="block"><mrow><msub><mi>S</mi><mn>3</mn></msub><mrow><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mo>=</mo><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><msup><mi>x</mi><mn>4</mn></msup><mo>+</mo><msup><mi>x</mi><mn>6</mn></msup></mrow></math>',t:[["Only the term at k = 1 is in the sum","2 1","4"],["All powers have positive exponents and base zero","0 3","0"],["Negative base with even last index 4","-2 4","340"],["All powers have positive exponents and base zero","0 2","0"],["Only the term at k = 1 is in the sum","1 1","1"],["Base 1 with 4 terms in the sum","1 4","4"],["Two terms with indices 1 and 2","2 2","20"],["Base 3 with 3 terms in the sum","3 3","819"],["Two terms with indices 1 and 2","5 2","650"],["Base 2 with 5 terms in the sum","2 5","1364"],["Base 3 with 6 terms in the sum","3 6","597870"],["Largest index with x = 1","1 60","60"],["Negative base with odd last index 3","-1 3","3"],["Negative base with even last index 4","-1 4","4"],["Negative base with odd last index 3","-5 3","16275","neg"],["Negative base with even last index 2","-2 2","20"],["Largest index with x = 5","5 60","783662900548191671979157691481497118545777037848058347672501137518944839636484781900","max"],["Largest index with x = −5","-5 60","783662900548191671979157691481497118545777037848058347672501137518944839636484781900","neg"],["Smallest allowed values","-5 1","25","min"],["Largest and smallest values in turn","5 1","25","max"],["One value on each line",`2
 1`,"4","layout"],["Extra spaces and blank lines",`
 2   1
-`,"4","layout"],["The same numbers, written in unusual ways","+2 001","4","odd"],["Text where a number should be","2 x",0,"bad"],["Almost a number","2 3.5",0,"bad"],["x is just below its limits","-6 1",0,"out"],["x is just above its limits","6 1",0,"out"],["n is just below its limits","2 0",0,"out"],["n is just above its limits","2 61",0,"out"],["No input at all","",0,"miss"],["The last number is missing","2",0,"miss"],["A number with 31 digits","2 1000000000000000000000000000000",0,"over"]],big:{plain:1,i:"5 60"},s:"fV0iMDYgNSIsIjAzIDUiLCI1MSA1Ils6InBuaSIsXTA2LDAzLDUxWzoibiIsMDoiZmVyIixdfV04MDAuMCw2NDAwLjAsODIwMC4wWzoieXAiLF04NDIsODIxLDg2Wzoic3BldHMiLCIuZW1pdCBlbWFzIGVodCB0YSBuIG90IHB1IDprY2F0cyBsbGFjIGVodCBubyBlY2FwcyBwdSBla2F0IHJld3NuYSBuYSByb2YgdGlhdyB0YWh0IHNsbGFjIGVoVCAuZ25pbm5pZ2ViIGVodCBtb3JmIHN0cmF0cyBsYWlyb3RjYWYgcm8gcmV3b3Agb24gb3MgLHNub2l0YXJlcG8gZm8gcmVibXVuIGRleGlmIGEgaHRpdyBlcm9mZWIgZW5vIGVodCBtb3JmIHNlbW9jIG1yZXQgeXJldkUgLm1yZXQgaGNhZSByb2YgbGxhYyBlbk8iOiJ5aHciLCIpbihPIjoiZWNhcHMiLCIpbihPIjoiZW1pdCIsIm5cKV0wWyluKGxhdG90KHRuaXJwblxuXG5cbXJldCAsbXJldCArIHMgbnJ1dGVyICAgIG5ceCAqIHggPSogbXJldCAgICBuXCkxIC0gayhsYXRvdCA9IG1yZXQgLHMgICAgblwxICwwIG5ydXRlciAgICAgICAgblw6MCA9PSBrIGZpICAgIG5cbXJldCB0YWh0IGRuYSAsayBtcmV0IG90IHB1IG11cyBlaHQgc25ydXRlciAjICAgICAgICAgICAgICAgIDopayhsYXRvdCBmZWRuXG5cblwpIlxlZ25hciBmbyB0dW8gc2kgbiBybyB4Ilwocm9yckVldWxhViBlc2lhciAgICBuXDopMDYgPTwgbiA9PCAxIGRuYSA1ID08IHggPTwgNS0oIHRvbiBmaW5cKV0yOlthdGFkICx0bmkocGFtID0gbiAseG5cKSh0aWxwcy4pKGRhZXIubmlkdHMuc3lzID0gYXRhZG5cblxzeXMgdHJvcG1pIjoiYyIsIm1yZXQgdHNhbCBlaHQgZG5hIG11cyBlaHQgbnJ1dGVSIjoidCJ7WzoidHNpbCJ7"},743:{x:"Use recursion to find the sum of the first n + 1 odd powers of x.",in:"Two integers x, n.",out:"Print the value.",lim:"0 ≤ n ≤ 60, −5 ≤ x ≤ 5.",rd:`import sys
+`,"4","layout"],["The same numbers, written in unusual ways","+2 001","4","odd"],["Text where a number should be","2 x",0,"bad"],["Almost a number","2 3.5",0,"bad"],["x is just below its limits","-6 1",0,"out"],["x is just above its limits","6 1",0,"out"],["n is just below its limits","2 0",0,"out"],["n is just above its limits","2 61",0,"out"],["n is negative","2 -3",0,"out"],["No input at all","",0,"miss"],["The last number is missing","2",0,"miss"],["A number with 31 digits","2 1000000000000000000000000000000",0,"over"]],big:{plain:1,i:"5 60"},s:"fV0iMDYgNSIsIjAzIDUiLCI1MSA1Ils6InBuaSIsXTA2LDAzLDUxWzoibiIsMDoiZmVyIixdfV04MDAuMCw2NDAwLjAsODIwMC4wWzoieXAiLF04NDIsODIxLDg2Wzoic3BldHMiLCIuZW1pdCBlbWFzIGVodCB0YSBuIG90IHB1IDprY2F0cyBsbGFjIGVodCBubyBlY2FwcyBwdSBla2F0IHJld3NuYSBuYSByb2YgdGlhdyB0YWh0IHNsbGFjIGVoVCAuZ25pbm5pZ2ViIGVodCBtb3JmIHN0cmF0cyBsYWlyb3RjYWYgcm8gcmV3b3Agb24gb3MgLHNub2l0YXJlcG8gZm8gcmVibXVuIGRleGlmIGEgaHRpdyBlcm9mZWIgZW5vIGVodCBtb3JmIHNlbW9jIG1yZXQgeXJldkUgLm1yZXQgaGNhZSByb2YgbGxhYyBlbk8iOiJ5aHciLCIpbihPIjoiZWNhcHMiLCIpbihPIjoiZW1pdCIsIm5cKV0wWyluKGxhdG90KHRuaXJwblxuXG5cbXJldCAsbXJldCArIHMgbnJ1dGVyICAgIG5ceCAqIHggPSogbXJldCAgICBuXCkxIC0gayhsYXRvdCA9IG1yZXQgLHMgICAgblwxICwwIG5ydXRlciAgICAgICAgblw6MCA9PSBrIGZpICAgIG5cbXJldCB0YWh0IGRuYSAsayBtcmV0IG90IHB1IG11cyBlaHQgc25ydXRlciAjICAgICAgICAgICAgICAgIDopayhsYXRvdCBmZWRuXG5cblwpIlxlZ25hciBmbyB0dW8gc2kgbiBybyB4Ilwocm9yckVldWxhViBlc2lhciAgICBuXDopMDYgPTwgbiA9PCAxIGRuYSA1ID08IHggPTwgNS0oIHRvbiBmaW5cKV0yOlthdGFkICx0bmkocGFtID0gbiAseG5cKSh0aWxwcy4pKGRhZXIubmlkdHMuc3lzID0gYXRhZG5cblxzeXMgdHJvcG1pIjoiYyIsIm1yZXQgdHNhbCBlaHQgZG5hIG11cyBlaHQgbnJ1dGVSIjoidCJ7WzoidHNpbCJ7"},743:{x:"Use recursion to find the sum of the first n + 1 odd powers of x.",in:"Two integers x, n.",out:"Print the value.",lim:"0 ≤ n ≤ 60, −5 ≤ x ≤ 5.",rd:`import sys
 
 data = sys.stdin.read().split()
 x, n = map(int, data[:2])
 if not (-5 <= x <= 5 and 0 <= n <= 60):
     raise ValueError("x or n is out of range")
-`,m:'<math display="block"><mrow><msub><mi>S</mi><mi>n</mi></msub><mrow><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mo>=</mo><mi>x</mi><mo>+</mo><msup><mi>x</mi><mn>3</mn></msup><mo>+</mo><msup><mi>x</mi><mn>5</mn></msup><mo>+</mo><mi>⋯</mi><mo>+</mo><msup><mi>x</mi><mrow><mn>2</mn><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msup></mrow></math>',sm:'<math display="block"><mrow><msub><mi>S</mi><mn>3</mn></msub><mrow><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mo>=</mo><mi>x</mi><mo>+</mo><msup><mi>x</mi><mn>3</mn></msup><mo>+</mo><msup><mi>x</mi><mn>5</mn></msup><mo>+</mo><msup><mi>x</mi><mn>7</mn></msup></mrow></math>',t:[["Only the term at k = 0 is in the sum","2 0","2"],["All powers have positive exponents and base zero","0 3","0"],["Negative base with even last index 4","-2 4","-682"],["All powers have positive exponents and base zero","0 2","0"],["Two terms with indices 0 and 1","1 1","2"],["Base 1 with 5 terms in the sum","1 4","5"],["Base 2 with 3 terms in the sum","2 2","42"],["Base 3 with 4 terms in the sum","3 3","2460"],["Base 5 with 3 terms in the sum","5 2","3255"],["Base 2 with 6 terms in the sum","2 5","2730"],["Base 3 with 7 terms in the sum","3 6","1793613"],["Largest index with x = 1","1 60","61"],["Negative base with odd last index 3","-1 3","-4"],["Negative base with even last index 4","-1 4","-5"],["Negative base with odd last index 3","-5 3","-81380","neg"],["Negative base with even last index 2","-2 2","-42"],["Largest index with x = 5","5 60","3918314502740958359895788457407485592728885189240291738362505687594724198182423909505","max"],["Largest index with x = −5","-5 60","-3918314502740958359895788457407485592728885189240291738362505687594724198182423909505","neg"],["Smallest allowed values","-5 0","-5","min"],["Largest and smallest values in turn","5 0","5","max"],["One value on each line",`2
+`,m:'<math display="block"><mrow><msub><mi>S</mi><mi>n</mi></msub><mrow><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mo>=</mo><mi>x</mi><mo>+</mo><msup><mi>x</mi><mn>3</mn></msup><mo>+</mo><msup><mi>x</mi><mn>5</mn></msup><mo>+</mo><mi>⋯</mi><mo>+</mo><msup><mi>x</mi><mrow><mn>2</mn><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msup></mrow></math>',sm:'<math display="block"><mrow><msub><mi>S</mi><mn>3</mn></msub><mrow><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mo>=</mo><mi>x</mi><mo>+</mo><msup><mi>x</mi><mn>3</mn></msup><mo>+</mo><msup><mi>x</mi><mn>5</mn></msup><mo>+</mo><msup><mi>x</mi><mn>7</mn></msup></mrow></math>',t:[["Only the term at k = 0 is in the sum","2 0","2"],["All powers have positive exponents and base zero","0 3","0"],["Negative base with even last index 4","-2 4","-682"],["All powers have positive exponents and base zero","0 2","0"],["Two terms with indices 0 and 1","1 1","2"],["Base 1 with 5 terms in the sum","1 4","5"],["Base 2 with 3 terms in the sum","2 2","42"],["Base 3 with 4 terms in the sum","3 3","2460"],["Base 5 with 3 terms in the sum","5 2","3255"],["Base 2 with 6 terms in the sum","2 5","2730"],["Base 3 with 7 terms in the sum","3 6","1793613"],["Largest index with x = 1","1 60","61"],["Negative base with odd last index 3","-1 3","-4"],["Negative base with even last index 4","-1 4","-5"],["Negative base with odd last index 3","-5 3","-81380","neg"],["Negative base with even last index 2","-2 2","-42"],["Largest index with x = 5","5 60","3918314502740958359895788457407485592728885189240291738362505687594724198182423909505","max"],["Largest index with x = −5","-5 60","-3918314502740958359895788457407485592728885189240291738362505687594724198182423909505","neg"],["Smallest allowed values","-5 0","-5","min"],["Largest and smallest values in turn","5 0","5","max"],["x = 0, n = 0","0 0","0","zero"],["One value on each line",`2
 0`,"2","layout"],["Extra spaces and blank lines",`
 2   0
 `,"2","layout"],["The same numbers, written in unusual ways","+2 +0","2","odd"],["Text where a number should be","2 two",0,"bad"],["Almost a number","2 1O",0,"bad"],["x is just below its limits","-6 0",0,"out"],["x is just above its limits","6 0",0,"out"],["n is just below its limits","2 -1",0,"out"],["n is just above its limits","2 61",0,"out"],["No input at all","",0,"miss"],["The last number is missing","2",0,"miss"],["A number with 31 digits","2 1000000000000000000000000000000",0,"over"]],big:{plain:1,i:"5 60"},s:"fV0iMDYgNSIsIjAzIDUiLCI1MSA1Ils6InBuaSIsXTA2LDAzLDUxWzoibiIsMDoiZmVyIixdfV0xODAwLjAsNjQwMC4wLDkyMDAuMFs6InlwIixdODQyLDgyMSw4Nls6InNwZXRzIiwiLmVtaXQgZW1hcyBlaHQgdGEgbiBvdCBwdSA6a2NhdHMgbGxhYyBlaHQgbm8gZWNhcHMgcHUgZWthdCByZXdzbmEgbmEgcm9mIHRpYXcgdGFodCBzbGxhYyBlaFQgLmduaW5uaWdlYiBlaHQgbW9yZiBzdHJhdHMgbGFpcm90Y2FmIHJvIHJld29wIG9uIG9zICxzbm9pdGFyZXBvIGZvIHJlYm11biBkZXhpZiBhIGh0aXcgZXJvZmViIGVubyBlaHQgbW9yZiBzZW1vYyBtcmV0IHlyZXZFIC5tcmV0IGhjYWUgcm9mIGxsYWMgZW5PIjoieWh3IiwiKW4oTyI6ImVjYXBzIiwiKW4oTyI6ImVtaXQiLCJuXCldMFspbihsYXRvdCh0bmlycG5cblxuXG1yZXQgLG1yZXQgKyBzIG5ydXRlciAgICBuXHggKiB4ID0qIG1yZXQgICAgblwpMSAtIGsobGF0b3QgPSBtcmV0ICxzICAgIG5ceCAseCBucnV0ZXIgICAgICAgIG5cOjAgPT0gayBmaSAgICBuXG1yZXQgdGFodCBkbmEgLGsgbXJldCBvdCBwdSBtdXMgZWh0IHNucnV0ZXIgIyAgICAgICAgICAgICAgICA6KWsobGF0b3QgZmVkblxuXG5cKSJcZWduYXIgZm8gdHVvIHNpIG4gcm8geCJcKHJvcnJFZXVsYVYgZXNpYXIgICAgblw6KTA2ID08IG4gPTwgMCBkbmEgNSA9PCB4ID08IDUtKCB0b24gZmluXCldMjpbYXRhZCAsdG5pKHBhbSA9IG4gLHhuXCkodGlscHMuKShkYWVyLm5pZHRzLnN5cyA9IGF0YWRuXG5cc3lzIHRyb3BtaSI6ImMiLCJtcmV0IHRzYWwgZWh0IGRuYSBtdXMgZWh0IG5ydXRlUiI6InQie1s6InRzaWwiew=="},744:{x:"Use recursion to find the sum of the reciprocals of the first n triangular numbers.",in:"One integer n.",out:"Print the value.",lim:"1 ≤ n ≤ 400.",rd:`import sys
@@ -2194,13 +2313,13 @@ if not (-5 <= x <= 5 and 1 <= n <= 60):
 `,m:'<math display="block"><mrow><msub><mi>S</mi><mi>n</mi></msub><mrow><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mo>=</mo><mi>x</mi><mo>+</mo><mfrac><msup><mi>x</mi><mn>2</mn></msup><mrow><mn>2</mn><mo lspace="0" rspace="0">!</mo></mrow></mfrac><mo>+</mo><mfrac><msup><mi>x</mi><mn>3</mn></msup><mrow><mn>3</mn><mo lspace="0" rspace="0">!</mo></mrow></mfrac><mo>+</mo><mi>⋯</mi><mo>+</mo><mfrac><msup><mi>x</mi><mi>n</mi></msup><mrow><mi>n</mi><mo lspace="0" rspace="0">!</mo></mrow></mfrac></mrow></math>',sm:'<math display="block"><mrow><msub><mi>S</mi><mn>3</mn></msub><mrow><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mo>=</mo><mi>x</mi><mo>+</mo><mfrac><msup><mi>x</mi><mn>2</mn></msup><mn>2</mn></mfrac><mo>+</mo><mfrac><msup><mi>x</mi><mn>3</mn></msup><mn>6</mn></mfrac></mrow></math>',real:1e-6,t:[["Only the term at k = 1 is in the sum","2 1","2"],["All powers have positive exponents and base zero","0 3","0"],["Negative base with even last index 4","-2 4","-0.666667"],["All powers have positive exponents and base zero","0 2","0"],["Only the term at k = 1 is in the sum","1 1","1"],["Base 1 with 4 terms in the sum","1 4","1.708333"],["Two terms with indices 1 and 2","2 2","4"],["Base 3 with 3 terms in the sum","3 3","12"],["Two terms with indices 1 and 2","5 2","17.5"],["Base 2 with 5 terms in the sum","2 5","6.266667"],["Base 3 with 6 terms in the sum","3 6","18.4125"],["Largest index with x = 1","1 60","1.718282"],["Negative base with odd last index 3","-1 3","-0.666667"],["Negative base with even last index 4","-1 4","-0.625"],["Negative base with odd last index 3","-5 3","-13.333333","neg"],["Negative base with even last index 2","-2 2","0"],["Largest index with x = 5","5 60","147.413159","max"],["Largest index with x = −5","-5 60","-0.993262","neg"],["Smallest allowed values","-5 1","-5","min"],["Largest and smallest values in turn","5 1","5","max"],["One value on each line",`2
 1`,"2","layout"],["Extra spaces and blank lines",`
 2   1
-`,"2","layout"],["The same numbers, written in unusual ways","+2 001","2","odd"],["Text where a number should be","2 ?",0,"bad"],["Almost a number","2 5a",0,"bad"],["x is just below its limits","-6 1",0,"out"],["x is just above its limits","6 1",0,"out"],["n is just below its limits","2 0",0,"out"],["n is just above its limits","2 61",0,"out"],["No input at all","",0,"miss"],["The last number is missing","2",0,"miss"],["A number with 31 digits","2 1000000000000000000000000000000",0,"over"]],big:{plain:1,i:"5 60"},s:"fV0iMDYgNSIsIjAzIDUiLCI1MSA1Ils6InBuaSIsXTA2LDAzLDUxWzoibiIsMDoiZmVyIixdfV03NjAwLjAsMjQwMC4wLDkyMDAuMFs6InlwIixdODQyLDgyMSw4Nls6InNwZXRzIiwiLmVtaXQgZW1hcyBlaHQgdGEgbiBvdCBwdSA6a2NhdHMgbGxhYyBlaHQgbm8gZWNhcHMgcHUgZWthdCByZXdzbmEgbmEgcm9mIHRpYXcgdGFodCBzbGxhYyBlaFQgLmduaW5uaWdlYiBlaHQgbW9yZiBzdHJhdHMgbGFpcm90Y2FmIHJvIHJld29wIG9uIG9zICxzbm9pdGFyZXBvIGZvIHJlYm11biBkZXhpZiBhIGh0aXcgZXJvZmViIGVubyBlaHQgbW9yZiBzZW1vYyBtcmV0IHlyZXZFIC5tcmV0IGhjYWUgcm9mIGxsYWMgZW5PIjoieWh3IiwiKW4oTyI6ImVjYXBzIiwiKW4oTyI6ImVtaXQiLCJuXCldMFspbihsYXRvdCh0bmlycG5cblxuXG1yZXQgLG1yZXQgKyBzIG5ydXRlciAgICBuXHdvbGViIGsgcm90Y2FmIGVyb20gZW5vICxldm9iYSB4IHJvdGNhZiBlcm9tIGVubyAjICAgICAgICAgICAgIGsgLyB4ID0qIG1yZXQgICAgblwpMSAtIGsobGF0b3QgPSBtcmV0ICxzICAgIG5cMSAsMCBucnV0ZXIgICAgICAgIG5cOjAgPT0gayBmaSAgICBuXG1yZXQgdGFodCBkbmEgLGsgbXJldCBvdCBwdSBtdXMgZWh0IHNucnV0ZXIgIyAgICAgICAgICAgICAgICA6KWsobGF0b3QgZmVkblxuXG5cKSJcZWduYXIgZm8gdHVvIHNpIG4gcm8geCJcKHJvcnJFZXVsYVYgZXNpYXIgICAgblw6KTA2ID08IG4gPTwgMSBkbmEgNSA9PCB4ID08IDUtKCB0b24gZmluXCldMjpbYXRhZCAsdG5pKHBhbSA9IG4gLHhuXCkodGlscHMuKShkYWVyLm5pZHRzLnN5cyA9IGF0YWRuXG5cc3lzIHRyb3BtaSI6ImMiLCJtcmV0IHRzYWwgZWh0IGRuYSBtdXMgZWh0IG5ydXRlUiI6InQie1s6InRzaWwiew=="},746:{x:"Use recursion to find the sum of even powers through degree 2n, including the constant term.",in:"Two integers x, n.",out:"Print the value.",lim:"0 ≤ n ≤ 60, −5 ≤ x ≤ 5.",rd:`import sys
+`,"2","layout"],["The same numbers, written in unusual ways","+2 001","2","odd"],["Text where a number should be","2 ?",0,"bad"],["Almost a number","2 5a",0,"bad"],["x is just below its limits","-6 1",0,"out"],["x is just above its limits","6 1",0,"out"],["n is just below its limits","2 0",0,"out"],["n is just above its limits","2 61",0,"out"],["n is negative","2 -3",0,"out"],["No input at all","",0,"miss"],["The last number is missing","2",0,"miss"],["A number with 31 digits","2 1000000000000000000000000000000",0,"over"]],big:{plain:1,i:"5 60"},s:"fV0iMDYgNSIsIjAzIDUiLCI1MSA1Ils6InBuaSIsXTA2LDAzLDUxWzoibiIsMDoiZmVyIixdfV03NjAwLjAsMjQwMC4wLDkyMDAuMFs6InlwIixdODQyLDgyMSw4Nls6InNwZXRzIiwiLmVtaXQgZW1hcyBlaHQgdGEgbiBvdCBwdSA6a2NhdHMgbGxhYyBlaHQgbm8gZWNhcHMgcHUgZWthdCByZXdzbmEgbmEgcm9mIHRpYXcgdGFodCBzbGxhYyBlaFQgLmduaW5uaWdlYiBlaHQgbW9yZiBzdHJhdHMgbGFpcm90Y2FmIHJvIHJld29wIG9uIG9zICxzbm9pdGFyZXBvIGZvIHJlYm11biBkZXhpZiBhIGh0aXcgZXJvZmViIGVubyBlaHQgbW9yZiBzZW1vYyBtcmV0IHlyZXZFIC5tcmV0IGhjYWUgcm9mIGxsYWMgZW5PIjoieWh3IiwiKW4oTyI6ImVjYXBzIiwiKW4oTyI6ImVtaXQiLCJuXCldMFspbihsYXRvdCh0bmlycG5cblxuXG1yZXQgLG1yZXQgKyBzIG5ydXRlciAgICBuXHdvbGViIGsgcm90Y2FmIGVyb20gZW5vICxldm9iYSB4IHJvdGNhZiBlcm9tIGVubyAjICAgICAgICAgICAgIGsgLyB4ID0qIG1yZXQgICAgblwpMSAtIGsobGF0b3QgPSBtcmV0ICxzICAgIG5cMSAsMCBucnV0ZXIgICAgICAgIG5cOjAgPT0gayBmaSAgICBuXG1yZXQgdGFodCBkbmEgLGsgbXJldCBvdCBwdSBtdXMgZWh0IHNucnV0ZXIgIyAgICAgICAgICAgICAgICA6KWsobGF0b3QgZmVkblxuXG5cKSJcZWduYXIgZm8gdHVvIHNpIG4gcm8geCJcKHJvcnJFZXVsYVYgZXNpYXIgICAgblw6KTA2ID08IG4gPTwgMSBkbmEgNSA9PCB4ID08IDUtKCB0b24gZmluXCldMjpbYXRhZCAsdG5pKHBhbSA9IG4gLHhuXCkodGlscHMuKShkYWVyLm5pZHRzLnN5cyA9IGF0YWRuXG5cc3lzIHRyb3BtaSI6ImMiLCJtcmV0IHRzYWwgZWh0IGRuYSBtdXMgZWh0IG5ydXRlUiI6InQie1s6InRzaWwiew=="},746:{x:"Use recursion to find the sum of even powers through degree 2n, including the constant term.",in:"Two integers x, n.",out:"Print the value.",lim:"0 ≤ n ≤ 60, −5 ≤ x ≤ 5.",rd:`import sys
 
 data = sys.stdin.read().split()
 x, n = map(int, data[:2])
 if not (-5 <= x <= 5 and 0 <= n <= 60):
     raise ValueError("x or n is out of range")
-`,m:'<math display="block"><mrow><msub><mi>S</mi><mi>n</mi></msub><mrow><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mo>=</mo><mn>1</mn><mo>+</mo><mfrac><msup><mi>x</mi><mn>2</mn></msup><mrow><mn>2</mn><mo lspace="0" rspace="0">!</mo></mrow></mfrac><mo>+</mo><mfrac><msup><mi>x</mi><mn>4</mn></msup><mrow><mn>4</mn><mo lspace="0" rspace="0">!</mo></mrow></mfrac><mo>+</mo><mi>⋯</mi><mo>+</mo><mfrac><msup><mi>x</mi><mrow><mn>2</mn><mi>n</mi></mrow></msup><mrow><mrow><mo stretchy="false">(</mo><mrow><mn>2</mn><mi>n</mi></mrow><mo stretchy="false">)</mo></mrow><mo lspace="0" rspace="0">!</mo></mrow></mfrac></mrow></math>',sm:'<math display="block"><mrow><msub><mi>S</mi><mn>3</mn></msub><mrow><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mo>=</mo><mn>1</mn><mo>+</mo><mfrac><msup><mi>x</mi><mn>2</mn></msup><mn>2</mn></mfrac><mo>+</mo><mfrac><msup><mi>x</mi><mn>4</mn></msup><mn>24</mn></mfrac><mo>+</mo><mfrac><msup><mi>x</mi><mn>6</mn></msup><mn>720</mn></mfrac></mrow></math>',real:1e-6,t:[["Only the term at k = 0 is in the sum","2 0","1"],["Zero base with a nonzero constant term","0 3","1"],["Negative base with even last index 4","-2 4","3.761905"],["Zero base with a nonzero constant term","0 2","1"],["Two terms with indices 0 and 1","1 1","1.5"],["Base 1 with 5 terms in the sum","1 4","1.54308"],["Base 2 with 3 terms in the sum","2 2","3.666667"],["Base 3 with 4 terms in the sum","3 3","9.8875"],["Base 5 with 3 terms in the sum","5 2","39.541667"],["Base 2 with 6 terms in the sum","2 5","3.762187"],["Base 3 with 7 terms in the sum","3 6","10.067605"],["Largest index with x = 1","1 60","1.543081"],["Negative base with odd last index 3","-1 3","1.543056"],["Negative base with even last index 4","-1 4","1.54308"],["Negative base with odd last index 3","-5 3","61.243056","neg"],["Negative base with even last index 2","-2 2","3.666667"],["Largest index with x = 5","5 60","74.209949","max"],["Largest index with x = −5","-5 60","74.209949","neg"],["Smallest allowed values","-5 0","1","min"],["Largest and smallest values in turn","5 0","1","max"],["One value on each line",`2
+`,m:'<math display="block"><mrow><msub><mi>S</mi><mi>n</mi></msub><mrow><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mo>=</mo><mn>1</mn><mo>+</mo><mfrac><msup><mi>x</mi><mn>2</mn></msup><mrow><mn>2</mn><mo lspace="0" rspace="0">!</mo></mrow></mfrac><mo>+</mo><mfrac><msup><mi>x</mi><mn>4</mn></msup><mrow><mn>4</mn><mo lspace="0" rspace="0">!</mo></mrow></mfrac><mo>+</mo><mi>⋯</mi><mo>+</mo><mfrac><msup><mi>x</mi><mrow><mn>2</mn><mi>n</mi></mrow></msup><mrow><mrow><mo stretchy="false">(</mo><mrow><mn>2</mn><mi>n</mi></mrow><mo stretchy="false">)</mo></mrow><mo lspace="0" rspace="0">!</mo></mrow></mfrac></mrow></math>',sm:'<math display="block"><mrow><msub><mi>S</mi><mn>3</mn></msub><mrow><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mo>=</mo><mn>1</mn><mo>+</mo><mfrac><msup><mi>x</mi><mn>2</mn></msup><mn>2</mn></mfrac><mo>+</mo><mfrac><msup><mi>x</mi><mn>4</mn></msup><mn>24</mn></mfrac><mo>+</mo><mfrac><msup><mi>x</mi><mn>6</mn></msup><mn>720</mn></mfrac></mrow></math>',real:1e-6,t:[["Only the term at k = 0 is in the sum","2 0","1"],["Zero base with a nonzero constant term","0 3","1"],["Negative base with even last index 4","-2 4","3.761905"],["Zero base with a nonzero constant term","0 2","1"],["Two terms with indices 0 and 1","1 1","1.5"],["Base 1 with 5 terms in the sum","1 4","1.54308"],["Base 2 with 3 terms in the sum","2 2","3.666667"],["Base 3 with 4 terms in the sum","3 3","9.8875"],["Base 5 with 3 terms in the sum","5 2","39.541667"],["Base 2 with 6 terms in the sum","2 5","3.762187"],["Base 3 with 7 terms in the sum","3 6","10.067605"],["Largest index with x = 1","1 60","1.543081"],["Negative base with odd last index 3","-1 3","1.543056"],["Negative base with even last index 4","-1 4","1.54308"],["Negative base with odd last index 3","-5 3","61.243056","neg"],["Negative base with even last index 2","-2 2","3.666667"],["Largest index with x = 5","5 60","74.209949","max"],["Largest index with x = −5","-5 60","74.209949","neg"],["Smallest allowed values","-5 0","1","min"],["Largest and smallest values in turn","5 0","1","max"],["x = 0, n = 0","0 0","1","zero"],["One value on each line",`2
 0`,"1","layout"],["Extra spaces and blank lines",`
 2   0
 `,"1","layout"],["The same numbers, written in unusual ways","+2 +0","1","odd"],["Text where a number should be","2 five",0,"bad"],["Almost a number","2 2.0",0,"bad"],["x is just below its limits","-6 0",0,"out"],["x is just above its limits","6 0",0,"out"],["n is just below its limits","2 -1",0,"out"],["n is just above its limits","2 61",0,"out"],["No input at all","",0,"miss"],["The last number is missing","2",0,"miss"],["A number with 31 digits","2 1000000000000000000000000000000",0,"over"]],big:{plain:1,i:"5 60"},s:"fV0iMDYgNSIsIjAzIDUiLCI1MSA1Ils6InBuaSIsXTA2LDAzLDUxWzoibiIsMDoiZmVyIixdfV0xOTAwLjAsMzUwMC4wLDQzMDAuMFs6InlwIixdODQyLDgyMSw4Nls6InNwZXRzIiwiLmVtaXQgZW1hcyBlaHQgdGEgbiBvdCBwdSA6a2NhdHMgbGxhYyBlaHQgbm8gZWNhcHMgcHUgZWthdCByZXdzbmEgbmEgcm9mIHRpYXcgdGFodCBzbGxhYyBlaFQgLmduaW5uaWdlYiBlaHQgbW9yZiBzdHJhdHMgbGFpcm90Y2FmIHJvIHJld29wIG9uIG9zICxzbm9pdGFyZXBvIGZvIHJlYm11biBkZXhpZiBhIGh0aXcgZXJvZmViIGVubyBlaHQgbW9yZiBzZW1vYyBtcmV0IHlyZXZFIC5tcmV0IGhjYWUgcm9mIGxsYWMgZW5PIjoieWh3IiwiKW4oTyI6ImVjYXBzIiwiKW4oTyI6ImVtaXQiLCJuXCldMFspbihsYXRvdCh0bmlycG5cblxuXG1yZXQgLG1yZXQgKyBzIG5ydXRlciAgICBuXCkpayAqIDIoICogKTEgLSBrICogMigoIC8geCAqIHggPSogbXJldCAgICBuXCkxIC0gayhsYXRvdCA9IG1yZXQgLHMgICAgblwxICwxIG5ydXRlciAgICAgICAgblw6MCA9PSBrIGZpICAgIG5cbXJldCB0YWh0IGRuYSAsayBtcmV0IG90IHB1IG11cyBlaHQgc25ydXRlciAjICAgICAgICAgICAgICAgIDopayhsYXRvdCBmZWRuXG5cblwpIlxlZ25hciBmbyB0dW8gc2kgbiBybyB4Ilwocm9yckVldWxhViBlc2lhciAgICBuXDopMDYgPTwgbiA9PCAwIGRuYSA1ID08IHggPTwgNS0oIHRvbiBmaW5cKV0yOlthdGFkICx0bmkocGFtID0gbiAseG5cKSh0aWxwcy4pKGRhZXIubmlkdHMuc3lzID0gYXRhZG5cblxzeXMgdHJvcG1pIjoiYyIsIm1yZXQgdHNhbCBlaHQgZG5hIG11cyBlaHQgbnJ1dGVSIjoidCJ7WzoidHNpbCJ7"},747:{x:"Find the largest odd divisor of n recursively.",in:"One integer n.",out:"Print one integer.",lim:"1 ≤ n ≤ 10⁶.",rd:`import sys
@@ -2357,7 +2476,7 @@ if not (1 <= n <= 400 and len(a) == n):
 if min(a) < -10**6 or max(a) > 10**6:
     raise ValueError("a number is out of range")
 `,t:[["Zero",`1
-0`,"0"],["No entry is zero or positive",`3
+0`,"0","zero"],["No entry is zero or positive",`3
 -3 -1 -3`,"-7"],["Positive and negative values occur together",`5
 5 0 -2 5 1`,"9"],["One positive entry",`1
 1`,"1"],["One negative entry",`1
@@ -2376,7 +2495,12 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 1000000 1000000 1000000`,"4000000","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"-3000000","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"1000000","max"],["A single value",`1
--1000000`,"-1000000","one"],["Everything on one line","5 5 0 -2 5 1","9","layout"],["One value on each line",`5
+-1000000`,"-1000000","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"17","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"-17","neg"],["Only zeros",`4
+0 0 0 0`,"0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"-7","zero"],["Zeros and positive values",`4
+0 3 0 5`,"8","zero"],["Everything on one line","5 5 0 -2 5 1","9","layout"],["One value on each line",`5
 5
 0
 -2
@@ -2386,7 +2510,7 @@ if min(a) < -10**6 or max(a) > 10**6:
 5 0 -2 5 abc`,0,"bad"],["Almost a number",`5
 5 0 12x 5 1`,0,"bad"],["A number just below the limits",`5
 -1000001 0 -2 5 1`,0,"out"],["A number just above the limits",`5
-5 0 -2 5 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["One number more than the limits allow",`401
+5 0 -2 5 1000001`,0,"out"],["No numbers: the count is 0","0",0,"out"],["A negative count","-1",0,"out"],["One number more than the limits allow",`401
 ⟦i,401,0,9,678⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`5
 5 0 -2 5`,0,"miss"],["A number with 31 digits",`5
 5 0 -2 5 1000000000000000000000000000000`,0,"over"],["A count with 31 digits",`1000000000000000000000000000000
@@ -2402,7 +2526,7 @@ if min(nums) < -10**4 or max(nums) > 10**4:
     raise ValueError("a number is out of range")
 a = [nums[i * n:(i + 1) * n] for i in range(m)]
 `,t:[["One cell",`1 1
-0`,"0"],["Single row",`1 3
+0`,"0","zero"],["Single row",`1 3
 3 1 -2`,"2"],["The row and column counts differ",`2 3
 2 -3 2
 0 4 -1`,"4"],["One positive entry",`1 1
@@ -2439,7 +2563,13 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 2
 -7
 1
--8`,"-12","one"],["Everything on one line","2 3 2 -3 2 0 4 -1","4","layout"],["One value on each line",`2
+-8`,"-12","one"],["Negative values, zeros and positive values",`2 3
+-4 7 0
+0 3 -2`,"4","neg"],["Only zeros",`2 3
+0 0 0
+0 0 0`,"0","zero"],["A row and a column of zeros",`2 3
+5 0 -2
+0 0 0`,"3","zero"],["Everything on one line","2 3 2 -3 2 0 4 -1","4","layout"],["One value on each line",`2
 3
 2
 -3
@@ -2456,7 +2586,7 @@ a = [nums[i * n:(i + 1) * n] for i in range(m)]
 -10001 -3 2
 0 4 -1`,0,"out"],["A number just above the limits",`2 3
 2 -3 2
-0 4 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["One row more than the limits allow",`101 1
+0 4 10001`,0,"out"],["A matrix without rows","0 3",0,"out"],["A matrix without columns","3 0",0,"out"],["A negative number of rows","-2 3",0,"out"],["A negative number of columns","3 -2",0,"out"],["One row more than the limits allow",`101 1
 ⟦i,101,1,9,679,1⟧`,0,"out"],["One column more than the limits allow",`1 101
 ⟦i,101,1,9,679⟧`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`2 3
 2 -3 2

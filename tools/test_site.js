@@ -1048,7 +1048,7 @@ test('the next puzzle is drawn ahead, out of sight', {}, async (P, U) => {
   for (const [hash, x, want] of [['#/', false, 8], ['#/problems', true, 10]]) {
     await open(P, U, hash);
     await P.eval(watch);
-    await P.until(`rehearsed[${x}] && __n >= ${want}`, 15000);
+    await P.until(`rehearsed[${x}] && __n >= ${want}`, 45000); // each part waits up to 2.5 s for a quiet moment, and a busy computer has few
     await sleep(500);
     eq(await P.eval("[$('#prob').children.length, $('#levelView').hidden]"), [0, true], 'nothing is left of it: ' + hash);
   }

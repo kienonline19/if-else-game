@@ -26,7 +26,13 @@ if a and (min(a) < -10**6 or max(a) > 10**6):
 1000000 1000000 1000000 1000000`,"1000000 1000000 1000000 1000000","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"-1000000 -1000000 -1000000","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"1000000 -1000000 1000000 -1000000 1000000","max"],["A single value",`1
--1000000`,"-1000000","one"],["Everything on one line","3 2 -1 2","2 -1 2","layout"],["One value on each line",`3
+-1000000`,"-1000000","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"4 9 -2 6","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"-4 -9 2 -6","neg"],["Only zeros",`4
+0 0 0 0`,"0 0 0 0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"0 -3 0 -4","zero"],["Zeros and positive values",`4
+0 3 0 5`,"0 3 0 5","zero"],["A single zero",`1
+0`,"0","zero"],["Everything on one line","3 2 -1 2","2 -1 2","layout"],["One value on each line",`3
 2
 -1
 2`,"2 -1 2","layout"],["The same numbers, written in unusual ways",`+3
@@ -97,7 +103,16 @@ if not all(-10**6 <= p <= 10**6 and -10**6 <= q <= 10**6 and q != 0 for p, q in 
 6 -8
 -6 8`,`3 4
 -3 4
--3 4`,"neg"],["Largest and smallest values",`2
+-3 4`,"neg"],["Zeros between negative and positive values",`5
+3 5
+0 5
+3 -5
+0 -5
+-3 5`,`3 5
+0 1
+-3 5
+0 1
+-3 5`,"zero"],["Largest and smallest values",`2
 1000000 -1000000
 -1000000 999999`,`-1 1
 -1000000 999999`,"max"],["A single zero",`1
@@ -183,7 +198,24 @@ if not all(-1000 <= v <= 1000 for pair in pairs for v in pair):
 6 9`],["Negative values",`2
 -1.5 -2
 -0.25 -1000`,`-1.5 -2
--0.25 -1000`,"neg"],["Largest and smallest values",`2
+-0.25 -1000`,"neg"],["Every pair of signs",`9
+1.5 2
+1.5 0
+1.5 -2
+0 2
+0 0
+0 -2
+-1.5 2
+-1.5 0
+-1.5 -2`,`1.5 2
+1.5 0
+1.5 -2
+0 2
+0 0
+0 -2
+-1.5 2
+-1.5 0
+-1.5 -2`,"zero"],["Largest and smallest values",`2
 1000 -1000
 -1000 1000`,`1000 -1000
 -1000 1000`,"max"],["Values very close to zero",`2
@@ -260,7 +292,19 @@ EMPTY`],["The head is also the last node",`1
 1000000 -1000000 1000000 -1000000 1000000`,`0
 1000000 -1000000 1000000 -1000000 1000000`,"max"],["A single value",`1
 -1000000`,`0
--1000000`,"one"],["Everything on one line","3 2 -1 2",`0
+-1000000`,"one"],["One negative value among positive ones",`4
+4 9 -2 6`,`0
+6 -2 9 4`,"neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,`0
+-6 2 -9 -4`,"neg"],["Only zeros",`4
+0 0 0 0`,`0
+0 0 0 0`,"zero"],["Zeros and negative values",`4
+0 -3 0 -4`,`0
+-4 0 -3 0`,"zero"],["Zeros and positive values",`4
+0 3 0 5`,`0
+5 0 3 0`,"zero"],["A single zero",`1
+0`,`0
+0`,"zero"],["Everything on one line","3 2 -1 2",`0
 2 -1 2`,"layout"],["One value on each line",`3
 2
 -1
@@ -376,7 +420,23 @@ if a and (min(a) < -10**6 or max(a) > 10**6):
 1000000 -1000000 1000000 -1000000 1000000
 1000000`,"1000000 1000000 -1000000 1000000 -1000000 1000000","max"],["A single value",`1
 -1000000
--1000000`,"-1000000 -1000000","one"],["Everything on one line","2 2 -3 0","0 2 -3","layout"],["One value on each line",`2
+-1000000`,"-1000000 -1000000","one"],["One negative value among positive ones",`4
+4 9 -2 6
+-2`,"-2 4 9 -2 6","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6
+-9`,"-9 -4 -9 2 -6","neg"],["Only zeros",`4
+0 0 0 0
+0`,"0 0 0 0 0","zero"],["Zeros and negative values",`4
+0 -3 0 -4
+0`,"0 0 -3 0 -4","zero"],["Zeros and positive values",`4
+0 3 0 5
+0`,"0 0 3 0 5","zero"],["A single zero",`1
+0
+0`,"0 0","zero"],["x is 0",`7
+-5 5 0 -2 2 0 -6
+0`,"0 -5 5 0 -2 2 0 -6","zero"],["x is negative",`7
+-5 5 0 -2 2 0 -6
+-3`,"-3 -5 5 0 -2 2 0 -6","neg"],["Everything on one line","2 2 -3 0","0 2 -3","layout"],["One value on each line",`2
 2
 -3
 0`,"0 2 -3","layout"],["The same numbers, written in unusual ways",`+2
@@ -430,7 +490,13 @@ if a and (min(a) < -10**6 or max(a) > 10**6):
 1000000 1000000 1000000 1000000`,"1000000 1000000 1000000 1000000","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"-1000000 -1000000 -1000000","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"1000000 -1000000 1000000 -1000000 1000000","max"],["A single value",`1
--1000000`,"-1000000","one"],["Everything on one line","3 2 -1 2","2 -1 2","layout"],["One value on each line",`3
+-1000000`,"-1000000","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"4 9 -2 6","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"-4 -9 2 -6","neg"],["Only zeros",`4
+0 0 0 0`,"0 0 0 0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"0 -3 0 -4","zero"],["Zeros and positive values",`4
+0 3 0 5`,"0 3 0 5","zero"],["A single zero",`1
+0`,"0","zero"],["Everything on one line","3 2 -1 2","2 -1 2","layout"],["One value on each line",`3
 2
 -1
 2`,"2 -1 2","layout"],["The same numbers, written in unusual ways",`+3
@@ -500,7 +566,16 @@ if not all(-10**6 <= p <= 10**6 and -10**6 <= q <= 10**6 and q != 0 for p, q in 
 6 -8
 -6 8`,`3 4
 -3 4
--3 4`,"neg"],["Largest and smallest values",`2
+-3 4`,"neg"],["Zeros between negative and positive values",`5
+3 5
+0 5
+3 -5
+0 -5
+-3 5`,`3 5
+0 1
+-3 5
+0 1
+-3 5`,"zero"],["Largest and smallest values",`2
 1000000 -1000000
 -1000000 999999`,`-1 1
 -1000000 999999`,"max"],["A single zero",`1
@@ -558,7 +633,13 @@ if a and (min(a) < -10**6 or max(a) > 10**6):
 1000000 1000000 1000000 1000000`,"1000000 1000000 1000000 1000000","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"-1000000 -1000000 -1000000","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"1000000 -1000000 1000000 -1000000 1000000","max"],["A single value",`1
--1000000`,"-1000000","one"],["Everything on one line","3 2 -1 2","2 -1 2","layout"],["One value on each line",`3
+-1000000`,"-1000000","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"4 9 -2 6","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"-4 -9 2 -6","neg"],["Only zeros",`4
+0 0 0 0`,"0 0 0 0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"0 -3 0 -4","zero"],["Zeros and positive values",`4
+0 3 0 5`,"0 3 0 5","zero"],["A single zero",`1
+0`,"0","zero"],["Everything on one line","3 2 -1 2","2 -1 2","layout"],["One value on each line",`3
 2
 -1
 2`,"2 -1 2","layout"],["The same numbers, written in unusual ways",`+3
@@ -619,7 +700,19 @@ if a and (min(a) < -10**6 or max(a) > 10**6):
 1000000 -1000000 1000000 -1000000 1000000`,`1000000 -1000000 1000000 -1000000 1000000
 1000000`,"max"],["A single value",`1
 -1000000`,`-1000000
--1000000`,"one"],["Everything on one line","3 2 -1 2",`2 -1 2
+-1000000`,"one"],["One negative value among positive ones",`4
+4 9 -2 6`,`4 9 -2 6
+17`,"neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,`-4 -9 2 -6
+-17`,"neg"],["Only zeros",`4
+0 0 0 0`,`0 0 0 0
+0`,"zero"],["Zeros and negative values",`4
+0 -3 0 -4`,`0 -3 0 -4
+-7`,"zero"],["Zeros and positive values",`4
+0 3 0 5`,`0 3 0 5
+8`,"zero"],["A single zero",`1
+0`,`0
+0`,"zero"],["Everything on one line","3 2 -1 2",`2 -1 2
 3`,"layout"],["One value on each line",`3
 2
 -1
@@ -663,7 +756,13 @@ if a and (min(a) < -10**6 or max(a) > 10**6):
 1000000 1000000 1000000 1000000`,"0","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"0","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"0","max"],["A single value",`1
--1000000`,"0","one"],["Everything on one line","3 2 -1 2","0","layout"],["One value on each line",`3
+-1000000`,"0","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"0","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"0","neg"],["Only zeros",`4
+0 0 0 0`,"0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"0","zero"],["Zeros and positive values",`4
+0 3 0 5`,"0","zero"],["A single zero",`1
+0`,"0","zero"],["Everything on one line","3 2 -1 2","0","layout"],["One value on each line",`3
 2
 -1
 2`,"0","layout"],["The same numbers, written in unusual ways",`+3
@@ -719,7 +818,23 @@ if a and (min(a) < -10**6 or max(a) > 10**6):
 1000000 -1000000 1000000 -1000000 1000000
 1000000`,"1000000 -1000000 1000000 -1000000 1000000 1000000","max"],["A single value",`1
 -1000000
--1000000`,"-1000000 -1000000","one"],["Everything on one line","2 2 -3 0","2 -3 0","layout"],["One value on each line",`2
+-1000000`,"-1000000 -1000000","one"],["One negative value among positive ones",`4
+4 9 -2 6
+-2`,"4 9 -2 6 -2","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6
+-9`,"-4 -9 2 -6 -9","neg"],["Only zeros",`4
+0 0 0 0
+0`,"0 0 0 0 0","zero"],["Zeros and negative values",`4
+0 -3 0 -4
+0`,"0 -3 0 -4 0","zero"],["Zeros and positive values",`4
+0 3 0 5
+0`,"0 3 0 5 0","zero"],["A single zero",`1
+0
+0`,"0 0","zero"],["x is 0",`7
+-5 5 0 -2 2 0 -6
+0`,"-5 5 0 -2 2 0 -6 0","zero"],["x is negative",`7
+-5 5 0 -2 2 0 -6
+-3`,"-5 5 0 -2 2 0 -6 -3","neg"],["Everything on one line","2 2 -3 0","2 -3 0","layout"],["One value on each line",`2
 2
 -3
 0`,"2 -3 0","layout"],["The same numbers, written in unusual ways",`+2
@@ -789,7 +904,23 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 -1000000 1000000 -1000000 1000000
 5 1000000`,"1000000 -1000000 1000000 -1000000 1000000 1000000","max"],["A single value",`1
 -1000000
-1 -1000000`,"-1000000 -1000000","one"],["Everything on one line","3 1 2 2 2 -1","1 2 -1 2","layout"],["One value on each line",`3
+1 -1000000`,"-1000000 -1000000","one"],["One negative value among positive ones",`4
+4 9 -2 6
+3 -2`,"4 9 -2 -2 6","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6
+3 -9`,"-4 -9 2 -9 -6","neg"],["Only zeros",`4
+0 0 0 0
+3 0`,"0 0 0 0 0","zero"],["Zeros and negative values",`4
+0 -3 0 -4
+3 0`,"0 -3 0 0 -4","zero"],["Zeros and positive values",`4
+0 3 0 5
+3 0`,"0 3 0 0 5","zero"],["A single zero",`1
+0
+1 0`,"0 0","zero"],["x is 0",`7
+-5 5 0 -2 2 0 -6
+4 0`,"-5 5 0 -2 0 2 0 -6","zero"],["x is negative",`7
+-5 5 0 -2 2 0 -6
+4 -3`,"-5 5 0 -2 -3 2 0 -6","neg"],["Everything on one line","3 1 2 2 2 -1","1 2 -1 2","layout"],["One value on each line",`3
 1
 2
 2
@@ -808,7 +939,10 @@ if min(a) < -10**6 or max(a) > 10**6:
 1 2 2
 0 -1`,0,"out"],["k is just above its limits",`3
 1 2 2
-4 -1`,0,"out"],["No numbers: the count is 0",`0
+4 -1`,0,"out"],["k is negative",`3
+1 2 2
+-3 -1`,0,"out"],["No numbers: the count is 0",`0
+2 -1`,0,"out"],["A negative count",`-1
 2 -1`,0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,705⟧
 2 -1`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
@@ -865,7 +999,23 @@ if min(a) < -10**6 or max(a) > 10**6:
 1000000 -1000000 1000000 -1000000 1000000
 5 1000000`,"1000000 -1000000 1000000 -1000000 1000000 1000000","max"],["A single value",`1
 -1000000
-1 -1000000`,"-1000000 -1000000","one"],["Everything on one line","3 1 2 2 2 -1","1 -1 2 2","layout"],["One value on each line",`3
+1 -1000000`,"-1000000 -1000000","one"],["One negative value among positive ones",`4
+4 9 -2 6
+3 -2`,"4 9 -2 -2 6","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6
+3 -9`,"-4 -9 -9 2 -6","neg"],["Only zeros",`4
+0 0 0 0
+3 0`,"0 0 0 0 0","zero"],["Zeros and negative values",`4
+0 -3 0 -4
+3 0`,"0 -3 0 0 -4","zero"],["Zeros and positive values",`4
+0 3 0 5
+3 0`,"0 3 0 0 5","zero"],["A single zero",`1
+0
+1 0`,"0 0","zero"],["x is 0",`7
+-5 5 0 -2 2 0 -6
+4 0`,"-5 5 0 0 -2 2 0 -6","zero"],["x is negative",`7
+-5 5 0 -2 2 0 -6
+4 -3`,"-5 5 0 -3 -2 2 0 -6","neg"],["Everything on one line","3 1 2 2 2 -1","1 -1 2 2","layout"],["One value on each line",`3
 1
 2
 2
@@ -884,7 +1034,10 @@ if min(a) < -10**6 or max(a) > 10**6:
 1 2 2
 0 -1`,0,"out"],["k is just above its limits",`3
 1 2 2
-4 -1`,0,"out"],["No numbers: the count is 0",`0
+4 -1`,0,"out"],["k is negative",`3
+1 2 2
+-3 -1`,0,"out"],["No numbers: the count is 0",`0
+2 -1`,0,"out"],["A negative count",`-1
 2 -1`,0,"out"],["One number more than the limits allow",`100001
 ⟦i,100001,0,9,706⟧
 2 -1`,0,"out"],["No input at all","",0,"miss"],["A number is missing",`3
@@ -945,7 +1098,19 @@ EMPTY`],["Two zero values",`2
 1000000 -1000000 1000000 -1000000 1000000`,`1000000
 -1000000 1000000 -1000000 1000000`,"max"],["A single value",`1
 -1000000`,`-1000000
-EMPTY`,"one"],["Everything on one line","3 2 -1 2",`2
+EMPTY`,"one"],["One negative value among positive ones",`4
+4 9 -2 6`,`4
+9 -2 6`,"neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,`-4
+-9 2 -6`,"neg"],["Only zeros",`4
+0 0 0 0`,`0
+0 0 0`,"zero"],["Zeros and negative values",`4
+0 -3 0 -4`,`0
+-3 0 -4`,"zero"],["Zeros and positive values",`4
+0 3 0 5`,`0
+3 0 5`,"zero"],["A single zero",`1
+0`,`0
+EMPTY`,"zero"],["Everything on one line","3 2 -1 2",`2
 -1 2`,"layout"],["One value on each line",`3
 2
 -1
@@ -989,7 +1154,13 @@ if a and (min(a) < -10**6 or max(a) > 10**6):
 1000000 1000000 1000000 1000000`,"1000000 1000000 1000000 1000000","max"],["Every value is the smallest allowed",`3
 -1000000 -1000000 -1000000`,"-1000000 -1000000 -1000000","min"],["Largest and smallest values in turn",`5
 1000000 -1000000 1000000 -1000000 1000000`,"1000000 -1000000 1000000 -1000000 1000000","max"],["A single value",`1
--1000000`,"-1000000","one"],["Everything on one line","3 2 -1 2","2 -1 2","layout"],["One value on each line",`3
+-1000000`,"-1000000","one"],["One negative value among positive ones",`4
+4 9 -2 6`,"4 9 -2 6","neg"],["One positive value among negative ones",`4
+-4 -9 2 -6`,"-4 -9 2 -6","neg"],["Only zeros",`4
+0 0 0 0`,"0 0 0 0","zero"],["Zeros and negative values",`4
+0 -3 0 -4`,"0 -3 0 -4","zero"],["Zeros and positive values",`4
+0 3 0 5`,"0 3 0 5","zero"],["A single zero",`1
+0`,"0","zero"],["Everything on one line","3 2 -1 2","2 -1 2","layout"],["One value on each line",`3
 2
 -1
 2`,"2 -1 2","layout"],["The same numbers, written in unusual ways",`+3
@@ -1031,7 +1202,13 @@ if not all(-10**4 <= v <= 10**4 for v in a):
 -10000 -10000 -10000`,"-10000 -10000 -10000","min"],["Largest and smallest values in turn",`5
 10000 -10000 10000 -10000 10000`,"10000 -10000 10000 -10000 10000","max"],["Values very close to zero",`5
 0.01 -0.01 0 0.02 -0.02`,"0.01 -0.01 0 0.02 -0.02","min"],["A single value",`1
--10000`,"-10000","one"],["Everything on one line","3 -1.5 0 2.2","-1.5 0 2.2","layout"],["One value on each line",`3
+-10000`,"-10000","one"],["One negative value among positive ones",`4
+4.5 9.5 -2.5 6.5`,"4.5 9.5 -2.5 6.5","neg"],["One positive value among negative ones",`4
+-4.5 -9.5 2.5 -6.5`,"-4.5 -9.5 2.5 -6.5","neg"],["Only zeros",`4
+0 0 0 0`,"0 0 0 0","zero"],["Zeros and negative values",`4
+0 -3.5 0 -4.5`,"0 -3.5 0 -4.5","zero"],["Zeros and positive values",`4
+0 3.5 0 5.5`,"0 3.5 0 5.5","zero"],["A single zero",`1
+0`,"0","zero"],["Everything on one line","3 -1.5 0 2.2","-1.5 0 2.2","layout"],["One value on each line",`3
 -1.5
 0
 2.2`,"-1.5 0 2.2","layout"],["The same numbers, written in unusual ways",`+3
@@ -1101,7 +1278,24 @@ if not all(-1000 <= v <= 1000 for pair in pairs for v in pair):
 6 9`],["Negative values",`2
 -1.5 -2
 -0.25 -1000`,`-1.5 -2
--0.25 -1000`,"neg"],["Largest and smallest values",`2
+-0.25 -1000`,"neg"],["Every pair of signs",`9
+1.5 2
+1.5 0
+1.5 -2
+0 2
+0 0
+0 -2
+-1.5 2
+-1.5 0
+-1.5 -2`,`1.5 2
+1.5 0
+1.5 -2
+0 2
+0 0
+0 -2
+-1.5 2
+-1.5 0
+-1.5 -2`,"zero"],["Largest and smallest values",`2
 1000 -1000
 -1000 1000`,`1000 -1000
 -1000 1000`,"max"],["Values very close to zero",`2
@@ -1149,7 +1343,7 @@ for i in range(n):           # the next 4 fields belong to one student
         raise ValueError("the mean is wrong")
     rows.append((name, math, literature, mean))
 `,real:1e-6,txt:1,t:[["The list initially contains no nodes","0","EMPTY"],["The class has one student",`1
-An;0;0;0`,"An;0;0;0"],["Two student records in input order",`2
+An;0;0;0`,"An;0;0;0","zero"],["Two student records in input order",`2
 Le Mai;8;9;8.5
 Hoa;10;10;10`,`Le Mai;8;9;8.5
 Hoa;10;10;10`],["Mean 0.5",`1
@@ -1257,9 +1451,15 @@ Hoa;10;10;10`,0,"bad"],["name has 31 characters",`2
 Le Mai;8;9;8.5
 Abcdefghi Abcdefghi Abcdefghi z;10;10;10`,0,"out"],["math is just below its limits",`2
 Le Mai;8;9;8.5
-Hoa;-1;10;10`,0,"out"],["mean is just above its limits",`2
+Hoa;-1;10;10`,0,"out"],["literature is just above its limits",`2
 Le Mai;8;9;8.5
-Hoa;10;10;10.01`,0,"out"],["A negative count","-1",0,"out"],["The count is one too large",`3
+Hoa;10;11;10`,0,"out"],["literature is negative",`2
+Le Mai;8;9;8.5
+Hoa;10;-3;10`,0,"out"],["mean is just above its limits",`2
+Le Mai;8;9;8.5
+Hoa;10;10;10.01`,0,"out"],["mean is negative",`2
+Le Mai;8;9;8.5
+Hoa;10;10;-3`,0,"out"],["A negative count","-1",0,"out"],["The count is one too large",`3
 Le Mai;8;9;8.5
 Hoa;10;10;10`,0,"out"],["The count is one too small",`1
 Le Mai;8;9;8.5
@@ -1296,7 +1496,7 @@ for i in range(n):           # the next 6 fields belong to one applicant
         raise ValueError("the total is wrong")
     rows.append((code, name, math, physics, chemistry, total))
 `,real:1e-6,txt:1,t:[["The list initially contains no nodes","0","EMPTY"],["One applicant",`1
-A;An;0;0;0;0`,"A;An;0;0;0;0"],["Two applicants",`2
+A;An;0;0;0;0`,"A;An;0;0;0;0","zero"],["Two applicants",`2
 T1;Mai Anh;7.5;8;9;24.5
 X1234;Giang;10;10;10;30`,`T1;Mai Anh;7.5;8;9;24.5
 X1234;Giang;10;10;10;30`],["Total 10",`1
@@ -1410,9 +1610,19 @@ Abcdez;Giang;10;10;10;30`,0,"out"],["name has 31 characters",`2
 T1;Mai Anh;7.5;8;9;24.5
 X1234;Abcdefghi Abcdefghi Abcdefghi z;10;10;10;30`,0,"out"],["math is just below its limits",`2
 T1;Mai Anh;7.5;8;9;24.5
-X1234;Giang;-0.01;10;10;30`,0,"out"],["total is just above its limits",`2
+X1234;Giang;-0.01;10;10;30`,0,"out"],["physics is just above its limits",`2
 T1;Mai Anh;7.5;8;9;24.5
-X1234;Giang;10;10;10;30.01`,0,"out"],["A negative count","-1",0,"out"],["The count is one too large",`3
+X1234;Giang;10;10.01;10;30`,0,"out"],["physics is negative",`2
+T1;Mai Anh;7.5;8;9;24.5
+X1234;Giang;10;-3;10;30`,0,"out"],["chemistry is just above its limits",`2
+T1;Mai Anh;7.5;8;9;24.5
+X1234;Giang;10;10;10.01;30`,0,"out"],["chemistry is negative",`2
+T1;Mai Anh;7.5;8;9;24.5
+X1234;Giang;10;10;-3;30`,0,"out"],["total is just above its limits",`2
+T1;Mai Anh;7.5;8;9;24.5
+X1234;Giang;10;10;10;30.01`,0,"out"],["total is negative",`2
+T1;Mai Anh;7.5;8;9;24.5
+X1234;Giang;10;10;10;-3`,0,"out"],["A negative count","-1",0,"out"],["The count is one too large",`3
 T1;Mai Anh;7.5;8;9;24.5
 X1234;Giang;10;10;10;30`,0,"out"],["The count is one too small",`1
 T1;Mai Anh;7.5;8;9;24.5
@@ -1445,7 +1655,7 @@ for i in range(n):           # the next 5 fields belong to one room
         raise ValueError("a number is out of range")
     rows.append((code, name, rate, beds, occupied))
 `,real:1e-6,txt:1,t:[["The list initially contains no nodes","0","EMPTY"],["One room",`1
-R;A;0;1;0`,"R;A;0;1;0"],["Two rooms",`2
+R;A;0;1;0`,"R;A;0;1;0","zero"],["Two rooms",`2
 A12;Twin;25.5;2;1
 R1234;Hall;400;100;0`,`A12;Twin;25.5;2;1
 R1234;Hall;400;100;0`],["Beds 1",`1
@@ -1557,9 +1767,17 @@ Abcdez;Hall;400;100;0`,0,"out"],["name has 31 characters",`2
 A12;Twin;25.5;2;1
 R1234;Abcdefghi Abcdefghi Abcdefghi z;400;100;0`,0,"out"],["rate is just above its limits",`2
 A12;Twin;25.5;2;1
-R1234;Hall;1000000000.01;100;0`,0,"out"],["beds is just below its limits",`2
+R1234;Hall;1000000000.01;100;0`,0,"out"],["rate is negative",`2
 A12;Twin;25.5;2;1
-R1234;Hall;400;0;0`,0,"out"],["A negative count","-1",0,"out"],["The count is one too large",`3
+R1234;Hall;-3;100;0`,0,"out"],["beds is just below its limits",`2
+A12;Twin;25.5;2;1
+R1234;Hall;400;0;0`,0,"out"],["beds is negative",`2
+A12;Twin;25.5;2;1
+R1234;Hall;400;-3;0`,0,"out"],["occupied is just above its limits",`2
+A12;Twin;25.5;2;1
+R1234;Hall;400;100;2`,0,"out"],["occupied is negative",`2
+A12;Twin;25.5;2;1
+R1234;Hall;400;100;-3`,0,"out"],["A negative count","-1",0,"out"],["The count is one too large",`3
 A12;Twin;25.5;2;1
 R1234;Hall;400;100;0`,0,"out"],["The count is one too small",`1
 A12;Twin;25.5;2;1
@@ -1598,7 +1816,8 @@ NULL`,"neg"],["Largest allowed values","1000 1000",`1000 1000
 NULL`,"max"],["Smallest allowed values","-1000 -1000",`-1000 -1000
 NULL`,"min"],["Largest and smallest values in turn","1000 -1000",`1000 -1000
 NULL`,"max"],["Values very close to zero","0.01 0.01",`0.01 0.01
-NULL`,"min"],["One value on each line",`0
+NULL`,"min"],["a < 0, b = 0","-2.5 0",`-2.5 0
+NULL`,"zero"],["One value on each line",`0
 0`,`0 0
 NULL`,"layout"],["Extra spaces and blank lines",`
 0   0
@@ -1611,8 +1830,8 @@ n = int(data[0])
 if not -10**9 <= n <= 10**9:
     raise ValueError("n is out of range")
 `,t:[["Zero input","0",`0
-NULL`],["Negative integer","-1",`-1
-NULL`],["Positive integer","1000000000",`1000000000
+NULL`,"zero"],["Negative integer","-1",`-1
+NULL`,"neg"],["Positive integer","1000000000",`1000000000
 NULL`,"max"],["Negative integer","-1000000000",`-1000000000
 NULL`,"min"],["Negative integer","-100",`-100
 NULL`],["Positive integer","1",`1
@@ -1622,6 +1841,7 @@ NULL`],["Positive integer","21",`21
 NULL`],["Positive integer","22",`22
 NULL`],["Positive integer","1000",`1000
 NULL`],["Negative number","-333333334",`-333333334
+NULL`,"neg"],["A negative number that ends in 0","-120",`-120
 NULL`,"neg"],["Spaces around the number and blank lines after it",`   0   
 
 `,`0
@@ -1671,7 +1891,8 @@ NULL`,"neg"],["Largest allowed values","1000 1000",`1000 1000
 NULL`,"max"],["Smallest allowed values","-1000 -1000",`-1000 -1000
 NULL`,"min"],["Largest and smallest values in turn","1000 -1000",`1000 -1000
 NULL`,"max"],["Values very close to zero","0.01 0.01",`0.01 0.01
-NULL`,"min"],["One value on each line",`0
+NULL`,"min"],["x = 0, y < 0","0 -4",`0 -4
+NULL`,"zero"],["One value on each line",`0
 0`,`0 0
 NULL`,"layout"],["Extra spaces and blank lines",`
 0   0
@@ -1690,7 +1911,7 @@ if not (0 <= math <= 10 and 0 <= literature <= 10 and 0 <= mean <= 10):
 if not abs(mean - (math + literature) / 2) < 1e-6:
     raise ValueError("the mean is wrong")
 `,real:1e-6,txt:1,t:[["All zero","An;0;0;0",`An;0;0;0
-NULL`],["Half mark","Le Mai;8;9;8.5",`Le Mai;8;9;8.5
+NULL`,"zero"],["Half mark","Le Mai;8;9;8.5",`Le Mai;8;9;8.5
 NULL`],["All marks are at the upper limit","Hoa;10;10;10",`Hoa;10;10;10
 NULL`],["Mean 0.5","Bo;1;0;0.5",`Bo;1;0;0.5
 NULL`],["Mean 1.5","Cy;2;1;1.5",`Cy;2;1;1.5
@@ -1710,7 +1931,7 @@ NULL`,"layout"],["Spaces around the fields and blank lines",`
 Le Mai ; 8 ; 9 ; 8.5
 `,`Le Mai;8;9;8.5
 NULL`,"layout"],["The same numbers, written in unusual ways","Le Mai;+08;009;+8.50",`Le Mai;8;9;8.5
-NULL`,"odd"],["Text where a number should be","Le Mai;eight;9;8.5",0,"bad"],["Almost a number","Le Mai;8;9;8..5",0,"bad"],["name has 31 characters","Abcdefghi Abcdefghi Abcdefghi z;8;9;8.5",0,"out"],["math is just below its limits","Le Mai;-1;9;8.5",0,"out"],["mean is just above its limits","Le Mai;8;9;10.01",0,"out"],["One field too many","Le Mai;8;9;8.5;7",0,"out"],["The supplied mean is wrong","Le Mai;8;9;8",0,"out"],["No input at all","",0,"miss"],["The last field is missing","Le Mai;8;9",0,"miss"],["A number with 31 digits","Le Mai;8;1000000000000000000000000000000;8.5",0,"over"],["A number too large for a float","Le Mai;8;9;1e400",0,"over"],["nan, which stands for “not a number”","Le Mai;8;9;nan",0,"over"]],s:"fTQxOiJ0c2V0IiwwOiJmZXIiLF19XTIyLjBbOiJ5cCIsXTc3M1s6InNwZXRzIiwiLnJldGNhcmFoYyBoY2FlIHJvZiBwZXRzIGVubyBla2F0IG1laHQgZ25pdG5pcnAgZG5hIHNkbGVpZiBlaHQgZ25pcm90cyAsdGkgZ25pdHRpbHBTIC50dXBuaSBlaHQgZm8gaHRnbmVsIGVodCBzaSBMIjoieWh3IiwiKUwoTyI6ImVjYXBzIiwiKUwoTyI6ImVtaXQiLCJuXClldWxhdi50eGVuLmVkb24gZXNsZSBlbm9OIHNpIHR4ZW4uZWRvbiBmaSAiXExMVU4iXCh0bmlycG5cLmVub04gc2kgdHhlbiAscm9zc2VjY3VzIG9uIGh0aVcgI25cKWV1bGF2LmVkb24odG5pcnBuXCkpbmFlbSAsZXJ1dGFyZXRpbCAsaHRhbSAsZW1hbih0bmVkdXRTKGVkb04gPSBlZG9ublxuXG5cdGV5IGVubyBzaWh0IHJldGZhIGVkb24gb24gIyAgICAgZW5vTiA9IHR4ZW4uZmxlcyAgICAgICAgblxldWxhdiA9IGV1bGF2LmZsZXMgICAgICAgIG5cOilldWxhdiAsZmxlcyhfX3RpbmlfXyBmZWQgICAgblw6ZWRvTiBzc2FsY25cblxuXCJcfSluYWVtLmZsZXMod29oc3s7fWVydXRhcmV0aWwuZmxlc3s7fWh0YW0uZmxlc3s7fWVtYW4uZmxlc3siXGYgbnJ1dGVyICAgICAgICBuXHN3b2hzIHRuaXJwIHRhaHcgIyAgICAgICA6KWZsZXMoX19ydHNfXyBmZWQgICAgblxuXHRhb2xmIDpuYWVtICAgIG5cdG5pIDplcnV0YXJldGlsICAgIG5cdG5pIDpodGFtICAgIG5ccnRzIDplbWFuICAgIG5cOnRuZWR1dFMgc3NhbGNuXHdvbGViIHNkbGVpZiBlaHQgbW9yZiBfX3RpbmlfXyBzZXRpcncgIyAgICAgICAgICAgICAgICAgICBzc2FsY2F0YWRAblxuXG5cKXYocnRzIGVzbGUgKXYodG5pID09IHYgZmkgKSl2KHRuaShydHMgbnJ1dGVyICAgIG5cNS4xID4tIDUuMSB0dWIgLDIgPi0gMC4yICMgICAgICAgICAgICAgICAgIDopdih3b2hzIGZlZG5cblxuXCkiXGdub3J3IHNpIG5hZW0gZWh0Ilwocm9yckVldWxhViBlc2lhciAgICBuXDo2LWUxIDwgKTIgLyApZXJ1dGFyZXRpbCArIGh0YW0oIC0gbmFlbShzYmEgdG9uIGZpblwpIlxlZ25hciBmbyB0dW8gc2kgcmVibXVuIGEiXChyb3JyRWV1bGFWIGVzaWFyICAgIG5cOikwMSA9PCBuYWVtID08IDAgZG5hIDAxID08IGVydXRhcmV0aWwgPTwgMCBkbmEgMDEgPTwgaHRhbSA9PCAwKCB0b24gZmluXCkiXGdub2wgb290IHNpIHR4ZXQgYSJcKHJvcnJFZXVsYVYgZXNpYXIgICAgblw6MDMgPiApZW1hbihuZWwgZmluXCluYWVtKHRhb2xmICwpZXJ1dGFyZXRpbCh0bmkgLClodGFtKHRuaSA9IG5hZW0gLGVydXRhcmV0aWwgLGh0YW1uXHNkbGVpZiA9IG5hZW0gLGVydXRhcmV0aWwgLGh0YW0gLGVtYW5uXG9vdCAsc2RsZWlmIHNldGFyYXBlcyBlbmlsIHdlbiBhICMgICBdKShwaXJ0cy5mIGZpICkiXDsiXCh0aWxwcy4pIlw7IlwgLCJcblxcIlwoZWNhbHBlci50eGV0IG5pIGYgcm9mICkocGlydHMuZlsgPSBzZGxlaWZuXCkoZGFlci5uaWR0cy5zeXMgPSB0eGV0blxuXHNzYWxjYXRhZCB0cm9wbWkgc2Vzc2FsY2F0YWQgbW9yZm5cc3lzIHRyb3BtaSI6ImMiLCJlZG9uIGVubyBla2FNIjoidCJ7WzoidHNpbCJ7"},804:{x:"Store one applicant record in a node without a successor.",in:"One record containing ID, name, decimal math, physics and chemistry marks. The sixth field is the supplied total.",out:"Print the stored record and then `NULL` on a new line.",lim:"ID up to 5 characters, name up to 30, each mark in [0, 10]. Supplied results are exact.",rd:`import sys
+NULL`,"odd"],["Text where a number should be","Le Mai;eight;9;8.5",0,"bad"],["Almost a number","Le Mai;8;9;8..5",0,"bad"],["name has 31 characters","Abcdefghi Abcdefghi Abcdefghi z;8;9;8.5",0,"out"],["math is just below its limits","Le Mai;-1;9;8.5",0,"out"],["literature is just above its limits","Le Mai;8;11;8.5",0,"out"],["literature is negative","Le Mai;8;-3;8.5",0,"out"],["mean is just above its limits","Le Mai;8;9;10.01",0,"out"],["mean is negative","Le Mai;8;9;-3",0,"out"],["One field too many","Le Mai;8;9;8.5;7",0,"out"],["The supplied mean is wrong","Le Mai;8;9;8",0,"out"],["No input at all","",0,"miss"],["The last field is missing","Le Mai;8;9",0,"miss"],["A number with 31 digits","Le Mai;8;1000000000000000000000000000000;8.5",0,"over"],["A number too large for a float","Le Mai;8;9;1e400",0,"over"],["nan, which stands for “not a number”","Le Mai;8;9;nan",0,"over"]],s:"fTQxOiJ0c2V0IiwwOiJmZXIiLF19XTIyLjBbOiJ5cCIsXTc3M1s6InNwZXRzIiwiLnJldGNhcmFoYyBoY2FlIHJvZiBwZXRzIGVubyBla2F0IG1laHQgZ25pdG5pcnAgZG5hIHNkbGVpZiBlaHQgZ25pcm90cyAsdGkgZ25pdHRpbHBTIC50dXBuaSBlaHQgZm8gaHRnbmVsIGVodCBzaSBMIjoieWh3IiwiKUwoTyI6ImVjYXBzIiwiKUwoTyI6ImVtaXQiLCJuXClldWxhdi50eGVuLmVkb24gZXNsZSBlbm9OIHNpIHR4ZW4uZWRvbiBmaSAiXExMVU4iXCh0bmlycG5cLmVub04gc2kgdHhlbiAscm9zc2VjY3VzIG9uIGh0aVcgI25cKWV1bGF2LmVkb24odG5pcnBuXCkpbmFlbSAsZXJ1dGFyZXRpbCAsaHRhbSAsZW1hbih0bmVkdXRTKGVkb04gPSBlZG9ublxuXG5cdGV5IGVubyBzaWh0IHJldGZhIGVkb24gb24gIyAgICAgZW5vTiA9IHR4ZW4uZmxlcyAgICAgICAgblxldWxhdiA9IGV1bGF2LmZsZXMgICAgICAgIG5cOilldWxhdiAsZmxlcyhfX3RpbmlfXyBmZWQgICAgblw6ZWRvTiBzc2FsY25cblxuXCJcfSluYWVtLmZsZXMod29oc3s7fWVydXRhcmV0aWwuZmxlc3s7fWh0YW0uZmxlc3s7fWVtYW4uZmxlc3siXGYgbnJ1dGVyICAgICAgICBuXHN3b2hzIHRuaXJwIHRhaHcgIyAgICAgICA6KWZsZXMoX19ydHNfXyBmZWQgICAgblxuXHRhb2xmIDpuYWVtICAgIG5cdG5pIDplcnV0YXJldGlsICAgIG5cdG5pIDpodGFtICAgIG5ccnRzIDplbWFuICAgIG5cOnRuZWR1dFMgc3NhbGNuXHdvbGViIHNkbGVpZiBlaHQgbW9yZiBfX3RpbmlfXyBzZXRpcncgIyAgICAgICAgICAgICAgICAgICBzc2FsY2F0YWRAblxuXG5cKXYocnRzIGVzbGUgKXYodG5pID09IHYgZmkgKSl2KHRuaShydHMgbnJ1dGVyICAgIG5cNS4xID4tIDUuMSB0dWIgLDIgPi0gMC4yICMgICAgICAgICAgICAgICAgIDopdih3b2hzIGZlZG5cblxuXCkiXGdub3J3IHNpIG5hZW0gZWh0Ilwocm9yckVldWxhViBlc2lhciAgICBuXDo2LWUxIDwgKTIgLyApZXJ1dGFyZXRpbCArIGh0YW0oIC0gbmFlbShzYmEgdG9uIGZpblwpIlxlZ25hciBmbyB0dW8gc2kgcmVibXVuIGEiXChyb3JyRWV1bGFWIGVzaWFyICAgIG5cOikwMSA9PCBuYWVtID08IDAgZG5hIDAxID08IGVydXRhcmV0aWwgPTwgMCBkbmEgMDEgPTwgaHRhbSA9PCAwKCB0b24gZmluXCkiXGdub2wgb290IHNpIHR4ZXQgYSJcKHJvcnJFZXVsYVYgZXNpYXIgICAgblw6MDMgPiApZW1hbihuZWwgZmluXCluYWVtKHRhb2xmICwpZXJ1dGFyZXRpbCh0bmkgLClodGFtKHRuaSA9IG5hZW0gLGVydXRhcmV0aWwgLGh0YW1uXHNkbGVpZiA9IG5hZW0gLGVydXRhcmV0aWwgLGh0YW0gLGVtYW5uXG9vdCAsc2RsZWlmIHNldGFyYXBlcyBlbmlsIHdlbiBhICMgICBdKShwaXJ0cy5mIGZpICkiXDsiXCh0aWxwcy4pIlw7IlwgLCJcblxcIlwoZWNhbHBlci50eGV0IG5pIGYgcm9mICkocGlydHMuZlsgPSBzZGxlaWZuXCkoZGFlci5uaWR0cy5zeXMgPSB0eGV0blxuXHNzYWxjYXRhZCB0cm9wbWkgc2Vzc2FsY2F0YWQgbW9yZm5cc3lzIHRyb3BtaSI6ImMiLCJlZG9uIGVubyBla2FNIjoidCJ7WzoidHNpbCJ7"},804:{x:"Store one applicant record in a node without a successor.",in:"One record containing ID, name, decimal math, physics and chemistry marks. The sixth field is the supplied total.",out:"Print the stored record and then `NULL` on a new line.",lim:"ID up to 5 characters, name up to 30, each mark in [0, 10]. Supplied results are exact.",rd:`import sys
 
 text = sys.stdin.read()
 fields = [f.strip() for f in text.replace("\\n", ";").split(";") if f.strip()]   # a new line separates fields, too
@@ -1723,7 +1944,7 @@ if not (0 <= math <= 10 and 0 <= physics <= 10 and 0 <= chemistry <= 10 and 0 <=
 if not abs(total - (math + physics + chemistry)) < 1e-6:
     raise ValueError("the total is wrong")
 `,real:1e-6,txt:1,t:[["All zero","A;An;0;0;0;0",`A;An;0;0;0;0
-NULL`],["Decimal mark","T1;Mai Anh;7.5;8;9;24.5",`T1;Mai Anh;7.5;8;9;24.5
+NULL`,"zero"],["Decimal mark","T1;Mai Anh;7.5;8;9;24.5",`T1;Mai Anh;7.5;8;9;24.5
 NULL`],["All marks are at the upper limit","X1234;Giang;10;10;10;30",`X1234;Giang;10;10;10;30
 NULL`],["Total 10","R1;Mai Anh;1;0;9;10",`R1;Mai Anh;1;0;9;10
 NULL`],["Total 11","R2;Giang;2;1;8;11",`R2;Giang;2;1;8;11
@@ -1745,7 +1966,7 @@ NULL`,"layout"],["Spaces around the fields and blank lines",`
 T1 ; Mai Anh ; 7.5 ; 8 ; 9 ; 24.5
 `,`T1;Mai Anh;7.5;8;9;24.5
 NULL`,"layout"],["The same numbers, written in unusual ways","T1;Mai Anh;+7.50;+8.;+9.;+24.50",`T1;Mai Anh;7.5;8;9;24.5
-NULL`,"odd"],["Text where a number should be","T1;Mai Anh;good;8;9;24.5",0,"bad"],["Almost a number","T1;Mai Anh;7.5;8;9,5;24.5",0,"bad"],["code has 6 characters","Abcdez;Mai Anh;7.5;8;9;24.5",0,"out"],["name has 31 characters","T1;Abcdefghi Abcdefghi Abcdefghi z;7.5;8;9;24.5",0,"out"],["math is just below its limits","T1;Mai Anh;-0.01;8;9;24.5",0,"out"],["total is just above its limits","T1;Mai Anh;7.5;8;9;30.01",0,"out"],["One field too many","T1;Mai Anh;7.5;8;9;24.5;7",0,"out"],["The supplied total is wrong","T1;Mai Anh;7.5;8;9;24",0,"out"],["No input at all","",0,"miss"],["The last field is missing","T1;Mai Anh;7.5;8;9",0,"miss"],["A number too large for a float","T1;Mai Anh;7.5;8;9;1e400",0,"over"],["nan, which stands for “not a number”","T1;Mai Anh;7.5;8;9;nan",0,"over"]],s:"fTQxOiJ0c2V0IiwwOiJmZXIiLF19XTc3Mi4wWzoieXAiLF04OTRbOiJzcGV0cyIsIi5yZXRjYXJhaGMgaGNhZSByb2YgcGV0cyBlbm8gZWthdCBtZWh0IGduaXRuaXJwIGRuYSBzZGxlaWYgZWh0IGduaXJvdHMgLHRpIGduaXR0aWxwUyAudHVwbmkgZWh0IGZvIGh0Z25lbCBlaHQgc2kgTCI6InlodyIsIilMKE8iOiJlY2FwcyIsIilMKE8iOiJlbWl0IiwiblwpZXVsYXYudHhlbi5lZG9uIGVzbGUgZW5vTiBzaSB0eGVuLmVkb24gZmkgIlxMTFVOIlwodG5pcnBuXC5lbm9OIHNpIHR4ZW4gLHJvc3NlY2N1cyBvbiBodGlXICNuXClldWxhdi5lZG9uKHRuaXJwblwpKWxhdG90ICx5cnRzaW1laGMgLHNjaXN5aHAgLGh0YW0gLGVtYW4gLGVkb2ModG5hY2lscHBBKGVkb04gPSBlZG9ublxuXG5cdGV5IGVubyBzaWh0IHJldGZhIGVkb24gb24gIyAgICAgZW5vTiA9IHR4ZW4uZmxlcyAgICAgICAgblxldWxhdiA9IGV1bGF2LmZsZXMgICAgICAgIG5cOilldWxhdiAsZmxlcyhfX3RpbmlfXyBmZWQgICAgblw6ZWRvTiBzc2FsY25cblxuXCJcfSlsYXRvdC5mbGVzKHdvaHN7O30peXJ0c2ltZWhjLmZsZXMod29oc3s7fSlzY2lzeWhwLmZsZXMod29oc3s7fSlodGFtLmZsZXMod29oc3s7fWVtYW4uZmxlc3s7fWVkb2MuZmxlc3siXGYgbnJ1dGVyICAgICAgICBuXHN3b2hzIHRuaXJwIHRhaHcgIyAgICAgICA6KWZsZXMoX19ydHNfXyBmZWQgICAgblxuXHRhb2xmIDpsYXRvdCAgICBuXHRhb2xmIDp5cnRzaW1laGMgICAgblx0YW9sZiA6c2Npc3locCAgICBuXHRhb2xmIDpodGFtICAgIG5ccnRzIDplbWFuICAgIG5ccnRzIDplZG9jICAgIG5cOnRuYWNpbHBwQSBzc2FsY25cd29sZWIgc2RsZWlmIGVodCBtb3JmIF9fdGluaV9fIHNldGlydyAjICAgICAgICAgICAgICAgICAgIHNzYWxjYXRhZEBuXG5cblwpdihydHMgZXNsZSApdih0bmkgPT0gdiBmaSApKXYodG5pKHJ0cyBucnV0ZXIgICAgblw1LjEgPi0gNS4xIHR1YiAsMiA+LSAwLjIgIyAgICAgICAgICAgICAgICAgOil2KHdvaHMgZmVkblxuXG5cKSJcZ25vcncgc2kgbGF0b3QgZWh0Ilwocm9yckVldWxhViBlc2lhciAgICBuXDo2LWUxIDwgKSl5cnRzaW1laGMgKyBzY2lzeWhwICsgaHRhbSggLSBsYXRvdChzYmEgdG9uIGZpblwpIlxlZ25hciBmbyB0dW8gc2kgcmVibXVuIGEiXChyb3JyRWV1bGFWIGVzaWFyICAgIG5cOikwMyA9PCBsYXRvdCA9PCAwIGRuYSAwMSA9PCB5cnRzaW1laGMgPTwgMCBkbmEgMDEgPTwgc2Npc3locCA9PCAwIGRuYSAwMSA9PCBodGFtID08IDAoIHRvbiBmaW5cKSJcZ25vbCBvb3Qgc2kgdHhldCBhIlwocm9yckVldWxhViBlc2lhciAgICBuXDopMDMgPTwgKWVtYW4obmVsIGRuYSA1ID08ICllZG9jKG5lbCggdG9uIGZpblwpbGF0b3QodGFvbGYgLCl5cnRzaW1laGModGFvbGYgLClzY2lzeWhwKHRhb2xmICwpaHRhbSh0YW9sZiA9IGxhdG90ICx5cnRzaW1laGMgLHNjaXN5aHAgLGh0YW1uXHNkbGVpZiA9IGxhdG90ICx5cnRzaW1laGMgLHNjaXN5aHAgLGh0YW0gLGVtYW4gLGVkb2NuXG9vdCAsc2RsZWlmIHNldGFyYXBlcyBlbmlsIHdlbiBhICMgICBdKShwaXJ0cy5mIGZpICkiXDsiXCh0aWxwcy4pIlw7IlwgLCJcblxcIlwoZWNhbHBlci50eGV0IG5pIGYgcm9mICkocGlydHMuZlsgPSBzZGxlaWZuXCkoZGFlci5uaWR0cy5zeXMgPSB0eGV0blxuXHNzYWxjYXRhZCB0cm9wbWkgc2Vzc2FsY2F0YWQgbW9yZm5cc3lzIHRyb3BtaSI6ImMiLCJlZG9uIGVubyBla2FNIjoidCJ7WzoidHNpbCJ7"},805:{x:"Store one room record in a node without a successor.",in:"One record containing room ID, name, decimal rate, integer bed count, occupancy flag.",out:"Print the stored record and then `NULL` on a new line.",lim:"ID up to 5 characters, name up to 30. Rate in [0, 10⁹], 1 to 100 beds, flag 0 for free or 1 for occupied.",rd:`import sys
+NULL`,"odd"],["Text where a number should be","T1;Mai Anh;good;8;9;24.5",0,"bad"],["Almost a number","T1;Mai Anh;7.5;8;9,5;24.5",0,"bad"],["code has 6 characters","Abcdez;Mai Anh;7.5;8;9;24.5",0,"out"],["name has 31 characters","T1;Abcdefghi Abcdefghi Abcdefghi z;7.5;8;9;24.5",0,"out"],["math is just below its limits","T1;Mai Anh;-0.01;8;9;24.5",0,"out"],["physics is just above its limits","T1;Mai Anh;7.5;10.01;9;24.5",0,"out"],["physics is negative","T1;Mai Anh;7.5;-3;9;24.5",0,"out"],["chemistry is just above its limits","T1;Mai Anh;7.5;8;10.01;24.5",0,"out"],["chemistry is negative","T1;Mai Anh;7.5;8;-3;24.5",0,"out"],["total is just above its limits","T1;Mai Anh;7.5;8;9;30.01",0,"out"],["total is negative","T1;Mai Anh;7.5;8;9;-3",0,"out"],["One field too many","T1;Mai Anh;7.5;8;9;24.5;7",0,"out"],["The supplied total is wrong","T1;Mai Anh;7.5;8;9;24",0,"out"],["No input at all","",0,"miss"],["The last field is missing","T1;Mai Anh;7.5;8;9",0,"miss"],["A number too large for a float","T1;Mai Anh;7.5;8;9;1e400",0,"over"],["nan, which stands for “not a number”","T1;Mai Anh;7.5;8;9;nan",0,"over"]],s:"fTQxOiJ0c2V0IiwwOiJmZXIiLF19XTc3Mi4wWzoieXAiLF04OTRbOiJzcGV0cyIsIi5yZXRjYXJhaGMgaGNhZSByb2YgcGV0cyBlbm8gZWthdCBtZWh0IGduaXRuaXJwIGRuYSBzZGxlaWYgZWh0IGduaXJvdHMgLHRpIGduaXR0aWxwUyAudHVwbmkgZWh0IGZvIGh0Z25lbCBlaHQgc2kgTCI6InlodyIsIilMKE8iOiJlY2FwcyIsIilMKE8iOiJlbWl0IiwiblwpZXVsYXYudHhlbi5lZG9uIGVzbGUgZW5vTiBzaSB0eGVuLmVkb24gZmkgIlxMTFVOIlwodG5pcnBuXC5lbm9OIHNpIHR4ZW4gLHJvc3NlY2N1cyBvbiBodGlXICNuXClldWxhdi5lZG9uKHRuaXJwblwpKWxhdG90ICx5cnRzaW1laGMgLHNjaXN5aHAgLGh0YW0gLGVtYW4gLGVkb2ModG5hY2lscHBBKGVkb04gPSBlZG9ublxuXG5cdGV5IGVubyBzaWh0IHJldGZhIGVkb24gb24gIyAgICAgZW5vTiA9IHR4ZW4uZmxlcyAgICAgICAgblxldWxhdiA9IGV1bGF2LmZsZXMgICAgICAgIG5cOilldWxhdiAsZmxlcyhfX3RpbmlfXyBmZWQgICAgblw6ZWRvTiBzc2FsY25cblxuXCJcfSlsYXRvdC5mbGVzKHdvaHN7O30peXJ0c2ltZWhjLmZsZXMod29oc3s7fSlzY2lzeWhwLmZsZXMod29oc3s7fSlodGFtLmZsZXMod29oc3s7fWVtYW4uZmxlc3s7fWVkb2MuZmxlc3siXGYgbnJ1dGVyICAgICAgICBuXHN3b2hzIHRuaXJwIHRhaHcgIyAgICAgICA6KWZsZXMoX19ydHNfXyBmZWQgICAgblxuXHRhb2xmIDpsYXRvdCAgICBuXHRhb2xmIDp5cnRzaW1laGMgICAgblx0YW9sZiA6c2Npc3locCAgICBuXHRhb2xmIDpodGFtICAgIG5ccnRzIDplbWFuICAgIG5ccnRzIDplZG9jICAgIG5cOnRuYWNpbHBwQSBzc2FsY25cd29sZWIgc2RsZWlmIGVodCBtb3JmIF9fdGluaV9fIHNldGlydyAjICAgICAgICAgICAgICAgICAgIHNzYWxjYXRhZEBuXG5cblwpdihydHMgZXNsZSApdih0bmkgPT0gdiBmaSApKXYodG5pKHJ0cyBucnV0ZXIgICAgblw1LjEgPi0gNS4xIHR1YiAsMiA+LSAwLjIgIyAgICAgICAgICAgICAgICAgOil2KHdvaHMgZmVkblxuXG5cKSJcZ25vcncgc2kgbGF0b3QgZWh0Ilwocm9yckVldWxhViBlc2lhciAgICBuXDo2LWUxIDwgKSl5cnRzaW1laGMgKyBzY2lzeWhwICsgaHRhbSggLSBsYXRvdChzYmEgdG9uIGZpblwpIlxlZ25hciBmbyB0dW8gc2kgcmVibXVuIGEiXChyb3JyRWV1bGFWIGVzaWFyICAgIG5cOikwMyA9PCBsYXRvdCA9PCAwIGRuYSAwMSA9PCB5cnRzaW1laGMgPTwgMCBkbmEgMDEgPTwgc2Npc3locCA9PCAwIGRuYSAwMSA9PCBodGFtID08IDAoIHRvbiBmaW5cKSJcZ25vbCBvb3Qgc2kgdHhldCBhIlwocm9yckVldWxhViBlc2lhciAgICBuXDopMDMgPTwgKWVtYW4obmVsIGRuYSA1ID08ICllZG9jKG5lbCggdG9uIGZpblwpbGF0b3QodGFvbGYgLCl5cnRzaW1laGModGFvbGYgLClzY2lzeWhwKHRhb2xmICwpaHRhbSh0YW9sZiA9IGxhdG90ICx5cnRzaW1laGMgLHNjaXN5aHAgLGh0YW1uXHNkbGVpZiA9IGxhdG90ICx5cnRzaW1laGMgLHNjaXN5aHAgLGh0YW0gLGVtYW4gLGVkb2NuXG9vdCAsc2RsZWlmIHNldGFyYXBlcyBlbmlsIHdlbiBhICMgICBdKShwaXJ0cy5mIGZpICkiXDsiXCh0aWxwcy4pIlw7IlwgLCJcblxcIlwoZWNhbHBlci50eGV0IG5pIGYgcm9mICkocGlydHMuZlsgPSBzZGxlaWZuXCkoZGFlci5uaWR0cy5zeXMgPSB0eGV0blxuXHNzYWxjYXRhZCB0cm9wbWkgc2Vzc2FsY2F0YWQgbW9yZm5cc3lzIHRyb3BtaSI6ImMiLCJlZG9uIGVubyBla2FNIjoidCJ7WzoidHNpbCJ7"},805:{x:"Store one room record in a node without a successor.",in:"One record containing room ID, name, decimal rate, integer bed count, occupancy flag.",out:"Print the stored record and then `NULL` on a new line.",lim:"ID up to 5 characters, name up to 30. Rate in [0, 10⁹], 1 to 100 beds, flag 0 for free or 1 for occupied.",rd:`import sys
 
 text = sys.stdin.read()
 fields = [f.strip() for f in text.replace("\\n", ";").split(";") if f.strip()]   # a new line separates fields, too
@@ -1756,7 +1977,7 @@ if not (len(code) <= 5 and len(name) <= 30):
 if not (0 <= rate <= 10**9 and 1 <= beds <= 100 and 0 <= occupied <= 1):
     raise ValueError("a number is out of range")
 `,real:1e-6,txt:1,t:[["Free room","R;A;0;1;0",`R;A;0;1;0
-NULL`],["Occupied","A12;Twin;25.5;2;1",`A12;Twin;25.5;2;1
+NULL`,"zero"],["Occupied","A12;Twin;25.5;2;1",`A12;Twin;25.5;2;1
 NULL`],["Maximum beds","R1234;Hall;400;100;0",`R1234;Hall;400;100;0
 NULL`],["Beds 1","R1;Twin;25.5;1;1",`R1;Twin;25.5;1;1
 NULL`],["Beds 2","R2;Hall;400;2;0",`R2;Hall;400;2;0
@@ -1777,7 +1998,7 @@ NULL`,"layout"],["Spaces around the fields and blank lines",`
 A12 ; Twin ; 25.5 ; 2 ; 1
 `,`A12;Twin;25.5;2;1
 NULL`,"layout"],["The same numbers, written in unusual ways","A12;Twin;+25.50;002;+01",`A12;Twin;25.5;2;1
-NULL`,"odd"],["Text where a number should be","A12;Twin;25.5;two;1",0,"bad"],["Almost a number","A12;Twin;25.5;2;0x1",0,"bad"],["code has 6 characters","Abcdez;Twin;25.5;2;1",0,"out"],["name has 31 characters","A12;Abcdefghi Abcdefghi Abcdefghi z;25.5;2;1",0,"out"],["rate is just above its limits","A12;Twin;1000000000.01;2;1",0,"out"],["beds is just below its limits","A12;Twin;25.5;0;1",0,"out"],["One field too many","A12;Twin;25.5;2;1;7",0,"out"],["No input at all","",0,"miss"],["The last field is missing","A12;Twin;25.5;2",0,"miss"],["A number with 31 digits","A12;Twin;25.5;2;1000000000000000000000000000000",0,"over"],["A number too large for a float","A12;Twin;1e400;2;1",0,"over"],["nan, which stands for “not a number”","A12;Twin;nan;2;1",0,"over"]],s:"fTQxOiJ0c2V0IiwwOiJmZXIiLF19XTE1Mi4wWzoieXAiLF01MzRbOiJzcGV0cyIsIi5yZXRjYXJhaGMgaGNhZSByb2YgcGV0cyBlbm8gZWthdCBtZWh0IGduaXRuaXJwIGRuYSBzZGxlaWYgZWh0IGduaXJvdHMgLHRpIGduaXR0aWxwUyAudHVwbmkgZWh0IGZvIGh0Z25lbCBlaHQgc2kgTCI6InlodyIsIilMKE8iOiJlY2FwcyIsIilMKE8iOiJlbWl0IiwiblwpZXVsYXYudHhlbi5lZG9uIGVzbGUgZW5vTiBzaSB0eGVuLmVkb24gZmkgIlxMTFVOIlwodG5pcnBuXC5lbm9OIHNpIHR4ZW4gLHJvc3NlY2N1cyBvbiBodGlXICNuXClldWxhdi5lZG9uKHRuaXJwblwpKWRlaXB1Y2NvICxzZGViICxldGFyICxlbWFuICxlZG9jKG1vb1IoZWRvTiA9IGVkb25uXG5cblx0ZXkgZW5vIHNpaHQgcmV0ZmEgZWRvbiBvbiAjICAgICBlbm9OID0gdHhlbi5mbGVzICAgICAgICBuXGV1bGF2ID0gZXVsYXYuZmxlcyAgICAgICAgblw6KWV1bGF2ICxmbGVzKF9fdGluaV9fIGZlZCAgICBuXDplZG9OIHNzYWxjblxuXG5cIlx9ZGVpcHVjY28uZmxlc3s7fXNkZWIuZmxlc3s7fSlldGFyLmZsZXMod29oc3s7fWVtYW4uZmxlc3s7fWVkb2MuZmxlc3siXGYgbnJ1dGVyICAgICAgICBuXHN3b2hzIHRuaXJwIHRhaHcgIyAgICAgICA6KWZsZXMoX19ydHNfXyBmZWQgICAgblxuXHRuaSA6ZGVpcHVjY28gICAgblx0bmkgOnNkZWIgICAgblx0YW9sZiA6ZXRhciAgICBuXHJ0cyA6ZW1hbiAgICBuXHJ0cyA6ZWRvYyAgICBuXDptb29SIHNzYWxjblx3b2xlYiBzZGxlaWYgZWh0IG1vcmYgX190aW5pX18gc2V0aXJ3ICMgICAgICAgICAgICAgICAgICAgc3NhbGNhdGFkQG5cblxuXCl2KHJ0cyBlc2xlICl2KHRuaSA9PSB2IGZpICkpdih0bmkocnRzIG5ydXRlciAgICBuXDUuMSA+LSA1LjEgdHViICwyID4tIDAuMiAjICAgICAgICAgICAgICAgICA6KXYod29ocyBmZWRuXG5cblwpIlxlZ25hciBmbyB0dW8gc2kgcmVibXVuIGEiXChyb3JyRWV1bGFWIGVzaWFyICAgIG5cOikxID08IGRlaXB1Y2NvID08IDAgZG5hIDAwMSA9PCBzZGViID08IDEgZG5hIDkqKjAxID08IGV0YXIgPTwgMCggdG9uIGZpblwpIlxnbm9sIG9vdCBzaSB0eGV0IGEiXChyb3JyRWV1bGFWIGVzaWFyICAgIG5cOikwMyA9PCApZW1hbihuZWwgZG5hIDUgPTwgKWVkb2MobmVsKCB0b24gZmluXClkZWlwdWNjbyh0bmkgLClzZGViKHRuaSAsKWV0YXIodGFvbGYgPSBkZWlwdWNjbyAsc2RlYiAsZXRhcm5cc2RsZWlmID0gZGVpcHVjY28gLHNkZWIgLGV0YXIgLGVtYW4gLGVkb2NuXG9vdCAsc2RsZWlmIHNldGFyYXBlcyBlbmlsIHdlbiBhICMgICBdKShwaXJ0cy5mIGZpICkiXDsiXCh0aWxwcy4pIlw7IlwgLCJcblxcIlwoZWNhbHBlci50eGV0IG5pIGYgcm9mICkocGlydHMuZlsgPSBzZGxlaWZuXCkoZGFlci5uaWR0cy5zeXMgPSB0eGV0blxuXHNzYWxjYXRhZCB0cm9wbWkgc2Vzc2FsY2F0YWQgbW9yZm5cc3lzIHRyb3BtaSI6ImMiLCJlZG9uIGVubyBla2FNIjoidCJ7WzoidHNpbCJ7"},806:{x:"Create a single circle node with no successor.",in:"Decimals x, y, r for center and radius.",out:"Print its stored fields in input order. On the next line print `NULL`.",lim:"Each coordinate v satisfies −1000 ≤ v ≤ 1000. Each radius r satisfies 0 < r ≤ 1000.",rd:`import sys
+NULL`,"odd"],["Text where a number should be","A12;Twin;25.5;two;1",0,"bad"],["Almost a number","A12;Twin;25.5;2;0x1",0,"bad"],["code has 6 characters","Abcdez;Twin;25.5;2;1",0,"out"],["name has 31 characters","A12;Abcdefghi Abcdefghi Abcdefghi z;25.5;2;1",0,"out"],["rate is just above its limits","A12;Twin;1000000000.01;2;1",0,"out"],["rate is negative","A12;Twin;-3;2;1",0,"out"],["beds is just below its limits","A12;Twin;25.5;0;1",0,"out"],["beds is negative","A12;Twin;25.5;-3;1",0,"out"],["occupied is just above its limits","A12;Twin;25.5;2;2",0,"out"],["occupied is negative","A12;Twin;25.5;2;-3",0,"out"],["One field too many","A12;Twin;25.5;2;1;7",0,"out"],["No input at all","",0,"miss"],["The last field is missing","A12;Twin;25.5;2",0,"miss"],["A number with 31 digits","A12;Twin;25.5;2;1000000000000000000000000000000",0,"over"],["A number too large for a float","A12;Twin;1e400;2;1",0,"over"],["nan, which stands for “not a number”","A12;Twin;nan;2;1",0,"over"]],s:"fTQxOiJ0c2V0IiwwOiJmZXIiLF19XTE1Mi4wWzoieXAiLF01MzRbOiJzcGV0cyIsIi5yZXRjYXJhaGMgaGNhZSByb2YgcGV0cyBlbm8gZWthdCBtZWh0IGduaXRuaXJwIGRuYSBzZGxlaWYgZWh0IGduaXJvdHMgLHRpIGduaXR0aWxwUyAudHVwbmkgZWh0IGZvIGh0Z25lbCBlaHQgc2kgTCI6InlodyIsIilMKE8iOiJlY2FwcyIsIilMKE8iOiJlbWl0IiwiblwpZXVsYXYudHhlbi5lZG9uIGVzbGUgZW5vTiBzaSB0eGVuLmVkb24gZmkgIlxMTFVOIlwodG5pcnBuXC5lbm9OIHNpIHR4ZW4gLHJvc3NlY2N1cyBvbiBodGlXICNuXClldWxhdi5lZG9uKHRuaXJwblwpKWRlaXB1Y2NvICxzZGViICxldGFyICxlbWFuICxlZG9jKG1vb1IoZWRvTiA9IGVkb25uXG5cblx0ZXkgZW5vIHNpaHQgcmV0ZmEgZWRvbiBvbiAjICAgICBlbm9OID0gdHhlbi5mbGVzICAgICAgICBuXGV1bGF2ID0gZXVsYXYuZmxlcyAgICAgICAgblw6KWV1bGF2ICxmbGVzKF9fdGluaV9fIGZlZCAgICBuXDplZG9OIHNzYWxjblxuXG5cIlx9ZGVpcHVjY28uZmxlc3s7fXNkZWIuZmxlc3s7fSlldGFyLmZsZXMod29oc3s7fWVtYW4uZmxlc3s7fWVkb2MuZmxlc3siXGYgbnJ1dGVyICAgICAgICBuXHN3b2hzIHRuaXJwIHRhaHcgIyAgICAgICA6KWZsZXMoX19ydHNfXyBmZWQgICAgblxuXHRuaSA6ZGVpcHVjY28gICAgblx0bmkgOnNkZWIgICAgblx0YW9sZiA6ZXRhciAgICBuXHJ0cyA6ZW1hbiAgICBuXHJ0cyA6ZWRvYyAgICBuXDptb29SIHNzYWxjblx3b2xlYiBzZGxlaWYgZWh0IG1vcmYgX190aW5pX18gc2V0aXJ3ICMgICAgICAgICAgICAgICAgICAgc3NhbGNhdGFkQG5cblxuXCl2KHJ0cyBlc2xlICl2KHRuaSA9PSB2IGZpICkpdih0bmkocnRzIG5ydXRlciAgICBuXDUuMSA+LSA1LjEgdHViICwyID4tIDAuMiAjICAgICAgICAgICAgICAgICA6KXYod29ocyBmZWRuXG5cblwpIlxlZ25hciBmbyB0dW8gc2kgcmVibXVuIGEiXChyb3JyRWV1bGFWIGVzaWFyICAgIG5cOikxID08IGRlaXB1Y2NvID08IDAgZG5hIDAwMSA9PCBzZGViID08IDEgZG5hIDkqKjAxID08IGV0YXIgPTwgMCggdG9uIGZpblwpIlxnbm9sIG9vdCBzaSB0eGV0IGEiXChyb3JyRWV1bGFWIGVzaWFyICAgIG5cOikwMyA9PCApZW1hbihuZWwgZG5hIDUgPTwgKWVkb2MobmVsKCB0b24gZmluXClkZWlwdWNjbyh0bmkgLClzZGViKHRuaSAsKWV0YXIodGFvbGYgPSBkZWlwdWNjbyAsc2RlYiAsZXRhcm5cc2RsZWlmID0gZGVpcHVjY28gLHNkZWIgLGV0YXIgLGVtYW4gLGVkb2NuXG9vdCAsc2RsZWlmIHNldGFyYXBlcyBlbmlsIHdlbiBhICMgICBdKShwaXJ0cy5mIGZpICkiXDsiXCh0aWxwcy4pIlw7IlwgLCJcblxcIlwoZWNhbHBlci50eGV0IG5pIGYgcm9mICkocGlydHMuZlsgPSBzZGxlaWZuXCkoZGFlci5uaWR0cy5zeXMgPSB0eGV0blxuXHNzYWxjYXRhZCB0cm9wbWkgc2Vzc2FsY2F0YWQgbW9yZm5cc3lzIHRyb3BtaSI6ImMiLCJlZG9uIGVubyBla2FNIjoidCJ7WzoidHNpbCJ7"},806:{x:"Create a single circle node with no successor.",in:"Decimals x, y, r for center and radius.",out:"Print its stored fields in input order. On the next line print `NULL`.",lim:"Each coordinate v satisfies −1000 ≤ v ≤ 1000. Each radius r satisfies 0 < r ≤ 1000.",rd:`import sys
 
 data = sys.stdin.read().split()
 x, y, r = map(float, data[:3])
@@ -1802,7 +2023,9 @@ NULL`,"max"],["Smallest allowed values","-1000 -1000 0.01",`-1000 -1000 0.01
 NULL`,"min"],["Largest and smallest values in turn","1000 -1000 1000",`1000 -1000 1000
 NULL`,"max"],["Smallest and largest values in turn","-1000 1000 0.01",`-1000 1000 0.01
 NULL`,"neg"],["Values very close to zero","0.01 0.01 0.01",`0.01 0.01 0.01
-NULL`,"min"],["One value on each line",`0
+NULL`,"min"],["x < 0, y = 0","-2.5 0 1.25",`-2.5 0 1.25
+NULL`,"zero"],["x = 0, y < 0","0 -3 0.5",`0 -3 0.5
+NULL`,"zero"],["One value on each line",`0
 0
 1`,`0 0 1
 NULL`,"layout"],["Extra spaces and blank lines",`

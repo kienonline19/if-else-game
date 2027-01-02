@@ -27,7 +27,7 @@ if not (1 <= len(name) <= 50 and 0 <= math <= 10 and 0 <= literature <= 10):
 5 5`,`MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
 5`],["Both marks are 0",`Zoe
 0 0`,`Zoe
-0`,"min"],["A name with many words",`Nguyen Thi Minh Anh Thu
+0`,"zero"],["A name with many words",`Nguyen Thi Minh Anh Thu
 10 9.99`,`Nguyen Thi Minh Anh Thu
 9.995`,"max"],["Everything on one line","Mai Anh 10 10",`Mai Anh
 10`,"layout"],["One value on each line",`Mai
@@ -39,7 +39,8 @@ Anh
 4`,"odd"],["Text where a number should be",`Mai Anh
 10 two`,0,"bad"],["Almost a number",`Mai Anh
 10 4..5`,0,"bad"],["A mark just below 0",`An
--0.01 5`,0,"out"],["A mark just above 10",`An
+-0.01 5`,0,"out"],["The second mark is negative",`An
+5 -3`,0,"out"],["A mark just above 10",`An
 5 10.01`,0,"out"],["A name with 51 characters",`⟦r,10,Anna ⟧Bo
 5 5`,0,"out"],["No input at all","",0,"miss"],["The name is missing","5 7.5",0,"miss"],["A mark is missing",`An
 5`,0,"miss"],["A number too large for a float",`An
@@ -61,7 +62,7 @@ if not (-5 <= x <= 5 and 1 <= n <= 60):
 `,m:'<math display="block"><mrow><msub><mi>S</mi><mi>n</mi></msub><mrow><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mo>=</mo><mi>x</mi><mo>+</mo><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><msup><mi>x</mi><mn>3</mn></msup><mo>+</mo><mi>⋯</mi><mo>+</mo><msup><mi>x</mi><mi>n</mi></msup></mrow></math>',sm:'<math display="block"><mrow><msub><mi>S</mi><mn>3</mn></msub><mrow><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mo>=</mo><mi>x</mi><mo>+</mo><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><msup><mi>x</mi><mn>3</mn></msup></mrow></math>',t:[["Only the term at k = 1 is in the sum","2 1","2"],["All powers have positive exponents and base zero","0 3","0"],["Negative base with even last index 4","-2 4","10"],["All powers have positive exponents and base zero","0 2","0"],["Only the term at k = 1 is in the sum","1 1","1"],["Base 1 with 4 terms in the sum","1 4","4"],["Two terms with indices 1 and 2","2 2","6"],["Base 3 with 3 terms in the sum","3 3","39"],["Two terms with indices 1 and 2","5 2","30"],["Base 2 with 5 terms in the sum","2 5","62"],["Base 3 with 6 terms in the sum","3 6","1092"],["Largest index with x = 1","1 60","60"],["Negative base with odd last index 3","-1 3","-1"],["Negative base with even last index 4","-1 4","0"],["Negative base with odd last index 3","-5 3","-105","neg"],["Negative base with even last index 2","-2 2","2"],["Largest index with x = 5","5 60","1084202172485504434007452800869941711425780","max"],["Largest index with x = −5","-5 60","722801448323669622671635200579961140950520","neg"],["Smallest allowed values","-5 1","-5","min"],["Largest and smallest values in turn","5 1","5","max"],["One value on each line",`2
 1`,"2","layout"],["Extra spaces and blank lines",`
 2   1
-`,"2","layout"],["The same numbers, written in unusual ways","+2 001","2","odd"],["Text where a number should be","2 ?",0,"bad"],["Almost a number","2 5a",0,"bad"],["x is just below its limits","-6 1",0,"out"],["x is just above its limits","6 1",0,"out"],["n is just below its limits","2 0",0,"out"],["n is just above its limits","2 61",0,"out"],["No input at all","",0,"miss"],["The last number is missing","2",0,"miss"],["A number with 31 digits","2 1000000000000000000000000000000",0,"over"]],big:{plain:1,i:"5 60"},s:"fV0iMDYgNSIsIjAzIDUiLCI1MSA1Ils6InBuaSIsXTA2LDAzLDUxWzoibiIsMDoiZmVyIixdfV02MzAwLjAsNDIwMC4wLDYxMDAuMFs6InlwIixdMDkxLDAwMSw1NVs6InNwZXRzIiwiLnNtcmV0IG4gZWh0IGZvIGhjYWUgcm9mIG5vaXRpZGRhIGVubyBkbmEgbm9pdGFjaWxwaXRsdW0gZW5PIjoieWh3IiwiKTEoTyI6ImVjYXBzIiwiKW4oTyI6ImVtaXQiLCJuXCkpbiAseChzcmV3b3BfZm9fbXVzKHRuaXJwblxuXG5cbGF0b3QgbnJ1dGVyICAgIG5ccmV3b3AgPSsgbGF0b3QgICAgICAgIG5cLi4uICwzXnggLDJeeCAseCAjICAgICAgICAgICB4ID0qIHJld29wICAgICAgICBuXDopbihlZ25hciBuaSBfIHJvZiAgICBuXDEgPSByZXdvcCAgICBuXDAgPSBsYXRvdCAgICBuXDopbiAseChzcmV3b3BfZm9fbXVzIGZlZG5cblxuXCkiXGVnbmFyIGZvIHR1byBzaSBuIHJvIHgiXChyb3JyRWV1bGFWIGVzaWFyICAgIG5cOikwNiA9PCBuID08IDEgZG5hIDUgPTwgeCA9PCA1LSggdG9uIGZpblwpXTI6W2F0YWQgLHRuaShwYW0gPSBuICx4blwpKHRpbHBzLikoZGFlci5uaWR0cy5zeXMgPSBhdGFkblxuXHN5cyB0cm9wbWkiOiJjIiwibXVzIGVodCBzbnJ1dGVyIHRhaHQgbm9pdGNudWYgQSI6InQie1s6InRzaWwiew=="},118:{x:"Implement exercises 82–113 as separate functions. Run the selected one.",in:"An exercise number on line 1, then its complete input.",out:"Use the selected exercise’s output format.",lim:"The number is from 82 to 113 inclusive. Its original constraints apply.",rd:`import sys
+`,"2","layout"],["The same numbers, written in unusual ways","+2 001","2","odd"],["Text where a number should be","2 ?",0,"bad"],["Almost a number","2 5a",0,"bad"],["x is just below its limits","-6 1",0,"out"],["x is just above its limits","6 1",0,"out"],["n is just below its limits","2 0",0,"out"],["n is just above its limits","2 61",0,"out"],["n is negative","2 -3",0,"out"],["No input at all","",0,"miss"],["The last number is missing","2",0,"miss"],["A number with 31 digits","2 1000000000000000000000000000000",0,"over"]],big:{plain:1,i:"5 60"},s:"fV0iMDYgNSIsIjAzIDUiLCI1MSA1Ils6InBuaSIsXTA2LDAzLDUxWzoibiIsMDoiZmVyIixdfV02MzAwLjAsNDIwMC4wLDYxMDAuMFs6InlwIixdMDkxLDAwMSw1NVs6InNwZXRzIiwiLnNtcmV0IG4gZWh0IGZvIGhjYWUgcm9mIG5vaXRpZGRhIGVubyBkbmEgbm9pdGFjaWxwaXRsdW0gZW5PIjoieWh3IiwiKTEoTyI6ImVjYXBzIiwiKW4oTyI6ImVtaXQiLCJuXCkpbiAseChzcmV3b3BfZm9fbXVzKHRuaXJwblxuXG5cbGF0b3QgbnJ1dGVyICAgIG5ccmV3b3AgPSsgbGF0b3QgICAgICAgIG5cLi4uICwzXnggLDJeeCAseCAjICAgICAgICAgICB4ID0qIHJld29wICAgICAgICBuXDopbihlZ25hciBuaSBfIHJvZiAgICBuXDEgPSByZXdvcCAgICBuXDAgPSBsYXRvdCAgICBuXDopbiAseChzcmV3b3BfZm9fbXVzIGZlZG5cblxuXCkiXGVnbmFyIGZvIHR1byBzaSBuIHJvIHgiXChyb3JyRWV1bGFWIGVzaWFyICAgIG5cOikwNiA9PCBuID08IDEgZG5hIDUgPTwgeCA9PCA1LSggdG9uIGZpblwpXTI6W2F0YWQgLHRuaShwYW0gPSBuICx4blwpKHRpbHBzLikoZGFlci5uaWR0cy5zeXMgPSBhdGFkblxuXHN5cyB0cm9wbWkiOiJjIiwibXVzIGVodCBzbnJ1dGVyIHRhaHQgbm9pdGNudWYgQSI6InQie1s6InRzaWwiew=="},118:{x:"Implement exercises 82–113 as separate functions. Run the selected one.",in:"An exercise number on line 1, then its complete input.",out:"Use the selected exercise’s output format.",lim:"The number is from 82 to 113 inclusive. Its original constraints apply.",rd:`import sys
 
 data = sys.stdin.read().split()
 number, rest = int(data[0]), data[1:]
@@ -72,19 +73,61 @@ if not 82 <= number <= 113:
 1`,"0"],["Date",`102
 31 12 2023`,"1 1 2024"],["First function",`82
 0 1 2`,"2"],["Sign test",`83
-0 0`,"0"],["No root",`84
+0 0`,"0","zero"],["No root",`84
 0 1`,"NONE"],["Three values",`95
 1 0 -3`,"1 0 3"],["Descending input",`99
 3 1 2`,"1 2 3"],["Zero root",`100
 1 -1 0`,"0 1"],["The century year is divisible by 400",`101
 2 2000`,"29"],["Last function",`113
-0`,"0"],["The largest prime allowed",`93
+0`,"0","zero"],["The largest prime allowed",`93
 999999937`,"1","max"],["A negative number",`105
 -99`,"minus ninety nine","neg"],["A drawing",`112
 3 4 H`,`****
 *..*
 ****`,"other"],["The first exercise",`82
--3 -2 -1`,"-1","min"],["Everything on one line","82 0 1 2","2","layout"],["One value on each line",`82
+-3 -2 -1`,"-1","min"],["Exercise 86",`86
+5`,"225","other"],["Exercise 88",`88
+D G`,"DEFG","other"],["Exercise 89",`89
+10`,"25","other"],["Exercise 90",`90
+10`,"3","other"],["Exercise 91",`91
+20`,"1 3 5 7 9 11 13 15 17 19","other"],["Exercise 92",`92
+12 18`,"6","other"],["Exercise 94",`94
+20`,"1 3 9 11 13 15 17 19","other"],["Exercise 97",`97
+5 3 4`,"RIGHT","other"],["Exercise 103",`103
+1 3 2024`,"29 2 2024","other"],["Exercise 104",`104
+31 12 2024`,"366","other"],["Exercise 109",`109
+2 3`,`2 4 6 8 10 12 14 16 18 20
+3 6 9 12 15 18 21 24 27 30`,"other"],["Exercise 111",`111
+4 C H`,`...*...
+..*.*..
+.*...*.
+*******`,"other"],["Exercise 83 with negative numbers",`83
+-7.5 -3`,"1","neg"],["Exercise 84 with negative numbers",`84
+-7 -3`,"-0.428571","neg"],["Exercise 93 with negative numbers",`93
+-7`,"0","neg"],["Exercise 95 with negative numbers",`95
+-7.5 -3 -12.25`,"7.5 3 12.25","neg"],["Exercise 96 with negative numbers",`96
+-7.5`,"-151.5","neg"],["Exercise 98 with negative numbers",`98
+-7 -3 -12 -1 -5 -2`,"1.6875 0.0625","neg"],["Exercise 99 with negative numbers",`99
+-7.5 -3 -12.25`,"-12.25 -7.5 -3","neg"],["Exercise 100 with negative numbers",`100
+-1 -2 3`,"-3 1","neg"],["Exercise 106 with negative numbers",`106
+-305`,"minus three hundred five","neg"],["Exercise 107 with negative numbers",`107
+-7.5 3`,"-1.957434","neg"],["Exercise 108 with negative numbers",`108
+-2 -3`,"-0.125","neg"],["Exercise 113 with negative numbers",`113
+-7.5`,"-0.938","neg"],["One root, below zero",`100
+1 6 9`,"-3","neg"],["a = 0, b < 0, c < 0",`100
+0 -5 -9`,"-1.8","zero"],["Exercise 82 with zeros",`82
+-7.5 0 -3`,"0","zero"],["Exercise 83 with zeros",`83
+0 5`,"0","zero"],["Exercise 84 with zeros",`84
+5 0`,"0","zero"],["Exercise 87 with zeros",`87
+0`,"1","zero"],["Exercise 93 with zeros",`93
+0`,"0","zero"],["Exercise 96 with zeros",`96
+0`,"-9","zero"],["Exercise 97 with zeros",`97
+0 4 5`,"INVALID","zero"],["Exercise 98 with zeros",`98
+0 0 0 0 0 0`,"MANY","zero"],["Exercise 100 with zeros",`100
+0 0 0`,"ALL","zero"],["Exercise 107 with zeros",`107
+0 2`,"0","zero"],["Exercise 108 with zeros",`108
+0 0`,"UNDEFINED","zero"],["Exercise 110 with zeros",`110
+0`,"0 0 0","zero"],["Everything on one line","82 0 1 2","2","layout"],["One value on each line",`82
 0
 1
 2`,"2","layout"],["The same numbers, written in unusual ways",`+085
@@ -92,7 +135,9 @@ if not 82 <= number <= 113:
 abc`,0,"bad"],["Almost a number",`93
 12x`,0,"bad"],["Just below the first exercise",`81
 5`,0,"out"],["Just above the last exercise",`114
-5`,0,"out"],["A month that does not exist, for exercise 85",`85
+5`,0,"out"],["Exercise number 0",`0
+5`,0,"out"],["A negative exercise number",`-85
+12`,0,"out"],["A month that does not exist, for exercise 85",`85
 13`,0,"out"],["A date that does not exist, for exercise 104",`104
 31 4 2024`,0,"out"],["No input at all","",0,"miss"],["The input of the exercise is missing","85",0,"miss"],["An input with 31 digits",`93
 1000000000000000000000000000000`,0,"over"],["An exercise number with 31 digits",`1000000000000000000000000000000

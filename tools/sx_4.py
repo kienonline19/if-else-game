@@ -3,8 +3,8 @@ from sx import ways
 
 ways('19',
      ('Compare the fractions', 'So sánh hai phân số', 'ok', 'O(log n)',
-      'Write both ratios as fractions in lowest terms: divide the top and the bottom by their gcd, and keep the bottom positive. Two fractions are equal exactly when their lowest terms match.',
-      'Viết cả hai tỉ số thành phân số tối giản: chia tử và mẫu cho ước chung lớn nhất của chúng, và giữ mẫu dương. Hai phân số bằng nhau đúng khi dạng tối giản của chúng giống nhau.', '''
+      'Write both ratios as fractions in lowest terms: divide the top and the bottom by their gcd, and keep the bottom positive. Two fractions are equal exactly when their lowest terms match. A 0 must be ruled out first: nothing can be divided by 0.',
+      'Viết cả hai tỉ số thành phân số tối giản: chia tử và mẫu cho ước chung lớn nhất của chúng, và giữ mẫu dương. Hai phân số bằng nhau đúng khi dạng tối giản của chúng giống nhau. Phải loại số 0 trước: không thể chia cho 0.', '''
 import math
 a = int(input())
 b = int(input())
@@ -16,18 +16,18 @@ def ratio(top, bottom):
         g = -g
     return (top // g, bottom // g)
 
-if ratio(b, a) == ratio(c, b):
+if a != 0 and b != 0 and c != 0 and ratio(b, a) == ratio(c, b):
     print("YES")
 else:
     print("NO")
 '''),
      ('Cross-multiply', 'Nhân chéo', 'best', 'O(1)',
-      'Multiply both sides of b ÷ a = c ÷ b by a·b and it becomes b·b = a·c. Only whole numbers, so nothing is rounded.',
-      'Nhân cả hai vế của b ÷ a = c ÷ b với a·b, ta được b·b = a·c. Chỉ có số nguyên nên không có gì bị làm tròn.', '''
+      'Multiply both sides of b ÷ a = c ÷ b by a·b and it becomes b·b = a·c. Only whole numbers, so nothing is rounded. If b is not 0, then b·b = a·c is not 0 either, so <code>b != 0</code> is enough to rule out all zeros.',
+      'Nhân cả hai vế của b ÷ a = c ÷ b với a·b, ta được b·b = a·c. Chỉ có số nguyên nên không có gì bị làm tròn. Nếu b khác 0 thì b·b = a·c cũng khác 0, nên chỉ cần <code>b != 0</code> là loại được mọi số 0.', '''
 a = int(input())
 b = int(input())
 c = int(input())
-if b * b == a * c:
+if b != 0 and b * b == a * c:
     print("YES")
 else:
     print("NO")
@@ -70,12 +70,12 @@ c = b * q
 print(c, c * q)
 '''),
      ('Straight from a and b', 'Tính thẳng từ a và b', 'best', 'O(1)',
-      'In a geometric progression each term squared is its two neighbours multiplied: b·b = a·c. So c = b·b ÷ a, and the next one is c·c ÷ b.',
-      'Trong cấp số nhân, bình phương mỗi số hạng bằng tích hai số hạng kề nó: b·b = a·c. Vì vậy c = b·b ÷ a, và số tiếp theo là c·c ÷ b.', '''
+      'In a geometric progression each term squared is its two neighbours multiplied: b·b = a·c. So c = b·b ÷ a. In the same way the star after it is c·b ÷ a. Only a is ever divided by, so b may be 0.',
+      'Trong cấp số nhân, bình phương mỗi số hạng bằng tích hai số hạng kề nó: b·b = a·c. Vì vậy c = b·b ÷ a. Tương tự, số tiếp theo nữa là c·b ÷ a. Ta chỉ chia cho a, nên b có thể bằng 0.', '''
 a = int(input())
 b = int(input())
 c = b * b // a
-print(c, c * c // b)
+print(c, c * b // a)
 '''))
 
 ways('20',
@@ -125,23 +125,27 @@ ways('d4',
 a = int(input())
 b = int(input())
 c = int(input())
-if a == b == c:
+if a == b == c and a != 0:
     print("SAME")
-elif b * b == a * c and a < b:
+elif b * b == a * c and a * b < 0:
+    print("ZIGZAG")
+elif b * b == a * c and a * b > 0 and a < b:
     print("UP")
-elif b * b == a * c and a > b:
+elif b * b == a * c and a * b > 0 and a > b:
     print("DOWN")
 else:
     print("NONE")
 '''),
      ('NONE first, then the first jump', 'Loại NONE trước, rồi xét bước đầu', 'best', 'O(1)',
-      'Rule out NONE first. All numbers are positive, so the ratio is positive and the same at every step: the first step tells the whole trend.',
-      'Loại trường hợp NONE trước. Mọi số đều dương nên công bội dương và như nhau ở mọi bước: bước đầu tiên cho biết cả xu hướng.', '''
+      'Rule out NONE first, then the zigzag. What is left has a positive ratio, the same at every step, so the first step tells the whole trend.',
+      'Loại trường hợp NONE trước, rồi đến zigzag. Những gì còn lại có công bội dương và như nhau ở mọi bước, nên bước đầu tiên cho biết cả xu hướng.', '''
 a = int(input())
 b = int(input())
 c = int(input())
-if b * b != a * c:
+if b == 0 or b * b != a * c:
     print("NONE")
+elif a * b < 0:
+    print("ZIGZAG")
 elif b > a:
     print("UP")
 elif b < a:
@@ -226,12 +230,12 @@ else:
     print("NO")
 '''),
      ('Divide down to 1', 'Chia dần về 1', 'best', 'O(log x)',
-      'Divide x by q while it divides evenly. x is a power of q exactly when 1 is all that is left, and the number of divisions is m.',
-      'Chia x cho q khi còn chia hết. x là lũy thừa của q đúng khi chỉ còn lại 1, và số lần chia chính là m.', '''
+      'Divide x by q while it divides evenly. x is a power of q exactly when 1 is all that is left, and the number of divisions is m. <code>x &gt; 1</code> keeps x = 0 from looping forever, because 0 divides evenly by everything.',
+      'Chia x cho q khi còn chia hết. x là lũy thừa của q đúng khi chỉ còn lại 1, và số lần chia chính là m. <code>x &gt; 1</code> giúp x = 0 không lặp mãi mãi, vì 0 chia hết cho mọi số.', '''
 x = int(input())
 q = int(input())
 m = 0
-while x % q == 0:
+while x > 1 and x % q == 0:
     x = x // q
     m = m + 1
 if x == 1:
@@ -261,16 +265,16 @@ print(low.bit_length() - 1, n // low)
 
 ways('22',
      ('Four full conditions', 'Bốn điều kiện đầy đủ', 'ok', 'O(1)',
-      'Each branch checks the progressions again. It works, but the same checks run up to three times.',
-      'Mỗi nhánh lại kiểm tra các cấp số. Chạy đúng, nhưng cùng một phép kiểm tra có thể chạy tới ba lần.', '''
+      'Each branch checks the progressions again. It works, but the same checks run up to three times. <code>b != 0</code> is needed because 0 · 0 = 0 · 5, although 0, 0, 5 is no GP.',
+      'Mỗi nhánh lại kiểm tra các cấp số. Chạy đúng, nhưng cùng một phép kiểm tra có thể chạy tới ba lần. Cần có <code>b != 0</code> vì 0 · 0 = 0 · 5, dù 0, 0, 5 không phải cấp số nhân.', '''
 a = int(input())
 b = int(input())
 c = int(input())
-if b - a == c - b and b * b == a * c:
+if b - a == c - b and b != 0 and b * b == a * c:
     print("BOTH")
 elif b - a == c - b:
     print("AP")
-elif b * b == a * c:
+elif b != 0 and b * b == a * c:
     print("GP")
 else:
     print("NONE")
@@ -282,7 +286,7 @@ a = int(input())
 b = int(input())
 c = int(input())
 ap = b - a == c - b
-gp = b * b == a * c
+gp = b != 0 and b * b == a * c
 if ap and gp:
     print("BOTH")
 elif ap:
@@ -299,7 +303,7 @@ a = int(input())
 b = int(input())
 c = int(input())
 ap = b - a == c - b
-gp = b * b == a * c
+gp = b != 0 and b * b == a * c
 print(["NONE", "GP", "AP", "BOTH"][2 * ap + gp])
 '''))
 
@@ -316,11 +320,11 @@ while a < T:
 print(hours)
 '''),
      ('Count binary digits', 'Đếm chữ số nhị phân', 'best', 'O(1)',
-      'a·2ʰ ≥ T means 2ʰ is bigger than (T − 1) // a, and the smallest such power has as many zeros as (T − 1) // a has binary digits.',
-      'a·2ʰ ≥ T nghĩa là 2ʰ lớn hơn (T − 1) // a, và lũy thừa nhỏ nhất như vậy có số chữ số 0 bằng số chữ số nhị phân của (T − 1) // a.', '''
+      'a·2ʰ ≥ T means 2ʰ is bigger than (T − 1) // a, and the smallest such power has as many zeros as (T − 1) // a has binary digits. <code>max</code> keeps T − 1 from going below 0 when T is 0.',
+      'a·2ʰ ≥ T nghĩa là 2ʰ lớn hơn (T − 1) // a, và lũy thừa nhỏ nhất như vậy có số chữ số 0 bằng số chữ số nhị phân của (T − 1) // a. <code>max</code> giữ cho T − 1 không nhỏ hơn 0 khi T bằng 0.', '''
 a = int(input())
 T = int(input())
-print(((T - 1) // a).bit_length())
+print((max(0, T - 1) // a).bit_length())
 '''))
 
 ways('d9',
@@ -365,8 +369,8 @@ print(x // q ** (n - 1))
 
 ways('23',
      ('Try every b', 'Thử mọi b', 'ok', 'O(√(a·c))',
-      'b·b must equal a·c. Try b = 1, 2, 3, … until b·b reaches a·c: up to a million tries, which the judge can handle.',
-      'b·b phải bằng a·c. Thử b = 1, 2, 3, … cho đến khi b·b chạm tới a·c: tới một triệu lần thử, máy chấm vẫn xử lý được.', '''
+      'b·b must equal a·c. Try b = 1, 2, 3, … until b·b reaches a·c (for a product of 0 or less, b stops at 1 and does not fit): up to a million tries, which the judge can handle.',
+      'b·b phải bằng a·c. Thử b = 1, 2, 3, … cho đến khi b·b chạm tới a·c (nếu tích bằng 0 hoặc âm, b dừng ở 1 và không khớp): tới một triệu lần thử, máy chấm vẫn xử lý được.', '''
 a = int(input())
 c = int(input())
 p = a * c
@@ -379,30 +383,36 @@ else:
     print("NO")
 '''),
      ('Decimal square root', 'Căn bậc hai thập phân', 'ok', 'O(1)',
-      '<code>math.sqrt</code> gives a decimal number that can be a tiny bit off, so round it and check with whole numbers.',
-      '<code>math.sqrt</code> cho ra số thập phân có thể lệch một chút, nên làm tròn rồi kiểm tra lại bằng số nguyên.', '''
+      '<code>math.sqrt</code> gives a decimal number that can be a tiny bit off, so round it and check with whole numbers. Negative numbers have no root, so sort them out first.',
+      '<code>math.sqrt</code> cho ra số thập phân có thể lệch một chút, nên làm tròn rồi kiểm tra lại bằng số nguyên. Số âm không có căn bậc hai, nên hãy loại chúng trước.', '''
 import math
 a = int(input())
 c = int(input())
 p = a * c
-b = round(math.sqrt(p))
-if b * b == p:
-    print(b)
-else:
+if p <= 0:
     print("NO")
+else:
+    b = round(math.sqrt(p))
+    if b * b == p:
+        print(b)
+    else:
+        print("NO")
 '''),
      ('Whole square root', 'Căn bậc hai nguyên', 'best', 'O(1)',
-      '<code>math.isqrt</code> works only with whole numbers, so it is always exact. a·c is a perfect square when isqrt squared gives it back.',
-      '<code>math.isqrt</code> chỉ dùng số nguyên nên luôn chính xác. a·c là số chính phương khi bình phương của isqrt bằng lại nó.', '''
+      '<code>math.isqrt</code> works only with whole numbers, so it is always exact. a·c is a perfect square when isqrt squared gives it back. A product of 0 or less never gives a positive b.',
+      '<code>math.isqrt</code> chỉ dùng số nguyên nên luôn chính xác. a·c là số chính phương khi bình phương của isqrt bằng lại nó. Tích bằng 0 hoặc âm thì không bao giờ cho b dương.', '''
 import math
 a = int(input())
 c = int(input())
 p = a * c
-b = math.isqrt(p)
-if b * b == p:
-    print(b)
-else:
+if p <= 0:
     print("NO")
+else:
+    b = math.isqrt(p)
+    if b * b == p:
+        print(b)
+    else:
+        print("NO")
 '''))
 
 ways('d11',
@@ -448,42 +458,48 @@ print(2 ** (n.bit_length() - 1))
 
 ways('d14',
      ('Multiply the signs one by one', 'Nhân từng dấu một', 'slow', 'O(n)',
-      'Only signs matter, so multiply ±1 instead of the real numbers. Still one step per term: with n = 10⁹ the judge stops it.',
-      'Chỉ dấu là quan trọng, nên nhân ±1 thay cho các số thật. Vẫn mỗi số hạng một bước: với n = 10⁹ máy chấm sẽ dừng nó lại.', '''
+      'Only signs matter, so multiply 1, 0 or −1 instead of the real numbers: <code>(a &gt; 0) - (a &lt; 0)</code> is the sign of a. Still one step per term: with n = 10⁹ the judge stops it.',
+      'Chỉ dấu là quan trọng, nên nhân 1, 0 hoặc −1 thay cho các số thật: <code>(a &gt; 0) - (a &lt; 0)</code> là dấu của a. Vẫn mỗi số hạng một bước: với n = 10⁹ máy chấm sẽ dừng nó lại.', '''
 a = int(input())
 q = int(input())
 n = int(input())
-s = 1 if a > 0 else -1
-step = 1 if q > 0 else -1
+s = (a > 0) - (a < 0)
+step = (q > 0) - (q < 0)
 for i in range(n - 1):
     s = s * step
 if s > 0:
     print("POSITIVE")
-else:
+elif s < 0:
     print("NEGATIVE")
+else:
+    print("ZERO")
 '''),
      ('Odd or even number of flips', 'Số lần đổi dấu chẵn hay lẻ', 'best', 'O(1)',
-      'A negative ratio flips the sign at every jump, so only whether the n − 1 jumps are odd in number matters.',
-      'Công bội âm làm đổi dấu ở mỗi bước nhảy, nên chỉ cần biết n − 1 bước nhảy là số lẻ hay chẵn.', '''
+      'Sort out the zeros first. A negative ratio flips the sign at every jump, so only whether the n − 1 jumps are odd in number matters.',
+      'Trước hết xử lý các số 0. Công bội âm làm đổi dấu ở mỗi bước nhảy, nên chỉ cần biết n − 1 bước nhảy là số lẻ hay chẵn.', '''
 a = int(input())
 q = int(input())
 n = int(input())
 negative = a < 0
 if q < 0 and (n - 1) % 2 == 1:
     negative = not negative
-if negative:
+if a == 0 or (q == 0 and n > 1):
+    print("ZERO")
+elif negative:
     print("NEGATIVE")
 else:
     print("POSITIVE")
 '''),
      ('Count the minus signs', 'Đếm dấu trừ', 'best', 'O(1)',
-      'The term is a times q, n − 1 times. a gives one minus sign if it is negative, and q gives n − 1 of them if it is. An odd count means negative.',
-      'Số hạng là a nhân với q, n − 1 lần. a cho một dấu trừ nếu nó âm, còn q cho n − 1 dấu trừ nếu nó âm. Số dấu trừ lẻ nghĩa là âm.', '''
+      'The term is a times q, n − 1 times. a gives one minus sign if it is negative, and q gives n − 1 of them if it is. An odd count means negative, unless a 0 makes the whole product 0.',
+      'Số hạng là a nhân với q, n − 1 lần. a cho một dấu trừ nếu nó âm, còn q cho n − 1 dấu trừ nếu nó âm. Số dấu trừ lẻ nghĩa là âm, trừ khi có số 0 làm cả tích bằng 0.', '''
 a = int(input())
 q = int(input())
 n = int(input())
 minus = (a < 0) + (q < 0) * (n - 1)
-if minus % 2 == 1:
+if a == 0 or (q == 0 and n > 1):
+    print("ZERO")
+elif minus % 2 == 1:
     print("NEGATIVE")
 else:
     print("POSITIVE")
@@ -506,11 +522,13 @@ n = int(input())
 print(pow(2, n, 10))
 '''),
      ('The 2, 4, 8, 6 cycle', 'Chu kỳ 2, 4, 8, 6', 'best', 'O(1)',
-      'The last digits of 2, 4, 8, 16, 32, … go 2, 4, 8, 6 and then repeat. So <code>n % 4</code> decides.',
-      'Chữ số cuối của 2, 4, 8, 16, 32, … là 2, 4, 8, 6 rồi lặp lại. Vì vậy <code>n % 4</code> quyết định.', '''
+      'The last digits of 2, 4, 8, 16, 32, … go 2, 4, 8, 6 and then repeat. So <code>n % 4</code> decides. Only n = 0 is special, because 2⁰ = 1.',
+      'Chữ số cuối của 2, 4, 8, 16, 32, … là 2, 4, 8, 6 rồi lặp lại. Vì vậy <code>n % 4</code> quyết định. Chỉ n = 0 là đặc biệt, vì 2⁰ = 1.', '''
 n = int(input())
 r = n % 4
-if r == 1:
+if n == 0:
+    print(1)
+elif r == 1:
     print(2)
 elif r == 2:
     print(4)
@@ -520,10 +538,10 @@ else:
     print(6)
 '''),
      ('The cycle in a list', 'Chu kỳ trong danh sách', 'best', 'O(1)',
-      'Put the cycle in a list, starting with the digit for <code>n % 4 == 0</code>.',
-      'Đặt chu kỳ vào một danh sách, bắt đầu bằng chữ số ứng với <code>n % 4 == 0</code>.', '''
+      'Put the cycle in a list, starting with the digit for <code>n % 4 == 0</code>. The power 2⁰ = 1 is not in the cycle.',
+      'Đặt chu kỳ vào một danh sách, bắt đầu bằng chữ số ứng với <code>n % 4 == 0</code>. Lũy thừa 2⁰ = 1 không nằm trong chu kỳ.', '''
 n = int(input())
-print([6, 2, 4, 8][n % 4])
+print([6, 2, 4, 8][n % 4] if n > 0 else 1)
 '''))
 
 ways('d15',
@@ -585,11 +603,11 @@ while b > 0:
 print(bounces, dist)
 '''),
      ('Binary digits and ones', 'Chữ số nhị phân và các số 1', 'best', 'O(1)',
-      'Halving drops the last binary digit, so there are bit_length − 1 bounces. And h//2 + h//4 + … = h − (the number of 1s in binary h), so the distance is 3h − 2 × ones.',
-      'Chia đôi làm mất chữ số nhị phân cuối, nên có bit_length − 1 lần nảy. Và h//2 + h//4 + … = h − (số chữ số 1 của h trong hệ nhị phân), nên quãng đường là 3h − 2 × số chữ số 1.', '''
+      'Halving drops the last binary digit, so there are bit_length − 1 bounces (for h = 0, <code>max</code> turns −1 into 0). And h//2 + h//4 + … = h − (the number of 1s in binary h), so the distance is 3h − 2 × ones.',
+      'Chia đôi làm mất chữ số nhị phân cuối, nên có bit_length − 1 lần nảy (với h = 0, <code>max</code> đổi −1 thành 0). Và h//2 + h//4 + … = h − (số chữ số 1 của h trong hệ nhị phân), nên quãng đường là 3h − 2 × số chữ số 1.', '''
 h = int(input())
 ones = bin(h).count("1")
-print(h.bit_length() - 1, 3 * h - 2 * ones)
+print(max(0, h.bit_length() - 1), 3 * h - 2 * ones)
 '''))
 
 ways('d18',

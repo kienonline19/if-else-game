@@ -53,7 +53,7 @@ def edit(numbers):           # changes the list of the caller; position k is ind
 edit(a)
 print(*(a or ["EMPTY"]))
 ''', 'O(n)', 'O(1)', 'ADD and SUB take one step. INS and DEL move every entry behind position k by one place, at most n of them. Printing takes n steps.', edges=[
-    ('neg', 'Every value is negative', '3\n-5 -7 -9\nDEL 2'), ('max', 'Add to the largest value', '2\n1000000 -1000000\nADD 1 1000000'), ('min', 'Subtract from the smallest value', '2\n1000000 -1000000\nSUB 2 1000000'),
+    ('neg', 'Every value is negative', '3\n-5 -7 -9\nDEL 2'), ('neg', 'x is negative', '3\n-5 0 9\nINS 2 -7'), ('zero', 'Every value is 0', '3\n0 0 0\nADD 2 -5'), ('zero', 'The result is 0', '3\n4 -7 2\nSUB 2 -7'), ('zero', 'Delete a zero', '3\n4 0 -6\nDEL 2'), ('zero', 'x is 0', '3\n-4 5 6\nINS 2 0'), ('max', 'Add to the largest value', '2\n1000000 -1000000\nADD 1 1000000'), ('min', 'Subtract from the smallest value', '2\n1000000 -1000000\nSUB 2 1000000'),
     ('one', 'Insert in front of a single value', '1\n0\nINS 1 -1'), ('one', 'Insert after a single value', '1\n0\nINS 2 -1')],
     big={'tpl': '{n}\n⟦i,{n},-1000000,1000000,611⟧\nINS 1 5', 'max': 100000})
 S('P07', 'M', 'back,comb,rec', [('Choose one value after the other', '''
@@ -134,7 +134,7 @@ if isinstance(value, float) and value == int(value):
     value = int(value)       # 2.0 -> 2
 print(value)
 ''', 'O(L)', 'O(L)', 'L is the length of the value, at most 100 characters. Converting and copying it take one step for each.', text=True, real=False,
-    own=True, edges=[('', 'Digits that are text', 'T\n007'), ('neg', 'A negative decimal', 'R\n-12.75'), ('max', 'The largest text', 'T\n' + 'Ab ' * 33 + 'Z'),
+    own=True, edges=[('', 'Digits that are text', 'T\n007'), ('neg', 'A negative decimal', 'R\n-12.75'), ('neg', 'A negative number that is text', 'T\n-5'), ('zero', 'The decimal number 0', 'R\n0.00'), ('max', 'The largest text', 'T\n' + 'Ab ' * 33 + 'Z'),
         ('layout', 'Everything on one line', 'I -3'), ('layout', 'A text on the same line as its tag', 'T Red fox'), ('layout', 'Extra blank lines', '\nI\n-3\n\n')],
     bad=[('Text where a number should be', 'I\nabc'), ('Almost a number', 'R\n1.2.3'), ('A decimal where an integer should be', 'I\n2.5')])
 one('P11', 'mem,matrix', 'Follow the reference to each row', '''
@@ -163,6 +163,6 @@ else:
     for row in a:
         print(*row)
 ''', 'O(m · n)', 'O(1)', 'A row is only a reference, so inserting or deleting one moves at most m references. For a column, up to n entries move in each of the m rows. Printing takes m · n steps.', edges=[
-    ('neg', 'Every value is negative', '2 2\n-1 -2\n-3 -4\nINS R 2 -5 -6'), ('max', 'Largest and smallest values', '1 2\n10000 -10000\nINS C 2 10000'), ('one', 'Delete the only column', '3 1\n1\n2\n3\nDEL C 1'),
+    ('neg', 'Every value is negative', '2 2\n-1 -2\n-3 -4\nINS R 2 -5 -6'), ('neg', 'Delete a row of negative values', '2 3\n-1 -2 -3\n4 0 6\nDEL R 1'), ('zero', 'A new row of zeros', '2 2\n1 -2\n-3 4\nINS R 2 0 0'), ('zero', 'Delete a column of zeros', '2 3\n-1 0 3\n4 0 -6\nDEL C 2'), ('max', 'Largest and smallest values', '1 2\n10000 -10000\nINS C 2 10000'), ('one', 'Delete the only column', '3 1\n1\n2\n3\nDEL C 1'),
     ('one', 'Insert after a single cell', '1 1\n0\nINS R 2 -1')],
     big={'tpl': '{n} {n}\n⟦i,{nn},-10000,10000,612,{n}⟧\nINS C 1 ⟦i,{n},-10000,10000,613⟧', 'max': 100})

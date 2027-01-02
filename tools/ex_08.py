@@ -285,6 +285,7 @@ else:
     print(*(roots or ["NONE"]))
 ''', "Sturm's chain has at most n + 1 polynomials of degree at most n, so counting the roots up to a point takes about n²/2 steps. It counts exactly: a root that repeats counts once, and two roots very close together count twice. Each of at most n roots takes h = 35 halvings, which make an interval of length 2,000 shorter than 10⁻⁷.",
     diff='H', time='O(h · n³)', space='O(n²)', auto=False, edges=[
+        ('neg', 'The interval lies below zero', '2 1 0 -4\n-5 -1'), ('zero', 'The interval ends at 0', '2 1 3 0\n-5 0'), ('zero', 'The interval starts at 0', '2 1 3 0\n0 5'),
         ('max', 'Seven roots, one of them twice', '8 1 0 -14 0 49 0 -36 0 0\n-1000 1000'), ('one', 'A double root at the start of the interval', '2 1 -2 1\n1 5'),
         ('min', 'Two roots very close together', '8 1 0 0 0 0 0 -98 28 -2\n0 1'), ('neg', 'Only negative roots', '3 1 6 11 6\n-10 0'),
         ('max', 'Roots just outside the interval', '2 1 0 -100\n-9 9'), ('min', 'The smallest and largest coefficients', '8 -100 100 -100 100 -100 100 -100 100 100\n-1000 1000')])

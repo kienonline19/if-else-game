@@ -1,17 +1,20 @@
 # Tiếng Việt cho Thế giới 8, Núi Lửa Nguyên Tố (màn h14-h26). Xem vi() trong core.py.
 from math import gcd, isqrt
-from core import vi, plus, seq, chain
+from core import vi, plus, seq, chain, par
 from p_h import divisors, is_prime, factors
 
 
 @vi('h14', 'Dãy số trên đá', 'dãy số Fibonacci',
     story='Trên những tảng đá dung nham có khắc các số: 1, 2, 3, 5, 8, 13, 21, … Mỗi số là tổng của hai số đứng trước nó. Con người đã biết những số này từ 800 năm nay: đó là các số Fibonacci.',
     task='Đọc <var>n</var>. Nếu <var>n</var> là một trong các số này, in ra vị trí của nó trong dãy, đếm từ 1. Nếu không, in <b>NO</b>.',
-    inp='Một số nguyên <var>n</var>.', out='Một số nguyên hoặc NO.', lim='1 ≤ n ≤ 10¹⁸',
+    inp='Một số nguyên <var>n</var>.', out='Một số nguyên hoặc NO.', lim='−10¹⁸ ≤ n ≤ 10¹⁸',
     hints=['Hãy tạo dãy số từng bước một, nhưng đừng đi mãi: ngay khi một số bằng hoặc lớn hơn <var>n</var> là bạn biết câu trả lời.',
            ('Chỉ cần hai biến: một số và số tiếp theo của nó.',)],
-    notes=['hòn đá đầu tiên', 'hòn đá thứ hai', 'số đầu tiên bị thiếu', 'hòn đá thứ sáu', 'chỉ trượt một chút', 'ở rất xa trong dãy', 'số lớn nhất'])
+    notes=['hòn đá đầu tiên', 'hòn đá thứ hai', 'số đầu tiên bị thiếu', 'hòn đá thứ sáu', 'chỉ trượt một chút', 'ở rất xa trong dãy', 'số lớn nhất',
+           'trước hòn đá đầu tiên', 'một số âm', 'trừ một'])
 def _(n):
+    if n < 1:
+        return 'NO', f'Dãy số bắt đầu bằng 1 và chỉ tăng lên, nên {n} không bao giờ có trong dãy.'
     xs = [1, 2]
     while xs[-1] < n:
         xs.append(xs[-1] + xs[-2])
@@ -24,10 +27,11 @@ def _(n):
 @vi('h15', 'Những con số phát sáng', 'số nguyên tố trong một khoảng',
     story='Vách của một cái hang tối ghi đầy các số, từ <var>a</var> đến <var>b</var>. Bỗng nhiên có những số phát sáng: các số nguyên tố!',
     task='Đọc <var>a</var> và <var>b</var>. In ra từ <var>a</var> đến <var>b</var> có bao nhiêu số nguyên tố.',
-    inp='Hai dòng: <var>a</var>, rồi đến <var>b</var>.', out='Một số nguyên.', lim='1 ≤ a ≤ b ≤ 20 000',
+    inp='Hai dòng: <var>a</var>, rồi đến <var>b</var>.', out='Một số nguyên.', lim='−20 000 ≤ a ≤ b ≤ 20 000',
     hints=['Bạn đã biết cách kiểm tra một số, từ màn Máy dò số nguyên tố. Bây giờ hãy đặt phần kiểm tra này vào một vòng lặp đi qua mọi số từ <var>a</var> đến <var>b</var>.',
            ('Chương trình có hai vòng lặp sẽ dễ đọc hơn nếu phần kiểm tra có tên riêng: một <b>hàm</b>.',)],
-    notes=['số 1 không phát sáng', 'chỉ có số nguyên tố nhỏ nhất', 'những số đầu tiên', 'chỉ một số trong đó', 'cả hai đầu đều phát sáng', 'ở cuối vách hang', 'cả vách hang'])
+    notes=['số 1 không phát sáng', 'chỉ có số nguyên tố nhỏ nhất', 'những số đầu tiên', 'chỉ một số trong đó', 'cả hai đầu đều phát sáng', 'ở cuối vách hang', 'cả vách hang',
+           'ở hai phía số 0', 'số âm không bao giờ phát sáng', 'số 0 không phát sáng', 'cả hai vách hang'])
 def _(a, b):
     ps = [x for x in range(a, b + 1) if is_prime(x)]
     if not ps:
@@ -55,10 +59,11 @@ def _(a, b):
 @vi('h17', 'Núi lửa song sinh', 'tìm cho đến khi thấy',
     story='Hai ngọn núi lửa đứng sát nhau như hai anh em sinh đôi. Số nguyên tố cũng có cặp sinh đôi: 11 và 13, hoặc 17 và 19. Chúng chỉ hơn kém nhau 2.',
     task='Đọc <var>n</var>. In ra cặp số nguyên tố sinh đôi tiếp theo, trong đó cả hai số đều lớn hơn <var>n</var>.',
-    inp='Một số nguyên <var>n</var>.', out='Hai số nguyên.', lim='1 ≤ n ≤ 10⁶',
-    hints=['Bắt đầu với <code>p = n + 1</code>, và đi tiếp chừng nào <var>p</var> và <var>p</var> + 2 chưa cùng là số nguyên tố.',
+    inp='Một số nguyên <var>n</var>.', out='Hai số nguyên.', lim='−1000 ≤ n ≤ 10⁶',
+    hints=['Bắt đầu với <code>p = n + 1</code>, và đi tiếp chừng nào <var>p</var> và <var>p</var> + 2 chưa cùng là số nguyên tố. Số âm, 0 và 1 không bao giờ là số nguyên tố.',
            ('Có một hàm để kiểm tra thì phần tìm kiếm rất ngắn.',)],
-    notes=['cặp sinh đôi đầu tiên', 'chúng đến ngay sau nó', 'chính số 3 thì không tính', 'sau số một trăm', 'phải chờ khá lâu', 'lần tìm lâu nhất', 'sau một triệu'])
+    notes=['cặp sinh đôi đầu tiên', 'chúng đến ngay sau nó', 'chính số 3 thì không tính', 'sau số một trăm', 'phải chờ khá lâu', 'lần tìm lâu nhất', 'sau một triệu',
+           'bắt đầu từ số 0', 'bắt đầu từ số âm', 'bắt đầu rất xa dưới 0'])
 def _(n):
     p = n + 1
     while not (is_prime(p) and is_prime(p + 2)):
@@ -74,12 +79,12 @@ def _(n):
     story='Ember tìm được một viên kim cương vẫn là kim cương ngay cả khi vỡ mất một mảnh ở bên phải. Rồi lại một mảnh nữa, và một mảnh nữa!',
     task='Một số nguyên tố là <b>số siêu nguyên tố</b> nếu bạn bỏ dần từng chữ số cuối cùng mà mọi số nhận được đều là số nguyên tố, cho đến khi còn một chữ số: 7331, 733, 73, 7. '
          'Đọc <var>n</var>. In <b>YES</b> nếu nó là số siêu nguyên tố, hoặc <b>NO</b> nếu không.',
-    inp='Một số nguyên <var>n</var>.', out='YES hoặc NO.', lim='1 ≤ n ≤ 10⁸',
+    inp='Một số nguyên <var>n</var>.', out='YES hoặc NO.', lim='−10⁸ ≤ n ≤ 10⁸',
     hints=['17 là số nguyên tố, nhưng 1 thì không. Vậy 17 không phải số siêu nguyên tố.',
-           '<code>n // 10</code> bỏ chữ số cuối cùng. Hãy kiểm tra số đó ở từng bước, cho đến khi nó bằng 0.',
+           '<code>n // 10</code> bỏ chữ số cuối cùng. Hãy kiểm tra số đó ở từng bước, cho đến khi nó bằng 0. Nhưng nếu <var>n</var> bằng 0 hoặc âm thì vòng lặp không chạy lần nào, mà đáp án vẫn phải là NO! Vì vậy <code>ok</code> bắt đầu bằng <code>n &gt; 0</code>, không phải bằng <code>True</code>.',
            ('Chỉ một số không đạt là đủ để in NO.',)],
     notes=['một chữ số là đủ', 'số 1 không phải số nguyên tố', 'một chữ số, nhưng không phải số nguyên tố', 'ba chữ số', 'chỉ có số 2 là số nguyên tố', 'chỉ sai ở chữ số đầu tiên', 'số siêu nguyên tố lớn nhất',
-           'chưa phải số lớn nhất', 'một số nguyên tố bị vỡ'])
+           'chưa phải số lớn nhất', 'một số nguyên tố bị vỡ', 'số 0 không phải số nguyên tố', 'một số âm', 'số siêu nguyên tố có dấu trừ'])
 def _(n):
     xs = [n]
     while xs[-1] > 9:
@@ -88,7 +93,7 @@ def _(n):
     if not bad:
         return 'YES', f'{", ".join(map(str, xs))}: tất cả đều là số nguyên tố.' if n > 9 else f'{n} là số nguyên tố, và nó chỉ có một chữ số.'
     x = bad[0]
-    why = 'số nguyên tố phải lớn hơn 1' if x == 1 else f'{x} = {factors(x)[0]} × {x // factors(x)[0]}'
+    why = 'số nguyên tố phải lớn hơn 1' if x < 2 else f'{x} = {factors(x)[0]} × {x // factors(x)[0]}'
     return 'NO', (f'{n} là số nguyên tố, nhưng {x} thì không: {why}.' if x != n else f'Ngay cả {x} cũng không phải số nguyên tố: {why}.')
 
 
@@ -195,14 +200,17 @@ def _(n):
 
 
 @vi('h24', 'Ngọn lửa khổng lồ', 'lũy thừa nhanh',
-    story='Ember tập phun lửa. Lúc đầu ngọn lửa dài 1 mét, và mỗi hơi thở lại làm nó dài gấp <var>a</var> lần. Sau <var>b</var> hơi thở, nó vươn xa hơn cả các vì sao!',
+    story='Ember tập phun lửa. Lúc đầu ngọn lửa dài 1 mét, và mỗi hơi thở lại làm nó dài gấp <var>a</var> lần. Sau <var>b</var> hơi thở, nó vươn xa hơn cả các vì sao! (Nếu <var>a</var> âm thì mỗi hơi thở, ngọn lửa lại đổi sang phía đối diện.)',
     task='Độ dài là <var>a</var> × <var>a</var> × … × <var>a</var>, với <var>b</var> thừa số (và chỉ là 1 nếu <var>b</var> bằng 0). Đọc <var>a</var>, <var>b</var> và <var>m</var>. '
-         'In ra số dư khi chia số khổng lồ này cho <var>m</var>.',
-    inp='Ba dòng: <var>a</var>, <var>b</var>, <var>m</var>.', out='Một số nguyên.', lim='0 ≤ a ≤ 10⁹, 0 ≤ b ≤ 10¹⁸, 1 ≤ m ≤ 10⁹',
+         'In ra số dư khi chia số khổng lồ này cho <var>m</var>. '
+         'Trong Python, số dư ở đây không bao giờ âm: <code>-8 % 5</code> bằng 2.',
+    inp='Ba dòng: <var>a</var>, <var>b</var>, <var>m</var>.', out='Một số nguyên.', lim='−10⁹ ≤ a ≤ 10⁹, 0 ≤ b ≤ 10¹⁸, 1 ≤ m ≤ 10⁹',
     hints=['Lấy số dư sau mỗi phép nhân: kết quả vẫn đúng, còn các số thì luôn nhỏ. Nhưng <var>b</var> phép nhân vẫn là quá nhiều.',
            'Bình phương sẽ giúp bạn! 3¹⁶ chỉ cần 4 bước: 3 → 3² → 3⁴ → 3⁸ → 3¹⁶. Vậy bạn có thể chia đôi <var>b</var> nếu bình phương <var>a</var>.',
            ('Nếu <var>b</var> lẻ thì thừa ra một thừa số: hãy nhân nó vào kết quả trước.',)],
-    notes=['không có hơi thở nào', 'số nào cũng chia hết cho 1', 'một hơi thở', 'không có ngọn lửa', 'một số 1 và chín số 0', 'nhiều hơi thở đến mức không ai đếm nổi', 'chỗ nào cũng là số khổng lồ'])
+    notes=['không có hơi thở nào', 'số nào cũng chia hết cho 1', 'một hơi thở', 'không có ngọn lửa', 'một số 1 và chín số 0', 'nhiều hơi thở đến mức không ai đếm nổi', 'chỗ nào cũng là số khổng lồ',
+           'một số âm', 'số âm, nhưng số thừa số là số chẵn', 'không dư gì', 'số âm, nhưng không có hơi thở nào',
+           'trừ một, hết lần này đến lần khác', 'số khổng lồ và âm'])
 def _(a, b, m):
     r = pow(a, b, m)
     if m == 1:
@@ -211,9 +219,9 @@ def _(a, b, m):
         return r, f'Không có thừa số nào thì số đó là 1, và 1 % {m} = {r}.'
     if b == 1:
         return r, f'Một thừa số thì chỉ là {a}, và {a} % {m} = {r}.'
-    if a < 2 or b < 60 and a ** b < 10 ** 18:
-        x = a ** min(b, 60)
-        return r, f'{" × ".join([str(a)] * b) if b <= 5 else f"{a} × {a} × … × {a}, với {b} thừa số,"} {"=" if b <= 5 else "là"} {x}, và {x} % {m} = {r}.'
+    if abs(a) < 2 or b < 60 and abs(a) ** b < 10 ** 18:
+        x = a ** (b if abs(a) > 1 else 2 - b % 2)  # 0, 1 and −1: only odd or even matters
+        return r, f'{" × ".join([str(a)] + [par(a)] * (b - 1)) if b <= 5 else f"{a} × {par(a)} × … × {par(a)}, với {b} thừa số,"} {"=" if b <= 5 else "là"} {x}, và {x} % {m} = {r}.'
     return r, f'Không ai viết nổi một số gồm {b} thừa số {a}. Nhưng nhờ bình phương, chỉ cần {b.bit_length()} vòng lặp, và số dư là {r}.'
 
 

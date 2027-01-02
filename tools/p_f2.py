@@ -167,7 +167,7 @@ def _(h, w):
 @prob('f19', 'Count All the Squares', 'a sum of squares',
       story='On the giant chessboard in the park Bit sees squares everywhere: the small fields, but also bigger squares made of 4, 9 or more fields.',
       task='Read <var>n</var>. Print how many squares <b>of all sizes</b> a board with <var>n</var> × <var>n</var> fields has.',
-      inp='One integer <var>n</var>.', out='One integer.', lim='1 ≤ n ≤ 10⁵',
+      inp='One integer <var>n</var>.', out='One integer.', lim='0 ≤ n ≤ 10⁵',
       hints=['Draw a 3 × 3 board. It has 9 small squares, and one 3 × 3 square. But how many 2 × 2 squares?',
              'A 2 × 2 square can slide to 2 places from left to right and to 2 places from top to bottom: 2 × 2 = 4 of them. So 9 + 4 + 1 = 14 in total.',
              ('Do you see the pattern? 3² + 2² + 1².', 'count = 0\nfor k in range(1, n + 1):\n    count = count + ...\nprint(count)')],
@@ -180,10 +180,14 @@ for k in range(1, n + 1):
 print(count)
 ''',
       samples=['2', '3'],
-      hidden=[('1', 'a single field'), ('8', 'a real chessboard'), ('4', 'a small board'), ('10', 'ten by ten'), ('100', 'a hundred by a hundred'), ('100000', 'the biggest board')],
-      bugs=['n=int(input())\nprint(n*n+1)', 'n=int(input())\nc=0\nfor k in range(1,n): c+=k*k\nprint(c)', 'n=int(input())\nprint(n*n)'])
+      hidden=[('1', 'a single field'), ('8', 'a real chessboard'), ('4', 'a small board'), ('10', 'ten by ten'), ('100', 'a hundred by a hundred'), ('100000', 'the biggest board'),
+              ('0', 'a board without fields')],
+      bugs=['n=int(input())\nprint(n*n+1)', 'n=int(input())\nc=0\nfor k in range(1,n): c+=k*k\nprint(c)', 'n=int(input())\nprint(n*n)',
+            'n=int(input())\nc=1\nfor k in range(2,n+1): c+=k*k\nprint(c)'])
 def _(n):
     s = n * (n + 1) * (2 * n + 1) // 6
+    if n == 0:
+        return 0, 'A board without fields has no squares at all: 0.'
     if n == 1:
         return 1, 'One field is one square, and there is nothing bigger.'
     if n <= 5:
@@ -217,10 +221,12 @@ else:
 ''',
       samples=['5\n7 9 9 4 8', '3\n5 5 5'],
       hidden=[('1\n42', 'only one result'), ('2\n1 2', 'two results'), ('4\n10 3 5 1', 'gold comes first'), ('5\n1 2 3 4 5', 'gold comes last'), ('3\n-5 -1 -3', 'all negative'),
-              ('4\n0 -7 0 -7', 'zero is the best'), ('6\n8 8 8 8 8 7', 'silver hides at the end'), ('9\n12 45 45 3 44 0 -9 45 44', 'both of them come more than once')],
+              ('4\n0 -7 0 -7', 'zero is the best'), ('6\n8 8 8 8 8 7', 'silver hides at the end'), ('9\n12 45 45 3 44 0 -9 45 44', 'both of them come more than once'),
+              ('4\n-3 0 5 -1', 'zero comes second')],
       bugs=['n=int(input())\na=sorted(map(int,input().split()))\nprint(a[-2] if n>1 and a[-2]!=a[-1] else "NONE")',
             'n=int(input())\na=list(map(int,input().split()))\ng=s=0\nfor x in a:\n    if x>g: s=g; g=x\n    elif x>s and x<g: s=x\nprint(s if s else "NONE")',
-            'n=int(input())\na=list(map(int,input().split()))\ng=a[0]\ns=None\nfor x in a:\n    if x>g: s=g; g=x\nprint("NONE" if s is None else s)'])
+            'n=int(input())\na=list(map(int,input().split()))\ng=a[0]\ns=None\nfor x in a:\n    if x>g: s=g; g=x\nprint("NONE" if s is None else s)',
+            'n=int(input())\ng=s=None\nfor x in map(int,input().split()):\n    if g is None or x>g: s=g; g=x\n    elif x<g and (s is None or x>s): s=x\nprint(s if s else "NONE")'])
 def _(n, *a):
     g = max(a)
     rest = [x for x in a if x < g]
@@ -232,7 +238,7 @@ def _(n, *a):
 @prob('f21', 'Color Streak', 'a counter that starts over',
       story='The prize wheel stops on a color again and again. Every color has a number. When the same color comes many times in a row, the whole crowd gets excited!',
       task='Read the <var>n</var> colors in the order they came. Print the length of the longest streak: the most times that the same color came in a row.',
-      inp=IN_LIST, out='One integer.', lim='1 ≤ n ≤ 100, 1 ≤ each color ≤ 9',
+      inp=IN_LIST, out='One integer.', lim='1 ≤ n ≤ 100, 0 ≤ each color ≤ 9',
       hints=['Go through the list and compare each color with the one before it. The same? Then the streak grows by 1. Different? Then a new streak starts at 1.',
              'Remember the longest streak so far. Check it after <b>every</b> color, or you will miss a streak at the very end.',
              ('In code:', 'longest = streak = 1\nfor i in range(1, n):\n    if a[i] == a[i - 1]:\n        streak = streak + 1\n    else:\n        streak = ...\n    if streak > longest:\n        longest = streak\nprint(longest)')],
@@ -253,10 +259,12 @@ print(longest)
       samples=['7\n1 1 2 2 2 1 1', '4\n5 6 7 8'],
       hidden=[('1\n3', 'the wheel turned only once'), ('5\n4 4 4 4 4', 'always the same color'), ('6\n1 2 3 4 4 4', 'the longest streak is at the end'),
               ('6\n9 9 9 1 2 3', 'the longest streak is at the start'), ('8\n1 2 1 2 1 2 1 2', 'two colors taking turns'),
-              ('9\n5 5 1 5 5 1 5 5 5', 'the same color in several streaks'), ('20\n3 3 1 1 1 1 2 2 5 5 5 5 5 1 1 7 7 7 7 3', 'a longer game')],
+              ('9\n5 5 1 5 5 1 5 5 5', 'the same color in several streaks'), ('20\n3 3 1 1 1 1 2 2 5 5 5 5 5 1 1 7 7 7 7 3', 'a longer game'),
+              ('6\n0 0 0 4 4 0', 'zero is a color, too')],
       bugs=['n=int(input())\na=list(map(int,input().split()))\nprint(max(a.count(x) for x in a))',
             'n=int(input())\na=list(map(int,input().split()))\nb=s=1\nfor i in range(1,n):\n    if a[i]==a[i-1]: s+=1\n    else:\n        b=max(b,s)\n        s=1\nprint(b)',
-            'n=int(input())\na=list(map(int,input().split()))\nb=s=1\nfor i in range(1,n):\n    if a[i]==a[i-1]: s+=1\n    b=max(b,s)\nprint(b)'])
+            'n=int(input())\na=list(map(int,input().split()))\nb=s=1\nfor i in range(1,n):\n    if a[i]==a[i-1]: s+=1\n    b=max(b,s)\nprint(b)',
+            'n=int(input())\na=list(map(int,input().split()))\nlast=0\nb=s=1\nfor x in a:\n    s=s+1 if x==last else 1\n    b=max(b,s)\n    last=x\nprint(b)'])
 def _(n, *a):
     runs, last = [], None
     for x in a:
@@ -272,10 +280,10 @@ def _(n, *a):
 
 
 @prob('f22', 'Roller Coaster Hills', 'looking at both neighbors',
-      story='From the top of every hill of the roller coaster you see the whole park. How many hills are there?',
+      story='From the top of every hill of the roller coaster you see the whole park. How many hills are there? (Where the height is negative, the track runs through a tunnel.)',
       task='Read the heights at <var>n</var> points of the track, from left to right. A point is the top of a hill if it is higher than the point just before it '
            '<b>and</b> higher than the point just after it. Print the number of hills. The first and the last point have only one neighbor, so they never count.',
-      inp=IN_LIST, out='One integer.', lim='1 ≤ n ≤ 100, 0 ≤ each height ≤ 1000',
+      inp=IN_LIST, out='One integer.', lim='1 ≤ n ≤ 100, −1000 ≤ each height ≤ 1000',
       hints=['The point <code>a[i]</code> has the neighbors <code>a[i - 1]</code> and <code>a[i + 1]</code>. In a list, positions start at 0.',
              ('So which positions have two neighbors? Not 0, and not <var>n</var> − 1.',
               'hills = 0\nfor i in range(1, ...):\n    if a[i] > a[i - 1] and ...:\n        hills = hills + 1\nprint(hills)')],
@@ -291,10 +299,13 @@ print(hills)
 ''',
       samples=['7\n1 5 2 4 4 6 3', '4\n1 2 3 4'],
       hidden=[('1\n9', 'only one point'), ('2\n3 7', 'two points'), ('3\n0 1 0', 'the smallest hill'), ('6\n2 5 5 2 7 7', 'flat tops are no hills'),
-              ('9\n1 3 1 3 1 3 1 3 1', 'up and down all the time'), ('5\n9 1 1 1 9', 'the high points are at the ends'), ('12\n10 40 35 60 60 80 20 25 5 5 6 0', 'a longer track')],
+              ('9\n1 3 1 3 1 3 1 3 1', 'up and down all the time'), ('5\n9 1 1 1 9', 'the high points are at the ends'), ('12\n10 40 35 60 60 80 20 25 5 5 6 0', 'a longer track'),
+              ('5\n-5 -2 -4 -1 -3', 'all in the tunnel'), ('3\n-1 0 -1', 'a hill at height 0'), ('6\n-3 4 -4 3 -9 9', 'up and down around 0'),
+              ('4\n0 0 0 0', 'flat at height 0')],
       bugs=['n=int(input())\na=list(map(int,input().split()))\nprint(sum(1 for i in range(1,n-1) if a[i]>=a[i-1] and a[i]>=a[i+1]))',
             'n=int(input())\na=list(map(int,input().split()))\nprint(sum(1 for i in range(1,n-1) if a[i]>a[i-1]))',
-            'n=int(input())\na=[-1]+list(map(int,input().split()))+[-1]\nprint(sum(1 for i in range(1,n+1) if a[i]>a[i-1] and a[i]>a[i+1]))'])
+            'n=int(input())\na=[-1]+list(map(int,input().split()))+[-1]\nprint(sum(1 for i in range(1,n+1) if a[i]>a[i-1] and a[i]>a[i+1]))',
+            'n=int(input())\na=[abs(int(x)) for x in input().split()]\nprint(sum(1 for i in range(1,n-1) if a[i]>a[i-1] and a[i]>a[i+1]))'])
 def _(n, *a):
     tops = [a[i] for i in range(1, n - 1) if a[i] > a[i - 1] and a[i] > a[i + 1]]
     if n < 3:
@@ -366,7 +377,8 @@ print(-lowest)
 ''',
       samples=['4\n5 -8 3 -2', '3\n4 -1 -2'],
       hidden=[('1\n-7', 'one stop that costs 7'), ('1\n7', 'one stop where Bit wins'), ('4\n-1 -2 -3 -4', 'Bit only pays'), ('5\n-5 20 -10 -4 -1', 'the first stop is the hardest'),
-              ('5\n10 -4 -3 -2 -9', 'the last stop is the hardest'), ('3\n6 -6 1', 'down to exactly 0'), ('8\n3 -9 4 4 -8 10 -12 2', 'up and down'), ('100\n' + ' '.join(['-1000'] * 100), 'a very expensive day')],
+              ('5\n10 -4 -3 -2 -9', 'the last stop is the hardest'), ('3\n6 -6 1', 'down to exactly 0'), ('8\n3 -9 4 4 -8 10 -12 2', 'up and down'), ('100\n' + ' '.join(['-1000'] * 100), 'a very expensive day'),
+              ('4\n0 -3 0 3', 'some stops are free'), ('2\n0 0', 'everything is free')],
       bugs=['n=int(input())\na=list(map(int,input().split()))\nprint(max(0,-sum(a)))', 'n=int(input())\na=list(map(int,input().split()))\nprint(-sum(x for x in a if x<0))',
             'n=int(input())\na=list(map(int,input().split()))\nc=0\nl=a[0]\nfor x in a:\n    c+=x\n    l=min(l,c)\nprint(-l)', 'n=int(input())\na=list(map(int,input().split()))\nprint(max(0,-min(a)))'])
 def _(n, *a):

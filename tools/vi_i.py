@@ -6,12 +6,13 @@ IN_LIST = 'Hai dòng: <var>n</var>, rồi đến <var>n</var> số cách nhau b�
 
 
 @vi('i1', 'Đoạn dốc dài nhất', 'bộ đếm bắt đầu lại',
-    story='Chào mừng bạn đến Đỉnh Olympic! Đường lên đỉnh lúc lên, lúc xuống, rồi lại lên. Huấn luyện viên Yeti đã ghi lại độ cao sau mỗi phút leo núi.',
+    story='Chào mừng bạn đến Đỉnh Olympic! Đường lên đỉnh lúc lên, lúc xuống, rồi lại lên. Huấn luyện viên Yeti đã ghi lại độ cao sau mỗi phút leo núi. (Dưới mực nước biển, độ cao là số âm.)',
     task='Đọc <var>n</var> độ cao. Tìm đoạn liên tiếp dài nhất mà mỗi độ cao đều <b>lớn hơn</b> độ cao ngay trước nó. In ra đoạn đó có bao nhiêu độ cao.',
-    inp=IN_LIST, out='Một số nguyên.', lim='1 ≤ n ≤ 100, 0 ≤ mỗi độ cao ≤ 9000',
+    inp=IN_LIST, out='Một số nguyên.', lim='1 ≤ n ≤ 100, −9000 ≤ mỗi độ cao ≤ 9000',
     hints=['Bài này giống màn Chuỗi màu may mắn ở Công Viên Đu Quay. So sánh mỗi độ cao với độ cao trước nó: đường vẫn đang lên, hay một đoạn mới bắt đầu?',
            ('Một đoạn mới bắt đầu với độ dài 1. Và đừng quên so sánh với kỷ lục <b>sau mỗi độ cao</b>.',)],
-    notes=['chỉ có một độ cao', 'lên suốt cả đường', 'chỗ bằng phẳng không tính là lên', 'đoạn tốt nhất ở cuối', 'đoạn tốt nhất ở đầu', 'lên rồi xuống liên tục', 'một ngày dài'])
+    notes=['chỉ có một độ cao', 'lên suốt cả đường', 'chỗ bằng phẳng không tính là lên', 'đoạn tốt nhất ở cuối', 'đoạn tốt nhất ở đầu', 'lên rồi xuống liên tục', 'một ngày dài',
+           'đi lên từ dưới mực nước biển', 'càng lúc càng sâu', 'quanh số 0'])
 def _(n, *a):
     best, run = [a[0]], [a[0]]
     for x in a[1:]:
@@ -24,13 +25,14 @@ def _(n, *a):
 
 
 @vi('i2', 'Nhà buôn pha lê', 'giá thấp nhất cho đến nay',
-    story='Ở khu chợ dưới đỉnh núi, giá một viên pha lê mỗi ngày một khác. Huấn luyện viên Yeti muốn mua một viên rồi bán lại vào một ngày <b>sau đó</b>.',
+    story='Ở khu chợ dưới đỉnh núi, giá một viên pha lê mỗi ngày một khác. Có hôm còn được cho không! Huấn luyện viên Yeti muốn mua một viên rồi bán lại vào một ngày <b>sau đó</b>.',
     task='Đọc giá của <var>n</var> ngày. In ra số tiền lãi lớn nhất có thể. Nếu không thể có lãi thì không mua gì cả: in 0.',
-    inp=IN_LIST, out='Một số nguyên.', lim='1 ≤ n ≤ 1000, 1 ≤ mỗi giá ≤ 10⁹',
+    inp=IN_LIST, out='Một số nguyên.', lim='1 ≤ n ≤ 1000, 0 ≤ mỗi giá ≤ 10⁹',
     hints=['Giá cao nhất trừ giá thấp nhất không phải lúc nào cũng đúng: giá cao nhất có thể đến trước!',
            'Hãy tưởng tượng hôm nay bán. Vậy nên mua vào ngày nào? Vào ngày rẻ nhất <b>cho đến nay</b>.',
            ('Vì vậy hãy đi qua các ngày một lần, và nhớ giá thấp nhất cho đến nay.',)],
-    notes=['chỉ có một ngày', 'mua rồi bán', 'giá thấp nhất đến quá muộn', 'giá cao nhất đến quá sớm', 'giá lúc nào cũng như nhau', 'viên pha lê cho nhà vua', 'hai tuần'])
+    notes=['chỉ có một ngày', 'mua rồi bán', 'giá thấp nhất đến quá muộn', 'giá cao nhất đến quá sớm', 'giá lúc nào cũng như nhau', 'viên pha lê cho nhà vua', 'hai tuần',
+           'viên pha lê được cho không', 'lúc nào cũng cho không'])
 def _(n, *a):
     best, lo, pair = 0, a[0], None
     for x in a:
@@ -50,7 +52,9 @@ def _(n, *a):
     hints=['Thử mọi số trâu đứng <var>x</var> và mọi số trâu nằm <var>y</var> bằng hai vòng lặp. Khi đó số trâu già không còn là bí mật nữa: <var>z</var> = <var>n</var> − <var>x</var> − <var>y</var>.',
            'Thêm vòng lặp thứ ba cho <var>z</var> thì vẫn đúng, nhưng quá chậm với 500 con trâu.',
            ('Ba con trâu già chung một bó, nên <var>z</var> phải chia hết cho 3.',)],
-    notes=['quá ít trâu', 'một, một và ba', 'còn thừa một ít cỏ', 'nhiều trâu nằm hơn', 'mỗi thứ ba mươi', 'quá nhiều cỏ', 'đàn trâu lớn nhất'])
+    notes=['quá ít trâu', 'một, một và ba', 'còn thừa một ít cỏ', 'nhiều trâu nằm hơn', 'mỗi thứ ba mươi', 'quá nhiều cỏ', 'đàn trâu lớn nhất',
+           'chỉ được nếu không có trâu nằm',
+           'chỉ được nếu không có trâu già'])
 def _(n, m):
     sols = [(x, y, n - x - y) for x in range(1, m // 5 + 1) for y in range(1, m // 3 + 1) if n - x - y > 0 and (n - x - y) % 3 == 0 and 15 * x + 9 * y + n - x - y == 3 * m]
     if not sols:
@@ -103,7 +107,8 @@ def _(n, *a):
     inp=IN_LIST, out='Một số nguyên.', lim='2 ≤ n ≤ 1000, −10⁹ ≤ mỗi độ cao ≤ 10⁹',
     hints=['Bạn có thể so sánh mỗi bạn yeti với mọi bạn khác. Với 1000 bạn thì có khoảng 500 000 cặp. Cách đó làm được, nhưng còn có cách hay hơn!',
            ('Sắp xếp các độ cao: <code>a.sort()</code>. Sau đó hai bạn gần nhau nhất luôn đứng ngay cạnh nhau.',)],
-    notes=['chỉ có hai bạn yeti', 'có bạn đứng dưới không', 'ở hai phía của số không', 'hai số gần nhau nhất lại đứng xa nhau trong danh sách', 'xa nhau hết mức có thể', 'khoảng cách nào cũng bằng nhau', 'một nhóm đông'])
+    notes=['chỉ có hai bạn yeti', 'có bạn đứng dưới không', 'ở hai phía của số không', 'hai số gần nhau nhất lại đứng xa nhau trong danh sách', 'xa nhau hết mức có thể', 'khoảng cách nào cũng bằng nhau', 'một nhóm đông',
+           'bạn ở độ cao 0 có người bạn gần nhất', 'hai bạn ở độ cao 0', 'tất cả đều dưới không'])
 def _(n, *a):
     b = sorted(a)
     g, i = min((b[i] - b[i - 1], i) for i in range(1, n))
@@ -131,21 +136,22 @@ def _(n):
 
 @vi('i8', 'Hoa thủy tiên tuyết', 'lũy thừa của các chữ số',
     story='Trên tuyết mọc những bông hoa thủy tiên, loài hoa chỉ yêu chính mình. Có những con số cũng như vậy: 153 có 3 chữ số, và 1³ + 5³ + 3³ = 1 + 125 + 27 = 153.',
-    task='Một số có <var>k</var> chữ số là <b>số thủy tiên</b> nếu tổng các lũy thừa bậc <var>k</var> của các chữ số bằng chính số đó. Đọc <var>a</var> và <var>b</var>. '
+    task='Một số có <var>k</var> chữ số là <b>số thủy tiên</b> nếu tổng các lũy thừa bậc <var>k</var> của các chữ số bằng chính số đó. (Tổng này không bao giờ nhỏ hơn 0, nên số âm không bao giờ là số thủy tiên.) Đọc <var>a</var> và <var>b</var>. '
          'In ra mọi số thủy tiên từ <var>a</var> đến <var>b</var>, hoặc <b>NONE</b> nếu không có số nào.',
-    inp='Hai dòng: <var>a</var>, rồi đến <var>b</var>.', out='Các số từ nhỏ đến lớn, mỗi số trên một dòng, hoặc NONE.', lim='1 ≤ a ≤ b ≤ 10⁵, b − a ≤ 10⁴',
-    hints=['Kiểm tra từng số từ <var>a</var> đến <var>b</var>. Với mỗi số, bạn cần biết nó có bao nhiêu chữ số, rồi dùng một vòng lặp đi qua các chữ số.',
+    inp='Hai dòng: <var>a</var>, rồi đến <var>b</var>.', out='Các số từ nhỏ đến lớn, mỗi số trên một dòng, hoặc NONE.', lim='−10⁴ ≤ a ≤ b ≤ 10⁵, b − a ≤ 10⁴',
+    hints=['Kiểm tra từng số từ <var>a</var> đến <var>b</var>. Hãy bỏ qua các số âm: bắt đầu từ <code>max(a, 0)</code>. Với mỗi số, bạn cần biết nó có bao nhiêu chữ số, rồi dùng một vòng lặp đi qua các chữ số.',
            '<code>str(x)</code> đổi số thành chuỗi. <code>len(str(x))</code> là số chữ số, còn <code>for c in str(x):</code> đi qua từng chữ số.',
            ('<code>int(c) ** k</code> là lũy thừa bậc k của chữ số.',)],
-    notes=['một chữ số thì luôn đúng', 'đúng một số', 'hai số cạnh nhau', 'cả hai đầu đều là hoa', 'bốn chữ số cần lũy thừa bậc bốn', 'năm chữ số'])
+    notes=['một chữ số thì luôn đúng', 'đúng một số', 'hai số cạnh nhau', 'cả hai đầu đều là hoa', 'bốn chữ số cần lũy thừa bậc bốn', 'năm chữ số',
+           'số 0 cũng yêu chính mình', 'ở hai phía số 0', 'chỉ toàn số âm'])
 def _(a, b):
-    r = [x for x in range(a, b + 1) if sum(int(c) ** len(str(x)) for c in str(x)) == x]
+    r = [x for x in range(max(a, 0), b + 1) if sum(int(c) ** len(str(x)) for c in str(x)) == x]
     if not r:
         return 'NONE', f'Không số nào từ {a} đến {b} bằng tổng các lũy thừa của các chữ số của nó.'
     x = r[-1]
     s = str(x)
     if x < 10:
-        return r, f'Với một chữ số, lũy thừa bậc một chính là chữ số đó, nên mọi số từ {a} đến {b} đều đúng.'
+        return r, f'Với một chữ số, lũy thừa bậc một chính là chữ số đó, nên {f"mọi số từ {r[0]} đến {x} đều" if len(r) > 1 else f"số {x}"} đúng.'
     return r, f'{chain([power(c, len(s)) for c in s], " + ", 5)} = {chain([int(c) ** len(s) for c in s], " + ", 5)} = {x}' + (f'. Điều này cũng đúng với {seq(r[:-1])}.' if len(r) > 1 else '.')
 
 
@@ -170,11 +176,12 @@ def _(m, n, *a):
 
 @vi('i10', 'Chiếc giường trống đầu tiên', 'tìm kiếm từ số 1',
     story='Các giường trong nhà nghỉ trên núi mang số 1, 2, 3, 4, … và không bao giờ hết. Khi có khách mới, huấn luyện viên Yeti đưa cho khách chiếc giường trống có số nhỏ nhất.',
-    task='Đọc số của những chiếc giường đã có người. Chúng không theo thứ tự nào, và có khách ghi số của mình hai lần. In ra số nhỏ nhất của một chiếc giường còn trống.',
-    inp=IN_LIST, out='Một số nguyên.', lim='1 ≤ n ≤ 1000, 1 ≤ mỗi số ≤ 10⁹',
+    task='Đọc số của những chiếc giường đã có người. Chúng không theo thứ tự nào, và có khách ghi số của mình hai lần. Có khách lại ghi nhầm số 0 hoặc số âm: không có chiếc giường nào như vậy. In ra số nhỏ nhất của một chiếc giường còn trống.',
+    inp=IN_LIST, out='Một số nguyên.', lim='1 ≤ n ≤ 1000, −10⁹ ≤ mỗi số ≤ 10⁹',
     hints=['Bắt đầu với giường 1. Có người rồi à? Vậy thử giường 2, và cứ thế. <code>x in a</code> cho bạn biết <var>x</var> có trong danh sách hay không.',
            ('Với danh sách dài, một <code>set</code> nhanh hơn nhiều, vì Python tìm thấy số trong đó ngay lập tức.',)],
-    notes=['chỉ giường đầu tiên có người', 'một vị khách ở tận xa', 'bốn lần cùng một giường', 'không có chỗ trống nào ở giữa', 'một số rất lớn', 'có số xuất hiện hai lần', 'nhà nghỉ gần đầy'])
+    notes=['chỉ giường đầu tiên có người', 'một vị khách ở tận xa', 'bốn lần cùng một giường', 'không có chỗ trống nào ở giữa', 'một số rất lớn', 'có số xuất hiện hai lần', 'nhà nghỉ gần đầy',
+           'số 0 và số −1 không phải là giường', 'không ai có giường thật', 'xen lẫn các số ghi nhầm'])
 def _(n, *a):
     b = 1
     while b in a:

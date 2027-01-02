@@ -18,11 +18,14 @@ def _(a, b):
     story='Bit dựng một hàng rào dọc theo bãi biển dài <var>L</var> mét. Các cột được đặt ở 0, <var>d</var>, 2d, 3d, … mét, '
           'và luôn có một cột ở ngay điểm cuối.',
     task='Đọc <var>L</var> và <var>d</var>. In ra số cột Bit cần.',
-    inp='Hai dòng: <var>L</var>, rồi đến <var>d</var>.', out='Một số nguyên.', lim='1 ≤ L ≤ 10⁹, 1 ≤ d ≤ 10⁹',
+    inp='Hai dòng: <var>L</var>, rồi đến <var>d</var>.', out='Một số nguyên.', lim='0 ≤ L ≤ 10⁹, 1 ≤ d ≤ 10⁹',
     hints=['Các cột ở 0, d, 2d, … đến <var>L</var>: đó là <code>L // d + 1</code> cột. Đừng quên cột ở 0!',
            ('Nếu <var>L</var> không phải bội số của <var>d</var>, cột ở điểm cuối là một cột thêm.',)],
-    notes=['chỉ hai cột', 'bãi biển ngắn hơn một bước', 'một bãi biển tí hon', 'mỗi mét một cột', 'một bãi biển dài', 'vừa khít'])
+    notes=['chỉ hai cột', 'bãi biển ngắn hơn một bước', 'một bãi biển tí hon', 'mỗi mét một cột', 'một bãi biển dài', 'vừa khít',
+           'biển đã che mất cả bãi'])
 def _(L, d):
+    if L == 0:
+        return 1, 'Bãi biển dài 0 mét, nên cột ở 0 cũng chính là cột ở điểm cuối: chỉ cần 1 cột.'
     k = L // d
     if k == 0:
         s = f'Trước mốc {L} m chỉ có cột ở 0.'
@@ -55,7 +58,8 @@ def _(a, d, n):
     inp='Ba dòng: <var>a</var>, <var>b</var>, <var>n</var>.', out='Một số nguyên.', lim='−10⁶ ≤ a, b ≤ 10⁶, 2 ≤ n ≤ 1000',
     hints=['Từ hòn đá 1 đến hòn đá <var>n</var> có <var>n − 1</var> bước nhảy, và cộng lại chúng leo được <code>b - a</code>.',
            ('Chia đều quãng leo cho các bước nhảy. Dùng <code>//</code> để in ra một số nguyên, chứ không phải 3.0.',)],
-    notes=['không leo chút nào', 'mỗi lần một bước', 'đi qua số 0', 'một cú nhảy khổng lồ', 'chỉ hai hòn đá', 'số âm'])
+    notes=['không leo chút nào', 'mỗi lần một bước', 'đi qua số 0', 'một cú nhảy khổng lồ', 'chỉ hai hòn đá', 'số âm', 'đi xuống đến 0',
+           'đi lên đến 0', 'từ 0 đi xuống'])
 def _(a, b, n):
     d = (b - a) // (n - 1)
     return d, f'Từ hòn đá 1 đến hòn đá {n} có {n - 1} bước nhảy, leo được {b} − {par(a)} = {b - a}. Mỗi bước nhảy: {b - a} ÷ {n - 1} = {d}.'
@@ -78,30 +82,32 @@ def _(a, d):
 
 
 @vi('c6', 'Ghế nhà hát', 'số hạng và tổng',
-    story='Nhà hát trên đảo có hình cánh quạt: hàng 1 có <var>a</var> ghế, và mỗi hàng phía sau có nhiều hơn hàng phía trước <var>d</var> ghế.',
+    story='Nhà hát trên đảo có hình cánh quạt: hàng 1 có <var>a</var> ghế, và mỗi hàng phía sau có nhiều hơn hàng phía trước <var>d</var> ghế. (Nếu <var>d</var> âm thì mỗi hàng có ít ghế hơn hàng phía trước.)',
     task='Đọc <var>a</var>, <var>d</var> và <var>n</var>. In ra số ghế ở hàng <var>n</var>, và tổng số ghế từ hàng 1 đến hàng <var>n</var>.',
     inp='Ba dòng: <var>a</var>, <var>d</var>, <var>n</var>.', out='Hai số nguyên trên một dòng.',
-    lim='1 ≤ a ≤ 1000, 0 ≤ d ≤ 1000, 1 ≤ n ≤ 1000',
+    lim='1 ≤ a ≤ 1000, −1000 ≤ d ≤ 1000, 1 ≤ n ≤ 1000, và hàng nào cũng có ít nhất 1 ghế',
     hints=['Hàng <var>n</var> có <code>a + (n - 1) * d</code> ghế.',
            'Để tính tổng, hãy ghép cặp các hàng như Gauss: (hàng đầu + hàng cuối) × n ÷ 2.',
            ('Nhân trước rồi mới chia, để đáp án luôn là số nguyên:',)],
-    notes=['chỉ một hàng', 'mỗi hàng thêm một ghế', 'một nhà hát khổng lồ', 'hai hàng', 'mười hàng'])
+    notes=['chỉ một hàng', 'mỗi hàng thêm một ghế', 'một nhà hát khổng lồ', 'hai hàng', 'mười hàng', 'mỗi hàng ít ghế hơn', 'giảm dần đến một ghế'])
 def _(a, d, n):
     last = a + (n - 1) * d
     tot = (a + last) * n // 2
     if n == 1:
         return [a, a], f'Chỉ có hàng 1, với {a} ghế, nên tổng cũng là {a}.'
-    return [last, tot], f'Hàng {n} có {a} + {n - 1} × {d} = {last} ghế. Tổng: ({a} + {last}) × {n} ÷ 2 = {tot}.'
+    return [last, tot], f'Hàng {n} có {a} + {n - 1} × {par(d)} = {last} ghế. Tổng: ({a} + {last}) × {n} ÷ 2 = {tot}.'
 
 
 @vi('c7', 'Tháp số lẻ', 'tìm quy luật',
     story='Bit xếp các khối gỗ: hàng trên cùng có 1 khối, hàng tiếp theo có 3, rồi 5, 7, … Mỗi hàng có nhiều hơn hàng phía trên 2 khối.',
     task='Đọc <var>n</var>, số hàng. In ra tổng số khối: 1 + 3 + 5 + … (<var>n</var> số lẻ đầu tiên).',
-    inp='Một số nguyên <var>n</var>.', out='Một số nguyên.', lim='1 ≤ n ≤ 10⁹',
+    inp='Một số nguyên <var>n</var>.', out='Một số nguyên.', lim='0 ≤ n ≤ 10⁹',
     hints=['Tự tính vài tổng đầu tiên: 1, 1 + 3, 1 + 3 + 5, 1 + 3 + 5 + 7. Bạn có thấy quy luật không?',
            ('Chúng là 1, 4, 9, 16: các số chính phương! Một vòng lặp sẽ quá chậm với một tỉ hàng, nhưng dùng quy luật thì có ngay đáp án.',)],
-    notes=['hai hàng', 'bốn hàng', 'mười hàng', 'một nghìn hàng', 'một tỉ hàng'])
+    notes=['hai hàng', 'bốn hàng', 'mười hàng', 'một nghìn hàng', 'một tỉ hàng', 'chưa có tháp nào'])
 def _(n):
+    if n == 0:
+        return 0, 'Không có hàng nào, nên không có khối gỗ nào: 0.'
     if n == 1:
         return 1, 'Chỉ có một hàng với 1 khối: 1 = 1 × 1.'
     terms = ' + '.join(str(2 * i + 1) for i in range(n)) if n <= 4 else f'1 + 3 + 5 + … + {2 * n - 1}'
@@ -115,7 +121,8 @@ def _(n):
     inp='Hai dòng: <var>a</var>, rồi đến <var>b</var>.', out='Một số nguyên.', lim='−10⁹ ≤ a ≤ b ≤ 10⁹',
     hints=['Có <code>b - a + 1</code> số, và mỗi cặp Gauss (đầu + cuối, thứ hai + áp chót, …) đều có tổng bằng <code>a + b</code>.',
            ('Vậy tổng là (a + b) × số lượng ÷ 2. Nhân trước rồi mới chia, để giữ số nguyên:', ['# dùng các cặp của Gauss'])],
-    notes=['chỉ một số', 'các số âm triệt tiêu nhau', 'toàn số âm', 'từ 0 đến một tỉ', 'một khoảng khổng lồ', 'hai số'])
+    notes=['chỉ một số', 'các số âm triệt tiêu nhau', 'toàn số âm', 'từ 0 đến một tỉ', 'một khoảng khổng lồ', 'hai số', 'các số âm cho đến 0',
+           'nhiều số âm hơn số dương', 'chỉ có số 0'])
 def _(a, b):
     c = b - a + 1
     s = (a + b) * c // 2
@@ -144,10 +151,10 @@ def _(h, e, H):
 @vi('c10', 'Kho báu bội số', 'tổng các bội số',
     story='Cô cướp biển Polly cộng tất cả các bội số của <var>k</var> mà cô tìm được từ 1 đến <var>n</var>: k, 2k, 3k, …',
     task='Đọc <var>n</var> và <var>k</var>. In ra tổng tất cả các bội số của <var>k</var> từ 1 đến <var>n</var> (tính cả hai đầu).',
-    inp='Hai dòng: <var>n</var>, rồi đến <var>k</var>.', out='Một số nguyên.', lim='1 ≤ n ≤ 10⁹, 1 ≤ k ≤ 10⁹',
+    inp='Hai dòng: <var>n</var>, rồi đến <var>k</var>.', out='Một số nguyên.', lim='0 ≤ n ≤ 10⁹, 1 ≤ k ≤ 10⁹',
     hints=['Có <code>m = n // k</code> bội số: k, 2k, …, m × k. Tổng của chúng là k × (1 + 2 + … + m).',
            ('Và 1 + 2 + … + m bằng <code>m * (m + 1) // 2</code>.',)],
-    notes=['không có bội số nào', 'chỉ một bội số', 'từ 1 đến 100', 'một tỉ số', 'các bội số của 7, số lớn', 'k lớn hơn n'])
+    notes=['không có bội số nào', 'chỉ một bội số', 'từ 1 đến 100', 'một tỉ số', 'các bội số của 7, số lớn', 'k lớn hơn n', 'n bằng 0'])
 def _(n, k):
     m = n // k
     if m == 0:

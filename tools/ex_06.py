@@ -252,7 +252,8 @@ prime('357', rows('any(is_prime(v) for v in a[i])'), topics='matrix,search,nt', 
 one('358', rows('any(v % 2 == 0 for v in a[i])'), **RW)
 one('359', rows('any(v < 0 for v in a[i])'), **RW)
 one('360', 'columns = [j + 1 for j in range(n) if any(is_square(row[j]) for row in a)]\nprint(*(columns or ["EMPTY"]))\n', helper=SQUARE, topics='matrix,search,nt', title='Test each column with whole roots', space='O(n)', why='It visits each of the m · n cells at most once: a column is done as soon as a square is found in it. The list holds at most n column numbers.')
-one('361', rows('min(a[i]) < 0 < max(a[i]) and 0 in a[i]'), topics=SE, title='Use the minimum and the maximum', space='O(m)', why='Three passes over each row: its minimum, its maximum and the search for 0. That is at most 3 · m · n steps. ' + RL)
+one('361', rows('min(a[i]) < 0 < max(a[i]) and 0 in a[i]'), topics=SE, title='Use the minimum and the maximum', space='O(m)', why='Three passes over each row: its minimum, its maximum and the search for 0. That is at most 3 · m · n steps. ' + RL,
+    edges=[('zero', 'In two rows, one of the three signs is missing', '3 3\n-1 0 -2\n0 4 0\n6 0 -3')])
 one('362', rows('all(a[i][j] > a[i][j + 1] for j in range(n - 1))'), topics='matrix', title='Compare neighbours in each row', space='O(m)', why='At most n − 1 comparisons for each of the m rows. ' + RL)
 one('363', 'columns = [j + 1 for j in range(n) if all(a[i][j] < a[i + 1][j] for i in range(m - 1))]\nprint(*(columns or ["EMPTY"]))\n', topics='matrix', title='Compare neighbours in each column', space='O(n)', why='At most m − 1 comparisons for each of the n columns. The list holds at most n column numbers.')
 SUBM = '''
@@ -264,7 +265,7 @@ p, q = len(a), len(a[0])
 r, s = len(b), len(b[0])
 '''
 SM = dict(diff='M', topics='matrix,search', helper='', title='Compare at every place', time='O(r · s · p · q)', space='O(q)', why='A is p × q and B is r × s. There are (r − p + 1)(s − q + 1) places, and comparing one takes at most p · q steps: at most 176,400 in all, when A is half as large as B. Most places fail on the first row. Each slice copies q entries.',
-          edges=[('max', 'Every place matches', '2 2\n5 5\n5 5\n4 5\n5 5 5 5 5\n5 5 5 5 5\n5 5 5 5 5\n5 5 5 5 5'), ('neg', 'Negative values', '1 2\n-1 -10000\n2 3\n-1 -10000 -1\n10000 -1 -10000'), ('one', 'A is wider than B', '1 3\n1 2 3\n3 1\n1\n2\n3'), ('one', 'A is a single cell', '1 1\n0\n2 2\n0 1\n1 0'), ('', 'A differs only in its last cell', '2 2\n1 2\n3 4\n2 2\n1 2\n3 5')],
+          edges=[('zero', 'Only zeros', '1 2\n0 0\n2 3\n0 0 0\n0 0 0'), ('neg', 'The same numbers with other signs', '1 2\n-1 2\n2 2\n1 2\n-1 -2'), ('max', 'Every place matches', '2 2\n5 5\n5 5\n4 5\n5 5 5 5 5\n5 5 5 5 5\n5 5 5 5 5\n5 5 5 5 5'), ('neg', 'Negative values', '1 2\n-1 -10000\n2 3\n-1 -10000 -1\n10000 -1 -10000'), ('one', 'A is wider than B', '1 3\n1 2 3\n3 1\n1\n2\n3'), ('one', 'A is a single cell', '1 1\n0\n2 2\n0 1\n1 0'), ('', 'A differs only in its last cell', '2 2\n1 2\n3 4\n2 2\n1 2\n3 5')],
           big={'tpl': '{h} {h}\n⟦i,{hh},1,1,1,{h}⟧\n{n} {n}\n⟦i,{nn},1,1,1,{n}⟧', 'max': 40})
 one('364', SUBM + 'print(1 if any(matches(i, j) for i in range(r - p + 1) for j in range(s - q + 1)) else 0)\n', **SM)
 one('365', SUBM + 'print(sum(1 for i in range(r - p + 1) for j in range(s - q + 1) if matches(i, j)))\n', **dict(SM, topics='matrix,count'))
@@ -480,7 +481,8 @@ else:                        # selection sort inside the matrix, with no list
                     a[i][j], a[x][y] = a[x][y], a[i][j]
 '''
     one(xid, code + A, diff='M', topics=topics, title='A buffer, or swaps in place', time='O(N log N) or O(N²)', space='O(N) or O(1)',
-        why='N = m · n is the number of cells. Mode B sorts a list of up to N numbers with about N log₂ N comparisons. Mode I uses no list: it compares each cell with every later one, N(N − 1)/2 comparisons, 404,550 for a 30 × 30 matrix.')
+        why='N = m · n is the number of cells. Mode B sorts a list of up to N numbers with about N log₂ N comparisons. Mode I uses no list: it compares each cell with every later one, N(N − 1)/2 comparisons, 404,550 for a 30 × 30 matrix.',
+        edges=[('zero', 'Buffer mode, with zeros and negative values', '2 3\n-4 7 0\n0 3 -2\nB')])
 
 
 mode('415', '', False)

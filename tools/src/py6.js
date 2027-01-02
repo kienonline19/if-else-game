@@ -1,6 +1,11 @@
 
 // ===================== Streams, modules and running programs =====================
 // A class written in JavaScript: methods get [self, ...args] (and kw), like Python methods.
+for (const t in T) ofClass(T[t]);
+// The built-in functions of a class say its name in their errors: dict.fromkeys() takes no keyword arguments.
+function ofClass(c) {
+  for (const k in c.d) { let b = c.d[k]; if (b instanceof PyStaticMethod || b instanceof PyClassMethod) b = b.f; if (b instanceof PyBuiltin && !b.of) b.of = c.name + '.'; }
+}
 function nativeClass(name, module, methods, bases) {
   const c = new PyClass(name, bases || [T.object]);
   c.mro = c3(c);
@@ -8,6 +13,7 @@ function nativeClass(name, module, methods, bases) {
   c.user = true;
   c.layout = layoutOf(c.bases);
   for (const k in methods) { const v = methods[k]; c.d[k] = typeof v === 'function' ? MB(k, v) : v; }
+  ofClass(c);
   return c;
 }
 const nativeObj = (cls, fields) => Object.assign(new PyInstance(cls), fields);
@@ -215,7 +221,7 @@ function importModule(name, line) {
   else if (PY_SRC[name] !== undefined) m = runPyModule(name);
   else {
     const e = err('ModuleNotFoundError', `No module named '${name}'`, line);
-    e.modName = name;
+    e.about = { name };
     throw e;
   }
   if (dot > 0) importModule(name.slice(0, dot), line).attrs[name.slice(dot + 1)] = m;
@@ -262,12 +268,13 @@ function compile(code) {
   }
 }
 function makeCtx(stdin, opts) {
+  BOXES = false;
   const lines = String(stdin).replace(/\r\n?/g, '\n').split('\n');
   if (lines.length && lines[lines.length - 1] === '') lines.pop();
   return {
     lines, lineIdx: 0, col: 0, out: [], outLen: 0, errOut: [], steps: 0, depth: 0, line: 0, usedPrompt: false,
     maxSteps: opts.maxSteps || 12000000, maxMs: opts.maxMs || 2000, t0: now(),
-    globals: new NS(), modules: Object.create(null), maxDigits: 4300, recLimit: 1000, excStack: [], frame: null, files: new Map(),
+    globals: new NS(), modules: Object.create(null), maxDigits: 4300, recLimit: 1000, excStack: [], frame: null, body: null, files: new Map(),
   };
 }
 function startProgram(ctx) {
@@ -295,7 +302,7 @@ function endWith(x, ctx) {
     return { status: 're', error: { type: 'SystemExit', msg: pyStr(code), line: pe.line || ctx.line } };
   }
   let msg;
-  try { msg = excMessage(pe); } catch (y) { msg = ''; }
+  try { msg = excMessage(pe) + hintOf(pe); } catch (y) { msg = ''; }
   // value: is it a ValueError, or a class made from it? The practice problems ask for one when the input is not a number.
   return { status: 're', error: { type: cls.name, msg, line: pe.line || ctx.line, value: isSubclass(cls, T.ValueError) } };
 }
@@ -332,6 +339,7 @@ const fnum = (v, what) => {
   if (userish(v)) {
     const f = userLookup(v.cls, '__float__');
     if (f !== undefined) return toFloat(callDunder(f, v, []));
+    if (v instanceof PyBoxed && isNumber(v.v)) return toFloat(v.v);
     const g = userLookup(v.cls, '__index__');
     if (g !== undefined) return toFloat(callDunder(g, v, []));
   }
@@ -437,22 +445,22 @@ function erfcCF(x) { // continued fraction, x >= 2.5
 }
 const erfcFn = x => (Number.isNaN(x) ? x : x >= 2.5 ? erfcCF(x) : x <= -2.5 ? 2 - erfcCF(-x) : 1 - erfFn(x));
 nativeModule('math', ns => {
-  const F = (name, fn) => { ns[name] = SB(name, fn); };
+  const F = (name, fn) => { ns[name] = SB(name, fn); ns[name].of = 'math.'; };
   const dom = () => err('ValueError', 'math domain error');
   const rng = () => err('OverflowError', 'math range error');
   const chk = (r, x) => { if (Number.isNaN(r) && !Number.isNaN(x)) throw dom(); if (!Number.isFinite(r) && Number.isFinite(x)) throw rng(); return r; };
-  const f1 = (name, fn) => F(name, a => { nargs(name, a, 1, 1); const x = fnum(a[0]); return chk(fn(x), x); });
+  const f1 = (name, fn) => F(name, a => { nargs('math.' + name, a, 1, 1); const x = fnum(a[0]); return chk(fn(x), x); });
   Object.assign(ns, { pi: Math.PI, e: Math.E, tau: 2 * Math.PI, inf: Infinity, nan: NaN });
   F('sqrt', a => {
-    nargs('sqrt', a, 1, 1);
+    nargs('math.sqrt', a, 1, 1);
     const x = fnum(a[0]);
     if (x < 0) throw err('ValueError', `expected a nonnegative input, got ${floatRepr(x)}`);
     return Math.sqrt(x);
   });
-  F('isqrt', a => { nargs('isqrt', a, 1, 1); return isqrt(intArg(a[0])); });
+  F('isqrt', a => { nargs('math.isqrt', a, 1, 1); return isqrt(intArg(a[0])); });
   for (const [name, fn, dunder] of [['floor', Math.floor, '__floor__'], ['ceil', Math.ceil, '__ceil__'], ['trunc', Math.trunc, '__trunc__']]) {
     F(name, a => {
-      nargs(name, a, 1, 1);
+      nargs('math.' + name, a, 1, 1);
       const x = a[0];
       if (isIntLike(x)) return toBig(x);
       if (userish(x)) { const f = userLookup(x.cls, dunder); if (f !== undefined) return callDunder(f, x, []); }
@@ -462,7 +470,7 @@ nativeModule('math', ns => {
       return BigInt(fn(v));
     });
   }
-  F('fabs', a => { nargs('fabs', a, 1, 1); return Math.abs(fnum(a[0])); });
+  F('fabs', a => { nargs('math.fabs', a, 1, 1); return Math.abs(fnum(a[0])); });
   F('gcd', a => { let g = 0n; for (const v of a) { let x = absBig(intArg(v)), y = g; while (y) [x, y] = [y, x % y]; g = x; } return g; });
   F('lcm', a => {
     let l = 1n;
@@ -487,17 +495,17 @@ nativeModule('math', ns => {
     const n = mathLog(a[0], 'log');
     if (a.length < 2) return n;
     const d = mathLog(a[1], 'log');
-    if (d === 0) throw err('ZeroDivisionError', 'float division by zero');
+    if (d === 0) throw err('ZeroDivisionError', 'division by zero');
     return n / d;
   });
-  F('log2', a => { nargs('log2', a, 1, 1); if (isIntLike(a[0]) && toBig(a[0]) > 0n) { const v = toBig(a[0]); if ((v & (v - 1n)) === 0n) return bitLen(v) - 1; } return mathLog(a[0], 'log2') / Math.LN2; });
+  F('log2', a => { nargs('math.log2', a, 1, 1); if (isIntLike(a[0]) && toBig(a[0]) > 0n) { const v = toBig(a[0]); if ((v & (v - 1n)) === 0n) return bitLen(v) - 1; } return mathLog(a[0], 'log2') / Math.LN2; });
   F('log10', a => {
-    nargs('log10', a, 1, 1);
+    nargs('math.log10', a, 1, 1);
     if (typeof a[0] === 'number' && a[0] > 0) return Math.log10(a[0]);
     if (isIntLike(a[0]) && toBig(a[0]) > 0n && bitLen(toBig(a[0])) < 1000) return Math.log10(Number(toBig(a[0])));
     return mathLog(a[0], 'log10') / Math.LN10;
   });
-  F('log1p', a => { nargs('log1p', a, 1, 1); const x = fnum(a[0]); if (x <= -1) throw dom(); return Math.log1p(x); });
+  F('log1p', a => { nargs('math.log1p', a, 1, 1); const x = fnum(a[0]); if (x <= -1) throw dom(); return Math.log1p(x); });
   for (const name of ['sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'sinh', 'cosh', 'tanh', 'asinh', 'acosh', 'atanh', 'cbrt']) f1(name, Math[name]);
   F('atan2', a => { nargs('atan2', a, 2, 2); return Math.atan2(fnum(a[0]), fnum(a[1])); });
   F('hypot', a => Math.hypot(...a.map(x => fnum(x))));
@@ -510,7 +518,7 @@ nativeModule('math', ns => {
   F('degrees', a => fnum(a[0]) * (180 / Math.PI));
   F('radians', a => fnum(a[0]) * (Math.PI / 180));
   F('factorial', a => {
-    nargs('factorial', a, 1, 1);
+    nargs('math.factorial', a, 1, 1);
     if (typeof a[0] === 'number') throw err('TypeError', "'float' object cannot be interpreted as an integer");
     const n = intArg(a[0]);
     if (n < 0n) throw err('ValueError', 'factorial() not defined for negative values');
@@ -546,7 +554,7 @@ nativeModule('math', ns => {
     for (let x = next(); x !== DONE; x = next()) { tick(); r = binop('*', r, x); }
     return r;
   });
-  F('fsum', a => { nargs('fsum', a, 1, 1); return msum(toArray(a[0])); });
+  F('fsum', a => { nargs('math.fsum', a, 1, 1); return msum(toArray(a[0])); });
   F('sumprod', a => {
     nargs('sumprod', a, 2, 2);
     const p = toArray(a[0]), q = toArray(a[1]);
@@ -605,15 +613,16 @@ nativeModule('math', ns => {
     if (!Number.isFinite(r)) throw rng();
     return r;
   });
-  F('nextafter', a => {
-    const x = fnum(a[0]), y = fnum(a[1]);
+  F('nextafter', (a, kw) => {
+    nargs('nextafter', a, 2, 2);
+    const x = fnum(a[0]), y = fnum(a[1]), { steps } = kwOnly('nextafter', kw, ['steps']), n = steps === undefined || steps === null ? 1n : toIndex(steps);
+    if (n === null) throw err('TypeError', `'${typeName(steps)}' object cannot be interpreted as an integer`);
+    if (n < 0n) throw err('ValueError', 'steps must be a non-negative integer');
     if (Number.isNaN(x) || Number.isNaN(y)) return NaN;
-    if (x === y) return y;
-    if (x === 0) return y > 0 ? 5e-324 : -5e-324;
-    F64.setFloat64(0, x);
-    let b = F64.getBigUint64(0);
-    b += (y > x) === (x > 0) ? 1n : -1n;
-    F64.setBigUint64(0, b);
+    const rank = v => { F64.setFloat64(0, v); const b = F64.getBigUint64(0); return b >> 63n ? (1n << 63n) - b : b; }; // all floats in order, as whole numbers: 0, 1, 2 ...
+    const p = rank(x), q = rank(y), r = q > p ? p + n : p - n;
+    if (q > p ? r >= q : r <= q) return y;
+    F64.setBigUint64(0, r < 0n ? (1n << 63n) - r : r);
     return F64.getFloat64(0);
   });
   F('ulp', a => {
@@ -629,6 +638,11 @@ nativeModule('math', ns => {
   F('lgamma', a => { const x = fnum(a[0]); if (x <= 0 && Number.isInteger(x)) throw dom(); return Math.log(Math.abs(gammaFn(x))); });
   F('erf', a => erfFn(fnum(a[0])));
   F('erfc', a => erfcFn(fnum(a[0])));
+  // the other functions: how many arguments they take
+  for (const [n, names] of [[1, 'degrees radians erf erfc gamma lgamma frexp modf isfinite isinf isnan ulp'], [2, 'copysign fmod ldexp remainder'], [3, 'fma']]) for (const k of names.split(' ')) {
+    const b = ns[k], f = b.fn, name = 'math.' + k;
+    b.fn = a => { nargs(name, a, n, n); return f(a); };
+  }
 });
 nativeModule('cmath', ns => {
   const cx = v => (v instanceof PyComplex ? v : new PyComplex(fnum(v), 0));

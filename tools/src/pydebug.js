@@ -50,12 +50,16 @@ function debugTag(body) {
 // It never runs the program's own code (a class's __repr__, say): an object of a class written in the program
 // shows as <Name object>. With `fp`, for noticing changes, such an object shows its attributes as well.
 function dbgRepr(v, room, fp) {
-  return dbgRp(v, { n: room, fp: fp ? new Set() : null });
+  return dbgRp(v, { n: room, fp: fp ? new Set() : null, open: [] });
 }
 function dbgRp(v, b) {
   if (b.n <= 0) return '…';
-  const n0 = b.n;
+  const n0 = b.n, holds = Array.isArray(v) || v instanceof PyTuple || v instanceof PyDict;
   let s;
+  if (holds) {
+    if (b.open.includes(v)) return Array.isArray(v) ? '[...]' : v instanceof PyDict ? '{...}' : '(...)'; // it holds itself
+    b.open.push(v);
+  }
   if (v === null || v === undefined) s = 'None';
   else if (typeof v === 'string') {
     if (v.length > b.n + 8) { const r = pyRepr(v.slice(0, Math.max(4, b.n))); s = r.slice(0, -1) + '…' + r.slice(-1); }
@@ -77,7 +81,9 @@ function dbgRp(v, b) {
       first = false;
     }
     s = t + '}';
-  } else if (v instanceof PyInstance) s = !v.cls.user ? dbgSafe(v) : b.fp ? dbgObj(v, b) : `<${v.cls.name} object>`;
+  } else if (dbgMember(v)) s = `${v.cls.name}.${v.d._name_}`;
+  else if (v instanceof PyBoxed) s = `${v.cls.name}(${dbgRp(v.v, b)})`;
+  else if (v instanceof PyInstance) s = !v.cls.user ? dbgSafe(v) : b.fp ? dbgObj(v, b) : `<${v.cls.name} object>`;
   else if (v instanceof PyFunc) s = `<function ${v.name}>`;
   else if (v instanceof PyClass) s = `<class '${v.name}'>`;
   else if (v instanceof PyModule) s = `<module '${v.name}'>`;
@@ -87,9 +93,12 @@ function dbgRp(v, b) {
     s = pyRepr(v);
     if (s.length > b.n + 8) s = s.slice(0, Math.max(8, b.n)) + '…';
   } else s = `<${typeName(v)} object>`;
+  if (holds) b.open.pop();
   b.n = n0 - s.length; // the items inside took their own share already: count each character once
   return s;
 }
+// Is it a member of an enum?
+const dbgMember = v => v instanceof PyInstance && !!v.d && v.d.__objclass__ === v.cls && typeof v.d._name_ === 'string';
 function dbgSeq(open, close, items, b) {
   let t = open;
   for (let i = 0; i < items.length; i++) {
@@ -119,18 +128,24 @@ function dbgSafe(v) { try { return dbgHush(() => pyRepr(v)); } catch (e) { retur
 const dbgShows = v => v === null || typeof v !== 'object' || Array.isArray(v) || v instanceof PyTuple || v instanceof PyDict ||
   v instanceof PySet || v instanceof PyRange || v instanceof PyComplex || v instanceof PyBytes || v instanceof PySlice || v instanceof PyInstance;
 // A value in the Variables list: its type, its repr, and for a list, tuple, dict, set or object its items (some of them).
-function dbgView(v, budget) {
+function dbgView(v, budget, inside = []) {
   const t = typeName(v), r = dbgRepr(v, 90);
   let items = null, n = 0;
   if (Array.isArray(v) || v instanceof PyTuple) { const a = Array.isArray(v) ? v : v.items; n = a.length; items = a.slice(0, 40).map((x, i) => [String(i), x]); }
   else if (v instanceof PySet) { const a = setItems(v); n = a.length; items = a.slice(0, 40).map(x => ['', x]); }
   else if (v instanceof PyDict) { n = v.m.size; items = []; for (const [k, x] of v.m.values()) { if (items.length >= 40) break; items.push([dbgRepr(k, 30), x]); } }
-  else if (v instanceof PyInstance && v.cls.user && v.d) { items = []; for (const k in v.d) { if (items.length >= 40) break; items.push([k, v.d[k]]); } n = -1; }
+  else if (v instanceof PyInstance && v.cls.user && v.d) {
+    items = Object.keys(v.d).filter(k => !dbgMember(v) || k[0] !== '_').slice(0, 40).map(k => [k, v.d[k]]);
+    if (dbgMember(v)) items.unshift(['name', v.d._name_], ['value', v.d._value_]);
+    n = -1;
+  }
   const out = { t, r };
   if (items && n >= 0) out.n = n; // how many items (an object's attributes are not counted)
-  if (items && items.length && budget.n > 0) {
+  if (items && items.length && budget.n > 0 && !inside.includes(v)) { // what holds itself is opened once
     budget.n -= items.length;
-    out.c = items.map(([k, x]) => [k, dbgView(x, budget)]);
+    inside.push(v);
+    out.c = items.map(([k, x]) => [k, dbgView(x, budget, inside)]);
+    inside.pop();
   }
   return out;
 }
@@ -442,7 +457,7 @@ function debug(code, stdin, opts = {}) {
   function raised(F, x) {
     let type = x.pyType || 'Error', msg = x.message || '';
     quiet++;
-    try { type = excClassOf(x).name; msg = excMessage(x); } catch (e) { /* keep what the error says of itself */ } finally { quiet--; }
+    try { type = excClassOf(x).name; msg = excMessage(x) + hintOf(x); } catch (e) { /* keep what the error says of itself */ } finally { quiet--; }
     push('x', [['raise', type, cut(String(msg), 120)]]);
   }
 

@@ -1,11 +1,11 @@
 
 // ===================== Native modules, part 2 =====================
-const defn = (ns, name, fn) => { ns[name] = SB(name, fn); };
+const defn = (ns, name, fn) => { ns[name] = SB(name, fn); if (ns.__name__) ns[name].of = ns.__name__ + '.'; };
 const lt2 = (a, b) => ((typeof a === 'bigint' && typeof b === 'bigint') || (typeof a === 'number' && typeof b === 'number') ? a < b : lessOp('<', a, b));
 const optKey = v => (v === undefined || v === null ? null : v);
 const kwOnly = (fname, kw, names) => {
   const out = {};
-  if (kw) for (const k in kw) { if (!names.includes(k)) throw err('TypeError', `${fname}() got an unexpected keyword argument '${k}'`); out[k] = kw[k]; }
+  if (kw) for (const k in kw) { if (!names.includes(k)) throw wrongKw(fname, k, names); out[k] = kw[k]; }
   return out;
 };
 const asList = (v, fname) => { if (!Array.isArray(v)) throw err('TypeError', `${fname}() argument 1 must be list, not ${typeName(v)}`); return v; };
@@ -98,6 +98,7 @@ function mtBelow(st, n) { // 0 <= r < n, for n > 0 (a BigInt)
 }
 function mtSeed(st, a) {
   let n;
+  a = plain(a);
   if (a === null || a === undefined) n = BigInt(Math.floor(Math.random() * 2 ** 52)) * 4096n + BigInt(Date.now() % 4096);
   else if (isIntLike(a)) n = absBig(toBig(a));
   else if (typeof a === 'number' || a instanceof PyComplex) n = BigInt.asUintN(64, pyHash(a));
@@ -138,26 +139,23 @@ function bisectRight(arr, x, lo, hi) { while (lo < hi) { const mid = (lo + hi) >
 const RandomCls = nativeClass('Random', 'random', {
   __init__: a => { a[0].st = newMT(); mtSeed(a[0].st, a.length > 1 ? a[1] : null); return null; },
   seed: (a, kw) => { const [x] = getArgs('seed', a.slice(1), kw || EMPTY_KW, ['a', 'version']); mtSeed(a[0].st, x === undefined ? null : x); return null; },
-  random: a => mtRandom(a[0].st),
-  getrandbits: a => { nargs('getrandbits', a, 2, 2); return mtBits(a[0].st, idxArg(a[1])); },
-  randbytes: a => { const n = idxArg(a[1]); let v = mtBits(a[0].st, n * 8); const out = []; for (let i = 0; i < n; i++) { out.push(Number(v & 255n)); v >>= 8n; } return new PyBytes(out, false); },
-  randrange: (a, kw) => randrange(a[0].st, getArgs('randrange', a.slice(1), kw || EMPTY_KW, ['start', 'stop', 'step'], 1)),
-  randint: a => {
-    nargs('randint', a, 3, 3);
-    const b = toIndex(a[2]);
-    if (b === null) throw err('TypeError', `'${typeName(a[2])}' object cannot be interpreted as an integer`);
-    return randrange(a[0].st, [a[1], b + 1n]);
-  },
-  choice: a => {
-    nargs('choice', a, 2, 2);
+  random: a => { if (a.length > 1) nargs('Random.random', a.slice(1), 0, 0); return mtRandom(a[0].st); },
+  getrandbits: a => { nargs('Random.getrandbits', a.slice(1), 1, 1); return mtBits(a[0].st, idxArg(a[1])); },
+  randbytes: named('Random.randbytes(self, n)', a => { const n = idxArg(a[1]); let v = mtBits(a[0].st, n * 8); const out = []; for (let i = 0; i < n; i++) { out.push(Number(v & 255n)); v >>= 8n; } return new PyBytes(out, false); }),
+  randrange: named('Random.randrange(self, start, stop=, step=)', a => randrange(a[0].st, a.slice(1))),
+  randint: named('Random.randint(self, a, b)', a => {
+    const [x, y] = a.slice(1).map(v => { const b = toIndex(v); if (b === null) throw err('TypeError', `'${typeName(v)}' object cannot be interpreted as an integer`); return b; });
+    if (y < x) throw err('ValueError', `empty range in randint(${x}, ${y})`);
+    return x + mtBelow(a[0].st, y - x + 1n);
+  }),
+  choice: named('Random.choice(self, seq)', a => {
     const seq = a[1];
     if (seq instanceof PySet || seq instanceof PyDict) { if (!seq.m.size) throw err('IndexError', 'Cannot choose from an empty sequence'); }
     const n = lenOf(seq);
     if (n === 0n) throw err('IndexError', 'Cannot choose from an empty sequence');
     return getItem(seq, mtBelow(a[0].st, n));
-  },
-  shuffle: a => {
-    nargs('shuffle', a, 2, 2);
+  }),
+  shuffle: named('Random.shuffle(self, x)', a => {
     const x = a[1], st = a[0].st;
     if (Array.isArray(x) && !x.cls) {
       for (let i = x.length - 1; i > 0; i--) { const j = Number(mtBelow(st, BigInt(i + 1))); const t = x[i]; x[i] = x[j]; x[j] = t; }
@@ -168,16 +166,15 @@ const RandomCls = nativeClass('Random', 'random', {
       setItem(x, bi, getItem(x, j)); setItem(x, j, t);
     }
     return null;
-  },
-  sample: (a, kw) => {
+  }),
+  sample: named('Random.sample(self, population, k, *, counts=)', (a, o) => {
     const st = a[0].st;
-    const [pop, k0] = getArgs('sample', a.slice(1), EMPTY_KW, ['population', 'k'], 2);
-    const { counts } = kwOnly('sample', kw, ['counts']);
+    const [, pop, k0] = a, { counts } = o;
     if (pop instanceof PySet || pop instanceof PyDict || !(Array.isArray(pop) || pop instanceof PyTuple || typeof pop === 'string' || pop instanceof PyRange || pop instanceof PyBytes || userish(pop))) {
       throw err('TypeError', 'Population must be a sequence.  For dicts or sets, use sorted(d).');
     }
     const n = Number(lenOf(pop)), k = idxArg(k0);
-    if (counts !== undefined && counts !== null) {
+    if (counts !== null) {
       const cum = [];
       let tot = 0n;
       for (const c of toArray(counts)) { tot = binop('+', tot, c); cum.push(tot); }
@@ -209,13 +206,11 @@ const RandomCls = nativeClass('Random', 'random', {
       }
     }
     return result;
-  },
-  choices: (a, kw) => {
+  }),
+  choices: named('Random.choices(self, population, weights=, *, cum_weights=, k=)', (a, o) => {
     const st = a[0].st;
-    const [pop, w0] = getArgs('choices', a.slice(1), EMPTY_KW, ['population', 'weights'], 1);
-    const o = kwOnly('choices', kw, ['weights', 'cum_weights', 'k']);
-    const weights = w0 !== undefined ? w0 : o.weights, k = o.k === undefined ? 1 : idxArg(o.k);
-    let cum = o.cum_weights === undefined ? null : o.cum_weights;
+    const [, pop, weights] = a, k = o.k === null ? 1 : idxArg(o.k);
+    let cum = o.cum_weights;
     const n = Number(lenOf(pop));
     if (cum === null) {
       if (weights === undefined || weights === null) {
@@ -235,19 +230,19 @@ const RandomCls = nativeClass('Random', 'random', {
     const out = [];
     for (let i = 0; i < k; i++) out.push(getItem(pop, BigInt(bisectRight(cum, mtRandom(st) * total, 0, n - 1))));
     return out;
-  },
-  uniform: a => { const x = fnum(a[1]), y = fnum(a[2]); return x + (y - x) * mtRandom(a[0].st); },
-  triangular: (a, kw) => {
-    const [lo0, hi0, mode] = getArgs('triangular', a.slice(1), kw || EMPTY_KW, ['low', 'high', 'mode']);
+  }),
+  uniform: named('Random.uniform(self, a, b)', a => { const x = fnum(a[1]), y = fnum(a[2]); return x + (y - x) * mtRandom(a[0].st); }),
+  triangular: named('Random.triangular(self, low=, high=, mode=)', a => {
+    const [, lo0, hi0, mode] = a;
     let low = lo0 === undefined ? 0 : fnum(lo0), high = hi0 === undefined ? 1 : fnum(hi0);
     let u = mtRandom(a[0].st), c;
     if (high === low) return low;
     c = mode === undefined || mode === null ? 0.5 : (fnum(mode) - low) / (high - low);
     if (u > c) { u = 1 - u; c = 1 - c; const t = low; low = high; high = t; }
     return low + (high - low) * Math.sqrt(u * c);
-  },
-  gauss: (a, kw) => {
-    const [mu, sigma] = getArgs('gauss', a.slice(1), kw || EMPTY_KW, ['mu', 'sigma']);
+  }),
+  gauss: named('Random.gauss(self, mu=, sigma=)', a => {
+    const [, mu, sigma] = a;
     const st = a[0].st;
     let z = st.gauss;
     st.gauss = null;
@@ -257,9 +252,9 @@ const RandomCls = nativeClass('Random', 'random', {
       st.gauss = Math.sin(x2pi) * g2rad;
     }
     return (mu === undefined ? 0 : fnum(mu)) + z * (sigma === undefined ? 1 : fnum(sigma));
-  },
-  normalvariate: (a, kw) => {
-    const [mu, sigma] = getArgs('normalvariate', a.slice(1), kw || EMPTY_KW, ['mu', 'sigma']);
+  }),
+  normalvariate: named('Random.normalvariate(self, mu=, sigma=)', a => {
+    const [, mu, sigma] = a;
     const st = a[0].st, NV = 4 * Math.exp(-0.5) / Math.sqrt(2);
     let z;
     for (;;) {
@@ -268,19 +263,19 @@ const RandomCls = nativeClass('Random', 'random', {
       if (z * z / 4 <= -Math.log(u2)) break;
     }
     return (mu === undefined ? 0 : fnum(mu)) + z * (sigma === undefined ? 1 : fnum(sigma));
-  },
-  lognormvariate: a => Math.exp(callMethod(a[0], 'normalvariate', [a[1], a[2]], null)),
-  expovariate: a => -Math.log(1 - mtRandom(a[0].st)) / (a.length > 1 ? fnum(a[1]) : 1),
-  paretovariate: a => 1 / Math.pow(1 - mtRandom(a[0].st), 1 / fnum(a[1])),
-  weibullvariate: a => fnum(a[1]) * Math.pow(-Math.log(1 - mtRandom(a[0].st)), 1 / fnum(a[2])),
-  getstate: a => new PyTuple([3n, new PyTuple([...a[0].st.mt].map(BigInt).concat([BigInt(a[0].st.i)])), a[0].st.gauss]),
-  setstate: a => {
+  }),
+  lognormvariate: named('Random.lognormvariate(self, mu=, sigma=)', a => Math.exp(callMethod(a[0], 'normalvariate', a.slice(1).filter(x => x !== undefined), null))),
+  expovariate: named('Random.expovariate(self, lambd=)', a => -Math.log(1 - mtRandom(a[0].st)) / (a[1] === undefined ? 1 : fnum(a[1]))),
+  paretovariate: named('Random.paretovariate(self, alpha)', a => 1 / Math.pow(1 - mtRandom(a[0].st), 1 / fnum(a[1]))),
+  weibullvariate: named('Random.weibullvariate(self, alpha, beta)', a => fnum(a[1]) * Math.pow(-Math.log(1 - mtRandom(a[0].st)), 1 / fnum(a[2]))),
+  getstate: named('Random.getstate(self)', a => new PyTuple([3n, new PyTuple([...a[0].st.mt].map(BigInt).concat([BigInt(a[0].st.i)])), a[0].st.gauss])),
+  setstate: named('Random.setstate(self, state)', a => {
     const s = toArray(a[1]), inner = toArray(s[1]), st = a[0].st;
     for (let i = 0; i < 624; i++) st.mt[i] = Number(toBig(inner[i]));
     st.i = Number(toBig(inner[624]));
     st.gauss = s[2];
     return null;
-  },
+  }),
 });
 nativeModule('random', ns => {
   const inst = new PyInstance(RandomCls);
@@ -341,14 +336,12 @@ nativeModule('heapq', ns => {
     defn(ns, 'heapify' + sfx, a => { nargs('heapify' + sfx, a, 1, 1); const h = asList(a[0], 'heapify' + sfx); for (let i = (h.length >> 1) - 1; i >= 0; i--) { tick(); siftUp(h, i, less); } return null; });
   }
   for (const k of ['heappop_max', 'heapreplace_max', 'heapify_max', 'heappush_max', 'heappushpop_max']) ns['_' + k] = ns[k];
-  const nbest = (name, rev) => (a, kw) => {
-    nargs(name, a, 2, 2);
-    const { key } = kwOnly(name, kw, ['key']);
+  const nbest = (name, rev) => named(name + '(n, iterable, key=)', a => {
     const n = idxArg(a[0]), items = toArray(a[1]);
     if (n <= 0) return [];
-    sortList(items, optKey(key), rev);
+    sortList(items, optKey(a[2]), rev);
     return items.slice(0, n);
-  };
+  });
   defn(ns, 'nsmallest', nbest('nsmallest', false));
   defn(ns, 'nlargest', nbest('nlargest', true));
   defn(ns, 'merge', (a, kw) => {
@@ -374,12 +367,9 @@ nativeModule('heapq', ns => {
 // ----- bisect -----
 nativeModule('bisect', ns => {
   const span = (fname, a, kw) => {
-    const [arr, x, lo0, hi0] = getArgs(fname, a, EMPTY_KW, ['a', 'x', 'lo', 'hi'], 2);
-    const o = kwOnly(fname, kw, ['lo', 'hi', 'key']);
-    const lo = idxArg(lo0 !== undefined ? lo0 : o.lo !== undefined ? o.lo : 0n);
-    const hv = hi0 !== undefined ? hi0 : o.hi;
+    const [arr, x, lo0, hi, key] = getArgs(fname, a, kw || EMPTY_KW, ['a', 'x', 'lo', 'hi', 'key'], 2, 0, 4), lo = lo0 === undefined ? 0 : idxArg(lo0);
     if (lo < 0) throw err('ValueError', 'lo must be non-negative');
-    return [arr, x, lo, hv === undefined || hv === null ? Number(lenOf(arr)) : idxArg(hv), optKey(o.key)];
+    return [arr, x, lo, hi === undefined || hi === null ? Number(lenOf(arr)) : idxArg(hi), optKey(key)];
   };
   const search = (arr, x, lo, hi, key, right) => {
     const fast = Array.isArray(arr) && !arr.cls;
@@ -434,10 +424,8 @@ nativeModule('itertools', ns => {
     return o;
   });
   defn(ns, 'accumulate', (a, kw) => {
-    const [src, f] = getArgs('accumulate', a, EMPTY_KW, ['iterable', 'func'], 1);
-    const o = kwOnly('accumulate', kw, ['initial', 'func']);
-    const func = optKey(f !== undefined ? f : o.func), next = getIter(src);
-    let total = o.initial === undefined ? null : o.initial, first = true;
+    const [src, f, initial] = getArgs('accumulate', a, kw || EMPTY_KW, ['iterable', 'func', 'initial'], 1, 0, 2), func = optKey(f), next = getIter(src);
+    let total = initial === undefined ? null : initial, first = true;
     return it('accumulate', () => {
       if (first) {
         first = false;
@@ -452,8 +440,7 @@ nativeModule('itertools', ns => {
     });
   });
   defn(ns, 'batched', (a, kw) => {
-    const [src, n0] = getArgs('batched', a, EMPTY_KW, ['iterable', 'n'], 2);
-    const { strict } = kwOnly('batched', kw, ['strict']);
+    const [src, n0, strict] = getArgs('batched', a, kw || EMPTY_KW, ['iterable', 'n', 'strict'], 2, 0, 2);
     const n = idxArg(n0), next = getIter(src);
     if (n < 1) throw err('ValueError', 'n must be at least one');
     return it('batched', () => {
@@ -479,8 +466,8 @@ nativeModule('itertools', ns => {
   defn(ns, 'chain', a => chainOf(a));
   ns.chain.d = new NS();
   ns.chain.d.from_iterable = SB('from_iterable', a => { nargs('from_iterable', a, 1, 1); return chainOf(a[0]); });
-  defn(ns, 'compress', a => {
-    nargs('compress', a, 2, 2);
+  defn(ns, 'compress', (args, kw) => {
+    const a = getArgs('compress', args, kw || EMPTY_KW, ['data', 'selectors'], 2);
     const d = getIter(a[0]), s = getIter(a[1]);
     return it('compress', () => { for (;;) { const x = d(), c = s(); if (x === DONE || c === DONE) return DONE; if (truthy(c)) return x; } });
   });
@@ -767,8 +754,8 @@ nativeModule('_functools', ns => {
   });
   ns.partial = PartialCls;
   PartialCls.fast = (a, kw) => { if (!a.length) throw err('TypeError', 'type \'partial\' takes at least one argument'); return makePartial(a[0], a.slice(1), kw); };
-  defn(ns, 'cmp_to_key', a => {
-    nargs('cmp_to_key', a, 1, 1);
+  defn(ns, 'cmp_to_key', (args, kw) => {
+    const a = getArgs('cmp_to_key', args, kw || EMPTY_KW, ['mycmp'], 1);
     const cmp = a[0];
     return new PyBuiltin('K', b => nativeObj(KeyCls, { cmp, obj: b[0] }));
   });

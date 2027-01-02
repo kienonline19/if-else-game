@@ -6,8 +6,8 @@
     "gen": "python gen.py && python ex_gen.py && python refs.py",
     "art": "node art.js",
     "build": "node build.js",
-    "check": "node verify.js && node test_ac.js && node fuzz_ac.js && node test_enter.js && node test_sols.js && node test_debug.js && node difftest.js && node test_ex.js && node test_refs.js",
-    "check-site": "node test_site.js",
+    "check": "node verify.js && node test_ac.js && node fuzz_ac.js && node test_enter.js && node test_sols.js && node test_debug.js && node difftest.js && node test_ex.js && node test_refs.js && python ex_second.py && node test_second.js",
+    "check-site": "node test_site.js && node test_all.js",
     "check-links": "python refs.py --links"
   },
   "devDependencies": {

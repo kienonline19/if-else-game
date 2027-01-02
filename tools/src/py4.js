@@ -113,8 +113,9 @@ function formatValue(v, spec) {
     case 'boolean': return spec === '' ? (v ? 'True' : 'False') : formatInt(v ? 1n : 0n, spec, 'bool');
     case 'number': return spec === '' ? floatRepr(v) : formatFloatSpec(v, specOf(spec, 'float'));
   }
-  if (v instanceof PyComplex) return formatComplex(v, spec);
   if (spec === '') return pyStr(v);
+  if (v instanceof PyBoxed) return formatValue(v.v, spec);
+  if (v instanceof PyComplex) return formatComplex(v, spec);
   throw err('TypeError', `unsupported format string passed to ${typeName(v)}.__format__`);
 }
 function formatStr(s, spec) {
@@ -234,7 +235,7 @@ function percentFormat(fmt, args, isBytes) {
     while (i < n && '-+ #0'.includes(fmt[i])) flags += fmt[i++];
     let width = 0;
     if (fmt[i] === '*') {
-      const w = nextArg();
+      const w = plain(nextArg());
       if (!isIntLike(w)) throw err('TypeError', '* wants int');
       width = Number(toBig(w));
       if (width < 0) { flags += '-'; width = -width; }
@@ -244,7 +245,7 @@ function percentFormat(fmt, args, isBytes) {
     if (fmt[i] === '.') {
       i++;
       if (fmt[i] === '*') {
-        const pv = nextArg();
+        const pv = plain(nextArg());
         if (!isIntLike(pv)) throw err('TypeError', '* wants int');
         prec = Math.max(0, Number(toBig(pv)));
         i++;
@@ -264,6 +265,7 @@ function pctOne(t, v, flags, width, prec, isBytes, idx) {
   const left = flags.includes('-'), zero = flags.includes('0') && !left;
   const plus = flags.includes('+'), space = flags.includes(' '), alt = flags.includes('#');
   let body, sign = '', prefix = '';
+  if (v instanceof PyBoxed && !'sra'.includes(t)) v = v.v;
   const padS = s => { const k = width - strLen(s); return k > 0 ? (left ? s + ' '.repeat(k) : ' '.repeat(k) + s) : s; };
   switch (t) {
     case 's': case 'r': case 'a': case 'b': {
@@ -415,25 +417,32 @@ function formatField(field, args, kw, mapping, st, depth) {
 
 // ===================== Methods of the built-in types =====================
 // Each method is fn(self, args, kw); kw is a namespace (EMPTY_KW when there are none).
-function noKw(name, kw) { for (const k in kw) throw err('TypeError', `${name}() takes no keyword arguments`); } // eslint-disable-line no-unreachable-loop
+// CPython names a function (not a type) with no or just one argument in full (str.upper), and the others by their own name alone.
 function nargs(name, a, min, max) {
-  if (a.length >= min && a.length <= max) return;
-  if (min === max) throw err('TypeError', `${name}() takes ${min === 0 ? 'no arguments' : min === 1 ? 'exactly one argument' : 'exactly ' + min + ' arguments'} (${a.length} given)`);
-  if (a.length < min) throw err('TypeError', `${name}() takes at least ${min} argument${min > 1 ? 's' : ''} (${a.length} given)`);
-  throw err('TypeError', `${name}() takes at most ${max} argument${max > 1 ? 's' : ''} (${a.length} given)`);
+  const n = a.length;
+  if (n >= min && n <= max) return;
+  if (min === max && max < 2 && !T[name]) throw err('TypeError', `${name}() takes ${min ? 'exactly one argument' : 'no arguments'} (${n} given)`);
+  const k = n < min ? min : max;
+  throw err('TypeError', `${name.slice(name.lastIndexOf('.') + 1)} expected ${min === max ? '' : n < min ? 'at least ' : 'at most '}${k} argument${k > 1 ? 's' : ''}, got ${n}`);
 }
 // Positional and keyword arguments by name: [v0, v1, ...] (undefined when not given).
-function getArgs(fname, a, kw, names, minArgs) {
-  if (a.length > names.length) throw err('TypeError', `${fname}() takes at most ${names.length} argument${names.length === 1 ? '' : 's'} (${a.length} given)`);
+// pos: how many of the first ones cannot be given by name; max: how many can be given without one.
+function getArgs(fname, a, kw, names, minArgs, pos = 0, max = names.length) {
+  const given = a.length + (kw === EMPTY_KW ? 0 : Object.keys(kw).length);
+  if (given > names.length) throw err('TypeError', `${fname}() takes at most ${names.length} ${a.length ? '' : 'keyword '}argument${names.length === 1 ? '' : 's'} (${given} given)`);
+  if (a.length > max) throw err('TypeError', `${fname}() takes ${(minArgs || 0) < max ? 'at most' : 'exactly'} ${max} positional argument${max === 1 ? '' : 's'} (${a.length} given)`);
+  if (a.length < pos) throw err('TypeError', `${fname}() takes ${pos < names.length ? 'at least' : 'exactly'} ${pos} positional argument${pos === 1 ? '' : 's'} (${a.length} given)`);
   const out = a.slice();
+  let wrong = null;
   out.length = names.length;
   if (kw !== EMPTY_KW) for (const k in kw) {
     const i = names.indexOf(k);
-    if (i < 0) throw err('TypeError', `${fname}() got an unexpected keyword argument '${k}'`);
+    if (i < pos) { wrong = k; continue; }
     if (out[i] !== undefined) throw err('TypeError', `argument for ${fname}() given by name ('${k}') and position (${i + 1})`);
     out[i] = kw[k];
   }
   for (let i = 0; i < (minArgs || 0); i++) if (out[i] === undefined) throw err('TypeError', `${fname}() missing required argument '${names[i]}' (pos ${i + 1})`);
+  if (wrong !== null) throw wrongKw(fname, wrong, names.slice(pos));
   return out;
 }
 const reqStr = (v, what) => { if (typeof v !== 'string') throw err('TypeError', `${what} must be str, not ${typeName(v)}`); return v; };
@@ -464,7 +473,7 @@ function spanArgs(len, a, i) {
 function strFind(s, a, name, rev) {
   nargs(name, a, 1, 3);
   const sub = a[0];
-  if (typeof sub !== 'string') throw err('TypeError', `must be str, not ${typeName(sub)}`);
+  if (typeof sub !== 'string') throw err('TypeError', `${name}() argument 1 must be str, not ${typeName(sub)}`);
   const len = strLen(s), [start, end] = spanArgs(len, a, 1);
   if (start > len || end - start < strLen(sub)) return -1;
   const j0 = toJs(s, start), j1 = toJs(s, end);
@@ -475,7 +484,7 @@ function strFind(s, a, name, rev) {
 function strCount(s, a) {
   nargs('count', a, 1, 3);
   const sub = a[0];
-  if (typeof sub !== 'string') throw err('TypeError', `must be str, not ${typeName(sub)}`);
+  if (typeof sub !== 'string') throw err('TypeError', `count() argument 1 must be str, not ${typeName(sub)}`);
   const len = strLen(s), [st, en] = spanArgs(len, a, 1);
   if (st > len || en - st < strLen(sub)) return 0n;
   if (sub === '') return BigInt(en - st + 1);
@@ -487,7 +496,7 @@ function strCount(s, a) {
 function startsEnds(s, a, name, ends) {
   nargs(name, a, 1, 3);
   const len = strLen(s), [st, en] = spanArgs(len, a, 1);
-  const subs = a[0] instanceof PyTuple ? a[0].items : [a[0]];
+  const subs = a[0] instanceof PyTuple ? a[0].items.map(plain) : [a[0]];
   for (const p of subs) {
     if (typeof p !== 'string') throw err('TypeError', `${name} first arg must be str or a tuple of str, not ${typeName(p)}`);
     if (st > len || en - st < strLen(p)) continue;
@@ -618,6 +627,7 @@ const RE_DIGIT = /^[\p{Nd}²³¹፩-፱᧚⁰⁴-⁹₀-₉①-⑨⑴-⑼⒈-⒐
 const RE_NUMERIC = /^[\p{N}〇一七万三九二五八六十千四百萬億兆零壹貳參肆伍陸柒捌玖拾佰仟]+$/u;
 const RE_IDENT = /^[\p{L}\p{Nl}_][\p{L}\p{Nl}\p{Mn}\p{Mc}\p{Nd}\p{Pc}··፩-፱᧚‌‍]*$/u;
 function encodeStr(s, enc, errors) {
+  if (enc && typeof enc !== 'string') throw err('TypeError', `encode() argument 'encoding' must be str, not ${typeName(enc)}`);
   const e = (enc || 'utf-8').toLowerCase().replace(/[-_ ]/g, '');
   const strict = !errors || errors === 'strict';
   if (e === 'utf8') {
@@ -651,6 +661,7 @@ function encodeStr(s, enc, errors) {
   return out;
 }
 function decodeBytes(a, enc, errors) {
+  if (enc && typeof enc !== 'string') throw err('TypeError', `decode() argument 'encoding' must be str, not ${typeName(enc)}`);
   const e = (enc || 'utf-8').toLowerCase().replace(/[-_ ]/g, '');
   const strict = !errors || errors === 'strict';
   if (e === 'utf8' || e === 'utf8sig') {
@@ -689,7 +700,8 @@ function makeTrans(a) {
   const d = new PyDict();
   if (a.length === 1) {
     if (!(a[0] instanceof PyDict)) throw err('TypeError', 'if you give only one argument to maketrans it must be a dict');
-    for (const [k, v] of a[0].m.values()) {
+    for (const [key, v] of a[0].m.values()) {
+      const k = plain(key);
       if (typeof k === 'string') { if (strLen(k) !== 1) throw err('ValueError', 'string keys in translate table must be of length 1'); dictSet(d, BigInt(k.codePointAt(0)), v); }
       else if (isIntLike(k)) dictSet(d, toBig(k), v);
       else throw err('TypeError', 'keys in translate table must be strings or integers');
@@ -707,7 +719,7 @@ function translateStr(s, table) {
   let out = '';
   for (const ch of s) {
     let v;
-    try { v = getItem(table, BigInt(ch.codePointAt(0))); }
+    try { v = plain(getItem(table, BigInt(ch.codePointAt(0)))); }
     catch (x) { if (x instanceof PyError && excMatches(x, T.LookupError)) { out += ch; continue; } throw x; }
     if (v === null) continue;
     if (typeof v === 'string') out += v;
@@ -720,15 +732,15 @@ const STR_M = {
   split: (s, a, kw) => strSplit(s, a, kw, false),
   rsplit: (s, a, kw) => strSplit(s, a, kw, true),
   splitlines: (s, a, kw) => { const [k] = getArgs('splitlines', a, kw, ['keepends']); return splitLines(s, k !== undefined && truthy(k)); },
-  strip: (s, a, kw) => { noKw('strip', kw); nargs('strip', a, 0, 1); return stripChars(s, a[0], true, true); },
-  lstrip: (s, a, kw) => { noKw('lstrip', kw); nargs('lstrip', a, 0, 1); return stripChars(s, a[0], true, false); },
-  rstrip: (s, a, kw) => { noKw('rstrip', kw); nargs('rstrip', a, 0, 1); return stripChars(s, a[0], false, true); },
-  lower: (s, a) => { nargs('lower', a, 0, 0); return s.toLowerCase(); },
-  upper: (s, a) => { nargs('upper', a, 0, 0); return s.toUpperCase(); },
-  casefold: (s, a) => { nargs('casefold', a, 0, 0); return /^[\x00-\x7f]*$/.test(s) ? s.toLowerCase() : s.toUpperCase().toLowerCase(); },
-  title: (s, a) => { nargs('title', a, 0, 0); return titleCase(s); },
-  capitalize: (s, a) => { nargs('capitalize', a, 0, 0); if (!s) return s; const c = String.fromCodePoint(s.codePointAt(0)); return titleChar(c) + s.slice(c.length).toLowerCase(); },
-  swapcase: (s, a) => { nargs('swapcase', a, 0, 0); let o = ''; for (const c of s) o += UPPER_RE.test(c) ? c.toLowerCase() : LOWER_RE.test(c) ? c.toUpperCase() : c; return o; },
+  strip: (s, a) => { nargs('strip', a, 0, 1); return stripChars(s, a[0], true, true); },
+  lstrip: (s, a) => { nargs('lstrip', a, 0, 1); return stripChars(s, a[0], true, false); },
+  rstrip: (s, a) => { nargs('rstrip', a, 0, 1); return stripChars(s, a[0], false, true); },
+  lower: (s, a) => { nargs('str.lower', a, 0, 0); return s.toLowerCase(); },
+  upper: (s, a) => { nargs('str.upper', a, 0, 0); return s.toUpperCase(); },
+  casefold: (s, a) => { nargs('str.casefold', a, 0, 0); return /^[\x00-\x7f]*$/.test(s) ? s.toLowerCase() : s.toUpperCase().toLowerCase(); },
+  title: (s, a) => { nargs('str.title', a, 0, 0); return titleCase(s); },
+  capitalize: (s, a) => { nargs('str.capitalize', a, 0, 0); if (!s) return s; const c = String.fromCodePoint(s.codePointAt(0)); return titleChar(c) + s.slice(c.length).toLowerCase(); },
+  swapcase: (s, a) => { nargs('str.swapcase', a, 0, 0); let o = ''; for (const c of s) o += UPPER_RE.test(c) ? c.toLowerCase() : LOWER_RE.test(c) ? c.toUpperCase() : c; return o; },
   isdigit: s => s !== '' && RE_DIGIT.test(s),
   isnumeric: s => s !== '' && RE_NUMERIC.test(s),
   isdecimal: s => /^\p{Nd}+$/u.test(s),
@@ -743,10 +755,10 @@ const STR_M = {
   isprintable: s => !/[\p{C}\p{Z}]/u.test(s.replace(/ /g, '')),
   startswith: (s, a) => startsEnds(s, a, 'startswith', false),
   endswith: (s, a) => startsEnds(s, a, 'endswith', true),
-  removeprefix: (s, a) => { nargs('removeprefix', a, 1, 1); const p = reqStr(a[0], 'removeprefix() argument'); return p && s.startsWith(p) ? s.slice(p.length) : s; },
-  removesuffix: (s, a) => { nargs('removesuffix', a, 1, 1); const p = reqStr(a[0], 'removesuffix() argument'); return p && s.endsWith(p) ? s.slice(0, s.length - p.length) : s; },
+  removeprefix: (s, a) => { nargs('str.removeprefix', a, 1, 1); const p = reqStr(a[0], 'removeprefix() argument'); return p && s.startsWith(p) ? s.slice(p.length) : s; },
+  removesuffix: (s, a) => { nargs('str.removesuffix', a, 1, 1); const p = reqStr(a[0], 'removesuffix() argument'); return p && s.endsWith(p) ? s.slice(0, s.length - p.length) : s; },
   replace: (s, a, kw) => {
-    const [old, nw, cnt] = getArgs('replace', a, kw, ['old', 'new', 'count'], 2);
+    const [old, nw, cnt] = getArgs('replace', a, kw, ['old', 'new', 'count'], 2, 2);
     if (typeof old !== 'string') throw err('TypeError', `replace() argument 1 must be str, not ${typeName(old)}`);
     if (typeof nw !== 'string') throw err('TypeError', `replace() argument 2 must be str, not ${typeName(nw)}`);
     return strReplace(s, old, nw, cnt === undefined ? -1 : idxArg(cnt));
@@ -757,27 +769,29 @@ const STR_M = {
   rindex: (s, a) => { const i = strFind(s, a, 'rindex', true); if (i < 0) throw err('ValueError', 'substring not found'); return BigInt(i); },
   count: (s, a) => strCount(s, a),
   join: (s, a) => {
-    nargs('join', a, 1, 1);
-    const items = eachItem(a[0]);
+    nargs('str.join', a, 1, 1);
+    let items;
+    try { items = eachItem(a[0]); } catch (x) { throw x instanceof PyError && x.message === `'${typeName(a[0])}' object is not iterable` ? err('TypeError', 'can only join an iterable') : x; }
+    if (BOXES) items = items.map(plain);
     for (let i = 0; i < items.length; i++) if (typeof items[i] !== 'string') throw err('TypeError', `sequence item ${i}: expected str instance, ${typeName(items[i])} found`);
     return items.join(s);
   },
   partition: (s, a) => {
-    nargs('partition', a, 1, 1);
+    nargs('str.partition', a, 1, 1);
     const sep = reqStr(a[0], 'partition() argument');
     if (!sep) throw err('ValueError', 'empty separator');
     const i = s.indexOf(sep);
     return new PyTuple(i < 0 ? [s, '', ''] : [s.slice(0, i), sep, s.slice(i + sep.length)]);
   },
   rpartition: (s, a) => {
-    nargs('rpartition', a, 1, 1);
+    nargs('str.rpartition', a, 1, 1);
     const sep = reqStr(a[0], 'rpartition() argument');
     if (!sep) throw err('ValueError', 'empty separator');
     const i = s.lastIndexOf(sep);
     return new PyTuple(i < 0 ? ['', '', s] : [s.slice(0, i), sep, s.slice(i + sep.length)]);
   },
   zfill: (s, a) => {
-    nargs('zfill', a, 1, 1);
+    nargs('str.zfill', a, 1, 1);
     const w = idxArg(a[0]), n = strLen(s);
     if (n >= w) return s;
     const sg = s[0] === '+' || s[0] === '-' ? s[0] : '';
@@ -795,8 +809,8 @@ const STR_M = {
   expandtabs: (s, a, kw) => { const [t] = getArgs('expandtabs', a, kw, ['tabsize']); return expandTabs(s, t === undefined ? 8 : idxArg(t)); },
   encode: (s, a, kw) => { const [enc, errs] = getArgs('encode', a, kw, ['encoding', 'errors']); return new PyBytes(encodeStr(s, enc, errs), false); },
   format: (s, a, kw) => strFormat(s, a, kw, null),
-  format_map: (s, a) => { nargs('format_map', a, 1, 1); return strFormat(s, [], null, a[0]); },
-  translate: (s, a) => { nargs('translate', a, 1, 1); return translateStr(s, a[0]); },
+  format_map: (s, a) => { nargs('str.format_map', a, 1, 1); return strFormat(s, [], null, a[0]); },
+  translate: (s, a) => { nargs('str.translate', a, 1, 1); return translateStr(s, a[0]); },
   maketrans: (s, a) => makeTrans(a),
 };
 // ----- lists -----
@@ -846,12 +860,12 @@ function sortArgs(name, a, kw) {
   for (const k in kw) {
     if (k === 'key') key = kw.key;
     else if (k === 'reverse') rev = truthy(kw.reverse);
-    else throw err('TypeError', `'${k}' is an invalid keyword argument for ${name}()`);
+    else throw wrongKw(name, k, ['key', 'reverse']);
   }
   return [key, rev];
 }
 const LIST_M = {
-  append: (l, a, kw) => { if (a.length !== 1) nargs('list.append', a, 1, 1); l.push(a[0]); return null; },
+  append: (l, a) => { if (a.length !== 1) nargs('list.append', a, 1, 1); l.push(a[0]); return null; },
   extend: (l, a) => { nargs('list.extend', a, 1, 1); const add = seqItems(a[0]); for (let i = 0, n = add.length; i < n; i++) l.push(add[i]); return null; },
   insert: (l, a) => {
     nargs('insert', a, 2, 2);
@@ -876,15 +890,15 @@ const LIST_M = {
     throw err('ValueError', 'list.remove(x): x not in list');
   },
   index: (l, a) => seqIndex(l, a, 'list'),
-  count: (l, a) => { nargs('count', a, 1, 1); return seqCount(l, a[0]); },
+  count: (l, a) => { nargs('list.count', a, 1, 1); return seqCount(l, a[0]); },
   sort: (l, a, kw) => { const [key, rev] = sortArgs('sort', a, kw); sortList(l, key, rev); return null; },
-  reverse: (l, a) => { nargs('reverse', a, 0, 0); l.reverse(); return null; },
-  clear: (l, a) => { nargs('clear', a, 0, 0); l.length = 0; return null; },
-  copy: (l, a) => { nargs('copy', a, 0, 0); return l.slice(); },
+  reverse: (l, a) => { nargs('list.reverse', a, 0, 0); l.reverse(); return null; },
+  clear: (l, a) => { nargs('list.clear', a, 0, 0); l.length = 0; return null; },
+  copy: (l, a) => { nargs('list.copy', a, 0, 0); return l.slice(); },
 };
 const TUPLE_M = {
   index: (t, a) => seqIndex(t.items, a, 'tuple'),
-  count: (t, a) => { nargs('count', a, 1, 1); return seqCount(t.items, a[0]); },
+  count: (t, a) => { nargs('tuple.count', a, 1, 1); return seqCount(t.items, a[0]); },
 };
 // ----- dicts -----
 function dictUpdate(d, a, kw, name) {
@@ -907,9 +921,9 @@ function dictUpdate(d, a, kw, name) {
 }
 const DICT_M = {
   get: (d, a) => { nargs('get', a, 1, 2); const v = dictGet(d, a[0]); return v !== undefined ? v : a.length > 1 ? a[1] : null; },
-  keys: (d, a) => { nargs('keys', a, 0, 0); return new PyDictView(d, 'keys'); },
-  values: (d, a) => { nargs('values', a, 0, 0); return new PyDictView(d, 'values'); },
-  items: (d, a) => { nargs('items', a, 0, 0); return new PyDictView(d, 'items'); },
+  keys: (d, a) => { nargs('dict.keys', a, 0, 0); return new PyDictView(d, 'keys'); },
+  values: (d, a) => { nargs('dict.values', a, 0, 0); return new PyDictView(d, 'values'); },
+  items: (d, a) => { nargs('dict.items', a, 0, 0); return new PyDictView(d, 'items'); },
   pop: (d, a) => {
     nargs('pop', a, 1, 2);
     const v = dictGet(d, a[0]);
@@ -918,13 +932,13 @@ const DICT_M = {
     return v;
   },
   popitem: (d, a) => {
-    nargs('popitem', a, 0, 0);
+    nargs('dict.popitem', a, 0, 0);
     if (!d.m.size) throw keyError('popitem(): dictionary is empty');
     let last;
     for (const k of d.m.keys()) last = k;
-    const e = d.m.get(last);
+    const e = d.m.get(last), pair = new PyTuple([e[0], e[1]]);
     d.m.delete(last);
-    return new PyTuple([e[0], e[1]]);
+    return pair;
   },
   setdefault: (d, a) => {
     nargs('setdefault', a, 1, 2);
@@ -935,8 +949,8 @@ const DICT_M = {
     return dv;
   },
   update: (d, a, kw) => { dictUpdate(d, a, kw, 'update'); return null; },
-  clear: (d, a) => { nargs('clear', a, 0, 0); d.m.clear(); if (d.m.hc) d.m.hc.clear(); return null; },
-  copy: (d, a) => { nargs('copy', a, 0, 0); return dictCopy(d); },
+  clear: (d, a) => { nargs('dict.clear', a, 0, 0); d.m.clear(); if (d.m.hc) d.m.hc.clear(); return null; },
+  copy: (d, a) => { nargs('dict.copy', a, 0, 0); return dictCopy(d); },
   fromkeys: (d, a) => dictFromKeys(typeOf(d), a),
   __reversed__: d => { const ks = [...d.m.values()].map(e => e[0]).reverse(); let i = 0; return new PyIter(() => (i < ks.length ? ks[i++] : DONE), 'dict_reversekeyiterator'); },
 };
@@ -949,7 +963,7 @@ function dictFromKeys(cls, a) {
   return d;
 }
 const VIEW_M = {
-  isdisjoint: (v, a) => { nargs('isdisjoint', a, 1, 1); const next = getIter(a[0]); for (let x = next(); x !== DONE; x = next()) if (contains(v, x)) return false; return true; },
+  isdisjoint: (v, a) => { nargs('dict_keys.isdisjoint', a, 1, 1); const next = getIter(a[0]); for (let x = next(); x !== DONE; x = next()) if (contains(v, x)) return false; return true; },
 };
 // ----- sets -----
 const setArg = v => (v instanceof PySet ? v : setFrom(v, false));
@@ -957,8 +971,8 @@ const SET_M = {
   add: (s, a) => { nargs('set.add', a, 1, 1); setAdd(s, a[0]); return null; },
   remove: (s, a) => { nargs('set.remove', a, 1, 1); if (!setDiscard(s, a[0])) throw keyError(a[0]); return null; },
   discard: (s, a) => { nargs('set.discard', a, 1, 1); setDiscard(s, a[0]); return null; },
-  pop: (s, a) => { nargs('pop', a, 0, 0); return setPop(s); },
-  clear: (s, a) => { nargs('clear', a, 0, 0); setClear(s); return null; },
+  pop: (s, a) => { nargs('set.pop', a, 0, 0); return setPop(s); },
+  clear: (s, a) => { nargs('set.clear', a, 0, 0); setClear(s); return null; },
   copy: s => setCopy(s, s.frozen),
   update: (s, a) => { for (const o of a) setUpdate(s, o); return null; },
   union: (s, a) => { const r = setCopy(s, s.frozen); for (const o of a) setUpdate(r, o); return r; },
@@ -976,12 +990,11 @@ const SET_M = {
     return r;
   },
   difference_update: (s, a) => { for (const o of a) setDiffUpdate(s, o); return null; },
-  symmetric_difference: (s, a) => { nargs('symmetric_difference', a, 1, 1); const r = setFrom(a[0], s.frozen); setSymDiffUpdate(r, s); return r; },
-  symmetric_difference_update: (s, a) => { nargs('symmetric_difference_update', a, 1, 1); setSymDiffUpdate(s, a[0] instanceof PySet ? a[0] : setFrom(a[0], false)); return null; },
-  issubset: (s, a) => { nargs('issubset', a, 1, 1); const o = setArg(a[0]); return s.m.size <= o.m.size && setSubset(s, o); },
-  issuperset: (s, a) => { nargs('issuperset', a, 1, 1); const o = setArg(a[0]); return setSubset(o, s); },
+  symmetric_difference: (s, a) => { const r = setFrom(a[0], s.frozen); setSymDiffUpdate(r, s); return r; },
+  symmetric_difference_update: (s, a) => { nargs('set.symmetric_difference_update', a, 1, 1); setSymDiffUpdate(s, a[0] instanceof PySet ? a[0] : setFrom(a[0], false)); return null; },
+  issubset: (s, a) => { const o = setArg(a[0]); return s.m.size <= o.m.size && setSubset(s, o); },
+  issuperset: (s, a) => { const o = setArg(a[0]); return setSubset(o, s); },
   isdisjoint: (s, a) => {
-    nargs('isdisjoint', a, 1, 1);
     const next = getIter(a[0]);
     for (let x = next(); x !== DONE; x = next()) if (setHas(s, x)) return false;
     return true;
@@ -989,6 +1002,10 @@ const SET_M = {
 };
 const FROZENSET_M = {};
 for (const k of ['copy', 'union', 'intersection', 'difference', 'symmetric_difference', 'issubset', 'issuperset', 'isdisjoint']) FROZENSET_M[k] = SET_M[k];
+for (const [type, tbl] of [['set', SET_M], ['frozenset', FROZENSET_M]]) for (const k of ['symmetric_difference', 'issubset', 'issuperset', 'isdisjoint']) {
+  const f = tbl[k], name = `${type}.${k}`;
+  tbl[k] = (s, a) => { nargs(name, a, 1, 1); return f(s, a); };
+}
 // ----- numbers -----
 function intToBytes(v, a, kw) {
   const [lenA, order, signedA] = getArgs('to_bytes', a, kw, ['length', 'byteorder', 'signed']);
@@ -1060,9 +1077,9 @@ const FLOAT_M = {
 };
 const COMPLEX_M = { conjugate: c => new PyComplex(c.re, -c.im) };
 const RANGE_M = {
-  count: (r, a) => { nargs('count', a, 1, 1); return contains(r, a[0]) ? (isIntLike(a[0]) ? 1n : seqCount(toArray(r), a[0])) : 0n; },
+  count: (r, a) => { nargs('range.count', a, 1, 1); return contains(r, a[0]) ? (isIntLike(a[0]) ? 1n : seqCount(toArray(r), a[0])) : 0n; },
   index: (r, a) => {
-    nargs('index', a, 1, 1);
+    nargs('range.index', a, 1, 1);
     if (!contains(r, a[0])) throw err('ValueError', isIntLike(a[0]) ? 'range.index(x): x not in range' : 'sequence.index(x): x not in sequence');
     if (isIntLike(a[0])) return (toBig(a[0]) - r.start) / r.step;
     return seqIndex(toArray(r), a, 'list');
@@ -1079,6 +1096,7 @@ const toLatin = v => {
 const fromLatin = (s, mut) => new PyBytes(Array.from(s, c => c.charCodeAt(0)), mut);
 function bytesVia(name, wrapResult) {
   return (b, a, kw) => {
+    if (STR_M[name].length < 3) noKw(`${typeName(b)}.${name}`, kw);
     const r = STR_M[name](latin1(b.a), a.map(x => (typeof x === 'bigint' && !['center', 'ljust', 'rjust', 'zfill', 'expandtabs', 'split', 'rsplit', 'replace', 'find', 'rfind', 'index', 'rindex', 'count', 'startswith', 'endswith'].includes(name) ? x : x instanceof PyBytes || x instanceof PyTuple ? toLatin(x) : x)), kw);
     if (!wrapResult) return r;
     if (typeof r === 'string') return fromLatin(r, b.mut);
@@ -1095,7 +1113,7 @@ const BYTES_M = {
   hex: (b, a) => { const sep = a.length ? pyStr(a[0]) : ''; return b.a.map(c => c.toString(16).padStart(2, '0')).join(sep); },
   fromhex: (b, a) => bytesFromHex(a[0], b.mut),
   join: (b, a) => {
-    nargs('join', a, 1, 1);
+    nargs('bytes.join', a, 1, 1);
     const out = [];
     toArray(a[0]).forEach((x, i) => {
       if (!(x instanceof PyBytes)) throw err('TypeError', `sequence item ${i}: expected a bytes-like object, ${typeName(x)} found`);
@@ -1127,8 +1145,8 @@ function bytesFromHex(s, mut) {
 }
 const byteArg = v => { const b = toIndex(v); if (b === null) throw err('TypeError', `'${typeName(v)}' object cannot be interpreted as an integer`); if (b < 0n || b > 255n) throw err('ValueError', 'byte must be in range(0, 256)'); return Number(b); };
 const BYTEARRAY_M = Object.assign({}, BYTES_M, {
-  append: (b, a) => { nargs('append', a, 1, 1); b.a.push(byteArg(a[0])); return null; },
-  extend: (b, a) => { nargs('extend', a, 1, 1); for (const x of bytesOf(a[0])) b.a.push(x); return null; },
+  append: (b, a) => { nargs('bytearray.append', a, 1, 1); b.a.push(byteArg(a[0])); return null; },
+  extend: (b, a) => { nargs('bytearray.extend', a, 1, 1); for (const x of bytesOf(a[0])) b.a.push(x); return null; },
   pop: (b, a) => {
     if (!b.a.length) throw err('IndexError', 'pop from empty bytearray');
     let i = a.length ? idxArg(a[0]) : b.a.length - 1;
@@ -1144,7 +1162,7 @@ const BYTEARRAY_M = Object.assign({}, BYTES_M, {
 });
 // ----- generators and iterators -----
 const GEN_M = {
-  send: (g, a) => { nargs('send', a, 1, 1); return genSend(g, a[0]); },
+  send: (g, a) => { nargs('generator.send', a, 1, 1); return genSend(g, a[0]); },
   throw: (g, a) => {
     nargs('throw', a, 1, 3);
     let v = a[0];
@@ -1157,7 +1175,7 @@ const GEN_M = {
 const AGEN_M = {
   __aiter__: g => g,
   __anext__: g => agenAwait(g, 0, null, '__anext__'),
-  asend: (g, a) => { nargs('asend', a, 1, 1); return agenAwait(g, 0, a[0], 'asend'); },
+  asend: (g, a) => { nargs('async_generator.asend', a, 1, 1); return agenAwait(g, 0, a[0], 'asend'); },
   athrow: (g, a) => {
     nargs('athrow', a, 1, 3);
     let v = a[0];
@@ -1168,6 +1186,10 @@ const AGEN_M = {
   aclose: g => new PyGen(null, g.env, 'coro', () => agenClose(g), 'aclose'),
 };
 // The method table of a built-in value, or null.
+// A method whose JavaScript looks at the object alone takes no arguments.
+for (const [type, tbl] of Object.entries({ str: STR_M, int: INT_M, float: FLOAT_M, complex: COMPLEX_M, frozenset: FROZENSET_M, set: SET_M, bytes: BYTES_M, bytearray: BYTEARRAY_M, generator: GEN_M })) {
+  for (const k in tbl) { const f = tbl[k]; if (f.length < 2 && k[0] !== '_') tbl[k] = (v, a) => { if (a && a.length) nargs(`${type}.${k}`, a, 0, 0); return f(v); }; }
+}
 function methodsOf(v) {
   switch (typeof v) {
     case 'string': return STR_M;

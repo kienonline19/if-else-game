@@ -60,11 +60,12 @@ Programs run on a second thread (`src/run.js` starts `pymini.js` as a worker), s
 
 It covers the language as of Python 3.14:
 - functions and lambdas with every kind of argument, and decorators;
-- classes with inheritance, metaclasses, descriptors, properties, `__slots__` and the special methods;
+- classes with inheritance (also from `str`, `int`, `float`, `list`, `dict` and the other built-in types), metaclasses, descriptors, properties, `__slots__` and the special methods;
 - generators, `yield from`, `async`/`await`, async generators and async comprehensions;
 - `match`, comprehensions, f-strings (with nested quotes), `try`/`except`/`except*`/`finally` and `with`;
 - `global`/`nonlocal`, the walrus operator, big integers, annotations (worked out when asked for);
-- type parameters and `type` aliases.
+- type parameters and `type` aliases;
+- CPython's texts for errors, with its hints when one stops the program (`Did you mean: 'append'?`).
 
 Its standard library: `math`, `cmath`, `random`, `sys`, `time`, `string`, `re`, `json`, `copy`, `itertools`, `functools`, `operator`, `collections` (and `collections.abc`), `heapq`, `bisect`, `statistics`, `fractions`, `decimal`, `numbers`, `dataclasses`, `enum`, `typing`, `abc`, `datetime`, `calendar`, `textwrap`, `queue`, `contextlib`, `asyncio`, `io`, `pprint`, `keyword`, `types`, `os` and `os.path`.
 
@@ -216,12 +217,16 @@ node tools/fuzz_ac.js         # autocomplete at every caret position of every pr
 node tools/test_enter.js      # the Enter key: a table of cases, then at every 8th place of every solution (test_enter.js 1: at every place)
 node tools/test_sols.js       # every way to solve every level, in the browser's interpreter, as the judge runs it
 node tools/test_debug.js      # the debugger on those ways and on programs that try its parts, against a normal run
-node tools/difftest.js        # the interpreter against CPython on tricky programs (needs python on the PATH)
+node tools/difftest.js        # the interpreter against CPython on tricky programs, on those in same/, and on typing mistakes (needs python on the PATH)
 node tools/test_ex.js         # every solution of every practice problem on every test, as the page judges them
 node tools/test_refs.js       # the lessons of the References tab: examples, links, both languages, three to six for every exercise
+python tools/ex_second.py     # every practice problem worked out a second time, from its text alone: both answers must agree on every test
+node tools/test_second.js     # those second answers in the browser's interpreter, judged as the page judges a player
 ```
 
-`npm run check-site` (`node tools/test_site.js`) checks the built site in Chrome or Edge, without opening a window (`browser.js` starts it and works its mouse and keyboard). It takes about a minute. It goes through all the pages as a player does: the map and its islands, gates and passwords, filters, Back and Forward, Run and Submit, typing in the editor, dragging the dividers, wrong input, references, both languages, phone and desktop sizes, small and large fonts, whether every text stands out enough from what is behind it, and whether texts run into each other or are cut off. `node tools/test_site.js judge "phone:"` runs only the checks with one of those words in their name.
+The expected outputs of the practice problems come from `Exercises.md` and, for the edge cases, from the site's own solutions, so a mistake in one of those could hide. `ex_second.py` is the guard against that: `ex2_*.py` answer all 752 problems without looking at the solutions, mostly in the simplest way and with exact numbers, and check the format and the limits of each input on their own. `python tools/ex_second.py 5 077` takes only those units or problems.
+
+`npm run check-site` checks the built site in Chrome or Edge, without opening a window (`browser.js` starts it and works its mouse and keyboard). `node tools/test_all.js` opens every level and every problem, takes a correct program, tries its examples and submits it: each of the 986 tasks must show examples and cases to try and must accept the program on all its tests. That takes about three minutes. `node tools/test_site.js` takes four and goes through all the pages as a player does: the map and its islands, gates and passwords, filters, Back and Forward, Run and Submit, typing in the editor, dragging the dividers, wrong input, references, both languages, phone and desktop sizes, small and large fonts, whether every text stands out enough from what is behind it, and whether texts run into each other or are cut off. `node tools/test_site.js judge "phone:"` runs only the checks with one of those words in their name.
 
 ## What is where
 
@@ -238,6 +243,8 @@ node tools/test_refs.js       # the lessons of the References tab: examples, lin
 | `ex_pack.js` | Packs the problems for the page: the list, and a part for each unit. |
 | `ex_read.py` | The code that reads and checks the input of a problem, made from its Input and Limits lines. |
 | `ex_wrong.py` | The wrong inputs of the problems, and right ones written in unusual ways. |
+| `ex2_core.py`, `ex2_01.py` … `ex2_09.py` | The second answers of all problems, written from their texts alone, and how they read the input. `ex_second.py` and `test_second.js` use them. |
+| `same/` | Programs that must print the same in the browser's interpreter as in CPython: classes of every kind, enums, namespaces. `difftest.js` runs them. |
 | `p_extra.py` | More tests for every level: wrong input, unusual spellings, giant numbers. |
 | `ref_cards.py`, `ref_rules.py`, `refs.py` | The References tab: the lessons with their links, which exercise gets which, and the program that runs the examples and checks the links. |
 | `art.js`, `art/` | The pictures: the program that draws the islands, the sea and the clouds, and what it drew: SVG files, and the bitmaps the site shows. |
@@ -265,6 +272,6 @@ Each level in `sx_*.py` lists its ways with `ways(key, ...)`, from the slowest t
 - Texts, limits and the first tests are in `Exercises.md`; difficulty, topics, solutions and more edge cases are in the unit's `ex_*.py`. A solution is `(title, code, time, space, why)`. Leave out the lines that read the input: `ex_gen.py` puts them in front. Explanations are plain text, with `` `code` `` for code.
 - `python tools/ex_gen.py` runs everything in CPython and names the problem when a solution stops or gives a wrong answer, when two solutions disagree on an added case, when a wrong input does not stop a solution with an error, when the tests leave out a sign, or when a formula does not say the same as the one in the file. It makes most edge cases from the problem's Limits line.
 - After changing a solution or a limit, measure again: `node tools/ex_measure.js 077 078` (or without numbers for all of them, about a minute), then `python tools/ex_time.py`. Do not run anything else meanwhile, or the times come out too long. Then build and run `node tools/test_ex.js 077 078`.
-- A new problem needs an entry in both files and a number that is not taken. If its Input line is a new one, say in `ex_read.py` how to read it and in `ex_wrong.py` what a wrong input looks like; cases about its signs are then up to you. A new name of a case needs its Vietnamese version in `EX_NOTES` (`src/i18n_ex.js`); `test_ex.js` lists the ones that have none. Then run `python tools/refs.py --show` to see which lessons it gets.
+- A new problem needs an entry in both files and a number that is not taken. If its Input line is a new one, say in `ex_read.py` how to read it and in `ex_wrong.py` what a wrong input looks like; cases about its signs are then up to you. A new name of a case needs its Vietnamese version in `EX_NOTES` (`src/i18n_ex.js`); `test_ex.js` lists the ones that have none. It also needs a second answer in one of the `ex2_*.py` files, written from its text without a look at the solutions; `python tools/ex_second.py` names the problems that have none. Then run `python tools/refs.py --show` to see which lessons it gets.
 
 The `p_*.py`, `sx_*.py` and `ex_*.py` files hold the solutions in plain text. The built site only carries them reversed and base64-encoded, so that reading the page's code does not give answers away at a glance.

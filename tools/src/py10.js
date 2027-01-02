@@ -1128,7 +1128,7 @@ def set_event_loop(loop):
     global _loop
     _loop = loop
 
-def run(main, *, debug=None):
+def run(main, *, debug=None, loop_factory=None):
     global _loop
     if not iscoroutine(main):
         raise ValueError(f'a coroutine was expected, got {main!r}')
@@ -1139,7 +1139,8 @@ def run(main, *, debug=None):
     finally:
         _loop = saved
 
-def ensure_future(aw):
+def ensure_future(coro_or_future, *, loop=None):
+    aw = coro_or_future
     if isinstance(aw, Future):
         return aw
     get_event_loop()
@@ -1149,7 +1150,7 @@ def ensure_future(aw):
         return await aw
     return Task(_wrap())
 
-def create_task(coro, *, name=None):
+def create_task(coro, *, name=None, context=None):
     return Task(coro, name=name)
 
 async def sleep(delay, result=None):
@@ -1172,8 +1173,8 @@ async def gather(*aws, return_exceptions=False):
                 raise
     return results
 
-async def wait_for(aw, timeout):
-    t = ensure_future(aw)
+async def wait_for(fut, timeout):
+    t = ensure_future(fut)
     if timeout is None:
         return await t
     end = _loop._now + timeout
@@ -1188,8 +1189,8 @@ FIRST_COMPLETED = 'FIRST_COMPLETED'
 FIRST_EXCEPTION = 'FIRST_EXCEPTION'
 ALL_COMPLETED = 'ALL_COMPLETED'
 
-async def wait(aws, *, timeout=None, return_when=ALL_COMPLETED):
-    tasks = {ensure_future(a) for a in aws}
+async def wait(fs, *, timeout=None, return_when=ALL_COMPLETED):
+    tasks = {ensure_future(a) for a in fs}
     while True:
         done = {t for t in tasks if t._done}
         if return_when == FIRST_COMPLETED and done:
@@ -1201,8 +1202,8 @@ async def wait(aws, *, timeout=None, return_when=ALL_COMPLETED):
         await sleep(0)
     return done, tasks - done
 
-def as_completed(aws, *, timeout=None):
-    pending = [ensure_future(a) for a in aws]
+def as_completed(fs, *, timeout=None):
+    pending = [ensure_future(a) for a in fs]
     async def _next():
         while True:
             for t in pending:

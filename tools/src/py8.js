@@ -34,7 +34,7 @@ function makeNamedTuple(typename, fields, defaults, module, rename) {
     for (let i = 0; i < a.length; i++) vals[i] = a[i];
     if (kw) for (const k in kw) {
       const i = fields.indexOf(k);
-      if (i < 0) throw err('TypeError', `${typename}.__new__() got an unexpected keyword argument '${k}'`);
+      if (i < 0) throw wrongKw(`${typename}.__new__`, k, fields);
       if (i < a.length) throw err('TypeError', `${typename}.__new__() got multiple values for argument '${k}'`);
       vals[i] = kw[k];
     }
@@ -69,6 +69,7 @@ function makeNamedTuple(typename, fields, defaults, module, rename) {
   return cls;
 }
 function fieldNames(v) {
+  v = plain(v);
   if (typeof v === 'string') return v.replace(/,/g, ' ').split(/\s+/).filter(Boolean);
   return toArray(v).map(x => pyStr(x));
 }
@@ -243,13 +244,11 @@ nativeModule('_collections', ns => {
   ns.deque = DequeCls;
   ns.defaultdict = DefaultDictCls;
   ns.OrderedDict = OrderedDictCls;
-  defn(ns, 'namedtuple', (a, kw) => {
-    const [tn, fn] = getArgs('namedtuple', a, EMPTY_KW, ['typename', 'field_names'], 2);
-    const o = kwOnly('namedtuple', kw, ['rename', 'defaults', 'module']);
-    const defaults = o.defaults === undefined || o.defaults === null ? [] : toArray(o.defaults);
-    const mod = o.module !== undefined && o.module !== null ? pyStr(o.module) : CTX.globals.__name__ || '__main__';
-    return makeNamedTuple(reqStr(tn, 'typename'), fieldNames(fn), defaults, mod, o.rename !== undefined && truthy(o.rename));
-  });
+  defn(ns, 'namedtuple', named('namedtuple(typename, field_names, *, rename=, defaults=, module=)', ([tn, fn], o) => {
+    const defaults = o.defaults === null ? [] : toArray(o.defaults);
+    const mod = o.module !== null ? pyStr(o.module) : CTX.globals.__name__ || '__main__';
+    return makeNamedTuple(reqStr(tn, 'typename'), fieldNames(fn), defaults, mod, truthy(o.rename));
+  }));
   defn(ns, '_count_elements', a => {
     const m = a[0], next = getIter(a[1]);
     const fast = m instanceof PyDict && (!m.cls || (!userLookup(m.cls, '__setitem__') && !userLookup(m.cls, '__getitem__') && !userLookup(m.cls, 'get')));
@@ -298,20 +297,24 @@ function abcClasses() {
       __iter__: seqIter,
       __contains__: a => { const next = seqIter([a[0]]).next; for (let x = next(); x !== DONE; x = next()) if (itemEq(x, a[1])) return true; return false; },
       __reversed__: a => { const self = a[0]; let i = lenOf(self); return new PyIter(() => (i > 0n ? getItem(self, --i) : DONE), 'reversed'); },
-      index: a => { const next = seqIter([a[0]]).next; let i = 0n; for (let x = next(); x !== DONE; x = next(), i++) if (itemEq(x, a[1])) return i; throw err('ValueError', 'sequence.index(x): x not in sequence'); },
-      count: a => { const next = seqIter([a[0]]).next; let c = 0n; for (let x = next(); x !== DONE; x = next()) if (itemEq(x, a[1])) c++; return c; },
+      index: named('Sequence.index(self, value, start=, stop=)', a => {
+        const n = Number(lenOf(a[0])), [st, en] = spanArgs(n, [a[2] === undefined ? null : a[2], a[3] === undefined ? null : a[3]], 0);
+        for (let i = st; i < en; i++) { const x = getItem(a[0], BigInt(i)); if (itemEq(x, a[1])) return BigInt(i); }
+        throw err('ValueError', '');
+      }),
+      count: named('Sequence.count(self, value)', a => { const next = seqIter([a[0]]).next; let c = 0n; for (let x = next(); x !== DONE; x = next()) if (itemEq(x, a[1])) c++; return c; }),
     },
     MutableSequence: {
-      append: a => { callMethod(a[0], 'insert', [lenOf(a[0]), a[1]], null); return null; },
-      extend: a => { for (const x of toArray(a[1])) callMethod(a[0], 'append', [x], null); return null; },
-      pop: a => { const i = a.length > 1 ? toBig(a[1]) : -1n; const v = getItem(a[0], i); delItem(a[0], i); return v; },
-      remove: a => { delItem(a[0], callMethod(a[0], 'index', [a[1]], null)); return null; },
+      append: named('MutableSequence.append(self, value)', a => { callMethod(a[0], 'insert', [lenOf(a[0]), a[1]], null); return null; }),
+      extend: named('MutableSequence.extend(self, values)', a => { for (const x of toArray(a[1])) callMethod(a[0], 'append', [x], null); return null; }),
+      pop: named('MutableSequence.pop(self, index=)', a => { const i = a[1] === undefined ? -1n : a[1], v = getItem(a[0], i); delItem(a[0], i); return v; }),
+      remove: named('MutableSequence.remove(self, value)', a => { delItem(a[0], callMethod(a[0], 'index', [a[1]], null)); return null; }),
       reverse: a => { const n = lenOf(a[0]); for (let i = 0n; i < n / 2n; i++) { const x = getItem(a[0], i), y = getItem(a[0], n - 1n - i); setItem(a[0], i, y); setItem(a[0], n - 1n - i, x); } return null; },
       clear: a => { while (lenOf(a[0]) > 0n) delItem(a[0], -1n); return null; },
       __iadd__: a => { callMethod(a[0], 'extend', [a[1]], null); return a[0]; },
     },
     Mapping: {
-      get: a => { try { return getItem(a[0], a[1]); } catch (x) { if (x instanceof PyError && excMatches(x, T.KeyError)) return a.length > 2 ? a[2] : null; throw x; } },
+      get: named('Mapping.get(self, key, default=)', a => { try { return getItem(a[0], a[1]); } catch (x) { if (x instanceof PyError && excMatches(x, T.KeyError)) return a[2] === undefined ? null : a[2]; throw x; } }),
       __contains__: a => { try { getItem(a[0], a[1]); return true; } catch (x) { if (x instanceof PyError && excMatches(x, T.KeyError)) return false; throw x; } },
       keys: a => toArray(a[0]),
       items: a => toArray(a[0]).map(k => new PyTuple([k, getItem(a[0], k)])),
@@ -319,11 +322,11 @@ function abcClasses() {
       __eq__: a => { const o = a[1]; if (!(o instanceof PyDict || (userish(o) && hasAttr(o, 'keys')))) return NOTIMPL; const x = new PyDict(), y = new PyDict(); mergeMapping(x, a[0]); mergeMapping(y, o); return rawEq(x, y); },
     },
     MutableMapping: {
-      pop: a => { try { const v = getItem(a[0], a[1]); delItem(a[0], a[1]); return v; } catch (x) { if (x instanceof PyError && excMatches(x, T.KeyError) && a.length > 2) return a[2]; throw x; } },
+      pop: named('MutableMapping.pop(self, key, default=)', a => { try { const v = getItem(a[0], a[1]); delItem(a[0], a[1]); return v; } catch (x) { if (x instanceof PyError && excMatches(x, T.KeyError) && a[2] !== undefined) return a[2]; throw x; } }),
       popitem: a => { const k = getIter(a[0])(); if (k === DONE) throw err('KeyError', ''); const v = getItem(a[0], k); delItem(a[0], k); return new PyTuple([k, v]); },
       clear: a => { for (const k of toArray(a[0])) delItem(a[0], k); return null; },
       update: (a, kw) => { const d = new PyDict(); dictUpdate(d, a.slice(1), kw || EMPTY_KW, 'update'); for (const e of d.m.values()) setItem(a[0], e[0], e[1]); return null; },
-      setdefault: a => { try { return getItem(a[0], a[1]); } catch (x) { if (!(x instanceof PyError && excMatches(x, T.KeyError))) throw x; const v = a.length > 2 ? a[2] : null; setItem(a[0], a[1], v); return v; } },
+      setdefault: named('MutableMapping.setdefault(self, key, default=)', a => { try { return getItem(a[0], a[1]); } catch (x) { if (!(x instanceof PyError && excMatches(x, T.KeyError))) throw x; const v = a[2] === undefined ? null : a[2]; setItem(a[0], a[1], v); return v; } }),
     },
   };
   const make = name => {
@@ -374,6 +377,7 @@ function translateRe(pat, flags) {
   const ascii = !!(flags & RE_A), verbose = !!(flags & RE_X);
   const W = ascii ? 'A-Za-z0-9_' : RE_WORD, WS = ascii ? ' \\t\\n\\r\\f\\v' : WS_CLASS;
   const names = new Map();
+  const open = []; // where the groups start that are not closed yet
   let out = '', i = 0, groups = 0, canQuant = false;
   const n = pat.length;
   const lit = ch => (/[\^$\\.*+?()[\]{}|/]/.test(ch) ? '\\' + ch : ch === '\n' ? '\\n' : ch);
@@ -453,7 +457,7 @@ function translateRe(pat, flags) {
           const name = pat.slice(i + start, end);
           if (end < 0 || !/^[\p{L}_][\p{L}\p{N}_]*$/u.test(name)) throw reError(`bad character in group name ${strRepr(name)}`, pat, i + start);
           if (names.has(name)) throw reError(`redefinition of group name ${strRepr(name)} as group ${groups + 1}; was group ${names.get(name)}`, pat, i + start);
-          groups++; names.set(name, groups);
+          groups++; names.set(name, groups); open.push(i);
           out += `(?<${name}>`; i = end + 1; canQuant = false; continue;
         }
         if (rest.startsWith('P=')) {
@@ -465,19 +469,22 @@ function translateRe(pat, flags) {
         if (rest[0] === '#') { const end = pat.indexOf(')', i); i = end < 0 ? n : end + 1; continue; }
         if (rest[0] === ':' || rest[0] === '=' || rest[0] === '!' || rest.startsWith('<=') || rest.startsWith('<!')) {
           const len = rest[0] === '<' ? 4 : 3;
-          out += pat.slice(i, i + len); i += len; canQuant = false; continue;
+          open.push(i); out += pat.slice(i, i + len); i += len; canQuant = false; continue;
         }
         const fm = /^([aiLmsux]*)(?:-([imsx]+))?:/.exec(rest);
         if (fm) {
           for (const f of fm[1]) flags |= { a: RE_A, i: RE_I, L: RE_L, m: RE_M, s: RE_S, u: RE_U, x: RE_X }[f];
-          out += '(?:'; i += 2 + fm[0].length; canQuant = false; continue;
+          open.push(i); out += '(?:'; i += 2 + fm[0].length; canQuant = false; continue;
         }
         if (/^[aiLmsux]+\)/.test(rest)) throw reError('global flags not at the start of the expression', pat, i);
         throw reError(rest[0] === '>' ? 'atomic groups are not supported here' : rest[0] === '(' ? 'conditional groups are not supported here' : `unknown extension ?${rest[0] || ''}`, pat, i + 1);
       }
-      groups++; out += '('; i++; canQuant = false; continue;
+      open.push(i); groups++; out += '('; i++; canQuant = false; continue;
     }
-    if (c === ')') { out += ')'; i++; canQuant = true; continue; }
+    if (c === ')') {
+      if (!open.length) throw reError('unbalanced parenthesis', pat, i);
+      open.pop(); out += ')'; i++; canQuant = true; continue;
+    }
     if (c === '.') { out += flags & RE_S ? '[\\s\\S]' : '[^\\n]'; i++; canQuant = true; continue; }
     if (c === '^') { out += flags & RE_M ? '(?:(?<![\\s\\S])|(?<=\\n))' : '(?<![\\s\\S])'; i++; canQuant = false; continue; }
     if (c === '$') { out += flags & RE_M ? '(?=\\n|(?![\\s\\S]))' : '(?=\\n?(?![\\s\\S]))'; i++; canQuant = false; continue; }
@@ -502,6 +509,7 @@ function translateRe(pat, flags) {
     i++;
     canQuant = true;
   }
+  if (open.length) throw reError('missing ), unterminated subpattern', pat, open.pop());
   return { src: out, flags: flags | (ascii ? 0 : RE_U), groups, names, jsFlags: 'du' + (flags & RE_I ? 'i' : '') };
 }
 const RE_CACHE = new Map();
@@ -518,7 +526,7 @@ function reCompile(pat, flags) {
       g = new RegExp(t.src, t.jsFlags + 'g');
       y = new RegExp(t.src, t.jsFlags + 'y');
       full = new RegExp(`(?:${t.src})(?![\\s\\S])`, t.jsFlags + 'y');
-    } catch (x) { throw reError(String(x.message).replace(/^Invalid regular expression: /, ''), pat); }
+    } catch (x) { throw reError(String(x.message).replace(/^Invalid regular expression: (\/.*\/\w*: )?/s, ''), pat); }
     p = nativeObj(PatternCls, { t, g, y, full, src: pat, bytes: typeof pat !== 'string' });
     if (RE_CACHE.size > 200) RE_CACHE.clear();
     RE_CACHE.set(key, p);
@@ -526,8 +534,9 @@ function reCompile(pat, flags) {
   return p;
 }
 const reStr = (p, s) => {
-  if (p.bytes) { if (!(s instanceof PyBytes)) throw err('TypeError', 'cannot use a bytes pattern on a string-like object'); return latin1(s.a); }
-  if (typeof s !== 'string') throw err('TypeError', `cannot use a string pattern on a bytes-like object`);
+  if (typeof s !== 'string' && !(s instanceof PyBytes)) throw err('TypeError', `expected string or bytes-like object, got '${typeName(s)}'`);
+  if (p.bytes) { if (typeof s === 'string') throw err('TypeError', 'cannot use a bytes pattern on a string-like object'); return latin1(s.a); }
+  if (typeof s !== 'string') throw err('TypeError', 'cannot use a string pattern on a bytes-like object');
   return s;
 };
 // Python positions are code points; RegExp positions are UTF-16 units.
@@ -625,6 +634,7 @@ function expandTemplate(M, tmpl) {
   return out;
 }
 function reSub(p, repl, s0, count, subn) {
+  repl = plain(repl); s0 = plain(s0);
   const s = reStr(p, s0);
   let out = '', last = 0, n = 0;
   const call = !(typeof repl === 'string' || repl instanceof PyBytes);
@@ -707,7 +717,7 @@ MatchCls = nativeClass('Match', 're', {
   start: a => BigInt(mSpan(a[0], a.length > 1 ? mIndex(a[0], a[1]) : 0)[0]),
   end: a => BigInt(mSpan(a[0], a.length > 1 ? mIndex(a[0], a[1]) : 0)[1]),
   span: a => new PyTuple(mSpan(a[0], a.length > 1 ? mIndex(a[0], a[1]) : 0).map(BigInt)),
-  expand: a => { const r = expandTemplate(a[0], reStr(a[0].p, a[1])); return a[0].p.bytes ? fromLatin(r, false) : r; },
+  expand: (a, kw) => { const [t] = getArgs('expand', a.slice(1), kw || EMPTY_KW, ['template'], 1), r = expandTemplate(a[0], reStr(a[0].p, t)); return a[0].p.bytes ? fromLatin(r, false) : r; },
   string: prop('string', o => o.s),
   re: prop('re', o => o.p),
   pos: prop('pos', o => BigInt(o.pos)),
@@ -742,11 +752,10 @@ nativeModule('re', ns => {
   defn(ns, 'sub', (a, kw) => { const [p, r, s, c, f] = getArgs('sub', a, kw || EMPTY_KW, ['pattern', 'repl', 'string', 'count', 'flags'], 3); return reSub(reCompile(p, fl(f)), r, s, c === undefined ? 0 : idxArg(c), false); });
   defn(ns, 'subn', (a, kw) => { const [p, r, s, c, f] = getArgs('subn', a, kw || EMPTY_KW, ['pattern', 'repl', 'string', 'count', 'flags'], 3); return reSub(reCompile(p, fl(f)), r, s, c === undefined ? 0 : idxArg(c), true); });
   defn(ns, 'split', (a, kw) => { const [p, s, m, f] = getArgs('split', a, kw || EMPTY_KW, ['pattern', 'string', 'maxsplit', 'flags'], 2); return reSplit(reCompile(p, fl(f)), s, m === undefined ? 0 : idxArg(m)); });
-  defn(ns, 'escape', a => {
-    nargs('escape', a, 1, 1);
+  defn(ns, 'escape', named('escape(pattern)', a => {
     const e = s => s.replace(/[()[\]{}?*+\-|^$\\.&~# \t\n\r\v\f]/g, ch => '\\' + ch);
     return a[0] instanceof PyBytes ? fromLatin(e(latin1(a[0].a)), false) : e(reqStr(a[0], 'pattern'));
-  });
+  }));
   defn(ns, 'purge', () => { RE_CACHE.clear(); return null; });
 });
 
@@ -871,6 +880,7 @@ function jsonDump(obj, o) {
   };
   const enc = (v, level) => {
     tick();
+    v = plain(v);
     if (v === null || v === undefined) return 'null';
     if (v === true) return 'true';
     if (v === false) return 'false';
@@ -895,7 +905,8 @@ function jsonDump(obj, o) {
       let entries = [...v.m.values()];
       if (o.sortKeys) { const ks = entries.map(e => e[0]); sortList(ks, null, false); entries = ks.map(k => [k, dictGet(v, k)]); }
       const parts = [];
-      for (const [k, x] of entries) {
+      for (const [key, x] of entries) {
+        const k = plain(key);
         let ks;
         if (typeof k === 'string') ks = k;
         else if (k === true) ks = 'true'; else if (k === false) ks = 'false'; else if (k === null) ks = 'null';
@@ -965,13 +976,15 @@ function shallowCopy(x) {
   else if (x instanceof PyTuple) { r = new PyTuple(x.items.slice()); r.cls = x.cls; }
   else if (x instanceof PyInstance) {
     if (x.q) { r = callMethod(x, 'copy', [], null); return r; }
-    r = new PyInstance(x.cls);
+    r = x instanceof PyBoxed ? copyBoxed(x) : new PyInstance(x.cls);
     for (const k of Object.keys(x)) if (k !== 'cls' && k !== 'd') r[k] = x[k];
     if (x.args) r.args = x.args;
   } else return x;
   if (x.d) { r.d = new NS(); for (const k in x.d) r.d[k] = x.d[k]; }
   return r;
 }
+// A class made from str, int or float gets its plain value again, as in CPython: cls.__new__(cls, value).
+function copyBoxed(x) { const f = userLookup(x.cls, '__new__'); return f === undefined ? new PyBoxed(x.cls, x.v) : callValue(f instanceof PyStaticMethod ? f.f : f, [x.cls, x.v], null); }
 function deepCopy(x, memo) {
   if (x === null || typeof x !== 'object' || x instanceof PyClass || x instanceof PyFunc || x instanceof PyBuiltin || x instanceof PyModule ||
       x instanceof PyRange || x instanceof PyComplex || x instanceof PySingleton || (x instanceof PyBytes && !x.mut)) return x;
@@ -996,7 +1009,7 @@ function deepCopy(x, memo) {
   else if (x instanceof PyBytes) r = new PyBytes(x.a.slice(), true);
   else if (x instanceof PyInstance) {
     if (x.q) { r = callValue(x.cls, [[], x.q.maxlen === null ? null : BigInt(x.q.maxlen)], null); memo.set(x, r); for (const v of dqItems(x.q)) dqPush(r.q, deepCopy(v, memo)); return r; }
-    r = new PyInstance(x.cls);
+    r = x instanceof PyBoxed ? copyBoxed(x) : new PyInstance(x.cls);
     memo.set(x, r);
     for (const k of Object.keys(x)) if (k !== 'cls' && k !== 'd') r[k] = x[k];
     if (x.args) r.args = deepCopy(x.args, memo);
@@ -1006,8 +1019,8 @@ function deepCopy(x, memo) {
   return r;
 }
 nativeModule('copy', ns => {
-  defn(ns, 'copy', a => { nargs('copy', a, 1, 1); return shallowCopy(a[0]); });
-  defn(ns, 'deepcopy', a => { nargs('deepcopy', a, 1, 2); return deepCopy(a[0], a.length > 1 && a[1] instanceof PyDict && a[1].memo ? a[1].memo : new Map()); });
+  defn(ns, 'copy', named('copy(x)', a => shallowCopy(a[0])));
+  defn(ns, 'deepcopy', named('deepcopy(x, memo=, _nil=)', a => deepCopy(a[0], a[1] instanceof PyDict && a[1].memo ? a[1].memo : new Map())));
   defn(ns, 'replace', (a, kw) => callMethod(a[0], '__replace__', a.slice(1), kw));
   ns.Error = T.Exception;
 });
@@ -1028,21 +1041,21 @@ nativeModule('io', ns => {
 });
 nativeModule('os.path', ns => {
   defn(ns, 'join', a => a.map(x => pyStr(x)).reduce((p, q) => (q.startsWith('/') ? q : p === '' || p.endsWith('/') ? p + q : p + '/' + q)));
-  defn(ns, 'exists', a => CTX.files.has(pyStr(a[0])));
-  defn(ns, 'isfile', a => CTX.files.has(pyStr(a[0])));
-  defn(ns, 'isdir', a => pyStr(a[0]) === '/' || pyStr(a[0]) === '.');
-  defn(ns, 'basename', a => pyStr(a[0]).slice(pyStr(a[0]).lastIndexOf('/') + 1));
-  defn(ns, 'dirname', a => { const s = pyStr(a[0]), i = s.lastIndexOf('/'); return i < 0 ? '' : s.slice(0, i) || '/'; });
-  defn(ns, 'split', a => { const s = pyStr(a[0]), i = s.lastIndexOf('/'); return new PyTuple([i < 0 ? '' : s.slice(0, i) || '/', s.slice(i + 1)]); });
-  defn(ns, 'splitext', a => { const s = pyStr(a[0]), m = /^(.*?)(\.[^./]*)?$/.exec(s); return new PyTuple([m[1] && !m[2] ? s : m[1], m[2] || '']); });
-  defn(ns, 'abspath', a => (pyStr(a[0]).startsWith('/') ? pyStr(a[0]) : '/' + pyStr(a[0])));
+  defn(ns, 'exists', named('exists(path)', a => CTX.files.has(pyStr(a[0]))));
+  defn(ns, 'isfile', named('isfile(path)', a => CTX.files.has(pyStr(a[0]))));
+  defn(ns, 'isdir', named('isdir(s)', a => pyStr(a[0]) === '/' || pyStr(a[0]) === '.'));
+  defn(ns, 'basename', named('basename(p)', a => pyStr(a[0]).slice(pyStr(a[0]).lastIndexOf('/') + 1)));
+  defn(ns, 'dirname', named('dirname(p)', a => { const s = pyStr(a[0]), i = s.lastIndexOf('/'); return i < 0 ? '' : s.slice(0, i) || '/'; }));
+  defn(ns, 'split', named('split(p)', a => { const s = pyStr(a[0]), i = s.lastIndexOf('/'); return new PyTuple([i < 0 ? '' : s.slice(0, i) || '/', s.slice(i + 1)]); }));
+  defn(ns, 'splitext', named('splitext(p)', a => { const s = pyStr(a[0]), m = /^(.*?)(\.[^./]*)?$/.exec(s); return new PyTuple([m[1] && !m[2] ? s : m[1], m[2] || '']); }));
+  defn(ns, 'abspath', named('abspath(path)', a => (pyStr(a[0]).startsWith('/') ? pyStr(a[0]) : '/' + pyStr(a[0]))));
   ns.sep = '/';
 });
 nativeModule('os', ns => {
   ns.path = CTX.modules['os.path'] || (CTX.modules['os.path'] = new PyModule('os.path', NATIVE['os.path']()));
   ns.environ = new PyDict();
   ns.sep = '/'; ns.linesep = '\n'; ns.name = 'posix'; ns.curdir = '.'; ns.pardir = '..'; ns.devnull = '/dev/null';
-  defn(ns, 'getenv', a => (a.length > 1 ? a[1] : null));
+  defn(ns, 'getenv', named('getenv(key, default=)', a => (a[1] === undefined ? null : a[1])));
   defn(ns, 'getcwd', () => '/');
   defn(ns, 'listdir', () => [...CTX.files.keys()]);
   defn(ns, 'cpu_count', () => 1n);
@@ -1104,7 +1117,7 @@ nativeModule('types', ns => {
     SimpleNamespace: SimpleNS, FunctionType: T.function, LambdaType: T.function, BuiltinFunctionType: T.builtin_function_or_method,
     MethodType: T.method, GeneratorType: T.generator, CoroutineType: T.coroutine, ModuleType: T.module, NoneType: T.NoneType,
     GenericAlias: T.GenericAlias, UnionType: T.UnionType, EllipsisType: T.ellipsis, NotImplementedType: T.NotImplementedType,
-    MappingProxyType: T.dict, CodeType: iterType('code'),
+    MappingProxyType: T.mappingproxy, CodeType: iterType('code'),
   });
 });
 // typing: the names a program imports for its type hints. They work in hints, isinstance() and subscripts.
@@ -1132,7 +1145,7 @@ nativeModule('typing', ns => {
   for (const n of ['NoReturn', 'Never', 'Self', 'LiteralString', 'TypeAlias']) ns[n] = typingSpecial(n);
   ns.TYPE_CHECKING = false;
   ns.AnyStr = typingSpecial('AnyStr');
-  defn(ns, 'cast', a => a[1]);
+  defn(ns, 'cast', named('cast(typ, val)', a => a[1]));
   defn(ns, 'overload', a => a[0]);
   defn(ns, 'final', a => a[0]);
   defn(ns, 'override', a => a[0]);
@@ -1141,7 +1154,7 @@ nativeModule('typing', ns => {
   defn(ns, 'assert_never', a => { throw err('AssertionError', `Expected code to be unreachable, but got: ${pyRepr(a[0])}`); });
   defn(ns, 'assert_type', a => a[0]);
   defn(ns, 'reveal_type', a => { CTX.errOut.push(`Runtime type is ${strRepr(typeName(a[0]))}\n`); return a[0]; });
-  defn(ns, 'get_type_hints', a => (a[0] instanceof PyClass ? classAnnotations(a[0]) : new PyDict()));
+  defn(ns, 'get_type_hints', named('get_type_hints(obj, globalns=, localns=, include_extras=)', a => (a[0] instanceof PyClass ? classAnnotations(a[0]) : new PyDict())));
   defn(ns, 'get_origin', a => (a[0] instanceof PyGenericAlias ? a[0].origin : null));
   defn(ns, 'get_args', a => new PyTuple(a[0] instanceof PyGenericAlias ? a[0].args : a[0] instanceof PyUnion ? a[0].args : []));
   const TypeVarCls = nativeClass('TypeVar', 'typing', {
@@ -1150,7 +1163,7 @@ nativeModule('typing', ns => {
   });
   ns.TypeAliasType = TypeAliasCls;
   ns.TypeVar = TypeVarCls; ns.ParamSpec = TypeVarCls; ns.TypeVarTuple = TypeVarCls;
-  defn(ns, 'NewType', a => { const nm = reqStr(a[0], 'name'), tp = a[1]; const f = new PyBuiltin(nm, b => b[0]); f.d = new NS(); f.d.__supertype__ = tp; return f; });
+  defn(ns, 'NewType', named('NewType(name, tp)', a => { const nm = reqStr(a[0], 'name'), tp = a[1]; const f = new PyBuiltin(nm, b => b[0]); f.d = new NS(); f.d.__supertype__ = tp; return f; }));
   const GenericCls = nativeClass('Generic', 'typing', {});
   GenericCls.onSubclass = c => { c.generic = true; };
   GenericCls.d.__class_getitem__ = new PyClassMethod(SB('__class_getitem__', b => { const g = new PyGenericAlias(b[0], b[1] instanceof PyTuple ? b[1].items : [b[1]]); g.mroEntry = b[0]; return g; }));

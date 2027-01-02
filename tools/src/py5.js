@@ -20,6 +20,8 @@ function allocInstance(cls, args) {
     case 'set': case 'frozenset': { const s = new PySet(cls.layout === 'frozenset'); if (cls !== T.set && cls !== T.frozenset) { s.cls = cls; s.d = new NS(); } return s; }
     case 'tuple': { const t = new PyTuple(args && args.length ? toArray(args[0]) : []); if (cls !== T.tuple) { t.cls = cls; t.d = new NS(); } return t; }
     case 'exc': return newExc(cls, args || []);
+    case 'int': case 'float': case 'str': case 'complex': case 'bytes': case 'bytearray':
+      throw err('TypeError', `object.__new__(${cls.name}) is not safe, use ${cls.mro.find(c => !c.user || !own(c.d, '__new__')).name}.__new__()`);
   }
   if (cls.layout !== 'object') throw err('TypeError', `cannot create '${cls.name}' instances`);
   return new PyInstance(cls);
@@ -101,7 +103,7 @@ function typeNew(a, kw) {
   const ns = new NS();
   for (const [k, v] of dict.m.values()) ns[pyStr(k)] = v;
   if (ns.__module__ === undefined) ns.__module__ = CTX && CTX.globals.__name__ !== undefined ? CTX.globals.__name__ : '__main__';
-  const cenv = dict.cenv || null;
+  const cenv = CTX && CTX.body && CTX.body.qual === ns.__qualname__ ? CTX.body : null;
   if (cenv) cenv.vars = ns;
   return makeClass(name, resolveBases(bases.items), ns, meta === T.type ? null : meta, kw || new NS(), cenv);
 }
@@ -128,7 +130,11 @@ bootType('BaseException', [T.object], 'exc');
 const BED = T.BaseException.d;
 BED.__new__ = SB('__new__', a => newExc(a[0], a.slice(1)));
 BED.__init__ = MB('__init__', (a, kw) => {
-  if (kw && hasKeys(kw) && classLookup(typeOf(a[0]), '__init__') === BED.__init__) throw err('TypeError', `${typeName(a[0])}() takes no keyword arguments`);
+  if (kw && hasKeys(kw)) {
+    const keys = aboutKeys(a[0].cls);
+    if (keys !== null && Object.keys(kw).every(k => keys.includes(k))) a[0].about = { ...kw };
+    else if (classLookup(typeOf(a[0]), '__init__') === BED.__init__) throw err('TypeError', `${typeName(a[0])}() takes no keyword arguments`);
+  }
   a[0].args = new PyTuple(a.slice(1));
   return null;
 });
@@ -218,11 +224,25 @@ bootType('zip', [T.object], 'iter', (a, kw) => zipNew(a, kw));
 bootType('map', [T.object], 'iter', (a, kw) => mapNew(a, kw));
 bootType('filter', [T.object], 'iter', (a, kw) => { ensureNoKw('filter', kw); nargs('filter', a, 2, 2); return filterIter(a[0], a[1]); });
 bootType('reversed', [T.object], 'iter', (a, kw) => { ensureNoKw('reversed', kw); nargs('reversed', a, 1, 1); return reversedOf(a[0]); });
-bootType('memoryview', [T.object], 'object', a => { nargs('memoryview', a, 1, 1); return new PyBytes(bytesOf(a[0]), false); });
+bootType('memoryview', [T.object], 'object', (a, kw) => new PyBytes(bytesOf(getArgs('memoryview', a, kw || EMPTY_KW, ['object'], 1)[0]), false));
 T.object.fast = (a, kw) => { if (a.length || (kw && hasKeys(kw))) throw err('TypeError', 'object() takes no arguments'); return new PyInstance(T.object); };
 for (const n of ['enumerate', 'zip', 'map', 'filter', 'reversed']) ITER_TYPES[n] = T[n];
 for (const n of ['bool', 'NoneType', 'ellipsis', 'NotImplementedType', 'function', 'builtin_function_or_method', 'method', 'generator', 'coroutine', 'async_generator', 'range', 'slice', 'memoryview', 'dict_keys', 'dict_values', 'dict_items']) T[n].final = true;
-for (const n of ['int', 'float', 'str', 'complex', 'bytes', 'bytearray']) T[n].noSub = true;
+// int.__new__(cls, x) and the like: an object of a class made from a plain type (PyBoxed in py1.js).
+for (const n of ['int', 'float', 'str', 'complex', 'bytes', 'bytearray']) T[n].d.__new__ = SB('__new__', (a, kw) => {
+  const cls = a[0];
+  if (!(cls instanceof PyClass)) throw err('TypeError', a.length ? `${n}.__new__(X): X is not a type object (${typeName(cls)})` : `${n}.__new__(): not enough arguments`);
+  if (!isSubclass(cls, T[n])) throw err('TypeError', `${n}.__new__(${cls.name}): ${cls.name} is not a subtype of ${n}`);
+  if (!cls.user) return cls.fast(a.slice(1), kw);
+  if (n === 'bytearray') { const v = new PyBytes([], true); v.cls = cls; v.d = new NS(); return v; } // __init__ fills it
+  const v = T[n].fast(a.slice(1), kw);
+  if (n !== 'complex' && n !== 'bytes') return new PyBoxed(cls, v);
+  const o = n === 'bytes' ? new PyBytes(v.a, false) : new PyComplex(v.re, v.im);
+  o.cls = cls; o.d = new NS();
+  return o;
+});
+T.bytearray.d.__init__ = MB('__init__', (a, kw) => { a[0].a = bytesNew(a.slice(1), kw, true).a; return null; }, true);
+T.bytearray.d.__hash__ = null;
 T.bool.d.__repr__ = MB('__repr__', a => (a[0] ? 'True' : 'False'), true);
 T.NoneType.d.__bool__ = MB('__bool__', () => false, true);
 // The methods of the built-in types, as attributes of the types: list.append, str.upper, dict.fromkeys ...
@@ -232,8 +252,9 @@ function addMethods(cls, table, check) {
     if (cls.d[name] !== undefined) continue;
     cls.d[name] = MB(name, (a, kw) => {
       if (!a.length) throw err('TypeError', `unbound method ${cls.name}.${name}() needs an argument`);
-      const self = a[0];
+      const self = plain(a[0]);
       if (!check(self)) throw err('TypeError', `descriptor '${name}' for '${cls.name}' objects doesn't apply to a '${typeName(self)}' object`);
+      if (kw && m.length < 3) noKw(`${cls.name}.${name}`, kw);
       return m(self, a.slice(1), kw || EMPTY_KW);
     });
   }
@@ -419,6 +440,7 @@ function toInt(x) {
   if (x instanceof PyBytes) return parseIntStr(latin1(x.a), 10);
   if (userish(x)) {
     for (const m of ['__int__', '__index__', '__trunc__']) {
+      if (x instanceof PyBoxed && m !== '__int__') return toInt(x.v);
       const f = userLookup(x.cls, m);
       if (f !== undefined) {
         const r = callDunder(f, x, []);
@@ -431,14 +453,14 @@ function toInt(x) {
 }
 function intNew(a, kw) {
   let base;
-  if (kw) for (const k in kw) { if (k === 'base') base = kw.base; else throw err('TypeError', `'${k}' is an invalid keyword argument for int()`); }
-  if (a.length > 2) throw err('TypeError', `int() takes at most 2 arguments (${a.length} given)`);
+  if (kw) for (const k in kw) { if (k === 'base') base = kw.base; else throw wrongKw('int', k, ['base']); }
+  nargs('int', a, 0, 2);
   if (a.length === 2) base = a[1];
   if (!a.length) { if (base !== undefined) throw err('TypeError', 'int() missing string argument'); return 0n; }
   const x = a[0];
   if (base !== undefined) {
     const b = idxArg(base);
-    if (typeof x === 'string') return parseIntStr(x, b);
+    if (typeof plain(x) === 'string') return parseIntStr(plain(x), b);
     if (x instanceof PyBytes) return parseIntStr(latin1(x.a), b);
     throw err('TypeError', "int() can't convert non-string with explicit base");
   }
@@ -459,6 +481,7 @@ function toFloatArg(v) {
   if (userish(v)) {
     const f = userLookup(v.cls, '__float__');
     if (f !== undefined) { const r = callDunder(f, v, []); if (typeof r !== 'number') throw err('TypeError', `${typeName(v)}.__float__ returned non-float (type ${typeName(r)})`); return r; }
+    if (v instanceof PyBoxed) return toFloatArg(v.v);
     const g = userLookup(v.cls, '__index__');
     if (g !== undefined) return toFloat(callDunder(g, v, []));
   }
@@ -478,7 +501,7 @@ function parseComplexStr(s) {
   throw bad();
 }
 function complexNew(a, kw) {
-  const [re, im] = getArgs('complex', a, kw || EMPTY_KW, ['real', 'imag']);
+  const [re, im] = getArgs('complex', a, kw || EMPTY_KW, ['real', 'imag']).map(plain);
   if (re === undefined && im === undefined) return new PyComplex(0, 0);
   if (typeof re === 'string') { if (im !== undefined) throw err('TypeError', "complex() can't take second arg if first is a string"); return parseComplexStr(re); }
   const asC = v => {
@@ -498,6 +521,7 @@ function complexNew(a, kw) {
 }
 function strNew(a, kw) {
   if (a.length === 1 && !kw) return pyStr(a[0]); // str(n), by far the most common call
+  nargs('str', a, 0, 3);
   const [obj, enc, errs] = getArgs('str', a, kw || EMPTY_KW, ['object', 'encoding', 'errors']);
   if (obj === undefined) return '';
   if (enc !== undefined || errs !== undefined) {
@@ -507,7 +531,7 @@ function strNew(a, kw) {
   return pyStr(obj);
 }
 function bytesNew(a, kw, mut) {
-  const [src, enc, errs] = getArgs(mut ? 'bytearray' : 'bytes', a, kw || EMPTY_KW, ['source', 'encoding', 'errors']);
+  const [src, enc, errs] = getArgs(mut ? 'bytearray' : 'bytes', a, kw || EMPTY_KW, ['source', 'encoding', 'errors']).map(plain);
   if (src === undefined) return new PyBytes([], mut);
   if (typeof src === 'string') {
     if (enc === undefined) throw err('TypeError', 'string argument without an encoding');
@@ -525,8 +549,7 @@ function bytesNew(a, kw, mut) {
 }
 function rangeNew(a, kw) {
   ensureNoKw('range', kw);
-  if (!a.length) throw err('TypeError', 'range expected at least 1 argument, got 0');
-  if (a.length > 3) throw err('TypeError', `range expected at most 3 arguments, got ${a.length}`);
+  nargs('range', a, 1, 3);
   const v = a.map(x => { const b = toIndex(x); if (b === null) throw err('TypeError', `'${typeName(x)}' object cannot be interpreted as an integer`); return b; });
   if (v.length === 1) return new PyRange(0n, v[0], 1n);
   const step = v.length === 3 ? v[2] : 1n;
@@ -534,7 +557,9 @@ function rangeNew(a, kw) {
   return new PyRange(v[0], v[1], step);
 }
 function enumerateNew(a, kw) {
-  const [it, st] = getArgs('enumerate', a, kw || EMPTY_KW, ['iterable', 'start'], 1);
+  for (const k in kw) if (k !== 'iterable' && k !== 'start') throw err('TypeError', `'${k}' is an invalid keyword argument for enumerate()`);
+  const [it, st] = getArgs('enumerate', a, kw || EMPTY_KW, ['iterable', 'start']);
+  if (it === undefined) throw err('TypeError', "enumerate() missing required argument 'iterable'");
   const next = getIter(it);
   let i = st === undefined ? 0n : toIndex(st);
   if (i === null) throw err('TypeError', `'${typeName(st)}' object cannot be interpreted as an integer`);
@@ -542,7 +567,7 @@ function enumerateNew(a, kw) {
 }
 function zipNew(a, kw) {
   let strict = false;
-  if (kw) for (const k in kw) { if (k === 'strict') strict = truthy(kw.strict); else throw err('TypeError', `zip() got an unexpected keyword argument '${k}'`); }
+  if (kw) for (const k in kw) { if (k === 'strict') strict = truthy(kw.strict); else throw wrongKw('zip', k, ['strict']); }
   const its = a.map(getIter);
   let done = false;
   return new PyIter(() => {
@@ -565,7 +590,7 @@ function zipNew(a, kw) {
 }
 function mapNew(a, kw) {
   let strict = false;
-  if (kw) for (const k in kw) { if (k === 'strict') strict = truthy(kw.strict); else throw err('TypeError', `map() got an unexpected keyword argument '${k}'`); }
+  if (kw) for (const k in kw) { if (k === 'strict') strict = truthy(kw.strict); else throw wrongKw('map', k, ['strict']); }
   if (a.length < 2) throw err('TypeError', 'map() must have at least two arguments.');
   const f = a[0], its = a.slice(1).map(getIter);
   if (its.length === 1) { const it = its[0]; return new PyIter(() => { const x = it(); return x === DONE ? DONE : callValue(f, [x], null); }, 'map'); }
@@ -597,6 +622,7 @@ function reversedOf(v) {
   if (userish(v)) {
     const f = userLookup(v.cls, '__reversed__');
     if (f !== undefined) return callDunder(f, v, []);
+    if (v instanceof PyBoxed && typeof v.v === 'string') return reversedOf(v.v);
     if (v instanceof PyInstance) {
       const g = userLookup(v.cls, '__getitem__');
       if (g === undefined || userLookup(v.cls, '__len__') === undefined) throw err('TypeError', `'${typeName(v)}' object is not reversible`);
@@ -644,12 +670,12 @@ function writeOut(file, s) {
 bi('print', (a, kw) => {
   let sep = ' ', end = '\n', file = null;
   if (kw) for (const k in kw) {
-    const v = kw[k];
+    const v = k === 'file' ? kw[k] : plain(kw[k]);
     if (k === 'sep' || k === 'end') {
       if (v !== null && typeof v !== 'string') throw err('TypeError', `${k} must be None or a string, not ${typeName(v)}`);
       if (k === 'sep') sep = v === null ? ' ' : v; else end = v === null ? '\n' : v;
     } else if (k === 'file') file = v;
-    else if (k !== 'flush') throw err('TypeError', `'${k}' is an invalid keyword argument for print()`);
+    else if (k !== 'flush') throw wrongKw('print', k, ['sep', 'end', 'file', 'flush']);
   }
   let s;
   if (a.length === 1) s = typeof a[0] === 'string' ? a[0] : pyStr(a[0]);
@@ -725,13 +751,13 @@ bi('issubclass', a => {
 });
 bi('getattr', a => {
   nargs('getattr', a, 2, 3);
-  const name = a[1];
+  const name = plain(a[1]);
   if (typeof name !== 'string') throw err('TypeError', `attribute name must be string, not '${typeName(name)}'`);
   if (a.length < 3) return getAttr(a[0], name);
   try { return getAttr(a[0], name); }
   catch (x) { if (x instanceof PyError && excMatches(x, T.AttributeError)) return a[2]; throw x; }
 });
-bi('setattr', a => { nargs('setattr', a, 3, 3); if (typeof a[1] !== 'string') throw err('TypeError', `attribute name must be string, not '${typeName(a[1])}'`); setAttr(a[0], a[1], a[2]); return null; });
+bi('setattr', a => { nargs('setattr', a, 3, 3); const name = plain(a[1]); if (typeof name !== 'string') throw err('TypeError', `attribute name must be string, not '${typeName(name)}'`); setAttr(a[0], name, a[2]); return null; });
 bi('hasattr', a => { nargs('hasattr', a, 2, 2); if (typeof a[1] !== 'string') throw err('TypeError', `attribute name must be string, not '${typeName(a[1])}'`); return hasAttr(a[0], a[1]); });
 bi('delattr', a => { nargs('delattr', a, 2, 2); delAttr(a[0], reqStr(a[1], 'attribute name')); return null; });
 // The special methods CPython lists in dir() of built-in values, without their underscores.
@@ -749,8 +775,47 @@ const DUNDERS = {
   bytes: 'add buffer bytes contains getitem getnewargs iter len mod mul rmod rmul',
   bytearray: 'add alloc buffer contains delitem getitem iadd imul iter len mod mul release_buffer rmod rmul setitem',
   range: 'bool contains getitem iter len reversed',
-  NoneType: 'bool',
+  NoneType: 'bool', NotImplementedType: 'bool', ellipsis: '', slice: '', generator: 'class_getitem del iter name next qualname',
+  coroutine: 'await class_getitem del name qualname', async_generator: 'aiter anext class_getitem del name qualname',
+  function: 'annotate annotations builtins call closure code defaults dict get globals kwdefaults module name qualname type_params',
+  builtin_function_or_method: 'call module name qualname self text_signature', method: 'call func get self',
+  property: 'delete get isabstractmethod name set set_name', staticmethod: 'annotations call class_getitem dict func get isabstractmethod wrapped',
+  classmethod: 'annotations class_getitem dict func get isabstractmethod wrapped', dict_values: 'iter len reversed',
+  dict_keys: 'and contains iter len or rand reversed ror rsub rxor sub xor', dict_items: 'and contains iter len or rand reversed ror rsub rxor sub xor',
+  enumerate: 'class_getitem iter next', zip: 'iter next setstate', map: 'iter next setstate', filter: 'iter next', reversed: 'iter length_hint next setstate',
+  GenericAlias: 'args call getitem instancecheck iter mro_entries or origin parameters ror subclasscheck', UnionType: 'args getitem mro_entries or origin parameters ror',
 };
+// The same methods as attributes of the types: int.__add__(3, 4), sorted(words, key=str.__len__), and super().__add__(x) in
+// a class made from int. They take the value itself, without what the class of an object changes (bare), so they never call
+// the methods of that class again.
+const bare = v => (v instanceof PyBoxed ? v.v : v === null || typeof v !== 'object' || !v.cls ? v : Array.isArray(v) ? v.slice() : v instanceof PyTuple ? new PyTuple(v.items) :
+  v instanceof PyDict ? dictCopy(v) : v instanceof PySet ? setCopy(v, v.frozen) : v instanceof PyBytes ? new PyBytes(v.a, v.mut) : v instanceof PyComplex ? new PyComplex(v.re, v.im) : v);
+for (const [n, sample] of Object.entries({ int: 1n, float: 1.5, complex: new PyComplex(0, 1), str: 'a', bytes: new PyBytes([1], false), bytearray: new PyBytes([1], true), list: [1n], tuple: new PyTuple([1n]),
+  dict: new PyDict(), set: new PySet(false), frozenset: new PySet(true), range: new PyRange(0n, 1n, 1n) })) {
+  const cls = T[n];
+  for (const k of new Set([...DUNDERS[n].split(' '), 'eq', 'ne', 'lt', 'le', 'gt', 'ge', 'repr', 'hash'])) {
+    const name = `__${k}__`, two = !['getitem', 'contains', 'setitem', 'delitem'].includes(k);
+    if (own(cls.d, name) || /^i(add|mul|or|and|sub|xor)$/.test(k) || DUNDER_METHOD(sample, name) === null) continue;
+    cls.d[name] = MB(name, (a, kw) => {
+      if (!a.length) throw err('TypeError', `unbound method ${n}.${name}() needs an argument`);
+      if (!isSubclass(typeOf(a[0]), cls)) throw err('TypeError', `descriptor '${name}' requires a '${n}' object but received a '${typeName(a[0])}'`);
+      return callValue(DUNDER_METHOD(bare(a[0]), name), a.slice(1).map(two ? bare : x => x), kw);
+    }, true);
+  }
+  if (own(cls.d, '__new__') && n !== 'bytearray' && n !== 'bytes' && n !== 'tuple' && n !== 'frozenset') cls.d.__format__ = MB('__format__', a => (a[1] === '' ? pyStr(a[0]) : formatValue(bare(a[0]), a[1])), true);
+}
+T.str.d.__str__ = MB('__str__', a => plain(a[0]), true);
+T.list.d.__imul__ = MB('__imul__', a => { const k = toIndex(a[1]); if (k === null) return NOTIMPL; const r = repeatSeq(a[0], k); a[0].length = 0; for (const x of r) a[0].push(x); return a[0]; }, true);
+for (const [k, op] of [['ior', '|'], ['iand', '&'], ['isub', '-'], ['ixor', '^']]) T.set.d[`__${k}__`] = MB(`__${k}__`, a => (a[1] instanceof PySet ? setInplace(op, a[0], a[1]) : NOTIMPL), true);
+// The read-only view of a dict: what the __dict__ of a class is, and types.MappingProxyType.
+function proxyOf(d) { const p = new PyDict(); p.m = d.m; p.cls = T.mappingproxy; p.d = new NS(); return p; }
+bootType('mappingproxy', [T.object], 'object', a => {
+  nargs('mappingproxy', a, 1, 1);
+  if (!(a[0] instanceof PyDict)) throw err('TypeError', `mappingproxy() argument must be a mapping, not ${typeName(a[0])}`);
+  return proxyOf(a[0]);
+});
+T.mappingproxy.final = true;
+for (const k of ['get', 'keys', 'values', 'items', 'copy', '__getitem__', '__contains__', '__iter__', '__len__', '__eq__', '__ne__', '__or__', '__reversed__']) if (own(T.dict.d, k)) T.mappingproxy.d[k] = T.dict.d[k];
 function dirOf(v) {
   const names = new Set();
   if (v instanceof PyModule) Object.keys(v.attrs).forEach(k => names.add(k));
@@ -776,15 +841,19 @@ bi('dir', a => {
   }
   return Object.keys(CTX.frame && CTX.frame.vars !== CTX.globals ? CTX.frame.vars : CTX.globals).sort();
 });
-function nsDict(ns) { const d = new PyDict(); for (const k in ns) if (ns[k] !== undefined) dictSet(d, k, ns[k]); d.ns = ns; return d; }
 bi('globals', a => { nargs('globals', a, 0, 0); return nsDict(CTX.globals); });
-bi('locals', a => { nargs('locals', a, 0, 0); return nsDict(CTX.frame ? CTX.frame.vars : CTX.globals); });
+// The names of the running code: in a function only a copy, in a class body and in the main program the real thing.
+function localsDict() {
+  const f = CTX.frame;
+  return !f ? nsDict(CTX.globals) : f.map ? f.map : f.f ? nsToDict(f.vars) : nsDict(f.vars);
+}
+bi('locals', a => { nargs('locals', a, 0, 0); return localsDict(); });
 bi('vars', a => {
   nargs('vars', a, 0, 1);
-  if (!a.length) return nsDict(CTX.frame ? CTX.frame.vars : CTX.globals);
+  if (!a.length) return localsDict();
   const v = a[0];
   if (v instanceof PyModule) return nsDict(v.attrs);
-  if (v instanceof PyClass) return nsDict(v.d);
+  if (v instanceof PyClass) return proxyOf(nsDict(v.d));
   if (v !== null && typeof v === 'object' && v.d) return instDict(v);
   throw err('TypeError', 'vars() argument must have __dict__ attribute');
 });
@@ -793,7 +862,7 @@ function minmax(name, a, kw, op) {
   if (kw) for (const k in kw) {
     if (k === 'key') key = kw.key;
     else if (k === 'default') dflt = kw.default;
-    else throw err('TypeError', `${name}() got an unexpected keyword argument '${k}'`);
+    else throw wrongKw(name, k, ['key', 'default']);
   }
   let items;
   if (a.length === 1) items = eachItem(a[0]);
@@ -814,16 +883,16 @@ function minmax(name, a, kw, op) {
 bi('max', (a, kw) => minmax('max', a, kw, '>'));
 bi('min', (a, kw) => minmax('min', a, kw, '<'));
 bi('sorted', (a, kw) => {
-  if (a.length !== 1) throw err('TypeError', `sorted expected 1 argument, got ${a.length}`);
+  if (a.length !== 1) throw err('TypeError', `sorted expected 1 argument, got ${a.length}`); // not "takes exactly one argument"
   const l = toArray(a[0]);
   const [key, rev] = sortArgs('sort', [], kw || EMPTY_KW);
   sortList(l, key, rev);
   return l;
 });
 bi('sum', (a, kw) => {
-  const [it, st] = getArgs('sum', a, kw || EMPTY_KW, ['iterable', 'start'], 1);
+  const [it, st] = getArgs('sum', a, kw || EMPTY_KW, ['iterable', 'start'], 1, 1);
   let acc = st === undefined ? 0n : st;
-  if (typeof acc === 'string') throw err('TypeError', "sum() can't sum strings [use ''.join(seq) instead]");
+  if (typeof plain(acc) === 'string') throw err('TypeError', "sum() can't sum strings [use ''.join(seq) instead]");
   if (acc instanceof PyBytes) throw err('TypeError', `sum() can't sum ${acc.mut ? 'bytearray' : 'bytes'} [use b''.join(seq) instead]`);
   const next = getIter(it);
   let f = null, c = 0; // compensated float summation, like CPython 3.12+
@@ -982,6 +1051,7 @@ function compileDynamic(src, mode) {
   if (src instanceof PyBytes) src = decodeBytes(src.a);
   if (typeof src !== 'string') throw err('TypeError', `${mode}() arg 1 must be a string, bytes or code object`);
   const text = mode === 'eval' ? src.replace(WS_EDGES, '') : src;
+  if (mode === 'eval' && !text) throw err('SyntaxError', 'invalid syntax — there is no expression');
   const toks = tokenize(mode === 'eval' ? text + '\n' : text);
   const p = new Parser(toks);
   let body;
@@ -993,7 +1063,7 @@ function compileDynamic(src, mode) {
 }
 function runDynamic(code, globals, locals) {
   const savedG = CTX.globals, savedF = CTX.frame, savedLine = CTX.line;
-  let g = CTX.globals, vars = CTX.frame ? CTX.frame.vars : CTX.globals, gd = null, ld = null;
+  let g = CTX.globals, vars = !CTX.frame ? CTX.globals : CTX.frame.f ? Object.assign(new NS(), CTX.frame.vars) : CTX.frame.vars, gd = null, ld = null;
   if (globals !== undefined && globals !== null) {
     if (!(globals instanceof PyDict)) throw err('TypeError', `globals must be a dict, not ${typeName(globals)}`);
     gd = globals;
@@ -1017,8 +1087,8 @@ function runDynamic(code, globals, locals) {
     if (ld && !(ld instanceof PyDict && ld.ns)) for (const k in vars) setItem(ld, k, vars[k]);
   }
 }
-bi('eval', (a, kw) => { const [src, g, l] = getArgs('eval', a, kw || EMPTY_KW, ['source', 'globals', 'locals'], 1); return runDynamic(compileDynamic(src, 'eval'), g, l); });
-bi('exec', (a, kw) => { const [src, g, l] = getArgs('exec', a, kw || EMPTY_KW, ['source', 'globals', 'locals'], 1); runDynamic(compileDynamic(src, 'exec'), g, l); return null; });
+bi('eval', (a, kw) => { const [src, g, l] = getArgs('eval', a, kw || EMPTY_KW, ['source', 'globals', 'locals'], 1, 1); return runDynamic(compileDynamic(src, 'eval'), g, l); });
+bi('exec', (a, kw) => { const [src, g, l] = getArgs('exec', a, kw || EMPTY_KW, ['source', 'globals', 'locals'], 1, 1); runDynamic(compileDynamic(src, 'exec'), g, l); return null; });
 bi('compile', (a, kw) => {
   const [src, , mode] = getArgs('compile', a, kw || EMPTY_KW, ['source', 'filename', 'mode', 'flags', 'dont_inherit', 'optimize'], 3);
   if (mode !== 'exec' && mode !== 'eval' && mode !== 'single') throw err('ValueError', "compile() mode must be 'exec', 'eval' or 'single'");

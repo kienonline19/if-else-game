@@ -36,28 +36,51 @@ class PyRange {
   typ() { return T.range; }
 }
 class PyDict { constructor() { this.m = new Map(); } typ() { return this.cls || T.dict; } }
+// The variables of a program or the attributes of an object, seen as the Map of a dict: changes go both ways.
+class NsEntry {
+  constructor(ns, name) { this.ns = ns; this[0] = name; }
+  get 1() { return this.ns[this[0]]; }
+  set 1(v) { this.ns[this[0]] = v; }
+  * [Symbol.iterator]() { yield this[0]; yield this[1]; }
+}
+const isName = key => typeof key === 'string' && key.charCodeAt(0) !== 0;
+class NsMap {
+  constructor(ns) { this.ns = ns; this.more = new Map(); } // more: the keys that are no strings
+  get size() { let n = this.more.size; for (const k in this.ns) if (this.ns[k] !== undefined) n++; return n; }
+  has(key) { return isName(key) ? this.ns[key] !== undefined : this.more.has(key); }
+  get(key) { return !isName(key) ? this.more.get(key) : this.ns[key] !== undefined ? new NsEntry(this.ns, key) : undefined; }
+  set(key, e) { if (isName(key)) this.ns[key] = e[1]; else this.more.set(key, e); return this; }
+  delete(key) { if (!isName(key)) return this.more.delete(key); const had = this.ns[key] !== undefined; delete this.ns[key]; return had; }
+  clear() { for (const k of Object.keys(this.ns)) delete this.ns[k]; this.more.clear(); }
+  * keys() { for (const k of Object.keys(this.ns)) if (this.ns[k] !== undefined) yield k; yield* this.more.keys(); }
+  * values() { for (const k of this.keys()) yield this.get(k); }
+  * [Symbol.iterator]() { for (const k of this.keys()) yield [k, this.get(k)]; }
+}
+function nsDict(ns) { const d = new PyDict(); d.m = new NsMap(ns); d.ns = ns; return d; }
 PyDict.prototype.cls = null; PyDict.prototype.d = null;
 class PySet {
   constructor(frozen) { this.m = new Map(); this.frozen = !!frozen; this.t = [null, null, null, null, null, null, null, null]; this.mask = 7; this.fill = 0; this.finger = 0; }
   typ() { return this.cls || (this.frozen ? T.frozenset : T.set); }
 }
 PySet.prototype.cls = null; PySet.prototype.d = null;
-class PyComplex { constructor(re, im) { this.re = re; this.im = im; } typ() { return T.complex; } }
-class PyBytes { constructor(a, mut) { this.a = a; this.mut = !!mut; } typ() { return this.mut ? T.bytearray : T.bytes; } }
+class PyComplex { constructor(re, im) { this.re = re; this.im = im; } typ() { return this.cls || T.complex; } }
+PyComplex.prototype.cls = null; PyComplex.prototype.d = null;
+class PyBytes { constructor(a, mut) { this.a = a; this.mut = !!mut; } typ() { return this.cls || (this.mut ? T.bytearray : T.bytes); } }
+PyBytes.prototype.cls = null; PyBytes.prototype.d = null;
 class PySlice { constructor(start, stop, step) { this.start = start; this.stop = stop; this.step = step; } typ() { return T.slice; } }
-// A function written in Python. P: the parameters; owner: the class whose body defined it (for super()).
+// A function written in Python. P: the parameters; ce: the frame of the class body it was written in (for super() and __class__).
 class PyFunc {
   constructor(name, P, defaults, kwdefaults, body, parent, node) {
     this.name = name; this.qualname = name; this.P = P; this.defaults = defaults; this.kwdefaults = kwdefaults;
-    this.body = body; this.parent = parent; this.node = node; this.owner = null; this.d = null; this.doc = null;
+    this.body = body; this.parent = parent; this.node = node; this.ce = null; this.d = null; this.doc = null;
   }
   typ() { return T.function; }
 }
 // A function written in JavaScript: fn(args, kw). meth: it binds like a method when it is found in a class.
 class PyBuiltin { constructor(name, fn, meth) { this.name = name; this.fn = fn; this.meth = !!meth; } typ() { return T.builtin_function_or_method; } }
-PyBuiltin.prototype.dflt = false; PyBuiltin.prototype.self = undefined;
+PyBuiltin.prototype.dflt = false; PyBuiltin.prototype.self = undefined; PyBuiltin.prototype.of = ''; // of: its type or module, with a dot
 // A built-in method bound to a built-in value: fn(args, kw) already knows its self.
-class PyBound { constructor(self, name, fn) { this.self = self; this.name = name; this.fn = fn; } typ() { return T.builtin_function_or_method; } }
+class PyBound { constructor(self, name, fn) { this.self = self; this.name = name; this.fn = fn; } typ() { return T.builtin_function_or_method; } get of() { return typeName(this.self) + '.'; } }
 // A method bound to an object: f is a PyFunc or a method PyBuiltin (which gets self as its first argument).
 class PyMethod { constructor(self, f) { this.self = self; this.f = f; } typ() { return T.method; } }
 class PyIter { constructor(next, name) { this.next = next; this.name = name || 'iterator'; } typ() { return iterType(this.name); } }
@@ -73,6 +96,11 @@ class PyClass {
   get cls() { return this.meta !== null && this.meta.user ? this.meta : null; }
 }
 class PyInstance { constructor(cls) { this.cls = cls; this.d = new NS(); } typ() { return this.cls; } }
+// An object of a class made from str, int or float. v is its plain value: every operation that the class has no method of
+// its own for works with v. BOXES: did the running program make such an object? (Then built-in functions look out for them.)
+class PyBoxed extends PyInstance { constructor(cls, v) { super(cls); this.v = v; BOXES = true; } }
+let BOXES = false;
+const plain = v => (v instanceof PyBoxed ? v.v : v);
 class PyProperty { constructor(fget, fset, fdel, doc) { this.fget = fget; this.fset = fset; this.fdel = fdel; this.doc = doc; this.name = null; } typ() { return T.property; } }
 class PyStaticMethod { constructor(f) { this.f = f; } typ() { return T.staticmethod; } }
 class PyClassMethod { constructor(f) { this.f = f; } typ() { return T.classmethod; } }
@@ -225,13 +253,15 @@ function pyStr(v) {
   if (typeof v === 'object' && v !== null && v.cls) {
     const f = classLookup(v.cls, '__str__');
     if (f !== undefined && !f.dflt) return reprCall(f, v, '__str__');
+    if (v instanceof PyBoxed && typeof v.v === 'string') return v.v;
+    if (v.cls === T.mappingproxy) return pyRepr(dictCopy(v));
   }
   return pyRepr(v);
 }
 function reprCall(f, v, name) {
   const r = callValue(f instanceof PyFunc || f.meth ? new PyMethod(v, f) : f, f instanceof PyFunc || f.meth ? [] : [v], null);
-  if (typeof r !== 'string') throw err('TypeError', `${name} returned non-string (type ${typeName(r)})`);
-  return r;
+  if (typeof plain(r) !== 'string') throw err('TypeError', `${name} returned non-string (type ${typeName(r)})`);
+  return plain(r);
 }
 const shortRepr = x => (Number.isInteger(x) && Math.abs(x) < 1e16 ? String(x) : floatRepr(x));
 function complexRepr(c) {
@@ -241,16 +271,16 @@ function complexRepr(c) {
 }
 function reprOf(v) {
   if (v instanceof PyTuple) return reprNested(v, '(', ')', () => v.items.map(pyRepr).join(', ') + (v.items.length === 1 ? ',' : ''));
-  if (v instanceof PyDict) return reprNested(v, '{', '}', () => [...v.m.values()].map(([k, x]) => pyRepr(k) + ': ' + pyRepr(x)).join(', '));
+  if (v instanceof PyDict) return reprNested(v, v.cls === T.mappingproxy ? 'mappingproxy({' : '{', v.cls === T.mappingproxy ? '})' : '}', () => [...v.m.values()].map(([k, x]) => pyRepr(k) + ': ' + pyRepr(x)).join(', '));
   if (v instanceof PySet) {
-    const name = v.frozen ? 'frozenset' : 'set';
+    const name = typeName(v);
     if (!v.m.size) return name + '()';
     const body = reprNested(v, '{', '}', () => setItems(v).map(pyRepr).join(', '));
-    return v.frozen ? `frozenset(${body})` : body;
+    return name === 'set' ? body : `${name}(${body})`;
   }
   if (v instanceof PyComplex) return complexRepr(v);
   if (v instanceof PyRange) return v.step === 1n ? `range(${v.start}, ${v.stop})` : `range(${v.start}, ${v.stop}, ${v.step})`;
-  if (v instanceof PyBytes) return v.mut ? `bytearray(${bytesRepr(v.a)})` : bytesRepr(v.a);
+  if (v instanceof PyBytes) return v.mut ? `${typeName(v)}(${bytesRepr(v.a)})` : bytesRepr(v.a);
   if (v instanceof PySlice) return `slice(${pyRepr(v.start)}, ${pyRepr(v.stop)}, ${pyRepr(v.step)})`;
   if (v instanceof PyFunc) return `<function ${v.qualname} at ${addrOf(v)}>`;
   if (v instanceof PyBuiltin) return v.meth ? `<method '${v.name}' objects>` : `<built-in function ${v.name}>`;
@@ -267,6 +297,7 @@ function reprOf(v) {
   if (v instanceof PyGenericAlias) return reprOfType(v.origin) + '[' + v.args.map(reprOfType).join(', ') + ']';
   if (v instanceof PyUnion) return v.args.map(reprOfType).join(' | ');
   if (v instanceof PySingleton) return v.name;
+  if (v instanceof PyBoxed) return pyRepr(v.v);
   if (v instanceof PyInstance) return `<${v.cls.module === 'builtins' ? '' : v.cls.module + '.'}${v.cls.qualname} object at ${addrOf(v)}>`;
   if (typeof v.repr === 'function') return v.repr();
   return '<object>';
@@ -391,8 +422,8 @@ function binop(op, a, b) {
       case '-': return x - y;
       case '*': return x * y;
       case '/': if (y === 0n) throw err('ZeroDivisionError', 'division by zero'); return intTrueDiv(x, y);
-      case '//': if (y === 0n) throw err('ZeroDivisionError', 'integer division or modulo by zero'); return floorDiv(x, y);
-      case '%': if (y === 0n) throw err('ZeroDivisionError', 'integer modulo by zero'); return modInt(x, y);
+      case '//': if (y === 0n) throw err('ZeroDivisionError', 'division by zero'); return floorDiv(x, y);
+      case '%': if (y === 0n) throw err('ZeroDivisionError', 'division by zero'); return modInt(x, y);
       case '**': return intPow(x, y);
       case '&': return ta === 'boolean' && tb === 'boolean' ? a && b : x & y;
       case '|': return ta === 'boolean' && tb === 'boolean' ? a || b : x | y;
@@ -406,9 +437,9 @@ function binop(op, a, b) {
       case '+': return x + y;
       case '-': return x - y;
       case '*': return x * y;
-      case '/': if (y === 0) throw err('ZeroDivisionError', 'float division by zero'); return x / y;
-      case '//': if (y === 0) throw err('ZeroDivisionError', 'float floor division by zero'); return floorDivFloat(x, y);
-      case '%': if (y === 0) throw err('ZeroDivisionError', 'float modulo by zero'); return modFloat(x, y);
+      case '/': if (y === 0) throw err('ZeroDivisionError', 'division by zero'); return x / y;
+      case '//': if (y === 0) throw err('ZeroDivisionError', 'division by zero'); return floorDivFloat(x, y);
+      case '%': if (y === 0) throw err('ZeroDivisionError', 'division by zero'); return modFloat(x, y);
       case '**': {
         if (x === 0 && y < 0) throw err('ZeroDivisionError', 'zero to a negative power');
         if (x < 0 && !Number.isInteger(y) && Number.isFinite(y)) return cPow(new PyComplex(x, 0), new PyComplex(y, 0));
@@ -420,8 +451,15 @@ function binop(op, a, b) {
   } else if (ta === 'string' && tb === 'string' && op === '+') return a + b;
   return binopSlow(op, a, b);
 }
+// No way to work out a op b. The error keeps the values, so that x += y can say += (augOp).
+function badOp(op, a, b) {
+  const e = err('TypeError', `unsupported operand type(s) for ${op === '**' ? '** or pow()' : op}: '${typeName(a)}' and '${typeName(b)}'`);
+  e.a = a; e.b = b;
+  return e;
+}
 function binopSlow(op, a, b) {
   if (userish(a) || userish(b)) { const r = dunderBinop(op, a, b); if (r !== NOTIMPL) return r; }
+  if (a instanceof PyBoxed || b instanceof PyBoxed) return boxedBinop(op, a, b);
   const ta = typeof a, tb = typeof b;
   switch (op) {
     case '+':
@@ -456,9 +494,22 @@ function binopSlow(op, a, b) {
   if ((a instanceof PyComplex && (isNumber(b) || b instanceof PyComplex)) || (b instanceof PyComplex && isNumber(a))) {
     const r = complexOp(op, a, b);
     if (r !== NOTIMPL) return r;
-    throw err('TypeError', `unsupported operand type(s) for ${op === '**' ? '** or pow()' : op}: '${typeName(a)}' and '${typeName(b)}'`);
+    throw badOp(op, a, b);
   }
-  throw err('TypeError', `unsupported operand type(s) for ${op === '**' ? '** or pow()' : op}: '${typeName(a)}' and '${typeName(b)}'`);
+  throw badOp(op, a, b);
+}
+// The same with the plain values; an error still names the classes.
+function boxedBinop(op, a, b) {
+  const x = plain(a), y = plain(b), text = v => typeof v === 'string', seq = v => text(v) || Array.isArray(v) || v instanceof PyTuple || v instanceof PyBytes;
+  const num = v => isNumber(v) || v instanceof PyComplex;
+  if (op === '%' && text(x)) return percentFormat(x, b); // %s asks b itself for its text
+  if ((num(x) && num(y)) || (op === '+' && text(x) && text(y)) || (op === '*' && ((seq(x) && isIntLike(y)) || (isIntLike(x) && seq(y)))) || (op === '%' && x instanceof PyBytes)) return binop(op, x, y);
+  if (op === '+' && text(x)) throw err('TypeError', `can only concatenate str (not "${typeName(b)}") to str`);
+  if (op === '+' && Array.isArray(x)) throw err('TypeError', `can only concatenate list (not "${typeName(b)}") to list`);
+  if (op === '+' && x instanceof PyTuple) throw err('TypeError', `can only concatenate tuple (not "${typeName(b)}") to tuple`);
+  if (op === '*' && seq(x)) throw err('TypeError', `can't multiply sequence by non-int of type '${typeName(b)}'`);
+  if (op === '*' && seq(y)) throw err('TypeError', `can't multiply sequence by non-int of type '${typeName(a)}'`);
+  throw badOp(op, a, b);
 }
 const isTypeLike = v => v instanceof PyClass || v === null || v instanceof PyUnion || v instanceof PyGenericAlias;
 // Set operands: a set, a frozenset, or a dict's keys/items view.
@@ -479,6 +530,7 @@ function dunderBinop(op, a, b) {
     fb = undefined;
   }
   if (fa !== undefined) { const r = callDunder(fa, a, [b]); if (r !== NOTIMPL) return r; }
+  else if (fb !== undefined && a instanceof PyBoxed && b instanceof PyBoxed && isNumber(a.v) && isNumber(b.v) && !isSubclass(tb, ta)) return NOTIMPL; // int + int
   if (fb !== undefined) { const r = callDunder(fb, b, [a]); if (r !== NOTIMPL) return r; }
   return NOTIMPL;
 }
@@ -496,6 +548,7 @@ function unaryOp(op, v) {
   if (userish(v)) {
     const f = userLookup(v.cls, op === '-' ? '__neg__' : op === '+' ? '__pos__' : '__invert__');
     if (f !== undefined) return callDunder(f, v, []);
+    if (v instanceof PyBoxed && isNumber(v.v) && (op !== '~' || isIntLike(v.v))) return unaryOp(op, v.v);
   }
   throw err('TypeError', `bad operand type for unary ${op}: '${typeName(v)}'`);
 }
@@ -519,6 +572,7 @@ function objEq(a, b) {
   if (userish(a) || userish(b)) {
     const r = richCompare('==', a, b);
     if (r !== NOTIMPL) return truthy(r);
+    if (a instanceof PyBoxed || b instanceof PyBoxed) return pyEq(plain(a), plain(b));
   }
   if (Array.isArray(a)) return Array.isArray(b) && seqEq(a, b);
   if (a instanceof PyTuple) return b instanceof PyTuple && seqEq(a.items, b.items);
@@ -549,6 +603,12 @@ function objEq(a, b) {
   if (a instanceof PyGenericAlias) return b instanceof PyGenericAlias && a.origin === b.origin && seqEq(a.args, b.args);
   return false;
 }
+// Two numbers, two texts, two lists ...: what the built-in types compare by themselves.
+function sameKind(a, b) {
+  const x = plain(a), y = plain(b);
+  return (isNumber(x) && isNumber(y)) || (typeof x === 'string' && typeof y === 'string') || (Array.isArray(x) && Array.isArray(y)) ||
+    (x instanceof PyTuple && y instanceof PyTuple) || (x instanceof PySet && y instanceof PySet) || (x instanceof PyDict && y instanceof PyDict) || (x instanceof PyBytes && y instanceof PyBytes);
+}
 const SWAP = { '<': '>', '>': '<', '<=': '>=', '>=': '<=', '==': '==', '!=': '!=' };
 const CMP_DUNDER = { '<': '__lt__', '>': '__gt__', '<=': '__le__', '>=': '__ge__', '==': '__eq__', '!=': '__ne__' };
 // a op b through __lt__ and friends (and the reflected method of b). NotImplemented if neither applies.
@@ -563,6 +623,7 @@ function richCompare(op, a, b) {
   }
   const fa = ta.user ? userLookup(ta, name) : undefined;
   if (fa !== undefined) { const r = callDunder(fa, a, [b]); if (r !== NOTIMPL) return r; }
+  else if (ta.user && ta.layout !== 'object' && ta.layout !== 'exc' && (fb !== undefined || op === '!=') && sameKind(a, b)) return compareOp(op, bare(a), bare(b)); // str has its own >
   if (fb !== undefined) { const r = callDunder(fb, b, [a]); if (r !== NOTIMPL) return r; }
   if (op === '!=' && fa === undefined) {
     const eq = ta.user ? userLookup(ta, '__eq__') : undefined;
@@ -585,6 +646,10 @@ function lessOp(op, a, b) {
 }
 function lessSlow(op, a, b) {
   if (userish(a) || userish(b)) { const r = richCompare(op, a, b); if (r !== NOTIMPL) return truthy(r); }
+  if (a instanceof PyBoxed || b instanceof PyBoxed) {
+    const x = plain(a), y = plain(b);
+    if ((isNumber(x) && isNumber(y)) || (typeof x === 'string' && typeof y === 'string')) return lessOp(op, x, y);
+  }
   if (Array.isArray(a) && Array.isArray(b)) return cmpSeq(op, a, b);
   if (a instanceof PyTuple && b instanceof PyTuple) return cmpSeq(op, a.items, b.items);
   if (a instanceof PyBytes && b instanceof PyBytes) return cmpSeq(op, a.a, b.a);
@@ -612,19 +677,21 @@ function isSame(a, b) {
 }
 function contains(c, x) {
   if (typeof c === 'string') {
-    if (typeof x !== 'string') throw err('TypeError', `'in <string>' requires string as left operand, not ${typeName(x)}`);
-    return c.includes(x);
+    if (typeof plain(x) !== 'string') throw err('TypeError', `'in <string>' requires string as left operand, not ${typeName(x)}`);
+    return c.includes(plain(x));
   }
   if (c !== null && typeof c === 'object' && c.cls) {
     const f = userLookup(c.cls, '__contains__');
     if (f !== undefined) return truthy(callDunder(f, c, [x]));
-    if (userLookup(c.cls, '__iter__') !== undefined || c instanceof PyInstance) return iterContains(c, x);
+    if (c instanceof PyBoxed && typeof c.v === 'string') return contains(c.v, x);
+    if (userLookup(c.cls, '__iter__') !== undefined || (c instanceof PyInstance && !(c instanceof PyBoxed))) return iterContains(c, x);
   }
   if (Array.isArray(c)) return seqHas(c, x);
   if (c instanceof PyTuple) return seqHas(c.items, x);
   if (c instanceof PyDict) return dictHas(c, x);
   if (c instanceof PySet) return setHas(c, x);
   if (c instanceof PyRange) {
+    if (x instanceof PyBoxed && userLookup(x.cls, '__eq__') === undefined) x = x.v;
     if (!isNumber(x)) return iterContains(c, x);
     let v = toBig(x);
     if (typeof v === 'number') { if (!Number.isInteger(v)) return false; v = BigInt(v); }
@@ -646,6 +713,7 @@ function contains(c, x) {
     if (x instanceof PyBytes) return latin1(c.a).includes(latin1(x.a));
     throw err('TypeError', `a bytes-like object is required, not '${typeName(x)}'`);
   }
+  if (c === null || typeof c !== 'object' || c instanceof PyBoxed || c instanceof PyFunc || c instanceof PyBuiltin) throw err('TypeError', `argument of type '${typeName(c)}' is not a container or iterable`);
   return iterContains(c, x);
 }
 function seqHas(a, x) {
@@ -687,6 +755,7 @@ function truthy(v) {
     }
     const g = userLookup(v.cls, '__len__');
     if (g !== undefined) return lenOf(v) > 0n;
+    if (v instanceof PyBoxed) return truthy(v.v);
   }
   if (Array.isArray(v)) return v.length > 0;
   if (v instanceof PyTuple) return v.items.length > 0;
@@ -798,6 +867,7 @@ function pyHash(v) {
       return r >= -(2n ** 63n) && r < 2n ** 63n && r !== -1n ? r : hashBigInt(r);
     }
     if (userLookup(v.cls, '__eq__') !== undefined) throw err('TypeError', `unhashable type: '${typeName(v)}'`);
+    if (v instanceof PyBoxed) return pyHash(v.v);
     if (v instanceof PyTuple) { hashTupleInto(v.items); return hashBig(); }
   }
   if (Array.isArray(v) || v instanceof PyDict || (v instanceof PySet && !v.frozen) || (v instanceof PyBytes && v.mut) || v instanceof PySlice)
@@ -845,7 +915,8 @@ function objKey(k) {
     if (f === null) throw err('TypeError', `unhashable type: '${typeName(k)}'`);
     if ((f !== undefined && !f.dflt) || userLookup(k.cls, '__eq__') !== undefined) { pyHash(k); return CUSTOM; }
     if (k instanceof PyTuple) return tupleKey(k.items);
-    return '\0o' + objId(k);
+    if (k instanceof PyBoxed) return keyOf(k.v);
+    if (!(k instanceof PyBytes || k instanceof PyComplex)) return '\0o' + objId(k);
   }
   if (Array.isArray(k) || k instanceof PyDict || (k instanceof PySet && !k.frozen) || (k instanceof PyBytes && k.mut) || k instanceof PySlice)
     throw err('TypeError', `unhashable type: '${typeName(k)}'`);
@@ -875,7 +946,18 @@ function customKey(m, k, insert) {
   if (free < 0) { free = max + 1; hc.set(h, free); }
   return h + free;
 }
-function mkey(m, k, insert) { const key = keyOf(k); return key === CUSTOM ? customKey(m, k, insert) : key; }
+function mkey(m, k, insert) {
+  let key;
+  try { key = keyOf(k); } catch (x) { throw noKey(x, k, 'a dict key'); }
+  return key === CUSTOM ? customKey(m, k, insert) : key;
+}
+function skey(m, k, insert) { // the same for a set
+  let key;
+  try { key = keyOf(k); } catch (x) { throw noKey(x, k, 'a set element'); }
+  return key === CUSTOM ? customKey(m, k, insert) : key;
+}
+// An object without a hash: as in CPython, the error says what it was meant for.
+function noKey(x, k, what) { return x instanceof PyError && excClassOf(x) === T.TypeError ? err('TypeError', `cannot use '${typeName(k)}' as ${what} (${excMessage(x)})`) : x; }
 
 // ---------- dicts (insertion ordered, like Python) ----------
 function dictGet(d, k) { const e = d.m.get(mkey(d.m, k, false)); return e === undefined ? undefined : e[1]; }
@@ -925,22 +1007,22 @@ function setInsert(s, k, key, hh, hl) {
   }
 }
 function setAdd(s, k) {
-  const key = mkey(s.m, k, true);
+  const key = skey(s.m, k, true);
   if (s.m.has(key)) return false;
   hashInto(k);
   setInsert(s, k, key, HH, HL);
   return true;
 }
 function setAddEntry(s, e) { // e: an entry of another set
-  const key = typeof e[4] === 'string' && e[4].startsWith('\0h') ? mkey(s.m, e[0], true) : e[4];
+  const key = typeof e[4] === 'string' && e[4].startsWith('\0h') ? skey(s.m, e[0], true) : e[4];
   if (s.m.has(key)) return false;
   setInsert(s, e[0], key, e[1], e[2]);
   return true;
 }
-const setHas = (s, k) => s.m.has(mkey(s.m, k, false));
-function setHasEntry(s, e) { return s.m.has(typeof e[4] === 'string' && e[4].startsWith('\0h') ? mkey(s.m, e[0], false) : e[4]); }
+const setHas = (s, k) => s.m.has(skey(s.m, k, false));
+function setHasEntry(s, e) { return s.m.has(typeof e[4] === 'string' && e[4].startsWith('\0h') ? skey(s.m, e[0], false) : e[4]); }
 function setDiscardEntry(s, key) { const e = s.m.get(key); if (e === undefined) return false; s.t[e[3]] = DUMMY; s.m.delete(key); return true; }
-const setDiscard = (s, k) => setDiscardEntry(s, mkey(s.m, k, false));
+const setDiscard = (s, k) => setDiscardEntry(s, skey(s.m, k, false));
 function setClear(s) { s.m.clear(); s.t = [null, null, null, null, null, null, null, null]; s.mask = 7; s.fill = 0; }
 function setEntries(s) { const out = []; for (const e of s.t) if (e !== null && e !== DUMMY) out.push(e); return out; }
 const setItems = s => setEntries(s).map(e => e[0]);
@@ -991,7 +1073,7 @@ function setDiffUpdate(so, other) {
   if (so === other) { setClear(so); return; }
   if (other instanceof PySet) {
     const o = other.m.size >> 3 > so.m.size ? setIntersect(so, other, false) : other;
-    for (const e of setEntries(o)) setDiscardEntry(so, typeof e[4] === 'string' && e[4].startsWith('\0h') ? mkey(so.m, e[0], false) : e[4]);
+    for (const e of setEntries(o)) setDiscardEntry(so, typeof e[4] === 'string' && e[4].startsWith('\0h') ? skey(so.m, e[0], false) : e[4]);
   } else {
     const next = getIter(other);
     for (let x = next(); x !== DONE; x = next()) setDiscard(so, x);
@@ -1010,7 +1092,7 @@ function setSymDiffUpdate(so, other) {
   if (so === other) { setClear(so); return; }
   const o = other instanceof PySet ? other : setFrom(other, false);
   for (const e of setEntries(o)) {
-    const key = typeof e[4] === 'string' && e[4].startsWith('\0h') ? mkey(so.m, e[0], false) : e[4];
+    const key = typeof e[4] === 'string' && e[4].startsWith('\0h') ? skey(so.m, e[0], false) : e[4];
     if (!setDiscardEntry(so, key)) setAddEntry(so, e);
   }
 }
@@ -1101,6 +1183,7 @@ function userIter(v) {
       catch (x) { if (x instanceof PyError && isStopIteration(x)) return DONE; throw x; }
     };
   }
+  if (v instanceof PyBoxed && typeof v.v === 'string') return getIter(v.v);
   if (v instanceof PyInstance) {
     const g = userLookup(v.cls, '__getitem__');
     if (g !== undefined) {

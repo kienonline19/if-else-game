@@ -97,6 +97,33 @@ const cases = [
   ['from fractions import Fraction\nfor s in ("--1.5", "+-2", "1/-2", "1 /2", "-", "", " ", ".", "1.5.2", "- 1", "0x1", "1_000", "1__0", " 7/3 ", "1e5", "-1.25E-2", "e5", "-.5", "5.", "1.e2", "1/2.5", "+1/3", "-6/4", "1/2/3", "inf", "nan", "1.5e", "-0", "3/"):\n    try: print(repr(s), Fraction(s), repr(Fraction(s)))\n    except Exception as e: print(repr(s), type(e).__name__, e)\ntry: Fraction("-1/0")\nexcept Exception as e: print(type(e).__name__, e)', ''],
 ];
 
+// Typing mistakes: the last line of the error, with its "Did you mean ...?", must be the one that Python shows.
+const typos = [
+  "f=1\nz", "total=1\ntotl", "numbr=1\nnumber", "true", "none", "null", "pritn(1)", "x=1\ny", "ab=1\nac", "abc=1\nabd", "lenght=3\nlength", "s=[]\ns.appned(1)", "\"a\".uper()", "[].push(1)",
+  "[].length", "\"a\".len()", "class A:\n  def __init__(s): s.name=1\nA().nmae", "import math\nmath.squrt(4)", "import math\nmath.sqr", "from math import sqr", "import mathh",
+  "foo=1\ndef f():\n  fo\nf()", "Print(1)", "printt(1)", "Input()", "i=0\nj", "n=1\nm", "a1=1\na2", "class B:\n  def __init__(self): self.count=0\n  def g(self): return count\nB().g()",
+  "import heapq\nheapq.push", "import sys\nsys.maxint", "(1).foo", "None.append", "import random\nrandint(1,2)", "sqrt(4)", "len(x)", "maxx=1\nmax2=1\nmax1", "Sum=1\nSUm", "import datetim",
+  "(5).lenght", "{}.has_key(1)", "{}.add(1)", "set().append(1)", "(1,2).append(3)", "math.sqrt(4)", "random.randint(1,2)", "sys.stdin", "maths=1\nmath", "import math\nmaht.sqrt(4)",
+  "class C:\n  size=1\nC.siz", "class C:\n  size=1\nC().siez", "def f():\n  value=1\n  return valeu\nf()", "def f():\n  value=1\n  return Value\nf()", "nmu=1\nnum", "elseif", "elsif",
+  "FALSE", "TRUE", "Int(\"5\")", "string=\"a\"\nstrng", "result=[]\nreslut", "numbers=[1]\nfor n in number: pass", "x1=5\nx2=6\nprint(x3)", "a=1\nb=2\nc=3\nprint(d)", "A=1\nprint(a)",
+  "N=1\nprint(n)", "_x=1\nx", "__x=1\nx", "x=5\nx.append(1)", "s=\"a\"\ns.reverse()", "s=\"a\"\ns.contains(\"b\")", "s=\"a\"\ns.strp()", "s=\"a\"\ns.Lower()", "s=\"a\"\ns.startwith(\"b\")",
+  "d={}\nd.key()", "d={}\nd.item()", "d={}\nd.val()", "class S:\n  def __init__(self): self._v=1\nS().v", "class S:\n  def __init__(self): self._v=1\n  def g(self): return self.v\nS().g()",
+  "class S:\n  def __init__(self): self.v=1\n  def g(self): return self.w\nS().g()", "from random import randit", "from collections import dequeue", "from math import squareroot",
+  "from nothing import x", "import collections\ncollections.Couter", "range(5).length", "(x for x in \"a\").nxt()", "class P:\n  def area(self): return 1\nP().aera()",
+  "l=[1]\nl.sort().revers()", "l=[1]\nl.lenght", "print(lenn([1]))", "abs1=1\nasb(3)", "inp=1\ninpt()", "whlie", "retrun", "Def", "import os\nos.pth", "del zz", "zz+=1",
+  "def f():\n  zz+=1\nf()", "def f():\n  print(q)\n  q=1\nf()", "ord1=1\nordd(\"a\")", "sorted1=[]\nsort([1])", "strr=1\nstring", "lst=[3]\nlist1", "lst=[3]\nlis", "max_=1\nmaxx",
+  "ten=10\nTen", "dem=0\nden", "tong=0\ntog", "tong=0\nTong", "so_luong=0\nsoluong", "so_luong=0\nso_lung", "class Q: pass\nQ().x", "class Q: pass\nq=Q()\nq.x.y", "e=1\npi",
+  "import math as m\nm.Pi", "import math as m\nm.PI", "import string\nstring.ascii_letter", "import itertools\nitertools.permutation", "import functools\nfunctools.reduc",
+  "import time\ntime.tim()", "import fractions\nfractions.fraction", "import decimal\ndecimal.decimal", "t=(1,2)\nt.cout(1)", "t=(1,2)\nt.idnex(1)", "b=True\nb.lower()",
+  "f=1.5\nf.is_intger()", "f=1.5\nf.round()", "n=5\nn.bit_lenght()", "x=[1,2]\nx.add(3)", "x={1}\nx.appnd(2)", "x={1}\nx.ad(2)", "x={1}\nx.addd(2)",
+  "class A:\n  __slots__ = (\"size\",)\na = A()\na.size = 1\na.siez", "class A:\n  size = 1\n  def f(self): return sise\nA().f()", "xs = [1]\nprint([y for z in xs])",
+  "def f(count):\n  return [cuont for _ in range(1)]\nf(1)", "try:\n  lenn\nexcept NameError as e:\n  raise", "try:\n  lenn\nexcept NameError as e:\n  print(e)\n  raise e",
+  "raise NameError(\"name 'lenn' is not defined\")", "class T:\n  def __getattr__(self, n): raise AttributeError(\"no \" + n)\nT().abc", "itertools.count()", "json = 1\njsn",
+  "from math import squrt as q", "input = 5\nimput",
+];
+// Here the site says more than Python (names from other languages), and it has no files to name.
+const ownWords = { null: 'None', elseif: 'elif', elsif: 'elif' };
+
 let pass = 0, fail = 0;
 for (const [code, stdin] of cases) {
   const py = cpython(code, stdin);
@@ -114,6 +141,42 @@ for (const [code, stdin] of cases) {
     console.log('  PyMini :', JSON.stringify(r.stdout), myErr, r.error ? JSON.stringify(r.error.msg) + ' line ' + r.error.line : '');
   }
 }
+
+// The programs in same/ must print the same, line by line.
+for (const name of fs.readdirSync(path.join(__dirname, 'same')).filter(f => f.endsWith('.py'))) {
+  const file = path.join(__dirname, 'same', name), lines = t => t.replace(/\r\n/g, '\n').replace(/ at 0x[0-9A-Fa-f]+/g, ' at 0x…').split('\n');
+  const py = spawnSync('python', ['-X', 'utf8', file], { encoding: 'utf8' }), r = PyMini.run(fs.readFileSync(file, 'utf8'), '', { maxMs: 20000, maxSteps: 1e9 });
+  const a = lines(py.stdout), b = lines(r.stdout), wrong = a.length < b.length ? b.map((x, i) => i) : a.map((x, i) => i);
+  const bad = wrong.filter(i => a[i] !== b[i]);
+  if (!bad.length && py.status === 0 && r.status === 'ok') { pass++; continue; }
+  fail++;
+  console.log(`---- same/${name}: ${bad.length} of ${a.length} lines differ ----`);
+  for (const i of bad.slice(0, 10)) console.log(`  line ${i + 1}\n  CPython: ${a[i]}\n  PyMini : ${b[i]}`);
+  if (py.status !== 0) console.log('  CPython:', py.stderr.trim().split('\n').pop());
+  if (r.status !== 'ok') console.log('  PyMini :', r.status, r.error && `${r.error.type}: ${r.error.msg} line ${r.error.line}`);
+}
+
+// Typing mistakes, all in one Python: an error shown with its traceback has the hint.
+const showAll = `import json, sys, traceback
+sys.stdout.reconfigure(encoding='utf-8')
+real, sys.stdout = sys.stdout, open(sys.argv[1] + '.out', 'w')
+last = []
+for src in json.load(open(sys.argv[1], encoding='utf-8')):
+    try: exec(compile(src, '<x>', 'exec'), {'__name__': '__main__'}); last.append('no error')
+    except Exception as e: last.append(''.join(traceback.format_exception(e)).strip().split('\\n')[-1])
+sys.stdout.close()
+print(json.dumps(last), file=real)
+`;
+fs.writeFileSync(tmp, JSON.stringify(typos));
+const told = JSON.parse(spawnSync('python', ['-X', 'utf8', '-c', showAll, tmp], { encoding: 'utf8' }).stdout);
+fs.rmSync(tmp, { force: true }); fs.rmSync(tmp + '.out', { force: true });
+typos.forEach((src, i) => {
+  const e = PyMini.run(src, '').error, mine = e ? `${e.type}: ${e.msg}` : 'no error';
+  const want = told[i].replace(/^(ImportError: .*?) \((?:unknown location|[^)]*\.py)\)/, '$1') + (ownWords[src] ? `. Did you mean: '${ownWords[src]}'?` : '');
+  if (mine === want) { pass++; return; }
+  fail++;
+  console.log(`---- MISTAKE ----\n${src}\n  CPython: ${want}\n  PyMini : ${mine}`);
+});
 console.log(`\n${pass} passed, ${fail} failed`);
 const t = PyMini.run('while True:\n    pass', '');
 console.log('infinite loop ->', t.status, Math.round(t.ms) + 'ms', t.steps, 'steps');

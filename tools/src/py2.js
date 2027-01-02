@@ -309,6 +309,9 @@ function parseFString(text, raw, line, at) {
 function parseExpressionText(text, line, at) {
   const toks = tokenize('(' + text + ')');
   for (const t of toks) { t.line = line; t.p += at - 1; t.q += at - 1; } // the ( added in front is not in the source
+  // Nor is the ) at the end: an error calls it what the player sees there.
+  toks[0].added = true;
+  toks.findLast(t => t.type === 'OP' && t.value === ')').shown = at === undefined ? 'the end of the expression' : "'}'";
   const p = new Parser(toks);
   const e = p.parseStarList(true);
   if (p.tok.type !== 'NEWLINE' && p.tok.type !== 'EOF') throw err('SyntaxError', 'f-string: invalid expression', line);
@@ -368,6 +371,7 @@ class Parser {
   // The function (def or lambda) the parser is inside, skipping class bodies; null at the top level.
   curFunc() { for (let j = this.fns.length - 1; j >= 0; j--) if (this.fns[j].kind !== 'class') return this.fns[j]; return null; }
   describe(t) {
+    if (t.shown) return t.shown;
     if (t.type === 'NEWLINE') return 'the end of the line';
     if (t.type === 'EOF') return 'the end of the program';
     if (t.type === 'STR' || t.type === 'FSTR' || t.type === 'BYTES') return 'a string';
@@ -1226,6 +1230,7 @@ class Parser {
           }
           const items = [first];
           while (this.eatOp(',')) { if (this.isOp(')')) break; items.push(this.parseStarItem(true)); }
+          if (t.added && !this.isOp(')')) throw this.unexpected();
           this.expectOp(')', "expected ')' — did you forget a comma or a closing bracket?");
           return { k: 'Tuple', items, line };
         }

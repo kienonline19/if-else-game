@@ -80,6 +80,7 @@ const tLevels = Date.now() - t0;
 const box = b => (b ? b.seg.map(x => x[0]).join('') : '');
 const has = (r, f) => r && r.steps.some(f);
 const top = s => s.fr[s.fr.length - 1];
+const shows = (r, name, test) => has(r, s => top(s).v.some(([n, v]) => n === name && test(v)));
 const progs = [
   ['input and a loop', 'n = int(input())\ntotal = 0\nfor i in range(1, n + 1):\n    if i % 2 == 0:\n        total += i\nprint(total)\n', '4', r => [
     [has(r, s => box(top(s).box) === "int('4')"), "the box shows int('4')"],
@@ -138,6 +139,16 @@ const progs = [
   ]],
   ['empty loop and unused input', 'for i in range(0):\n    print(i)\nprint("done")\n', '1\n2', r => [
     [has(r, s => s.m.some(p => p[0] === 'sForEnd' && p[1] === 0) && top(s).sk), 'an empty loop skips its body'],
+  ]],
+  ['a list in itself, enums and a class made from str', 'from enum import IntEnum\nclass Color(IntEnum):\n    RED = 1\nclass Text(str):\n    pass\na = [1]\na.append(a)\ng = globals()\nc = Color.RED\nt = Text("hi")\nd = {"me": [c, t]}\nprint(len(a), c.name, t, c + 1)\n', '', r => [
+    [shows(r, 'a', v => v.r === '[1, [...]]' && v.c.length === 2 && !v.c[1][1].c), 'a list that holds itself is opened once'],
+    [shows(r, 'c', v => v.r === 'Color.RED' && v.c.length === 2 && v.c[0][1].r === "'RED'" && v.c[1][1].r === '1'), 'a member of an enum shows its name and its value'],
+    [shows(r, 't', v => v.t === 'Text' && v.r === "Text('hi')"), 'a text of its own class shows the class'],
+    [shows(r, 'd', v => v.r === "{'me': [Color.RED, Text('hi')]}"), 'both show like that inside a dict'],
+    [JSON.stringify(r).length < 200000, 'globals() does not fill the steps'],
+  ]],
+  ['a misspelled name', 'word = "abc"\nprint(word.uper())\n', '', r => [
+    [r.steps[r.steps.length - 1].m[0][2].endsWith(". Did you mean: 'upper'?"), 'the last step has the hint'],
   ]],
 ];
 for (const [name, code, stdin, tests] of progs) {

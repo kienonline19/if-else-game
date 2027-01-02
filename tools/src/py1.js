@@ -360,16 +360,15 @@ function floorDivFloat(a, b) { // CPython's float floor division (consistent wit
 function intTrueDiv(a, b) {
   const x = Number(a), y = Number(b);
   if (Math.abs(x) <= 9007199254740992 && Math.abs(y) <= 9007199254740992) return x / y;
-  // exact: scale so the quotient has 64 significant bits, then round once
-  const neg = (a < 0n) !== (b < 0n), A = absBig(a), B = absBig(b);
-  const shift = BigInt(Math.max(0, 64 - (bitLen(A) - bitLen(B))));
-  const q = (A << shift) / B, r = (A << shift) % B;
-  let res = Number(q | (r ? 1n : 0n)) / 2 ** Number(shift);
-  if (!Number.isFinite(res)) {
-    res = Number(q) * 2 ** -Number(shift);
-    if (!Number.isFinite(res)) throw err('OverflowError', 'integer division result too large for a float');
-  }
-  return neg ? -res : res;
+  // exact: the quotient in units of 2**-shift, with 64 bits or more, is rounded once
+  const A = absBig(a), B = absBig(b), shift = Math.min(1076, Math.max(0, 64 - (bitLen(A) - bitLen(B)))), top = A << BigInt(shift);
+  let q = top / B;
+  if (q * B !== top) q |= 1n;
+  // below 2.2e-308 floats lie 2**-1074 apart
+  if (shift === 1076 && q < 18014398509481984n) q = (q >> 2n) + ((q & 3n) === 3n || (q & 7n) === 6n ? 1n : 0n) << 2n;
+  const part = Math.min(shift, 1000), res = Number(q) / 2 ** part / 2 ** (shift - part);
+  if (!Number.isFinite(res)) throw err('OverflowError', 'integer division result too large for a float');
+  return (a < 0n) !== (b < 0n) ? -res : res;
 }
 function intPow(a, b) {
   if (b < 0n) {
@@ -534,12 +533,8 @@ function binopSlow(op, a, b) {
       if (a instanceof PyBytes) throw err('TypeError', `can't concat ${typeName(b)} to ${typeName(a)}`);
       break;
     case '*': {
-      const seqA = ta === 'string' || Array.isArray(a) || a instanceof PyTuple || a instanceof PyBytes;
-      const seqB = tb === 'string' || Array.isArray(b) || b instanceof PyTuple || b instanceof PyBytes;
-      if (seqA && isIntLike(b)) return repeatSeq(a, toBig(b));
-      if (seqB && isIntLike(a)) return repeatSeq(b, toBig(a));
-      if (seqA && !(b instanceof PyComplex) && !userish(b)) throw err('TypeError', `can't multiply sequence by non-int of type '${typeName(b)}'`);
-      if (seqB && !(a instanceof PyComplex) && !userish(a)) throw err('TypeError', `can't multiply sequence by non-int of type '${typeName(a)}'`);
+      const first = repeats(a);
+      if (first || repeats(b)) return repeatBy(first ? a : b, first ? b : a);
       break;
     }
     case '%':
@@ -566,17 +561,26 @@ function binopSlow(op, a, b) {
   }
   throw badOp(op, a, b);
 }
+const repeats = v => typeof v === 'string' || Array.isArray(v) || v instanceof PyTuple || v instanceof PyBytes;
+function repeatBy(seq, n) {
+  const k = toIndex(n);
+  if (k === null) throw err('TypeError', `can't multiply sequence by non-int of type '${typeName(n)}'`);
+  return repeatSeq(seq, k);
+}
 // The same with the plain values; an error still names the classes.
 function boxedBinop(op, a, b) {
-  const x = plain(a), y = plain(b), text = v => typeof v === 'string', seq = v => text(v) || Array.isArray(v) || v instanceof PyTuple || v instanceof PyBytes;
+  const x = plain(a), y = plain(b), text = v => typeof v === 'string';
   const num = v => isNumber(v) || v instanceof PyComplex;
   if (op === '%' && text(x)) return percentFormat(x, b); // %s asks b itself for its text
-  if ((num(x) && num(y)) || (op === '+' && text(x) && text(y)) || (op === '*' && ((seq(x) && isIntLike(y)) || (isIntLike(x) && seq(y)))) || (op === '%' && x instanceof PyBytes)) return binop(op, x, y);
+  if (num(x) && num(y)) {
+    try { return binop(op, x, y); } catch (e) { throw e instanceof PyError && e.b === y && e.a === x ? badOp(op, a, b) : e; }
+  }
+  if ((op === '+' && text(x) && text(y)) || (op === '%' && x instanceof PyBytes)) return binop(op, x, y);
   if (op === '+' && text(x)) throw err('TypeError', `can only concatenate str (not "${typeName(b)}") to str`);
   if (op === '+' && Array.isArray(x)) throw err('TypeError', `can only concatenate list (not "${typeName(b)}") to list`);
   if (op === '+' && x instanceof PyTuple) throw err('TypeError', `can only concatenate tuple (not "${typeName(b)}") to tuple`);
-  if (op === '*' && seq(x)) throw err('TypeError', `can't multiply sequence by non-int of type '${typeName(b)}'`);
-  if (op === '*' && seq(y)) throw err('TypeError', `can't multiply sequence by non-int of type '${typeName(a)}'`);
+  if (op === '+' && x instanceof PyBytes) throw err('TypeError', `can't concat ${typeName(b)} to ${typeName(a)}`);
+  if (op === '*' && (repeats(x) || repeats(y))) return repeatBy(repeats(x) ? x : y, repeats(x) ? b : a);
   throw badOp(op, a, b);
 }
 const isTypeLike = v => v instanceof PyClass || v === null || v instanceof PyUnion || v instanceof PyGenericAlias;
@@ -622,13 +626,26 @@ function unaryOp(op, v) {
 }
 
 // ---------- comparisons ----------
+// Are a and b equal for a list, a dict ...? The same object always is: nan in [nan].
 function pyEq(a, b) {
   if (a === b) return true;
   const ta = typeof a, tb = typeof b;
-  if (ta === 'object' && a !== null || tb === 'object' && b !== null) return objEq(a, b);
+  if (ta === 'object' && a !== null || tb === 'object' && b !== null) {
+    if (userish(a) || userish(b)) { const r = richCompare('==', a, b); if (r !== NOTIMPL) return truthy(r); }
+    return baseEq(a, b);
+  }
   if (ta === 'string' || tb === 'string') return false;
-  if (isNumber(a) && isNumber(b)) return toBig(a) == toBig(b); // eslint-disable-line eqeqeq
+  if (isNumber(a) && isNumber(b)) return toBig(a) == toBig(b) || (a !== a && b !== b); // eslint-disable-line eqeqeq
   return false;
+}
+// a == b in a program: what a class's own __eq__ returns, also for the same object. nan == nan is False.
+function eqOp(a, b) {
+  if (userish(a) || userish(b)) { const r = richCompare('==', a, b); return r !== NOTIMPL ? r : a === b || baseEq(a, b); }
+  return a === b || ((a === a || b === b) && pyEq(a, b));
+}
+function neOp(a, b) {
+  if (userish(a) || userish(b)) { const r = richCompare('!=', a, b); return r !== NOTIMPL ? r : a !== b && !baseEq(a, b); }
+  return !eqOp(a, b);
 }
 function seqEq(a, b) {
   if (a.length !== b.length) return false;
@@ -636,12 +653,9 @@ function seqEq(a, b) {
   ticks(a.length);
   return true;
 }
-function objEq(a, b) {
-  if (userish(a) || userish(b)) {
-    const r = richCompare('==', a, b);
-    if (r !== NOTIMPL) return truthy(r);
-    if (a instanceof PyBoxed || b instanceof PyBoxed) return pyEq(plain(a), plain(b));
-  }
+// What the built-in types say about two objects.
+function baseEq(a, b) {
+  if (a instanceof PyBoxed || b instanceof PyBoxed) return eqOp(plain(a), plain(b));
   if (Array.isArray(a)) return Array.isArray(b) && seqEq(a, b);
   if (a instanceof PyTuple) return b instanceof PyTuple && seqEq(a.items, b.items);
   if (a instanceof PyDict) {
@@ -678,29 +692,26 @@ function sameKind(a, b) {
 }
 const SWAP = { '<': '>', '>': '<', '<=': '>=', '>=': '<=', '==': '==', '!=': '!=' };
 const CMP_DUNDER = { '<': '__lt__', '>': '__gt__', '<=': '__le__', '>=': '__ge__', '==': '__eq__', '!=': '__ne__' };
+// What a class's own method says about x op y; undefined without one. Without __ne__, != turns the answer of __eq__ around.
+function askClass(t, x, y, op) {
+  if (!t.user) return undefined;
+  let f = userLookup(t, CMP_DUNDER[op]);
+  if (f !== undefined) return callDunder(f, x, [y]);
+  if (op !== '!=' || (t.layout !== 'object' && t.layout !== 'exc') || (f = userLookup(t, '__eq__')) === undefined) return undefined;
+  const r = callDunder(f, x, [y]);
+  return r === NOTIMPL ? r : !truthy(r);
+}
 // a op b through __lt__ and friends (and the reflected method of b). NotImplemented if neither applies.
 function richCompare(op, a, b) {
-  const ta = typeOf(a), tb = typeOf(b);
-  const name = CMP_DUNDER[op], rname = CMP_DUNDER[SWAP[op]];
-  let fb = tb.user ? userLookup(tb, rname) : undefined;
-  if (fb !== undefined && tb !== ta && isSubclass(tb, ta)) {
-    const r = callDunder(fb, b, [a]);
-    if (r !== NOTIMPL) return r;
-    fb = undefined;
-  }
-  const fa = ta.user ? userLookup(ta, name) : undefined;
-  if (fa !== undefined) { const r = callDunder(fa, a, [b]); if (r !== NOTIMPL) return r; }
-  else if (ta.user && ta.layout !== 'object' && ta.layout !== 'exc' && (fb !== undefined || op === '!=') && sameKind(a, b)) return compareOp(op, bare(a), bare(b)); // str has its own >
-  if (fb !== undefined) { const r = callDunder(fb, b, [a]); if (r !== NOTIMPL) return r; }
-  if (op === '!=' && fa === undefined) {
-    const eq = ta.user ? userLookup(ta, '__eq__') : undefined;
-    if (eq !== undefined) { const r = callDunder(eq, a, [b]); if (r !== NOTIMPL) return !truthy(r); }
-  }
+  const ta = typeOf(a), tb = typeOf(b), back = SWAP[op], first = tb !== ta && tb.user && isSubclass(tb, ta);
+  let r;
+  if (first) { r = askClass(tb, b, a, back); if (r !== undefined && r !== NOTIMPL) return r; }
+  r = askClass(ta, a, b, op);
+  if (r === undefined) { // str has its own >
+    if (ta.user && ta.layout !== 'object' && ta.layout !== 'exc' && (op === '!=' || (!first && tb.user && userLookup(tb, CMP_DUNDER[back]) !== undefined)) && sameKind(a, b)) return compareOp(op, bare(a), bare(b));
+  } else if (r !== NOTIMPL) return r;
+  if (!first) { r = askClass(tb, b, a, back); if (r !== undefined && r !== NOTIMPL) return r; }
   return NOTIMPL;
-}
-function pyNe(a, b) {
-  if (userish(a) || userish(b)) { const r = richCompare('!=', a, b); if (r !== NOTIMPL) return truthy(r); }
-  return !pyEq(a, b);
 }
 function cmpNum(op, x, y) { return op === '<' ? x < y : op === '<=' ? x <= y : op === '>' ? x > y : x >= y; }
 // a < b and friends, as a boolean.
@@ -713,6 +724,9 @@ function lessOp(op, a, b) {
 }
 function lessSlow(op, a, b) {
   if (userish(a) || userish(b)) { const r = richCompare(op, a, b); if (r !== NOTIMPL) return truthy(r); }
+  return baseLess(op, a, b);
+}
+function baseLess(op, a, b) {
   if (a instanceof PyBoxed || b instanceof PyBoxed) {
     const x = plain(a), y = plain(b);
     if ((isNumber(x) && isNumber(y)) || (typeof x === 'string' && typeof y === 'string')) return lessOp(op, x, y);
@@ -796,15 +810,17 @@ function iterContains(c, x) {
   for (let y = next(); y !== DONE; y = next()) { tick(); if (y === x || pyEq(x, y)) return true; }
   return false;
 }
+// a op b in a program. A class's own method may return anything, not only True and False.
 function compareOp(op, a, b) {
   switch (op) {
-    case '==': return pyEq(a, b);
-    case '!=': return pyNe(a, b);
+    case '==': return eqOp(a, b);
+    case '!=': return neOp(a, b);
     case 'in': return contains(b, a);
     case 'not in': return !contains(b, a);
     case 'is': return isSame(a, b);
     case 'is not': return !isSame(a, b);
   }
+  if (userish(a) || userish(b)) { const r = richCompare(op, a, b); return r !== NOTIMPL ? r : baseLess(op, a, b); }
   return lessOp(op, a, b);
 }
 function truthy(v) {
@@ -993,7 +1009,7 @@ function objKey(k) {
     throw err('TypeError', `unhashable type: '${typeName(k)}'`);
   if (k instanceof PySet) {
     const ks = [];
-    for (const e of k.m.values()) { const x = e[4]; if (typeof x === 'symbol') return CUSTOM; ks.push(typeof x === 'bigint' ? 'i' + x + ';' : 's' + x.length + ':' + x); }
+    for (const e of k.m.values()) { const x = e[4]; if (isOwn(x)) return CUSTOM; ks.push(typeof x === 'bigint' ? 'i' + x + ';' : 's' + x.length + ':' + x); }
     return '\0F' + ks.sort().join('');
   }
   if (k instanceof PyComplex) return k.im === 0 ? keyOf(k.re) : '\0c' + k.re + ',' + k.im;
@@ -1004,30 +1020,48 @@ function objKey(k) {
   return '\0o' + objId(k);
 }
 // Keys with their own __eq__ and __hash__: probe 'hash#0', 'hash#1', ... comparing with ==.
+// Such a key can equal a plain one, {'Ann': 1}[Name('Ann')]. So a table that has had own keys (m.hc) knows its plain ones by their hash (m.plain).
+const isOwn = key => typeof key === 'string' && key.charCodeAt(0) === 0 && key[1] === 'h';
 function customKey(m, k, insert) {
-  const h = '\0h' + pyHash(k) + '#';
-  const hc = m.hc || (m.hc = new Map());
-  const max = hc.has(h) ? hc.get(h) : -1;
+  const hash = pyHash(k), h = '\0h' + hash + '#';
+  if (m.hc === undefined) m.hc = new Map();
+  if (m.plain === undefined || m instanceof NsMap) { m.plain = new Map(); for (const [key, e] of m) if (!isOwn(key)) addPlain(m, key, pyHash(e[0])); }
+  const hc = m.hc, max = hc.has(h) ? hc.get(h) : -1;
   let free = -1;
   for (let j = 0; j <= max; j++) {
     const e = m.get(h + j);
     if (e === undefined) { if (free < 0) free = j; continue; }
-    if (e[0] === k || pyEq(e[0], k)) return h + j;
+    if (pyEq(e[0], k)) return h + j;
   }
+  for (const key of m.plain.get(hash) || []) { const e = m.get(key); if (e !== undefined && pyEq(e[0], k)) return key; }
   if (!insert) return null;
   if (free < 0) { free = max + 1; hc.set(h, free); }
   return h + free;
 }
+function addPlain(m, key, hash) {
+  const same = m.plain.get(hash);
+  if (same === undefined) m.plain.set(hash, [key]); else if (!same.includes(key)) same.push(key);
+}
+// A plain key in a table that has had own keys.
+function mixedKey(m, k, key, insert) {
+  if (m.has(key)) return key;
+  const hash = pyHash(k), h = '\0h' + hash + '#', max = m.hc.has(h) ? m.hc.get(h) : -1;
+  for (let j = 0; j <= max; j++) { const e = m.get(h + j); if (e !== undefined && pyEq(e[0], k)) return h + j; }
+  if (insert) addPlain(m, key, hash);
+  return key;
+}
+const tableKey = (m, k, key, insert) => (key === CUSTOM ? customKey(m, k, insert) : m.hc === undefined ? key : mixedKey(m, k, key, insert));
 function mkey(m, k, insert) {
   let key;
   try { key = keyOf(k); } catch (x) { throw noKey(x, k, 'a dict key'); }
-  return key === CUSTOM ? customKey(m, k, insert) : key;
+  return tableKey(m, k, key, insert);
 }
 function skey(m, k, insert) { // the same for a set
   let key;
   try { key = keyOf(k); } catch (x) { throw noKey(x, k, 'a set element'); }
-  return key === CUSTOM ? customKey(m, k, insert) : key;
+  return tableKey(m, k, key, insert);
 }
+const tableClear = m => { m.clear(); m.hc = m.plain = undefined; };
 // An object without a hash: as in CPython, the error says what it was meant for.
 function noKey(x, k, what) { return x instanceof PyError && excClassOf(x) === T.TypeError ? err('TypeError', `cannot use '${typeName(k)}' as ${what} (${excMessage(x)})`) : x; }
 
@@ -1085,8 +1119,10 @@ function setAdd(s, k) {
   setInsert(s, k, key, HH, HL);
   return true;
 }
-function setAddEntry(s, e) { // e: an entry of another set
-  const key = typeof e[4] === 'string' && e[4].startsWith('\0h') ? skey(s.m, e[0], true) : e[4];
+// The key for an entry of another set.
+const entryKey = (m, e, insert) => (m.hc === undefined && !isOwn(e[4]) ? e[4] : skey(m, e[0], insert));
+function setAddEntry(s, e) {
+  const key = entryKey(s.m, e, true);
   if (s.m.has(key)) return false;
   setInsert(s, e[0], key, e[1], e[2]);
   return true;
@@ -1094,17 +1130,17 @@ function setAddEntry(s, e) { // e: an entry of another set
 // A set stands for a frozenset when it is looked for in another set: {1} in {frozenset({1})}
 const setKey = (s, k) => skey(s.m, k instanceof PySet && !k.frozen && !k.cls ? setCopy(k, true) : k, false);
 const setHas = (s, k) => s.m.has(setKey(s, k));
-function setHasEntry(s, e) { return s.m.has(typeof e[4] === 'string' && e[4].startsWith('\0h') ? skey(s.m, e[0], false) : e[4]); }
+const setHasEntry = (s, e) => s.m.has(entryKey(s.m, e, false));
 function setDiscardEntry(s, key) { const e = s.m.get(key); if (e === undefined) return false; s.t[e[3]] = DUMMY; s.m.delete(key); return true; }
 const setDiscard = (s, k) => setDiscardEntry(s, setKey(s, k));
-function setClear(s) { s.m.clear(); s.t = [null, null, null, null, null, null, null, null]; s.mask = 7; s.fill = 0; }
+function setClear(s) { tableClear(s.m); s.t = [null, null, null, null, null, null, null, null]; s.mask = 7; s.fill = 0; }
 function setEntries(s) { const out = []; for (const e of s.t) if (e !== null && e !== DUMMY) out.push(e); return out; }
 const setItems = s => setEntries(s).map(e => e[0]);
 function setMerge(so, other) {
   const used = other.m.size;
   if (other === so || used === 0) return;
   if ((so.fill + used) * 5 >= so.mask * 3) setResize(so, (so.m.size + used) * 2);
-  if (so.fill === 0 && so.mask === other.mask && other.fill === used && !other.m.hc) {
+  if (so.fill === 0 && so.mask === other.mask && other.fill === used && so.m.hc === undefined && other.m.hc === undefined) {
     for (let j = 0; j <= other.mask; j++) {
       const e = other.t[j];
       if (e !== null) { const ne = [e[0], e[1], e[2], j, e[4]]; so.t[j] = ne; so.m.set(e[4], ne); }
@@ -1128,10 +1164,7 @@ function setUpdate(s, it) {
 function setCopy(s, frozen) { const r = new PySet(frozen); setMerge(r, s); return r; }
 function setFrom(it, frozen) { const s = new PySet(frozen); setUpdate(s, it); return s; }
 function setSubset(a, b) { for (const e of a.m.values()) if (!setHasEntry(b, e)) return false; return true; }
-function plainKey(s, x) { // here the error does not say what the value was meant for
-  const key = keyOf(x);
-  return key === CUSTOM ? customKey(s.m, x, false) : key;
-}
+const bareKey = (s, x) => tableKey(s.m, x, keyOf(x), false); // here the error does not say what the value was meant for
 function setIntersect(so, other, frozen) {
   const r = new PySet(frozen);
   if (so === other) return setCopy(so, frozen);
@@ -1143,7 +1176,7 @@ function setIntersect(so, other, frozen) {
   }
   const next = getIter(other);
   for (let x = next(); x !== DONE; x = next()) {
-    if (so.m.has(plainKey(so, x))) { setAdd(r, x); if (r.m.size >= so.m.size) break; }
+    if (so.m.has(bareKey(so, x))) { setAdd(r, x); if (r.m.size >= so.m.size) break; }
   }
   return r;
 }
@@ -1151,7 +1184,7 @@ function setDiffUpdate(so, other) {
   if (so === other) { setClear(so); return; }
   if (other instanceof PySet) {
     const o = other.m.size >> 3 > so.m.size ? setIntersect(so, other, false) : other;
-    for (const e of setEntries(o)) setDiscardEntry(so, typeof e[4] === 'string' && e[4].startsWith('\0h') ? skey(so.m, e[0], false) : e[4]);
+    for (const e of setEntries(o)) setDiscardEntry(so, entryKey(so.m, e, false));
   } else {
     const next = getIter(other);
     for (let x = next(); x !== DONE; x = next()) setDiscardEntry(so, skey(so.m, x, false));
@@ -1169,10 +1202,7 @@ function setDifference(so, other, frozen) {
 function setSymDiffUpdate(so, other) {
   if (so === other) { setClear(so); return; }
   const o = other instanceof PySet ? other : setFrom(other, false);
-  for (const e of setEntries(o)) {
-    const key = typeof e[4] === 'string' && e[4].startsWith('\0h') ? skey(so.m, e[0], false) : e[4];
-    if (!setDiscardEntry(so, key)) setAddEntry(so, e);
-  }
+  for (const e of setEntries(o)) if (!setDiscardEntry(so, entryKey(so.m, e, false))) setAddEntry(so, e);
 }
 function setBinop(op, a, b, frozen) {
   switch (op) {

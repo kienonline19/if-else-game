@@ -410,9 +410,8 @@ function msum(items) { // Shewchuk's exact summation, as math.fsum
   const partials = [];
   let special = 0, inf = 0;
   for (const v of items) {
-    let x = fnum(v);
-    if (!Number.isFinite(x)) { if (Number.isNaN(x)) special = NaN; else if (inf && inf !== x) special = NaN; else inf = x; continue; }
-    let i = 0;
+    const given = fnum(v);
+    let x = given, i = 0;
     for (let y of partials) {
       if (Math.abs(x) < Math.abs(y)) { const t = x; x = y; y = t; }
       const hi = x + y, lo = y - (hi - x);
@@ -420,10 +419,14 @@ function msum(items) { // Shewchuk's exact summation, as math.fsum
       x = hi;
     }
     partials.length = i;
-    partials.push(x);
+    if (Number.isFinite(x)) { if (x) partials.push(x); continue; }
+    if (Number.isFinite(given)) throw err('OverflowError', 'intermediate overflow in fsum');
+    if (!Number.isNaN(given)) inf += given;
+    special += given;
+    partials.length = 0;
   }
-  if (Number.isNaN(special)) throw err('ValueError', '-inf + inf in fsum');
-  if (inf) return inf;
+  if (special) return special;
+  if (Number.isNaN(special)) { if (Number.isNaN(inf)) throw err('ValueError', '-inf + inf in fsum'); return NaN; }
   let n = partials.length, hi = 0;
   if (n > 0) {
     hi = partials[--n];
@@ -560,16 +563,22 @@ nativeModule('math', ns => {
   F('fsum', a => { nargs('math.fsum', a, 1, 1); return msum(toArray(a[0])); });
   F('sumprod', a => {
     nargs('sumprod', a, 2, 2);
-    const p = toArray(a[0]), q = toArray(a[1]), all = p.concat(q);
+    const p = toArray(a[0]), q = toArray(a[1]);
+    let total = 0n, i = 0;
     if (p.length !== q.length) throw err('ValueError', 'Inputs are not the same length');
-    if (all.every(isNumber) && all.some(x => typeof x === 'number')) { // floats: nothing is rounded before the end
-      const parts = [];
-      for (let i = 0; i < p.length; i++) { const x = toFloat(p[i]), y = toFloat(q[i]), r = x * y; parts.push(r, Number.isFinite(r) ? mulErr(x, y, r) : 0); }
-      return parts.every(Number.isFinite) ? msum(parts) : parts.reduce((x, y) => x + y, 0);
+    while (i < p.length && typeof p[i] === 'bigint' && typeof q[i] === 'bigint') { total += p[i] * q[i]; i++; }
+    // pairs with a float: added up with three times the digits, until another kind of pair or an overflow comes
+    let hi = 0, lo = 0, tiny = 0, used = false;
+    const sum2 = (x, y) => { const s = x + y, z = s - x; return [s, (x - (s - z)) + (y - z)]; };
+    for (; i < p.length && isNumber(p[i]) && isNumber(q[i]) && (typeof p[i] === 'number' || typeof q[i] === 'number'); i++) {
+      const x = Number(p[i]), y = Number(q[i]), r = x * y, [top, rest] = sum2(hi, r);
+      if (!Number.isFinite(top)) break;
+      const [low, a1] = sum2(lo, mulRest(x, y, r)), [mid, a2] = sum2(low, rest);
+      hi = top; lo = mid; tiny = tiny + a1 + a2; used = true;
     }
-    let r = 0n;
-    for (let i = 0; i < p.length; i++) r = binop('+', r, binop('*', p[i], q[i]));
-    return r;
+    if (used) { const [s, e] = sum2(lo, hi); total = binop('+', total, tiny + e + s); }
+    for (; i < p.length; i++) total = binop('+', total, binop('*', p[i], q[i]));
+    return total;
   });
   F('isclose', (a, kw) => {
     if (a.length > 2) posOnly('isclose', a, 2, 4);
@@ -638,10 +647,16 @@ nativeModule('math', ns => {
     return F64.getFloat64(0) - x;
   });
   F('fma', a => { // x * y + z, rounded once
-    const [x, y, z] = a.map(v => fnum(v)), p = x * y, e = mulErr(x, y, p), r = Number.isFinite(e) && Number.isFinite(z) ? msum([p, e, z]) : p + z;
-    if (Number.isNaN(r) && ![x, y, z].some(Number.isNaN)) { if ([x, y].some(Number.isFinite) && Math.abs(z) === Infinity && x !== 0 && y !== 0) return z; throw err('ValueError', 'invalid operation in fma'); }
-    if (Math.abs(r) === Infinity && [x, y, z].every(Number.isFinite)) throw err('OverflowError', 'overflow in fma');
-    return r === 0 ? p + z : r;
+    const [x, y, z] = a.map(v => fnum(v)), p = x * y;
+    let r = p + z;
+    if ([x, y, z].every(Number.isFinite)) {
+      if (x !== 0 && y !== 0 && z !== 0 || p === 0 && x !== 0 && y !== 0) r = mulAdd(bitsOf(x), bitsOf(y), bitsOf(z));
+      if (!Number.isFinite(r)) throw err('OverflowError', 'overflow in fma');
+    } else if (Number.isNaN(r) && ![x, y, z].some(Number.isNaN)) {
+      if (Number.isFinite(x) && Number.isFinite(y)) return z;
+      throw err('ValueError', 'invalid operation in fma');
+    }
+    return r;
   });
   // the other functions: how many arguments they take
   for (const [n, names] of [[1, 'degrees radians frexp modf isfinite isinf isnan ulp'], [2, 'copysign fmod ldexp remainder'], [3, 'fma']]) for (const k of names.split(' ')) {

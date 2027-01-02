@@ -757,7 +757,7 @@ function makeLru(func, maxsize, typed) {
   w.d.__wrapped__ = func;
   w.d.__name__ = func instanceof PyFunc ? func.name : pyStr(getAttr(func, '__name__'));
   w.d.cache_info = SB('cache_info', () => makeCacheInfo(hits, misses, maxsize === null ? null : BigInt(maxsize), BigInt(cache.m.size)));
-  w.d.cache_clear = SB('cache_clear', () => { cache.m.clear(); if (cache.m.hc) cache.m.hc.clear(); hits = 0n; misses = 0n; return null; });
+  w.d.cache_clear = SB('cache_clear', () => { tableClear(cache.m); hits = 0n; misses = 0n; return null; });
   w.d.cache_parameters = SB('cache_parameters', () => newDict([['maxsize', maxsize === null ? null : BigInt(maxsize)], ['typed', typed]]));
   w.bind = true;
   return w;
@@ -770,6 +770,17 @@ const makeCacheInfo = (h, m, mx, cur) => {
 };
 // For the modules decimal and fractions: they work out the digits, and this lays them out as a format spec asks.
 nativeModule('_numtext', ns => {
+  // the digits of a whole number that is not negative, how many they are, and the number they stand for (of any length)
+  const digitsOf = (name, a) => { nargs(name, a, 1, 1); if (typeof a[0] !== 'bigint') throw err('TypeError', `'${typeName(a[0])}' object cannot be interpreted as an integer`); return a[0].toString(); };
+  const textOf = (name, a) => { nargs(name, a, 1, 1); if (typeof a[0] !== 'string') throw err('TypeError', `expected a text, got '${typeName(a[0])}'`); return a[0]; };
+  defn(ns, 'digits', a => digitsOf('digits', a));
+  defn(ns, 'size', a => BigInt(digitsOf('size', a).length));
+  defn(ns, 'number', a => { const s = asciiDigits(textOf('number', a)); if (!/^\d+$/.test(s)) throw err('ValueError', `not a number: ${pyRepr(s)}`); return BigInt(s); });
+  // an ordinary decimal number: (sign, digits, power of ten), None for any other text
+  defn(ns, 'read', a => {
+    const m = /^([+-]?)(\d*)(?:\.(\d*))?(?:[eE]([+-]?\d{1,9}))?$/.exec(textOf('read', a)), part = m && m[3] || '';
+    return m && (m[2] || part) ? new PyTuple([m[1] === '-' ? 1n : 0n, BigInt(m[2] + part), BigInt(Number(m[4] || 0) - part.length)]) : null;
+  });
   // (fill, align, sign, z, #, 0, width, separator, precision, separator after the point, letter), or None for a wrong spec
   defn(ns, 'parse', ([spec]) => {
     const m = SPEC_RE.exec(bare(spec));

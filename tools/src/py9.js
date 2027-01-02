@@ -1708,13 +1708,13 @@ class Fraction:
                     raise ValueError(f'Invalid literal for Fraction: {numerator!r}')
                 if s[0] == '-':
                     numerator = -numerator
-            elif hasattr(numerator, 'as_integer_ratio'):
+            elif not isinstance(numerator, type) and hasattr(numerator, 'as_integer_ratio'):
                 n, d = numerator.as_integer_ratio()
                 self._numerator = n
                 self._denominator = d
                 return self
             else:
-                raise TypeError('argument should be a string or a Rational instance')
+                raise TypeError('argument should be a string or a Rational instance or have the as_integer_ratio() method')
         elif type(numerator) is int and type(denominator) is int:
             pass
         elif isinstance(numerator, (int, Fraction)) and isinstance(denominator, (int, Fraction)):
@@ -1735,12 +1735,23 @@ class Fraction:
         return self
 
     @classmethod
+    def from_number(cls, number):
+        if isinstance(number, (int, Fraction)) or not isinstance(number, type) and hasattr(number, 'as_integer_ratio'):
+            return cls._from_coprime_ints(*number.as_integer_ratio())
+        raise TypeError('argument should be a Rational instance or have the as_integer_ratio() method')
+
+    @classmethod
     def from_float(cls, f):
-        return cls(f)
+        if not isinstance(f, (int, float)):
+            raise TypeError('%s.from_float() only takes floats, not %r (%s)' % (cls.__name__, f, type(f).__name__))
+        return cls._from_coprime_ints(*f.as_integer_ratio())
 
     @classmethod
     def from_decimal(cls, dec):
-        return cls(str(dec))
+        from decimal import Decimal
+        if not isinstance(dec, (int, Decimal)):
+            raise TypeError('%s.from_decimal() only takes Decimals, not %r (%s)' % (cls.__name__, dec, type(dec).__name__))
+        return cls._from_coprime_ints(*dec.as_integer_ratio())
 
     @classmethod
     def _from_coprime_ints(cls, numerator, denominator):
@@ -1855,7 +1866,7 @@ class Fraction:
         if isinstance(b, float):
             return float(a) + b
         if isinstance(b, complex):
-            return complex(a) + b
+            return float(a) + b
         return NotImplemented
 
     def __radd__(b, a):
@@ -1864,7 +1875,7 @@ class Fraction:
         if isinstance(a, float):
             return a + float(b)
         if isinstance(a, complex):
-            return a + complex(b)
+            return a + float(b)
         return NotImplemented
 
     def __sub__(a, b):
@@ -1874,7 +1885,7 @@ class Fraction:
         if isinstance(b, float):
             return float(a) - b
         if isinstance(b, complex):
-            return complex(a) - b
+            return float(a) - b
         return NotImplemented
 
     def __rsub__(b, a):
@@ -1883,7 +1894,7 @@ class Fraction:
         if isinstance(a, float):
             return a - float(b)
         if isinstance(a, complex):
-            return a - complex(b)
+            return a - float(b)
         return NotImplemented
 
     def __mul__(a, b):
@@ -1893,7 +1904,7 @@ class Fraction:
         if isinstance(b, float):
             return float(a) * b
         if isinstance(b, complex):
-            return complex(a) * b
+            return float(a) * b
         return NotImplemented
 
     def __rmul__(b, a):
@@ -1902,19 +1913,19 @@ class Fraction:
         if isinstance(a, float):
             return a * float(b)
         if isinstance(a, complex):
-            return a * complex(b)
+            return a * float(b)
         return NotImplemented
 
     def __truediv__(a, b):
         b2 = a._operands(b)
         if b2 is not None:
             if b2._numerator == 0:
-                raise ZeroDivisionError('Fraction(%s, 0)' % (a._numerator * b2._denominator))
+                raise ZeroDivisionError('Fraction(%s, 0)' % b2._denominator)
             return Fraction(a._numerator * b2._denominator, a._denominator * b2._numerator)
         if isinstance(b, float):
             return float(a) / b
         if isinstance(b, complex):
-            return complex(a) / b
+            return float(a) / b
         return NotImplemented
 
     def __rtruediv__(b, a):
@@ -1923,7 +1934,7 @@ class Fraction:
         if isinstance(a, float):
             return a / float(b)
         if isinstance(a, complex):
-            return a / complex(b)
+            return a / float(b)
         return NotImplemented
 
     def __floordiv__(a, b):
@@ -1958,7 +1969,19 @@ class Fraction:
         return NotImplemented
 
     def __divmod__(a, b):
-        return (a // b, a % b)
+        b2 = a._operands(b)
+        if b2 is not None:
+            return (a // b2, a % b2)
+        if isinstance(b, float):
+            return divmod(float(a), b)
+        return NotImplemented
+
+    def __rdivmod__(b, a):
+        if isinstance(a, int):
+            return divmod(Fraction(a), b)
+        if isinstance(a, float):
+            return divmod(a, float(b))
+        return NotImplemented
 
     def __pow__(a, b, modulo=None):
         if modulo is not None:
@@ -1973,18 +1996,20 @@ class Fraction:
                 raise ZeroDivisionError('Fraction(%s, 0)' % (a._denominator ** -power))
             else:
                 return Fraction._from_coprime_ints((-a._denominator) ** -power, (-a._numerator) ** -power)
-        if isinstance(b, (float, Fraction)):
+        if isinstance(b, Fraction):
             return float(a) ** float(b)
-        if isinstance(b, complex):
-            return complex(a) ** b
+        if isinstance(b, (float, complex)):
+            return float(a) ** b
         return NotImplemented
 
     def __rpow__(b, a, modulo=None):
+        if modulo is not None:
+            return NotImplemented
         if b._denominator == 1 and b._numerator >= 0:
             return a ** b._numerator
         if isinstance(a, int):
             return Fraction(a) ** b
-        return a ** float(b)
+        return a ** (b._numerator if b._denominator == 1 else float(b))
 
     def __pos__(a):
         return Fraction._from_coprime_ints(a._numerator, a._denominator)
@@ -2093,236 +2118,288 @@ _numbers.Rational.register(Fraction)
 del _numbers
 `;
 PY_SRC.statistics = String.raw`
+import bisect as _bisect
 import math as _math
+import sys as _sys
 from fractions import Fraction as _Fraction
-from collections import Counter as _Counter
+from collections import Counter as _Counter, namedtuple as _namedtuple
 
 class StatisticsError(ValueError):
     pass
 
-def _exact(x):
-    if isinstance(x, (int, _Fraction)):
-        return _Fraction(x)
-    if isinstance(x, float):
-        if x != x or x in (float('inf'), float('-inf')):
-            return x
-        return _Fraction(x)
-    if hasattr(x, 'as_integer_ratio'):
-        n, d = x.as_integer_ratio()
-        return _Fraction(n, d)
-    raise TypeError("can't convert type '%s' to numerator/denominator" % type(x).__name__)
+LinearRegression = _namedtuple('LinearRegression', ('slope', 'intercept'))
+LinearRegression.__module__ = 'statistics'
 
-def _kind(data):
+# ----- exact sums: every value is taken as a fraction, and only the result is rounded -----
+def _ratio(x):
+    # x as numerator and denominator; the denominator is None for inf and nan
+    try:
+        return x.as_integer_ratio()
+    except AttributeError:
+        pass
+    except (OverflowError, ValueError):
+        return x, None
+    try:
+        return x.numerator, x.denominator
+    except AttributeError:
+        raise TypeError(f"can't convert type '{type(x).__name__}' to numerator/denominator") from None
+
+def _is_decimal(T):
+    decimal = _sys.modules.get('decimal')
+    return decimal is not None and issubclass(T, decimal.Decimal)
+
+def _common(types):
+    # the type of a result: ints give way to all others, and fractions to floats
     T = int
-    for x in data:
-        t = type(x)
-        if t is bool:
-            t = int
-        if T is int:
-            T = t
-        elif t is float and T is _Fraction:
-            T = float
-        elif t is _Fraction and T is float:
-            T = float
-        elif t is not int and t is not T:
-            if not (T is float and t is int):
-                raise TypeError("can't convert type '%s' to numerator/denominator" % t.__name__)
+    for S in types:
+        if T is S or S is int or S is bool or issubclass(T, S) and T is not int:
+            continue
+        if T is int or issubclass(S, T) or issubclass(T, int) or issubclass(T, _Fraction) and issubclass(S, float):
+            T = S
+        elif not (issubclass(S, int) or issubclass(T, float) and issubclass(S, _Fraction)):
+            raise TypeError(f"don't know how to coerce {T.__name__} and {S.__name__}")
     return T
 
+def _total(parts):
+    # parts: the sums of the numerators by denominator
+    return parts[None] if None in parts else sum([_Fraction(parts[d], d) for d in parts], _Fraction(0))
+
 def _sum(data):
-    total = _Fraction(0)
-    special = None
-    n = 0
+    types, parts, count = {}, {}, 0
     for x in data:
-        n += 1
-        e = _exact(x)
-        if isinstance(e, float):
-            special = e if special is None else special + e
-        else:
-            total += e
-    return total, n, special
+        types[type(x)] = True
+        n, d = _ratio(x)
+        count += 1
+        parts[d] = parts.get(d, 0) + n
+    return _common(types), _total(parts), count
 
-def _convert(value, T):
-    if T is int:
-        if value.denominator != 1:
-            return float(value)
-        return int(value)
-    if T is _Fraction:
-        return value
-    return T(value)
+def _squares(data, c=None):
+    # the sum of (x - c)**2, where c is the mean unless it is given: (type, sum, c, how many)
+    if c is not None:
+        T, total, count = _sum((d := x - c) * d for x in data)
+        return T, total, c, count
+    types, parts, squares, count = {}, {}, {}, 0
+    for x in data:
+        types[type(x)] = True
+        n, d = _ratio(x)
+        count += 1
+        parts[d] = parts.get(d, 0) + n
+        if d is not None:
+            squares[d * d] = squares.get(d * d, 0) + n * n
+    T, total = _common(types), _total(parts)
+    if not count or None in parts:
+        return T, total, total, count
+    return T, (count * _total(squares) - total * total) / count, total / count, count
 
+def _convert(x, T):
+    if type(x) is T:
+        return x
+    if issubclass(T, int) and x.denominator != 1:
+        T = float
+    if _is_decimal(T) and isinstance(x, _Fraction):
+        return T(x.numerator) / T(x.denominator)
+    return T(x)
+
+def _root(x, T):
+    # the square root of a fraction, rounded once
+    try:
+        n, m = x.numerator, x.denominator
+    except AttributeError:
+        raise ValueError('inf or nan encountered in data') from None
+    if not _is_decimal(T):
+        k = (n.bit_length() - m.bit_length() - 109) // 2
+        n, m = (n, m << 2 * k) if k >= 0 else (n << -2 * k, m)
+        r = _math.isqrt(n // m)
+        r |= r * r * m != n # the last bit says that there is more
+        return (r << k) / 1 if k >= 0 else r / (1 << -k)
+    D = _sys.modules['decimal'].Decimal
+    if not n:
+        return D('0.0')
+    r = (D(n) / D(m)).sqrt()
+    for near, up in (r.next_plus(), True), (r.next_minus(), False):
+        a, b = r.as_integer_ratio(), near.as_integer_ratio()
+        left, right = 4 * n * (a[1] * b[1]) ** 2, m * (a[1] * b[0] + b[1] * a[0]) ** 2
+        if left > right if up else left < right: # the root is nearer to this one
+            return near
+    return r
+
+def _not_negative(values, message):
+    for x in values:
+        if x < 0:
+            raise StatisticsError(message)
+        yield x
+
+# ----- averages -----
 def mean(data):
-    data = list(data)
-    if not data:
+    T, total, n = _sum(data)
+    if n < 1:
         raise StatisticsError('mean requires at least one data point')
-    T = _kind(data)
-    total, n, special = _sum(data)
-    if special is not None:
-        return special
     return _convert(total / n, T)
 
 def fmean(data, weights=None):
-    data = list(data)
     if weights is None:
-        if not data:
+        if not hasattr(data, '__len__'):
+            data = list(data)
+        total = _math.fsum(data)
+        if not len(data):
             raise StatisticsError('fmean requires at least one data point')
-        return _math.fsum(data) / len(data)
-    weights = list(weights)
-    if len(weights) != len(data):
-        raise StatisticsError('data and weights must be the same length')
-    total = _math.fsum(weights)
-    if not total:
+        return total / len(data)
+    if not isinstance(weights, (list, tuple)):
+        weights = list(weights)
+    try:
+        total = _math.sumprod(data, weights)
+    except ValueError:
+        raise StatisticsError('data and weights must be the same length') from None
+    weight = _math.fsum(weights)
+    if not weight:
         raise StatisticsError('sum of weights must be non-zero')
-    return _math.fsum(x * w for x, w in zip(data, weights)) / total
+    return total / weight
 
 def geometric_mean(data):
-    data = list(data)
-    if not data:
-        raise StatisticsError('geometric_mean requires a non-empty dataset')
-    try:
-        return _math.exp(fmean(list(map(_math.log, data))))
-    except ValueError:
-        raise StatisticsError('geometric mean requires a non-empty dataset containing positive numbers') from None
+    n, zero, logs = 0, False, []
+    for x in data:
+        n += 1
+        if x > 0.0 or _math.isnan(x):
+            logs.append(_math.log(x))
+        elif x == 0.0:
+            zero = True
+        else:
+            raise StatisticsError('No negative inputs allowed', x)
+    total = _math.fsum(logs)
+    if not n:
+        raise StatisticsError('Must have a non-empty dataset')
+    if _math.isnan(total) or zero and total == _math.inf:
+        return _math.nan
+    return 0.0 if zero else _math.exp(total / n)
 
 def harmonic_mean(data, weights=None):
-    data = list(data)
-    if not data:
+    if iter(data) is data:
+        data = list(data)
+    negative, n = 'harmonic mean does not support negative values', len(data)
+    if n < 1:
         raise StatisticsError('harmonic_mean requires at least one data point')
-    if weights is None:
-        weights = [1] * len(data)
-    weights = list(weights)
-    T = _kind(data)
-    for x in data:
+    if n == 1 and weights is None:
+        x = data[0]
+        if not isinstance(x, (int, float, _Fraction)) and not _is_decimal(type(x)):
+            raise TypeError('unsupported type')
         if x < 0:
-            raise StatisticsError('harmonic mean does not support negative values')
-    if any(x == 0 for x in data):
+            raise StatisticsError(negative)
+        return x
+    if weights is None:
+        weights = [1] * n
+        weight = n
+    else:
+        if iter(weights) is weights:
+            weights = list(weights)
+        if len(weights) != n:
+            raise StatisticsError('Number of weights does not match data size')
+        _, weight, _ = _sum(_not_negative(weights, negative))
+    try:
+        T, total, _ = _sum(w / x if w else 0 for w, x in zip(weights, _not_negative(data, negative)))
+    except ZeroDivisionError:
         return 0
-    total = sum(_Fraction(w) / _exact(x) for x, w in zip(data, weights))
-    return _convert(sum(_Fraction(w) for w in weights) / total, T)
+    if total <= 0:
+        raise StatisticsError('Weighted sum must be positive')
+    return _convert(weight / total, T)
+
+# ----- the middle and the most common -----
+def _ordered(data):
+    data = sorted(data)
+    if not data:
+        raise StatisticsError('no median for empty data')
+    return data, len(data) // 2
 
 def median(data):
-    data = sorted(data)
-    n = len(data)
-    if n == 0:
-        raise StatisticsError('no median for empty data')
-    if n % 2 == 1:
-        return data[n // 2]
-    i = n // 2
-    return (data[i - 1] + data[i]) / 2
+    data, i = _ordered(data)
+    return data[i] if len(data) % 2 else (data[i - 1] + data[i]) / 2
 
 def median_low(data):
-    data = sorted(data)
-    n = len(data)
-    if n == 0:
-        raise StatisticsError('no median for empty data')
-    if n % 2 == 1:
-        return data[n // 2]
-    return data[n // 2 - 1]
+    data, i = _ordered(data)
+    return data[i] if len(data) % 2 else data[i - 1]
 
 def median_high(data):
-    data = sorted(data)
-    n = len(data)
-    if n == 0:
-        raise StatisticsError('no median for empty data')
-    return data[n // 2]
+    data, i = _ordered(data)
+    return data[i]
 
 def median_grouped(data, interval=1.0):
-    data = sorted(data)
-    n = len(data)
-    if not n:
-        raise StatisticsError('no median for empty data')
-    x = data[n // 2]
-    L = x - interval / 2
-    cf = data.index(x)
-    f = data.count(x)
-    return L + interval * (n / 2 - cf) / f
+    data, i = _ordered(data)
+    x = data[i]
+    below = _bisect.bisect_left(data, x)
+    same = _bisect.bisect_right(data, x, lo=below) - below
+    try:
+        interval, x = float(interval), float(x)
+    except ValueError:
+        raise TypeError('Value cannot be converted to a float') from None
+    return x - interval / 2.0 + interval * (len(data) / 2 - below) / same
 
 def mode(data):
     pairs = _Counter(iter(data)).most_common(1)
-    try:
-        return pairs[0][0]
-    except IndexError:
-        raise StatisticsError('no mode for empty data') from None
+    if not pairs:
+        raise StatisticsError('no mode for empty data')
+    return pairs[0][0]
 
 def multimode(data):
     counts = _Counter(iter(data))
-    if not counts:
-        return []
-    maxcount = max(counts.values())
-    return [value for value, count in counts.items() if count == maxcount]
-
-def _ss(data, c=None):
-    T = _kind(data)
-    total, n, special = _sum(data)
-    if c is None:
-        c = total / n
-    else:
-        c = _exact(c)
-    ss = sum((_exact(x) - c) ** 2 for x in data)
-    return T, ss, n
-
-def variance(data, xbar=None):
-    data = list(data)
-    if len(data) < 2:
-        raise StatisticsError('variance requires at least two data points')
-    T, ss, n = _ss(data, xbar)
-    return _convert(ss / (n - 1), T)
-
-def pvariance(data, mu=None):
-    data = list(data)
-    if len(data) < 1:
-        raise StatisticsError('pvariance requires at least one data point')
-    T, ss, n = _ss(data, mu)
-    return _convert(ss / n, T)
-
-def _sqrt_frac(x):
-    return _math.sqrt(x.numerator / x.denominator) if x.denominator != 1 else _math.sqrt(x.numerator)
-
-def stdev(data, xbar=None):
-    data = list(data)
-    if len(data) < 2:
-        raise StatisticsError('stdev requires at least two data points')
-    T, ss, n = _ss(data, xbar)
-    return float(_sqrt_frac(ss / (n - 1)))
-
-def pstdev(data, mu=None):
-    data = list(data)
-    if len(data) < 1:
-        raise StatisticsError('pstdev requires at least one data point')
-    T, ss, n = _ss(data, mu)
-    return float(_sqrt_frac(ss / n))
+    most = max(counts.values(), default=0)
+    return [value for value, count in counts.items() if count == most]
 
 def quantiles(data, *, n=4, method='exclusive'):
     if n < 1:
         raise StatisticsError('n must be at least 1')
     data = sorted(data)
-    ld = len(data)
-    if ld < 2:
-        if ld == 1:
+    size = len(data)
+    if size < 2:
+        if size == 1:
             return data * (n - 1)
         raise StatisticsError('must have at least one data point')
-    if method == 'inclusive':
-        m = ld - 1
-        result = []
-        for i in range(1, n):
-            j, delta = divmod(i * m, n)
-            interpolated = (data[j] * (n - delta) + data[j + 1] * delta) / n
-            result.append(interpolated)
-        return result
-    if method == 'exclusive':
-        m = ld + 1
-        result = []
-        for i in range(1, n):
-            j = i * m // n
-            j = 1 if j < 1 else ld - 1 if j > ld - 1 else j
-            delta = i * m - j * n
-            interpolated = (data[j - 1] * (n - delta) + data[j] * delta) / n
-            result.append(interpolated)
-        return result
-    raise ValueError(f'Unknown method: {method!r}')
+    if method not in ('inclusive', 'exclusive'):
+        raise ValueError(f'Unknown method: {method!r}')
+    cuts = []
+    for i in range(1, n):
+        if method == 'inclusive':
+            j, part = divmod(i * (size - 1), n)
+            j += 1
+        else:
+            j = min(max(i * (size + 1) // n, 1), size - 1)
+            part = i * (size + 1) - j * n
+        cuts.append((data[j - 1] * (n - part) + data[j] * part) / n)
+    return cuts
+
+# ----- how far the values spread -----
+def _spread(data, c, name, less):
+    T, total, _, n = _squares(data, c)
+    if n <= less:
+        raise StatisticsError(f'{name} requires at least {"two data points" if less else "one data point"}')
+    return total / (n - less), T
+
+def variance(data, xbar=None):
+    return _convert(*_spread(data, xbar, 'variance', 1))
+
+def pvariance(data, mu=None):
+    return _convert(*_spread(data, mu, 'pvariance', 0))
+
+def stdev(data, xbar=None):
+    return _root(*_spread(data, xbar, 'stdev', 1))
+
+def pstdev(data, mu=None):
+    return _root(*_spread(data, mu, 'pstdev', 0))
+
+# ----- two lists of values -----
+def _pairs(x, y, name):
+    n = len(x)
+    if len(y) != n:
+        raise StatisticsError(f'{name} requires that both inputs have same number of data points')
+    if n < 2:
+        raise StatisticsError(f'{name} requires at least two data points')
+    return n
+
+def _centred(x, y, n):
+    # both lists without their means, and the means
+    xbar, ybar = _math.fsum(x) / n, _math.fsum(y) / n
+    return [v - xbar for v in x], [v - ybar for v in y], xbar, ybar
 
 def _ranks(data):
-    """The places of the values, equal ones share theirs; the middle place is 0."""
+    # the places of the values, equal ones share theirs; the middle place is 0
     order = sorted(range(len(data)), key=data.__getitem__)
     ranks = [0.0] * len(data)
     i = 0
@@ -2335,59 +2412,183 @@ def _ranks(data):
         i = j + 1
     return ranks
 
+def _root_of_product(x, y):
+    h = _math.sqrt(x * y)
+    if _math.isinf(h) and not _math.isinf(x) and not _math.isinf(y):
+        return _root_of_product(2.0 ** -512 * x, 2.0 ** -512 * y) / 2.0 ** -512
+    if not h and x and y:
+        return _root_of_product(2.0 ** 537 * x, 2.0 ** 537 * y) / 2.0 ** 537
+    return h + _math.sumprod((x, h), (y, -h)) / (2.0 * h) if h and _math.isfinite(h) else h
+
+def covariance(x, y, /):
+    n = _pairs(x, y, 'covariance')
+    x, y, _, _ = _centred(x, y, n)
+    return _math.sumprod(x, y) / (n - 1)
+
 def correlation(x, y, /, *, method='linear'):
-    n = len(x)
-    if len(y) != n:
-        raise StatisticsError('correlation requires that both inputs have same number of data points')
-    if n < 2:
-        raise StatisticsError('correlation requires at least two data points')
+    n = _pairs(x, y, 'correlation')
     if method not in ('linear', 'ranked'):
         raise ValueError(f'Unknown method: {method!r}')
-    if method == 'ranked':
-        x, y = _ranks(x), _ranks(y)
-    xbar = fmean(x)
-    ybar = fmean(y)
-    sxy = _math.fsum((xi - xbar) * (yi - ybar) for xi, yi in zip(x, y))
-    sxx = _math.fsum((d := xi - xbar) * d for xi in x)
-    syy = _math.fsum((d := yi - ybar) * d for yi in y)
+    x, y = (_ranks(x), _ranks(y)) if method == 'ranked' else _centred(x, y, n)[:2]
+    both, xx, yy = _math.sumprod(x, y), _math.sumprod(x, x), _math.sumprod(y, y)
     try:
-        return sxy / _math.sqrt(sxx * syy)
+        return both / _root_of_product(xx, yy)
     except ZeroDivisionError:
-        raise StatisticsError('at least one of the inputs is constant')
-
-def covariance(x, y):
-    n = len(x)
-    if len(y) != n:
-        raise StatisticsError('covariance requires that both inputs have same number of data points')
-    if n < 2:
-        raise StatisticsError('covariance requires at least two data points')
-    xbar = fmean(x)
-    ybar = fmean(y)
-    sxy = _math.fsum((xi - xbar) * (yi - ybar) for xi, yi in zip(x, y))
-    return sxy / (n - 1)
+        raise StatisticsError('at least one of the inputs is constant') from None
 
 def linear_regression(x, y, /, *, proportional=False):
-    n = len(x)
-    if len(y) != n:
-        raise StatisticsError('linear regression requires that both inputs have same number of data points')
-    if n < 2:
-        raise StatisticsError('linear regression requires at least two data points')
+    n = _pairs(x, y, 'linear regression')
     if not proportional:
-        xbar = fmean(x)
-        ybar = fmean(y)
-        x = [xi - xbar for xi in x]
-        y = [yi - ybar for yi in y]
-    sxy = _math.fsum(xi * yi for xi, yi in zip(x, y))
-    sxx = _math.fsum(xi * xi for xi in x)
+        x, y, xbar, ybar = _centred(x, y, n)
+    both, xx = _math.sumprod(x, y) + 0.0, _math.sumprod(x, x)
     try:
-        slope = sxy / sxx
+        slope = both / xx
     except ZeroDivisionError:
-        raise StatisticsError('x is constant')
-    intercept = 0.0 if proportional else ybar - slope * xbar
-    return LinearRegression(slope=slope, intercept=intercept)
+        raise StatisticsError('x is constant') from None
+    return LinearRegression(slope, 0.0 if proportional else ybar - slope * xbar)
 
-from collections import namedtuple as _nt
-LinearRegression = _nt('LinearRegression', ('slope', 'intercept'), module='statistics')
+# ----- the normal distribution -----
+def _ratio_of(r, above, below):
+    a = b = 0.0
+    for k in above:
+        a = a * r + k
+    for k in below:
+        b = b * r + k
+    return a, b
+
+def _inverse_normal(p, mu, sigma):
+    # the algorithm AS241 by Michael Wichura
+    q = p - 0.5
+    if _math.fabs(q) <= 0.425:
+        r = 0.180625 - q * q
+        a, b = _ratio_of(r, (2509.0809287301227, 33430.57558358813, 67265.7709270087, 45921.95393154987, 13731.69376550946, 1971.5909503065513, 133.14166789178438, 3.3871328727963665),
+            (5226.495278852854, 28729.085735721943, 39307.89580009271, 21213.794301586597, 5394.196021424751, 687.1870074920579, 42.31333070160091, 1.0))
+        return mu + a * q / b * sigma
+    r = _math.sqrt(-_math.log(p if q <= 0.0 else 1.0 - p))
+    if r <= 5.0:
+        a, b = _ratio_of(r - 1.6, (0.0007745450142783414, 0.022723844989269184, 0.2417807251774506, 1.2704582524523684, 3.6478483247632045, 5.769497221460691, 4.630337846156546, 1.4234371107496835),
+            (1.0507500716444169e-09, 0.0005475938084995345, 0.015198666563616457, 0.14810397642748008, 0.6897673349851, 1.6763848301838038, 2.053191626637759, 1.0))
+    else:
+        a, b = _ratio_of(r - 5.0, (2.0103343992922881e-07, 2.7115555687434876e-05, 0.0012426609473880784, 0.026532189526576124, 0.29656057182850487, 1.7848265399172913, 5.463784911164114, 6.657904643501103),
+            (2.0442631033899397e-15, 1.421511758316446e-07, 1.8463183175100548e-05, 0.0007868691311456133, 0.014875361290850615, 0.1369298809227358, 0.599832206555888, 1.0))
+    return mu + (-(a / b) if q < 0.0 else a / b) * sigma
+
+class NormalDist:
+    __slots__ = ('_mu', '_sigma')
+
+    def __init__(self, mu=0.0, sigma=1.0):
+        if sigma < 0.0:
+            raise StatisticsError('sigma must be non-negative')
+        self._mu = float(mu)
+        self._sigma = float(sigma)
+
+    @classmethod
+    def from_samples(cls, data):
+        T, total, middle, n = _squares(data)
+        if n < 2:
+            raise StatisticsError('stdev requires at least two data points')
+        if not isinstance(total, _Fraction):
+            return cls(float(middle), float(middle) / float(total))
+        return cls(float(middle), _root(total / (n - 1), float))
+
+    def samples(self, n, *, seed=None):
+        import random
+        draw = random.random if seed is None else random.Random(seed).random
+        return [_inverse_normal(draw(), self._mu, self._sigma) for _ in range(n)]
+
+    def _known(self, name):
+        if not self._sigma:
+            raise StatisticsError(f'{name}() not defined when sigma is zero')
+
+    def pdf(self, x):
+        self._known('pdf')
+        v, d = self._sigma * self._sigma, x - self._mu
+        return _math.exp(d * d / (-2.0 * v)) / _math.sqrt(_math.tau * v)
+
+    def cdf(self, x):
+        self._known('cdf')
+        return 0.5 * _math.erfc((self._mu - x) / (self._sigma * 1.4142135623730951))
+
+    def inv_cdf(self, p):
+        if p <= 0.0 or p >= 1.0:
+            raise StatisticsError('p must be in the range 0.0 < p < 1.0')
+        return _inverse_normal(p, self._mu, self._sigma)
+
+    def quantiles(self, n=4):
+        return [self.inv_cdf(i / n) for i in range(1, n)]
+
+    def overlap(self, other):
+        if not isinstance(other, NormalDist):
+            raise TypeError('Expected another NormalDist instance')
+        x, y = sorted((self, other), key=lambda d: (d._sigma, d._mu))
+        vx, vy = x.variance, y.variance
+        if not vx or not vy:
+            raise StatisticsError('overlap() not defined when sigma is zero')
+        dv, dm = vy - vx, _math.fabs(y._mu - x._mu)
+        if not dv:
+            return _math.erfc(dm / (2.0 * x._sigma * 1.4142135623730951))
+        a = x._mu * vy - y._mu * vx
+        b = x._sigma * y._sigma * _math.sqrt(dm * dm + dv * _math.log(vy / vx))
+        p, q = (a + b) / dv, (a - b) / dv
+        return 1.0 - (_math.fabs(y.cdf(p) - x.cdf(p)) + _math.fabs(y.cdf(q) - x.cdf(q)))
+
+    def zscore(self, x):
+        self._known('zscore')
+        return (x - self._mu) / self._sigma
+
+    @property
+    def mean(self):
+        return self._mu
+
+    median = mode = mean
+
+    @property
+    def stdev(self):
+        return self._sigma
+
+    @property
+    def variance(self):
+        return self._sigma * self._sigma
+
+    def __add__(self, other):
+        if isinstance(other, NormalDist):
+            return NormalDist(self._mu + other._mu, _math.hypot(self._sigma, other._sigma))
+        return NormalDist(self._mu + other, self._sigma)
+
+    __radd__ = __add__
+
+    def __sub__(self, other):
+        if isinstance(other, NormalDist):
+            return NormalDist(self._mu - other._mu, _math.hypot(self._sigma, other._sigma))
+        return NormalDist(self._mu - other, self._sigma)
+
+    def __rsub__(self, other):
+        return -(self - other)
+
+    def __mul__(self, k):
+        return NormalDist(self._mu * k, self._sigma * _math.fabs(k))
+
+    __rmul__ = __mul__
+
+    def __truediv__(self, k):
+        return NormalDist(self._mu / k, self._sigma / _math.fabs(k))
+
+    def __pos__(self):
+        return NormalDist(self._mu, self._sigma)
+
+    def __neg__(self):
+        return NormalDist(-self._mu, self._sigma)
+
+    def __eq__(self, other):
+        if not isinstance(other, NormalDist):
+            return NotImplemented
+        return self._mu == other._mu and self._sigma == other._sigma
+
+    def __hash__(self):
+        return hash((self._mu, self._sigma))
+
+    def __repr__(self):
+        return f'{type(self).__name__}(mu={self._mu!r}, sigma={self._sigma!r})'
 `;
 PY_SRC.string = String.raw`
 whitespace = ' \t\n\r\v\f'
@@ -2966,7 +3167,9 @@ class PrettyPrinter:
 `;
 PY_SRC.decimal = String.raw`
 import math as _math
+import numbers as _numbers
 import _numtext
+from _collections import namedtuple as _namedtuple
 
 ROUND_DOWN = 'ROUND_DOWN'
 ROUND_HALF_UP = 'ROUND_HALF_UP'
@@ -2976,44 +3179,213 @@ ROUND_FLOOR = 'ROUND_FLOOR'
 ROUND_UP = 'ROUND_UP'
 ROUND_HALF_DOWN = 'ROUND_HALF_DOWN'
 ROUND_05UP = 'ROUND_05UP'
+MAX_PREC = MAX_EMAX = 999999999999999999
+MIN_EMIN = -999999999999999999
+MIN_ETINY = -1999999999999999997
+HAVE_THREADS = HAVE_CONTEXTVAR = True
+_ROUNDINGS = (ROUND_UP, ROUND_DOWN, ROUND_CEILING, ROUND_FLOOR, ROUND_HALF_UP, ROUND_HALF_DOWN, ROUND_HALF_EVEN, ROUND_05UP)
+_NEAREST = (ROUND_HALF_UP, ROUND_HALF_DOWN, ROUND_HALF_EVEN)
+_HASH_MODULUS = 2305843009213693951
+
+DecimalTuple = _namedtuple('DecimalTuple', 'sign digits exponent')
+DecimalTuple.__module__ = 'decimal'
 
 class DecimalException(ArithmeticError):
+    pass
+
+class Clamped(DecimalException):
     pass
 
 class InvalidOperation(DecimalException):
     pass
 
+class ConversionSyntax(InvalidOperation):
+    pass
+
 class DivisionByZero(DecimalException, ZeroDivisionError):
     pass
 
-class _ConversionSyntax(InvalidOperation):
+class DivisionImpossible(InvalidOperation):
     pass
 
-class _DivisionUndefined(InvalidOperation, ZeroDivisionError):
+class DivisionUndefined(InvalidOperation, ZeroDivisionError):
     pass
-
-_ConversionSyntax.__name__ = _ConversionSyntax.__qualname__ = 'ConversionSyntax'
-_DivisionUndefined.__name__ = _DivisionUndefined.__qualname__ = 'DivisionUndefined'
 
 class Inexact(DecimalException):
     pass
 
-class Context:
-    def __init__(self, prec=28, rounding=ROUND_HALF_EVEN, Emin=-999999, Emax=999999, capitals=1, clamp=0, flags=None, traps=None):
-        self.prec = prec
-        self.rounding = rounding
-        self.Emin = Emin
-        self.Emax = Emax
-        self.capitals = capitals
-        self.clamp = clamp
-        self.traps = traps or {}
-        self.flags = flags or {}
+class InvalidContext(InvalidOperation):
+    pass
 
+class Rounded(DecimalException):
+    pass
+
+class Subnormal(DecimalException):
+    pass
+
+class Overflow(Inexact, Rounded):
+    pass
+
+class Underflow(Inexact, Rounded, Subnormal):
+    pass
+
+class FloatOperation(DecimalException, TypeError):
+    pass
+
+_SIGNALS = (InvalidOperation, FloatOperation, DivisionByZero, Overflow, Underflow, Subnormal, Inexact, Rounded, Clamped)
+_ConversionSyntax, _DivisionImpossible, _DivisionUndefined = ConversionSyntax, DivisionImpossible, DivisionUndefined
+del ConversionSyntax, DivisionImpossible, DivisionUndefined, InvalidContext
+
+_SHOWN = (Clamped, InvalidOperation, DivisionByZero, Inexact, FloatOperation, Overflow, Rounded, Subnormal, Underflow)
+_WRONG_SIGNAL = 'valid values for signals are:\n  [InvalidOperation, FloatOperation, DivisionByZero,\n   Overflow, Underflow, Subnormal, Inexact, Rounded,\n   Clamped]'
+_WRONG_ROUNDING = 'valid values for rounding are:\n  [ROUND_CEILING, ROUND_FLOOR, ROUND_UP, ROUND_DOWN,\n   ROUND_HALF_UP, ROUND_HALF_DOWN, ROUND_HALF_EVEN,\n   ROUND_05UP]'
+
+class SignalDict(dict):
+    # a context's flags or traps: which of the nine signals are on
     def __repr__(self):
-        return f'Context(prec={self.prec}, rounding={self.rounding}, Emin={self.Emin}, Emax={self.Emax}, capitals={self.capitals}, clamp={self.clamp}, flags=[], traps=[InvalidOperation, DivisionByZero, Overflow])'
+        return '{' + ', '.join(f'{s!r}:{self[s]}' for s in self) + '}'
+
+    def __missing__(self, s):
+        raise KeyError(_WRONG_SIGNAL)
+
+    def __setitem__(self, s, on):
+        if s not in _SIGNALS:
+            raise KeyError(_WRONG_SIGNAL)
+        dict.__setitem__(self, s, bool(on))
+
+    def __delitem__(self, s):
+        raise ValueError('signal keys cannot be deleted')
 
     def copy(self):
-        return Context(self.prec, self.rounding, self.Emin, self.Emax, self.capitals, self.clamp)
+        return dict(self)
+
+def _signal_dict(given, lists=True):
+    if isinstance(given, dict):
+        if set(given) != set(_SIGNALS):
+            raise KeyError('invalid signal dict')
+        given = [s for s in _SIGNALS if given[s]]
+    elif not lists or not isinstance(given, list):
+        raise TypeError('argument must be a signal dict')
+    d = SignalDict({s: False for s in _SIGNALS})
+    for s in given:
+        d[s] = True
+    return d
+
+def _unexpected(names):
+    raise TypeError(f"this function got an unexpected keyword argument '{list(names)[0]}'")
+
+class Context:
+    def __init__(self, prec=None, rounding=None, Emin=None, Emax=None, capitals=None, clamp=None, flags=None, traps=None, **other):
+        if other:
+            _unexpected(other)
+        self.prec = 28 if prec is None else prec
+        self.rounding = ROUND_HALF_EVEN if rounding is None else rounding
+        self.Emin = -999999 if Emin is None else Emin
+        self.Emax = 999999 if Emax is None else Emax
+        self.capitals = 1 if capitals is None else capitals
+        self.clamp = 0 if clamp is None else clamp
+        self._signals('flags', [] if flags is None else flags)
+        self._signals('traps', [InvalidOperation, DivisionByZero, Overflow] if traps is None else traps)
+
+    def _signals(self, name, given):
+        object.__setattr__(self, name, _signal_dict(given))
+
+    def __setattr__(self, name, value):
+        if name in ('prec', 'Emin', 'Emax', 'capitals', 'clamp'):
+            if not isinstance(value, int):
+                raise TypeError('an integer is required')
+            if not -2 ** 63 <= value < 2 ** 63:
+                raise OverflowError('Python int too large to convert to C ssize_t')
+            low, high, shown = {'prec': (1, MAX_PREC, '[1, MAX_PREC]'), 'Emin': (MIN_EMIN, 0, '[MIN_EMIN, 0]'), 'Emax': (0, MAX_EMAX, '[0, MAX_EMAX]')}.get(name, (0, 1, ''))
+            if not low <= value <= high:
+                raise ValueError(f'valid range for {name} is {shown}' if shown else f'valid values for {name} are 0 or 1')
+            value = int(value)
+        elif name == 'rounding':
+            if value not in _ROUNDINGS:
+                raise TypeError(_WRONG_ROUNDING)
+        elif name in ('flags', 'traps'):
+            value = _signal_dict(value, False)
+        else:
+            raise AttributeError(f"'decimal.Context' object has no attribute '{name}'")
+        object.__setattr__(self, name, value)
+
+    def __delattr__(self, name):
+        raise AttributeError('context attributes cannot be deleted')
+
+    def __repr__(self):
+        on = lambda d: '[' + ', '.join(s.__name__ for s in _SHOWN if d[s]) + ']'
+        return f'Context(prec={self.prec}, rounding={self.rounding}, Emin={self.Emin}, Emax={self.Emax}, capitals={self.capitals}, clamp={self.clamp}, flags={on(self.flags)}, traps={on(self.traps)})'
+
+    def copy(self):
+        return Context(self.prec, self.rounding, self.Emin, self.Emax, self.capitals, self.clamp, self.flags, self.traps)
+
+    __copy__ = copy
+
+    def clear_flags(self):
+        for s in _SIGNALS:
+            self.flags[s] = False
+
+    def clear_traps(self):
+        for s in _SIGNALS:
+            self.traps[s] = False
+
+    def Etiny(self):
+        return self.Emin - self.prec + 1
+
+    def Etop(self):
+        return self.Emax - self.prec + 1
+
+    def radix(self):
+        return Decimal(10)
+
+    def _report(self, signals, why=None):
+        flags, traps, caught = self.flags, self.traps, False
+        for s in signals:
+            if not flags[s]:
+                flags[s] = True
+            if traps[s]:
+                caught = True
+        if caught:
+            caught = [s for s in _SIGNALS if s in signals and traps[s]]
+            raise caught[0]([why or s for s in caught])
+
+    def _invalid(self, why=None):
+        self._report((InvalidOperation,), why)
+        return _make(0, 0, 0, 'n')
+
+    def _quiet(self, **changes):
+        # the same limits, without any error: for steps inside an operation
+        c = Context(self.prec, self.rounding, self.Emin, self.Emax, self.capitals, self.clamp, [], [])
+        for name in changes:
+            setattr(c, name, changes[name])
+        return c
+
+    def create_decimal(self, num='0'):
+        if isinstance(num, str):
+            d = _read(num) if num == num.strip() and '_' not in num else None
+            if d is None:
+                return self._invalid(_ConversionSyntax)
+        else:
+            d = Decimal(num, self)
+        if not d.is_nan():
+            return _fix(d, self)
+        return d if not d._int or _size(d._int) <= self.prec - self.clamp else self._invalid(_ConversionSyntax)
+
+    def create_decimal_from_float(self, f):
+        return _fix(Decimal.from_float(f), self)
+
+    def power(self, a, b, modulo=None):
+        return _whole(a).__pow__(b, modulo, self)
+
+def _context_method(name, method, count):
+    def call(self, *args):
+        if len(args) != count:
+            raise TypeError(f'function takes exactly {count} arguments ({len(args)} given)' if count > 1 else f'Context.{name}() takes exactly one argument ({len(args)} given)')
+        args = [_whole(x) for x in args]
+        return getattr(args[0], method)(*args[1:], context=self)
+    call.__name__ = name
+    call.__qualname__ = 'Context.' + name
+    setattr(Context, name, call)
 
 _context = Context()
 
@@ -3022,13 +3394,13 @@ def getcontext():
 
 def setcontext(context):
     global _context
-    _context = context
+    if not isinstance(context, Context):
+        raise TypeError('argument must be a context')
+    _context = context.copy() if context in (DefaultContext, BasicContext, ExtendedContext) else context
 
-class localcontext:
-    def __init__(self, ctx=None, **kw):
-        self.new = (ctx or _context).copy()
-        for k, v in kw.items():
-            setattr(self.new, k, v)
+class ContextManager:
+    def __init__(self, new):
+        self.new = new
 
     def __enter__(self):
         global _context
@@ -3039,13 +3411,45 @@ class localcontext:
     def __exit__(self, *a):
         global _context
         _context = self.saved
+        return False
 
-def _round_int(coeff, drop, rounding, sign):
-    # coeff // 10**drop rounded by the rule
+def localcontext(ctx=None, **changes):
+    if ctx is not None and not isinstance(ctx, Context):
+        raise TypeError('optional argument must be a context')
+    new = (_context if ctx is None else ctx).copy()
+    for name in changes:
+        if name in ('flags', 'traps'):
+            new._signals(name, changes[name])
+        elif name in ('prec', 'rounding', 'Emin', 'Emax', 'capitals', 'clamp'):
+            setattr(new, name, changes[name])
+        else:
+            _unexpected([name])
+    return ContextManager(new)
+
+def _read(text):
+    # the number a text stands for, None for a wrong text
+    text = text.strip().replace('_', '').lower()
+    sign = int(text[:1] == '-')
+    if text[:1] in ('+', '-'):
+        text = text[1:]
+    if text in ('inf', 'infinity'):
+        return _make(sign, 0, 0, 'F')
+    if text[:3] == 'nan' or text[:4] == 'snan':
+        load = text[3 + (text[0] == 's'):]
+        return _make(sign, _numtext.number(load or '0'), 0, 'N' if text[0] == 's' else 'n') if not load or load.isdecimal() else None
+    head, mark, power = text.partition('e')
+    whole, _, part = head.partition('.')
+    bare = power[1:] if power[:1] in ('+', '-') else power
+    if not (whole + part).isdecimal() or mark and not bare.isdecimal():
+        return None
+    return _make(sign, _numtext.number(whole + part), (int(power) if mark else 0) - len(part))
+
+def _round_int(n, drop, rounding, sign):
+    # n // 10**drop, rounded by the rule
     if drop <= 0:
-        return coeff * 10 ** (-drop)
+        return n * 10 ** -drop
     p = 10 ** drop
-    q, r = divmod(coeff, p)
+    q, r = divmod(n, p)
     if r == 0:
         return q
     half = r * 2
@@ -3060,12 +3464,327 @@ def _round_int(coeff, drop, rounding, sign):
     elif rounding == ROUND_DOWN:
         up = False
     elif rounding == ROUND_CEILING:
-        up = sign == 0
+        up = not sign
     elif rounding == ROUND_FLOOR:
-        up = sign == 1
+        up = sign
     else:
-        up = q % 10 in (0, 5)
+        up = q % 5 == 0
     return q + 1 if up else q
+
+def _make(sign, n, e, special=None):
+    d = object.__new__(Decimal)
+    d._sign, d._int, d._exp, d._special = sign, n, e, special
+    return d
+
+_size = _numtext.size # how many digits a whole number has
+
+def _tell(signals, c, told):
+    # a signal may be an error: so those of one operation are reported together, by the caller if he gives a list
+    if told is None:
+        c._report(signals)
+    else:
+        told.extend(signals)
+
+def _overflow(sign, c, told):
+    _tell((Overflow, Inexact, Rounded), c, told)
+    if c.rounding in _NEAREST or c.rounding == ROUND_UP or c.rounding == (ROUND_FLOOR if sign else ROUND_CEILING):
+        return _make(sign, 0, 0, 'F')
+    return _make(sign, 10 ** c.prec - 1, c.Emax - c.prec + 1)
+
+def _finish(sign, n, e, c, told=None):
+    # The number n * 10**e with its sign, as the context c allows it: not more digits than its precision, inside its limits.
+    prec = c.prec
+    tiny, top = c.Emin - prec + 1, c.Emax - prec + 1
+    if not n:
+        inside = min(max(e, tiny), top if c.clamp else c.Emax)
+        if inside != e:
+            _tell((Clamped,), c, told)
+        return _make(sign, 0, inside)
+    size = _size(n)
+    least = size + e - prec # the last place that is kept
+    if least > top:
+        return _overflow(sign, c, told)
+    small = least < tiny
+    if small:
+        least = tiny
+    if e < least:
+        drop = least - e
+        if drop > size:
+            n, drop = 1, 2 # far below the last place
+        q = _round_int(n, drop, c.rounding, sign)
+        changed = q * 10 ** drop != n
+        if _size(q) > prec:
+            q //= 10
+            least += 1
+        if least > top:
+            return _overflow(sign, c, told)
+        signals = [Rounded]
+        if changed:
+            signals.append(Inexact)
+        if small:
+            signals.append(Subnormal)
+            if changed:
+                signals.append(Underflow)
+            if not q:
+                signals.append(Clamped)
+        _tell(signals, c, told)
+        return _make(sign, q, least)
+    signals = [Subnormal] if small else []
+    if c.clamp and e > top:
+        signals.append(Clamped)
+        n, e = n * 10 ** (e - top), top
+    if signals:
+        _tell(signals, c, told)
+    return _make(sign, n, e)
+
+def _fix(d, c):
+    if not d._special:
+        return _finish(d._sign, d._int, d._exp, c)
+    return _nan(c, d) if d._special != 'F' else d
+
+def _nan(c, *numbers):
+    # What comes out when one of the numbers is a NaN; None when none is.
+    for d in numbers:
+        if d._special == 'N':
+            c._report((InvalidOperation,))
+            return _make(d._sign, d._int % 10 ** (c.prec - c.clamp), 0, 'n')
+    for d in numbers:
+        if d._special == 'n':
+            return _make(d._sign, d._int % 10 ** (c.prec - c.clamp), 0, 'n')
+    return None
+
+def _whole(x):
+    # a Decimal or a whole number, as the methods take them
+    if isinstance(x, Decimal):
+        return x
+    if isinstance(x, int):
+        return Decimal(x)
+    raise TypeError(f'conversion from {type(x).__name__} to Decimal is not supported')
+
+def _given(context):
+    if context is not None and not isinstance(context, Context):
+        raise TypeError('optional argument must be a context')
+    return context or _context
+
+def _operand(x):
+    return x if isinstance(x, Decimal) else Decimal(x) if isinstance(x, int) else None
+
+def _order(a, b):
+    # -1, 0 or 1 for a < b, a == b, a > b (no NaN)
+    if a._special or b._special:
+        x, y = ((1 - 2 * d._sign) * (d._special == 'F') for d in (a, b))
+        return (x > y) - (x < y)
+    if not a._int or not b._int:
+        return (1 - 2 * a._sign) * (a._int > 0) - (1 - 2 * b._sign) * (b._int > 0)
+    side = 1 - 2 * a._sign
+    if a._sign != b._sign:
+        return side
+    x, y = a.adjusted(), b.adjusted()
+    if x == y:
+        x, y = a._int, b._int
+        gap = a._exp - b._exp
+        if gap > 0:
+            x *= 10 ** gap
+        elif gap:
+            y *= 10 ** -gap
+    return side * ((x > y) - (x < y))
+
+def _total_key(d):
+    # compare_total() puts numbers that are equal in order, too: by the exponent; NaN come last.
+    return {None: 0, 'F': 1, 'N': 2, 'n': 3}[d._special]
+
+def _total(a, b):
+    if a._sign != b._sign:
+        return -1 if a._sign else 1
+    side = 1 - 2 * a._sign
+    x, y = _total_key(a), _total_key(b)
+    if x == y and x == 0:
+        o = _order(a, b)
+        return o if o else side * ((a._exp > b._exp) - (a._exp < b._exp))
+    if x == y:
+        x, y = a._int, b._int
+    return side * ((x > y) - (x < y))
+
+def _sum(a, b, flip, c):
+    # a + b, or a - b with flip
+    sign = b._sign ^ flip
+    if a._special or b._special:
+        nan = _nan(c, a, b)
+        if nan is not None:
+            return nan
+        if a._special and b._special and a._sign != sign:
+            return c._invalid()
+        return a if a._special else _make(sign, 0, 0, 'F')
+    x, y, e, gap = a._int, b._int, a._exp, a._exp - b._exp
+    far = c.prec + 3 + max(_size(x), _size(y)) if gap > 50 or gap < -50 else 0
+    if gap > 0:
+        e = b._exp
+        if x and far and gap > far:
+            e, x, y = a._exp - far, x * 10 ** far, 1 if y else 0
+        elif x:
+            x *= 10 ** gap
+    elif y:
+        if far and -gap > far:
+            e, y, x = b._exp - far, y * 10 ** far, 1 if x else 0
+        elif gap:
+            y *= 10 ** -gap
+    s = (-x if a._sign else x) + (-y if sign else y)
+    if not s:
+        return _finish(a._sign if a._sign == sign else int(c.rounding == ROUND_FLOOR), 0, e, c)
+    return _finish(int(s < 0), abs(s), e, c)
+
+def _no_divisor(a, b, c, signal, why=None):
+    # division by 0
+    if not a._int and not a._special:
+        return c._invalid(_DivisionUndefined)
+    c._report((signal,))
+    return _make(a._sign ^ b._sign, 0, 0, 'F') if signal is DivisionByZero else _make(0, 0, 0, 'n')
+
+def _int_parts(a, b, c):
+    # the whole quotient of two numbers without their signs, and the rest as a whole number in units of 10**e; None: too many digits
+    e = min(a._exp, b._exp)
+    if not a._int:
+        return 0, 0, e
+    if a.adjusted() - b.adjusted() > c.prec:
+        return None
+    if a.adjusted() < b.adjusted() - 1:
+        q, r = 0, a._int * 10 ** (a._exp - e)
+    else:
+        q, r = divmod(a._int * 10 ** (a._exp - e), b._int * 10 ** (b._exp - e))
+    return None if q >= 10 ** c.prec else (q, r, e)
+
+# ----- e**x, logarithms and powers: worked out in whole numbers, with more digits until the rounding is sure -----
+_ln10_kept = (0, 2)
+
+def _ln10(p):
+    # ln(10) * 10**p
+    global _ln10_kept
+    if _ln10_kept[0] < p:
+        w = p + 20
+        one, total = 10 ** w, 0
+        for times, m in (46, 31), (34, 49), (20, 161):
+            t = s = one // m
+            k = 3
+            while t:
+                t //= m * m
+                s += t // k
+                k += 2
+            total += times * s
+        _ln10_kept = (w - 5, total // 10 ** 5)
+    return _ln10_kept[1] // 10 ** (_ln10_kept[0] - p)
+
+def _exp_digits(x, p):
+    # e**(x / 10**(p + 10)): (m, q, slip) with the result m * 10**(q - p), 1 <= m / 10**p < 10, m not further off than slip
+    q, r = divmod(x, _ln10(p + 10))
+    one = 10 ** p
+    halvings = int(p ** 0.5) + 2
+    r = (r // 10 ** 10) >> halvings
+    t = m = one
+    k = 1
+    while t:
+        t = t * r // (one * k)
+        m += t
+        k += 1
+    for _ in range(halvings):
+        m = m * m // one
+    return m, q, (k + 8) << (halvings + 4)
+
+def _ln_digits(n, e, p):
+    # (ln(n * 10**e) * 10**p, slip)
+    size = _size(n)
+    one, k = 10 ** p, e + size - 1
+    m = n * 10 ** (p - size + 1) if p >= size - 1 else n // 10 ** (size - 1 - p)
+    roots = int(p ** 0.5) + 2
+    for _ in range(roots):
+        m = _math.isqrt(m * one)
+    z = (m - one) * one // (m + one)
+    square = z * z // one
+    s = t = z
+    j = 3
+    while t > 0:
+        t = t * square // one
+        s += t // j
+        j += 2
+    return (s << (roots + 1)) + k * _ln10(p), ((j + 8) << (roots + 1)) + 2 * abs(k) + 2
+
+def _sure(m, slip, prec, rounding, sign):
+    # Does m keep its rounding to prec digits when it moves by slip?
+    low, high = m - slip, m + slip
+    drop = _size(m) - prec
+    return low > 0 and drop > 1 and _size(low) == _size(high) and _round_int(low, drop, rounding, sign) == _round_int(high, drop, rounding, sign)
+
+def _exp(d, c):
+    x, e = (-d._int if d._sign else d._int), d._exp
+    if d.adjusted() > _size(c.Emax) + 3:
+        return _finish(0, 1, c.Emin - 2 * c.prec if d._sign else c.Emax + 1, c)
+    if _order(d.copy_abs(), _make(0, 9, -c.prec - 1)) <= 0:
+        c._report((Inexact, Rounded))
+        return _make(0, 10 ** (c.prec - 1), 1 - c.prec)
+    extra = 10
+    while True:
+        p = c.prec + extra
+        shift = e + p + 10
+        scaled = x * 10 ** shift if shift >= 0 else x // 10 ** -shift
+        m, q, slip = _exp_digits(scaled, p)
+        if _sure(m, slip, c.prec, c.rounding, 0) or extra > 3000:
+            return _finish(0, m * 10 + 1, q - p - 1, c)
+        if m - slip <= 10 ** p <= m + slip: # next to 1
+            over = not d._sign
+            return _finish(0, 10 ** (c.prec + 5) + (1 if over else -1), -c.prec - 5, c)
+        extra *= 3
+
+def _log(d, c, ten):
+    n, e = d._int, d._exp
+    p = c.prec + 10
+    while True:
+        m, slip = _ln_digits(n, e, p)
+        if ten:
+            m, slip = m * 10 ** p // _ln10(p), slip + abs(m) // 10 ** p + 4
+        sign, m = int(m < 0), abs(m)
+        if _sure(m, slip, c.prec, c.rounding, sign) or p > 20000:
+            return _finish(sign, m * 10 + 1, -p - 1, c)
+        p += max(10, c.prec + _size(slip) + 3 - _size(m)) if m > slip else p
+
+def _hand_over(c, *steps):
+    # what happened inside an operation, told at its end
+    c._report([s for s in _SIGNALS if any(w.flags[s] for w in steps)])
+
+def _power(a, y, whole, sign, c):
+    # a ** y as the library libmpdec works it out, which Python uses: y whole by multiplying, otherwise e ** (y * ln(a))
+    end, far = c._quiet(), a.adjusted()
+    # so large or so small that it is over the limit for sure?
+    if far > 0 or far < -1:
+        low = _size(far if far > 0 else -far - 1) - 1
+    else:
+        low = _sum(a.copy_abs(), _make(0, 1, 0), 1, Context(MAX_PREC, traps=[])).adjusted() - (1 if far else 2)
+    small = (far < 0) != bool(y._sign)
+    if low + y.adjusted() > _size(-c.Etiny() if small else c.Emax):
+        d = _finish(sign, 1, c.Etiny() - 1 if small else MAX_EMAX, end)
+        _hand_over(c, end)
+        return d
+    if not whole:
+        w = Context(max(_size(a._int), c.prec) + 23, ROUND_HALF_EVEN, MIN_EMIN, MAX_EMAX, traps=[])
+        d = _exp(_log(a, w, False).__mul__(y, w), w)
+        if d == 1:
+            d = _make(0, 10 ** (c.prec - 1), 1 - c.prec)
+        d = _finish(0, d._int, d._exp, end)
+        end.flags[Inexact] = end.flags[Rounded] = True
+        _hand_over(c, end)
+        return d
+    n = abs(int(y))
+    w = c._quiet(prec=c.prec + _size(y._int) + y._exp + 2 + y._sign, rounding=ROUND_HALF_EVEN, clamp=0)
+    if not y._sign and n * _size(a._int) <= w.prec and c.Emin <= far * n and (far + 1) * n <= c.Emax:
+        return _finish(sign, a._int ** n, a._exp * n, c)
+    b = d = _make(0, 1, 0).__truediv__(a, w) if y._sign else a
+    for bit in bin(n)[3:]:
+        d = d.__mul__(d, w)
+        if bit == '1':
+            d = d.__mul__(b, w)
+        if d._special or not d._int and w.flags[Clamped]:
+            break
+    d = _finish(sign, 1, MAX_EMAX, end) if d._special else _finish(sign, d._int, d._exp, end)
+    _hand_over(c, w, end)
+    return d
 
 class Decimal:
     __slots__ = ('_sign', '_int', '_exp', '_special')
@@ -3073,104 +3792,101 @@ class Decimal:
     def __new__(cls, value='0', context=None):
         self = object.__new__(cls)
         self._special = None
-        if isinstance(value, Decimal):
-            self._sign, self._int, self._exp, self._special = value._sign, value._int, value._exp, value._special
-            return self
-        if isinstance(value, bool):
-            value = int(value)
-        if isinstance(value, int):
-            self._sign = 1 if value < 0 else 0
-            self._int = abs(value)
-            self._exp = 0
-            return self
-        if isinstance(value, float):
-            if value != value:
-                self._sign, self._int, self._exp, self._special = 0, 0, 0, 'n'
+        if context is not None and not isinstance(context, Context):
+            raise TypeError('optional argument must be a context')
+        if isinstance(value, str):
+            parts = _numtext.read(value)
+            if parts is not None:
+                self._sign, self._int, self._exp = parts
                 return self
-            if value in (float('inf'), float('-inf')):
-                self._sign, self._int, self._exp, self._special = (1 if value < 0 else 0), 0, 0, 'F'
+            d = _read(value)
+            if d is None or not MIN_ETINY <= d._exp <= MAX_EMAX - (_size(d._int) - 1 if d._int else 0):
+                return (context or _context)._invalid(_ConversionSyntax if d is None else None)
+            self._sign, self._int, self._exp, self._special = d._sign, d._int, d._exp, d._special
+            return self
+        if isinstance(value, int):
+            self._sign, self._int, self._exp = int(value < 0), abs(int(value)), 0
+        elif isinstance(value, Decimal):
+            self._sign, self._int, self._exp, self._special = value._sign, value._int, value._exp, value._special
+        elif isinstance(value, float):
+            (context or _context)._report((FloatOperation,))
+            self._sign = int(_math.copysign(1, value) < 0)
+            if value != value or value in (_math.inf, -_math.inf):
+                self._int, self._exp, self._special = 0, 0, 'n' if value != value else 'F'
                 return self
             n, d = abs(value).as_integer_ratio()
             k = d.bit_length() - 1
-            self._sign = 1 if (value < 0 or (value == 0 and str(value).startswith('-'))) else 0
-            self._int = n * 5 ** k
-            self._exp = -k
-            return self
-        if isinstance(value, (tuple, list)):
-            sign, digits, exp = value
-            self._sign = sign
-            self._int = int(''.join(map(str, digits)) or '0')
-            self._exp = exp
-            return self
-        if isinstance(value, str):
-            s = value.strip().replace('_', '')
-            low = s.lower()
-            sign = 0
-            if low[:1] in ('+', '-'):
-                sign = 1 if low[0] == '-' else 0
-                low = low[1:]
-            if low in ('inf', 'infinity'):
-                self._sign, self._int, self._exp, self._special = sign, 0, 0, 'F'
-                return self
-            if low in ('nan', 'snan'):
-                self._sign, self._int, self._exp, self._special = sign, 0, 0, 'n'
-                return self
-            mant, _, ex = low.partition('e')
-            ip, dot, fp = mant.partition('.')
-            digits = ip + fp
-            if not digits or not digits.isdigit() or (ex and not ex.lstrip('+-').isdigit()):
-                raise InvalidOperation([_ConversionSyntax])
-            self._sign = sign
-            self._int = int(digits)
-            self._exp = (int(ex) if ex else 0) - len(fp)
-            return self
-        raise TypeError(f'conversion from {type(value).__name__} to Decimal is not supported')
+            self._int, self._exp = n * 5 ** k, -k
+        elif isinstance(value, (tuple, list)):
+            if len(value) != 3:
+                raise ValueError('argument must be a sequence of length 3')
+            sign, digits, e = value
+            if not isinstance(sign, int) or sign not in (0, 1):
+                raise ValueError('sign must be an integer with the value 0 or 1')
+            if isinstance(e, str):
+                if e not in ('F', 'n', 'N'):
+                    raise ValueError("string argument in the third position must be 'F', 'n' or 'N'")
+                self._special = e
+            elif not isinstance(e, int):
+                raise ValueError('exponent must be an integer')
+            n = 0
+            for x in digits if isinstance(digits, (tuple, list)) else [None]:
+                if not isinstance(x, int) or not 0 <= x <= 9:
+                    raise ValueError('coefficient must be a tuple of digits')
+                n = n * 10 + x
+            self._sign, self._int, self._exp = int(sign), 0 if e == 'F' else n, 0 if self._special else int(e)
+        else:
+            raise TypeError(f'conversion from {type(value).__name__} to Decimal is not supported')
+        return self
 
     @classmethod
     def from_float(cls, f):
-        return cls(f)
+        if not isinstance(f, (int, float)):
+            raise TypeError('argument must be int or float')
+        with localcontext() as c:
+            c.traps[FloatOperation] = False
+            return cls(f)
 
-    def _ndigits(self):
-        return len(str(self._int)) if self._int else 1
+    @classmethod
+    def from_number(cls, number):
+        if not isinstance(number, (int, float, Decimal)):
+            raise TypeError(f'conversion from {type(number).__name__} to Decimal is not supported')
+        return cls(number)
+
+    # ----- texts -----
+    def _text(self, engineering, c):
+        sign = '-' if self._sign else ''
+        if self._special:
+            return sign + {'F': 'Infinity', 'n': 'NaN', 'N': 'sNaN'}[self._special] + (_numtext.digits(self._int) if self._int else '')
+        digits, e = _numtext.digits(self._int), self._exp
+        left = e + len(digits) # digits before the point, when it stands in its place
+        if e <= 0 and left > -6:
+            dot = left
+        elif not engineering:
+            dot = 1
+        elif self._int:
+            dot = (left - 1) % 3 + 1
+        else:
+            dot = (left + 1) % 3 - 1
+        if dot <= 0:
+            digits = '0.' + '0' * -dot + digits
+        elif dot < len(digits):
+            digits = digits[:dot] + '.' + digits[dot:]
+        else:
+            digits += '0' * (dot - len(digits))
+        return sign + digits + ('' if left == dot else f'{"E" if (c or _context).capitals else "e"}{left - dot:+d}')
 
     def __str__(self):
-        return self.to_eng(False)
-
-    def to_eng(self, eng):
-        if self._special == 'n':
-            return 'NaN'
-        if self._special == 'F':
-            return '-Infinity' if self._sign else 'Infinity'
-        sign = '-' if self._sign else ''
-        digits = str(self._int)
-        exp = self._exp
-        leftdigits = exp + len(digits)
-        if exp <= 0 and leftdigits > -6:
-            dotplace = leftdigits
-        elif not eng:
-            dotplace = 1
-        else:
-            dotplace = (leftdigits - 1) % 3 + 1 if self._int else (leftdigits - 1) % 3 + 1
-        if dotplace <= 0:
-            intpart = '0'
-            fracpart = '.' + '0' * (-dotplace) + digits
-        elif dotplace >= len(digits):
-            intpart = digits + '0' * (dotplace - len(digits))
-            fracpart = ''
-        else:
-            intpart = digits[:dotplace]
-            fracpart = '.' + digits[dotplace:]
-        if leftdigits == dotplace:
-            e = ''
-        else:
-            e = 'E' + ('%+d' % (leftdigits - dotplace))
-        return sign + intpart + fracpart + e
-
-    def to_eng_string(self, context=None):
-        return self.to_eng(True)
+        return self._text(False, None)
 
     def __repr__(self):
-        return "Decimal('%s')" % str(self)
+        return f"Decimal('{self._text(False, None)}')"
+
+    def to_eng_string(self, context=None):
+        return self._text(True, context)
+
+    def _sci(self, context=None):
+        return self._text(False, context)
 
     def __format__(self, spec, context=None):
         if not isinstance(spec, str):
@@ -3182,61 +3898,93 @@ class Decimal:
         kind = {'': 'g', 'n': 'g'}.get(t, t.lower())
         tail = '%' if t == '%' else ''
         if self._special:
-            return _numtext.layout(p, self._sign, 'NaN' if self._special == 'n' else 'Infinity', '', tail)
-        n, e, rounding = self._int, self._exp + 2 * (t == '%'), getcontext().rounding
+            return _numtext.layout(p, self._sign, self.copy_abs()._text(False, None), '', tail)
+        n, e, rounding = self._int, self._exp + 2 * (t == '%'), (context or _context).rounding
         if prec is not None and kind in 'f%':
             n, e = _round_int(n, -prec - e, rounding, self._sign), -prec
         elif prec is not None and n:
             figures = prec + 1 if kind == 'e' else max(prec, 1)
-            drop = len(str(n)) - figures
+            drop = _size(n) - figures
             if drop > 0 or kind == 'e':
                 n, e = _round_int(n, drop, rounding, self._sign), e + drop
-                if len(str(n)) > figures: # like 9.99 rounded to 10.0
+                if _size(n) > figures: # like 9.99 rounded to 10.0
                     n, e = n // 10, e + 1
         if not n and e > 0 and kind in 'f%':
             e = 0
-        digits = str(n)
-        left = e + len(digits) # digits before the point
+        digits = _numtext.digits(n)
+        left = e + len(digits)
         if kind in 'f%' or (kind == 'g' and e <= 0 and left > -6):
             dot = left
         else:
             dot = 1 if kind == 'g' or n or prec is None else 1 - prec
         if kind == 'e' or left != dot:
-            tail = f'{"e" if t in ("e", "g", "n") else "E"}{left - dot:+d}'
+            big = t in ('E', 'G') or (not t and (context or _context).capitals)
+            tail = f'{"E" if big else "e"}{left - dot:+d}'
         digits += '0' * (dot - len(digits))
         whole, part = (digits[:dot], digits[dot:]) if dot > 0 else ('0', '0' * -dot + digits)
         return _numtext.layout(p, self._sign and (n or not p[3]), whole, part, tail)
 
+    # ----- other kinds of numbers -----
+    def _finite(self, what):
+        if self._special:
+            raise (OverflowError if self._special == 'F' else ValueError)(f'cannot convert {"Infinity" if self._special == "F" else "NaN"} to {what}')
+
     def __float__(self):
-        if self._special == 'n':
-            return float('nan')
-        if self._special == 'F':
-            return float('-inf') if self._sign else float('inf')
-        return float(str(self))
+        if self._special == 'N':
+            raise ValueError('cannot convert signaling NaN to float')
+        if self._special:
+            return float('nan' if self._special == 'n' else '-inf' if self._sign else 'inf')
+        return float(self._text(False, None))
+
+    def __complex__(self):
+        return complex(float(self))
 
     def __int__(self):
-        if self._special:
-            raise ValueError('Cannot convert infinity or NaN to integer')
-        v = self._int * 10 ** self._exp if self._exp >= 0 else self._int // 10 ** (-self._exp)
-        return -v if self._sign else v
+        self._finite('integer')
+        n = self._int * 10 ** self._exp if self._exp >= 0 else self._int // 10 ** -self._exp if -self._exp <= _size(self._int) else 0
+        return -n if self._sign else n
 
     __trunc__ = __int__
 
     def __floor__(self):
-        q = self.to_integral_value(ROUND_FLOOR)
-        return int(q)
+        self._finite('integer')
+        return int(self.to_integral_value(ROUND_FLOOR))
 
     def __ceil__(self):
-        q = self.to_integral_value(ROUND_CEILING)
-        return int(q)
+        self._finite('integer')
+        return int(self.to_integral_value(ROUND_CEILING))
+
+    def __round__(self, n=None):
+        if n is None:
+            self._finite('integer')
+            return int(self.to_integral_value(ROUND_HALF_EVEN))
+        if not isinstance(n, int):
+            raise TypeError('optional arg must be an integer')
+        return self.quantize(_make(0, 1, -n))
 
     def __bool__(self):
-        return bool(self._int) or bool(self._special)
+        return bool(self._int or self._special)
 
-    def _fraction(self):
-        from fractions import Fraction
-        n = -self._int if self._sign else self._int
-        return Fraction(n * 10 ** self._exp) if self._exp >= 0 else Fraction(n, 10 ** (-self._exp))
+    def as_integer_ratio(self):
+        self._finite('integer ratio')
+        if not self._int:
+            return 0, 1
+        n, d = (self._int * 10 ** self._exp, 1) if self._exp >= 0 else (self._int, 10 ** -self._exp)
+        g = _math.gcd(n, d)
+        return (-n if self._sign else n) // g, d // g
+
+    def as_tuple(self):
+        digits = () if self._special and self._special != 'F' and not self._int else tuple(map(int, _numtext.digits(self._int)))
+        return DecimalTuple(self._sign, digits, self._special or self._exp)
+
+    def __hash__(self):
+        if self._special:
+            if self._special == 'N':
+                raise TypeError('Cannot hash a signaling NaN value')
+            return object.__hash__(self) if self._special == 'n' else -314159 if self._sign else 314159
+        h = self._int * pow(10 if self._exp >= 0 else pow(10, _HASH_MODULUS - 2, _HASH_MODULUS), abs(self._exp), _HASH_MODULUS) % _HASH_MODULUS
+        h = -h if self._sign else h
+        return -2 if h == -1 else h
 
     @property
     def real(self):
@@ -3249,328 +3997,603 @@ class Decimal:
     def conjugate(self):
         return self
 
-    def as_integer_ratio(self):
-        f = self._fraction()
-        return f.numerator, f.denominator
-
-    def as_tuple(self):
-        return (self._sign, tuple(int(c) for c in str(self._int)), self._exp)
-
-    def _fix(self, prec=None, rounding=None):
-        ctx = _context
-        prec = ctx.prec if prec is None else prec
-        rounding = ctx.rounding if rounding is None else rounding
-        if self._special:
-            return self
-        nd = self._ndigits()
-        if nd <= prec:
-            return self
-        drop = nd - prec
-        c = _round_int(self._int, drop, rounding, self._sign)
-        exp = self._exp + drop
-        if len(str(c)) > prec:
-            c //= 10
-            exp += 1
-        return Decimal((self._sign, [int(d) for d in str(c)], exp))
-
-    @staticmethod
-    def _make(sign, coeff, exp):
-        d = object.__new__(Decimal)
-        d._special = None
-        d._sign = sign
-        d._int = coeff
-        d._exp = exp
-        return d
-
-    def _signed(self):
-        return -self._int if self._sign else self._int
-
-    @staticmethod
-    def _conv(other):
-        if isinstance(other, Decimal):
-            return other
-        if isinstance(other, int):
-            return Decimal(other)
-        return None
-
-    def __add__(self, other):
-        o = Decimal._conv(other)
-        if o is None:
-            if isinstance(other, float):
-                raise TypeError("unsupported operand type(s) for +: 'decimal.Decimal' and 'float'")
-            return NotImplemented
-        if self._special or o._special:
-            return Decimal(float(self) + float(o))
-        e = min(self._exp, o._exp)
-        a = self._signed() * 10 ** (self._exp - e)
-        b = o._signed() * 10 ** (o._exp - e)
-        s = a + b
-        sign = 1 if s < 0 else 0
-        if s == 0:
-            sign = 1 if (self._sign and o._sign) or (_context.rounding == ROUND_FLOOR and (self._sign or o._sign)) else 0
-        return Decimal._make(sign, abs(s), e)._fix()
-
-    __radd__ = __add__
-
-    def __neg__(self):
-        r = Decimal(self)
-        r._sign = 1 - self._sign if (self._int or self._special) else 0
-        return r
-
-    def __pos__(self):
-        r = Decimal(self)
-        if not r._int and not r._special:
-            r._sign = 0
-        return r._fix()
-
-    def __abs__(self):
-        r = Decimal(self)
-        r._sign = 0
-        return r._fix()
-
-    def __sub__(self, other):
-        o = Decimal._conv(other)
-        if o is None:
-            if isinstance(other, float):
-                raise TypeError("unsupported operand type(s) for -: 'decimal.Decimal' and 'float'")
-            return NotImplemented
-        return self + (-o)
-
-    def __rsub__(self, other):
-        o = Decimal._conv(other)
-        if o is None:
-            return NotImplemented
-        return o - self
-
-    def __mul__(self, other):
-        o = Decimal._conv(other)
-        if o is None:
-            if isinstance(other, float):
-                raise TypeError("unsupported operand type(s) for *: 'decimal.Decimal' and 'float'")
-            return NotImplemented
-        if self._special or o._special:
-            return Decimal(float(self) * float(o))
-        return Decimal._make(self._sign ^ o._sign, self._int * o._int, self._exp + o._exp)._fix()
-
-    __rmul__ = __mul__
-
-    def _check_divisor(self, o, error):
-        if not o._int and not o._special:
-            if not self._int and not self._special:
-                raise InvalidOperation([_DivisionUndefined])
-            raise error([error])
-
-    def __truediv__(self, other):
-        o = Decimal._conv(other)
-        if o is None:
-            if isinstance(other, float):
-                raise TypeError("unsupported operand type(s) for /: 'decimal.Decimal' and 'float'")
-            return NotImplemented
-        self._check_divisor(o, DivisionByZero)
-        sign = self._sign ^ o._sign
-        if not self._int:
-            return Decimal._make(sign, 0, self._exp - o._exp)
-        prec = _context.prec
-        ideal = self._exp - o._exp
-        shift = len(str(o._int)) - len(str(self._int)) + prec + 1
-        if shift >= 0:
-            q, r = divmod(self._int * 10 ** shift, o._int)
-        else:
-            q, r = divmod(self._int, o._int * 10 ** (-shift))
-        exp = ideal - shift
-        if r == 0:
-            while q % 10 == 0 and exp < ideal:
-                q //= 10
-                exp += 1
-            return Decimal._make(sign, q, exp)._fix()
-        q = q * 10 + 1
-        exp -= 1
-        return Decimal._make(sign, q, exp)._fix()
-
-    def __rtruediv__(self, other):
-        o = Decimal._conv(other)
-        if o is None:
-            return NotImplemented
-        return o / self
-
-    def __floordiv__(self, other):
-        o = Decimal._conv(other)
-        if o is None:
-            return NotImplemented
-        self._check_divisor(o, DivisionByZero)
-        q = abs(self._fraction()) // abs(o._fraction())
-        return Decimal(-q if self._sign ^ o._sign else q)
-
-    def __mod__(self, other):
-        o = Decimal._conv(other)
-        if o is None:
-            return NotImplemented
-        self._check_divisor(o, InvalidOperation)
-        q = self // o
-        return self - o * q
-
-    def __divmod__(self, other):
-        r = self % other
-        return (self // other, r)
-
-    def __pow__(self, other, modulo=None):
-        o = Decimal._conv(other)
-        if o is None:
-            return NotImplemented
-        if o._exp >= 0 and not o._special:
-            n = int(o)
-            if n >= 0:
-                return Decimal._make(self._sign if n % 2 else 0, self._int ** n, self._exp * n)._fix()
-            return Decimal(1) / (self ** -n)
-        return Decimal(str(float(self) ** float(o)))
-
-    def _cmp(self, other):
-        if isinstance(other, float):
-            other = Decimal(other)
-        o = Decimal._conv(other)
-        if o is None:
-            return None
-        if self._special or o._special:
-            a, b = float(self), float(o)
-            return (a > b) - (a < b)
-        a, b = self._fraction(), o._fraction()
-        return (a > b) - (a < b)
-
-    def __eq__(self, other):
-        c = self._cmp(other)
-        return NotImplemented if c is None else c == 0
-
-    def __lt__(self, other):
-        c = self._cmp(other)
-        return NotImplemented if c is None else c < 0
-
-    def __le__(self, other):
-        c = self._cmp(other)
-        return NotImplemented if c is None else c <= 0
-
-    def __gt__(self, other):
-        c = self._cmp(other)
-        return NotImplemented if c is None else c > 0
-
-    def __ge__(self, other):
-        c = self._cmp(other)
-        return NotImplemented if c is None else c >= 0
-
-    def __hash__(self):
-        if self._special:
-            return hash(float(self))
-        f = self._fraction()
-        return hash(f.numerator) if f.denominator == 1 else hash(f)
-
-    def quantize(self, exp, rounding=None, context=None):
-        exp = Decimal(exp)
-        rounding = rounding or _context.rounding
-        drop = exp._exp - self._exp
-        c = _round_int(self._int, drop, rounding, self._sign)
-        return Decimal._make(self._sign, c, exp._exp)
-
-    def to_integral_value(self, rounding=None, context=None):
-        if self._exp >= 0 or self._special:
-            return Decimal(self)
-        return self.quantize(Decimal(1), rounding)
-
-    to_integral = to_integral_value
-
-    def __round__(self, n=None):
-        if n is None:
-            return int(self.to_integral_value(ROUND_HALF_EVEN))
-        return self.quantize(Decimal((0, (1,), -n)), ROUND_HALF_EVEN)
-
-    def sqrt(self, context=None):
-        if self._sign and self._int:
-            raise InvalidOperation([InvalidOperation])
-        prec = _context.prec
-        n = self._int
-        e = self._exp
-        if e % 2:
-            n *= 10
-            e -= 1
-        shift = max(0, prec + 1 - (len(str(n)) + 1) // 2)
-        n *= 10 ** (2 * shift)
-        e -= 2 * shift
-        r = _math.isqrt(n)
-        exact = r * r == n
-        exp = e // 2
-        if not exact:
-            r = r * 10 + 1
-            exp -= 1
-        d = Decimal._make(0, r, exp)._fix()
-        if exact:
-            ideal = self._exp // 2
-            while d._exp < ideal and d._int % 10 == 0 and d._int:
-                d = Decimal._make(0, d._int // 10, d._exp + 1)
-        return d
-
-    def normalize(self, context=None):
-        d = self._fix()
-        if not d._int:
-            return Decimal._make(d._sign, 0, 0)
-        c, e = d._int, d._exp
-        while c % 10 == 0:
-            c //= 10
-            e += 1
-        return Decimal._make(d._sign, c, e)
-
-    def is_nan(self):
-        return self._special == 'n'
-
-    def is_infinite(self):
-        return self._special == 'F'
-
-    def is_finite(self):
-        return not self._special
-
-    def is_zero(self):
-        return not self._int and not self._special
-
-    def is_signed(self):
-        return bool(self._sign)
-
-    def copy_abs(self):
-        return abs(self)
-
-    def copy_negate(self):
-        return -self
-
-    def adjusted(self):
-        return self._exp + self._ndigits() - 1
-
-    def exp(self, context=None):
-        return Decimal(str(_math.exp(float(self))))
-
-    def ln(self, context=None):
-        return Decimal(str(_math.log(float(self))))
-
-    def log10(self, context=None):
-        return Decimal(str(_math.log10(float(self))))
-
-    def max(self, other, context=None):
-        return self if self >= other else Decimal(other)
-
-    def min(self, other, context=None):
-        return self if self <= other else Decimal(other)
-
-    def compare(self, other, context=None):
-        return Decimal(self._cmp(other))
-
     def __copy__(self):
         return self
 
     def __deepcopy__(self, memo):
         return self
 
-DefaultContext = Context()
-BasicContext = Context(prec=9)
-ExtendedContext = Context(prec=9)
+    def __reduce__(self):
+        return type(self), (str(self),)
 
-import numbers as _numbers
+    # ----- comparisons -----
+    def _compared(self, other, equal):
+        # (a, b) to compare instead of (self, other), or None
+        if isinstance(other, Decimal):
+            return self, other
+        if isinstance(other, int):
+            return self, Decimal(other)
+        if equal and isinstance(other, complex) and other.imag == 0:
+            other = other.real
+        if isinstance(other, float):
+            if equal:
+                _context.flags[FloatOperation] = True
+            else:
+                _context._report((FloatOperation,))
+            return self, Decimal.from_float(other)
+        if isinstance(other, _numbers.Rational):
+            return (self if self._special else _make(self._sign, self._int * other.denominator, self._exp)), Decimal(other.numerator)
+        return None
+
+    def __eq__(self, other):
+        pair = self._compared(other, True)
+        if pair is None:
+            return NotImplemented
+        a, b = pair
+        if a._special in ('n', 'N') or b._special in ('n', 'N'):
+            if 'N' in (a._special, b._special):
+                _context._invalid()
+            return False
+        return _order(a, b) == 0
+
+    def _less(self, other, sides):
+        pair = self._compared(other, False)
+        if pair is None:
+            return NotImplemented
+        a, b = pair
+        if a._special in ('n', 'N') or b._special in ('n', 'N'):
+            _context._invalid()
+            return False
+        return _order(a, b) in sides
+
+    def __lt__(self, other):
+        return self._less(other, (-1,))
+
+    def __le__(self, other):
+        return self._less(other, (-1, 0))
+
+    def __gt__(self, other):
+        return self._less(other, (1,))
+
+    def __ge__(self, other):
+        return self._less(other, (0, 1))
+
+    def compare(self, other, context=None):
+        other = _whole(other)
+        nan = _nan(_given(context), self, other)
+        return Decimal(_order(self, other)) if nan is None else nan
+
+    def compare_signal(self, other, context=None):
+        other, c = _whole(other), _given(context)
+        if self.is_nan() or other.is_nan():
+            c._report((InvalidOperation,))
+            return _nan(c, self, other)
+        return Decimal(_order(self, other))
+
+    def compare_total(self, other, context=None):
+        return Decimal(_total(self, _whole(other)))
+
+    def compare_total_mag(self, other, context=None):
+        return Decimal(_total(self.copy_abs(), _whole(other).copy_abs()))
+
+    def _chosen(self, other, c, largest, size_only):
+        other, c = _whole(other), c or _context
+        if self._special in ('n', 'N') or other._special in ('n', 'N'):
+            if self._special == 'n' and other._special in (None, 'F'):
+                return _fix(other, c)
+            if other._special == 'n' and self._special in (None, 'F'):
+                return _fix(self, c)
+            return _nan(c, self, other)
+        o = _order(self.copy_abs(), other.copy_abs()) if size_only else 0
+        o = o or _order(self, other) or _total(self, other)
+        return _fix(other if (o < 0) == largest else self, c)
+
+    def max(self, other, context=None):
+        return self._chosen(other, context, True, False)
+
+    def min(self, other, context=None):
+        return self._chosen(other, context, False, False)
+
+    def max_mag(self, other, context=None):
+        return self._chosen(other, context, True, True)
+
+    def min_mag(self, other, context=None):
+        return self._chosen(other, context, False, True)
+
+    # ----- arithmetic -----
+    def __add__(self, other, context=None):
+        other = _operand(other)
+        return NotImplemented if other is None else _sum(self, other, 0, context or _context)
+
+    __radd__ = __add__
+
+    def __sub__(self, other, context=None):
+        other = _operand(other)
+        return NotImplemented if other is None else _sum(self, other, 1, context or _context)
+
+    def __rsub__(self, other, context=None):
+        other = _operand(other)
+        return NotImplemented if other is None else _sum(other, self, 1, context or _context)
+
+    def __mul__(self, other, context=None):
+        other = _operand(other)
+        if other is None:
+            return NotImplemented
+        c, sign = context or _context, self._sign ^ other._sign
+        if self._special or other._special:
+            nan = _nan(c, self, other)
+            if nan is not None:
+                return nan
+            return _make(sign, 0, 0, 'F') if self and other else c._invalid()
+        return _finish(sign, self._int * other._int, self._exp + other._exp, c)
+
+    __rmul__ = __mul__
+
+    def __truediv__(self, other, context=None):
+        other = _operand(other)
+        if other is None:
+            return NotImplemented
+        c, sign = context or _context, self._sign ^ other._sign
+        if self._special or other._special:
+            nan = _nan(c, self, other)
+            if nan is not None:
+                return nan
+            if self._special:
+                return c._invalid() if other._special else _make(sign, 0, 0, 'F')
+            c._report((Clamped,))
+            return _make(sign, 0, c.Etiny())
+        if not other._int:
+            return _no_divisor(self, other, c, DivisionByZero)
+        ideal = self._exp - other._exp
+        if not self._int:
+            return _finish(sign, 0, ideal, c)
+        shift = max(_size(other._int) - _size(self._int) + c.prec + 1, 0)
+        q, r = divmod(self._int * 10 ** shift, other._int)
+        e = ideal - shift
+        if r:
+            return _finish(sign, q * 10 + 1, e - 1, c)
+        while e < ideal and q % 10 == 0:
+            q //= 10
+            e += 1
+        return _finish(sign, q, e, c)
+
+    def __rtruediv__(self, other, context=None):
+        other = _operand(other)
+        return NotImplemented if other is None else other.__truediv__(self, context)
+
+    def __floordiv__(self, other, context=None):
+        other = _operand(other)
+        if other is None:
+            return NotImplemented
+        c, sign = context or _context, self._sign ^ other._sign
+        nan = _nan(c, self, other)
+        if nan is not None:
+            return nan
+        if self._special:
+            return c._invalid() if other._special else _make(sign, 0, 0, 'F')
+        if other._special:
+            return _make(sign, 0, 0)
+        if not other._int:
+            return _no_divisor(self, other, c, DivisionByZero)
+        parts = _int_parts(self, other, c)
+        return c._invalid(_DivisionImpossible) if parts is None else _finish(sign, parts[0], 0, c)
+
+    def __rfloordiv__(self, other, context=None):
+        other = _operand(other)
+        return NotImplemented if other is None else other.__floordiv__(self, context)
+
+    def __mod__(self, other, context=None):
+        other = _operand(other)
+        if other is None:
+            return NotImplemented
+        c = context or _context
+        nan = _nan(c, self, other)
+        if nan is not None:
+            return nan
+        if self._special:
+            return c._invalid()
+        if other._special:
+            return _fix(self, c)
+        if not other._int:
+            return _no_divisor(self, other, c, InvalidOperation)
+        parts = _int_parts(self, other, c)
+        return c._invalid(_DivisionImpossible) if parts is None else _finish(self._sign, parts[1], parts[2], c)
+
+    def __rmod__(self, other, context=None):
+        other = _operand(other)
+        return NotImplemented if other is None else other.__mod__(self, context)
+
+    def __divmod__(self, other, context=None):
+        other = _operand(other)
+        if other is None:
+            return NotImplemented
+        c, sign, nothing = context or _context, self._sign ^ other._sign, _make(0, 0, 0, 'n')
+        nan = _nan(c, self, other)
+        if nan is not None:
+            return nan, nan
+        if self._special:
+            c._invalid()
+            return (nothing if other._special else _make(sign, 0, 0, 'F')), nothing
+        if other._special:
+            return _make(sign, 0, 0), _fix(self, c)
+        if not other._int:
+            if not self._int:
+                return c._invalid(_DivisionUndefined), nothing
+            c._report((InvalidOperation, DivisionByZero))
+            return _make(sign, 0, 0, 'F'), nothing
+        parts = _int_parts(self, other, c)
+        if parts is None:
+            return c._invalid(_DivisionImpossible), nothing
+        told = []
+        q, r = _finish(sign, parts[0], 0, c, told), _finish(self._sign, parts[1], parts[2], c, told)
+        if told:
+            c._report(told)
+        return q, r
+
+    def __rdivmod__(self, other, context=None):
+        other = _operand(other)
+        return NotImplemented if other is None else other.__divmod__(self, context)
+
+    def remainder_near(self, other, context=None):
+        other, c = _whole(other), _given(context)
+        nan = _nan(c, self, other)
+        if nan is not None:
+            return nan
+        if self._special:
+            return c._invalid()
+        if other._special:
+            return _fix(self, c)
+        if not other._int:
+            return _no_divisor(self, other, c, InvalidOperation)
+        parts = _int_parts(self, other, c)
+        if parts is None:
+            return c._invalid(_DivisionImpossible)
+        q, r, e = parts
+        if not r or self.adjusted() < other.adjusted() - 1:
+            return _finish(self._sign, r, e, c)
+        unit, sign = other._int * 10 ** (other._exp - e), self._sign
+        if 2 * r + q % 2 > unit:
+            q, r, sign = q + 1, unit - r, 1 - sign
+        return c._invalid(_DivisionImpossible) if q >= 10 ** c.prec else _finish(sign, r, e, c)
+
+    def fma(self, other, third, context=None):
+        other, third, c = _whole(other), _whole(third), _given(context)
+        if self._special or other._special:
+            nan = _nan(c, self, other) if 'N' in (self._special, other._special) else _nan(c, third) if third._special == 'N' else _nan(c, self, other)
+            if nan is not None:
+                return nan
+            if not self or not other:
+                return c._invalid()
+            return _sum(_make(self._sign ^ other._sign, 0, 0, 'F'), third, 0, c)
+        return _sum(_make(self._sign ^ other._sign, self._int * other._int, self._exp + other._exp), third, 0, c)
+
+    def __neg__(self, context=None):
+        c = context or _context
+        if self._special:
+            nan = _nan(c, self)
+            return self.copy_negate() if nan is None else nan
+        return _finish((1 - self._sign) if self._int or c.rounding == ROUND_FLOOR else 0, self._int, self._exp, c)
+
+    def __pos__(self, context=None):
+        c = context or _context
+        if self._special:
+            return _fix(self, c)
+        return _finish(self._sign if self._int or c.rounding == ROUND_FLOOR else 0, self._int, self._exp, c)
+
+    def __abs__(self, context=None):
+        c = context or _context
+        if self._special in ('n', 'N'):
+            return _nan(c, self)
+        return _fix(self.copy_abs(), c)
+
+    # ----- powers, roots and logarithms -----
+    def __pow__(self, other, modulo=None, context=None):
+        other, c = _operand(other), context or _context
+        if other is None:
+            return NotImplemented
+        if modulo is not None:
+            modulo = _operand(modulo)
+            return NotImplemented if modulo is None else self._pow_mod(other, modulo, c)
+        nan = _nan(c, self, other)
+        if nan is not None:
+            return nan
+        places = min(-other._exp, _size(other._int) + 1) # of a whole number, behind its last digit
+        whole = not other._special and (places <= 0 or other._int % 10 ** places == 0)
+        sign = int(self._sign and whole and places >= 0 and other._int // 10 ** places % 2 == 1)
+        if not self:
+            return c._invalid() if not other else _make(sign, 0, 0, 'F' if other._sign else None)
+        if self._sign and not whole:
+            return c._invalid()
+        size = _order(self.copy_abs(), _make(0, 1, 0))
+        if other._special and size:
+            return _make(0, 0, 0, 'F' if (size > 0) != bool(other._sign) else None)
+        if not other:
+            return _make(0, 1, 0)
+        if self._special:
+            return _make(sign, 0, 0, None if other._sign else 'F')
+        if size:
+            return _power(self, other, whole, sign, c)
+        if not whole: # 1 ** 0.5
+            c._report((Inexact, Rounded))
+            return _make(0, 10 ** (c.prec - 1), 1 - c.prec)
+        zeros = 0 if other._sign else -self._exp * int(other)
+        if zeros > c.prec - 1: # 1.00 ** 3 is 1.000000
+            zeros = c.prec - 1
+            c._report((Rounded,))
+        return _make(sign, 10 ** max(zeros, 0), -zeros)
+
+    def __rpow__(self, other, modulo=None, context=None):
+        other = _operand(other)
+        return NotImplemented if other is None else other.__pow__(self, modulo, context)
+
+    def _pow_mod(self, other, modulo, c):
+        nan = _nan(c, self, other, modulo)
+        if nan is not None:
+            return nan
+        if not all(d._special is None and d == d.to_integral_value() for d in (self, other, modulo)) or other._sign and other or not modulo or modulo.adjusted() >= c.prec or not self and not other:
+            return c._invalid()
+        n = pow(abs(int(self)), int(other), abs(int(modulo)))
+        return _make(int(self._sign and int(other) % 2), n, 0)
+
+    def sqrt(self, context=None):
+        c = _given(context)
+        if self._special:
+            nan = _nan(c, self)
+            return nan if nan is not None else c._invalid() if self._sign else self
+        ideal = self._exp // 2
+        if not self._int:
+            return _finish(self._sign, 0, ideal, c)
+        if self._sign:
+            return c._invalid()
+        n, e = (self._int * 10, self._exp - 1) if self._exp % 2 else (self._int, self._exp)
+        shift = max(0, c.prec + 2 - (_size(n) + 1) // 2)
+        n, e = n * 10 ** (2 * shift), e // 2 - shift
+        r = _math.isqrt(n)
+        if r * r != n:
+            return self._half_even(0, r * 10 + 1, e - 1, c)
+        while e < ideal and r % 10 == 0:
+            r //= 10
+            e += 1
+        return self._half_even(0, r, e, c)
+
+    def _half_even(self, sign, n, e, c):
+        if c.rounding == ROUND_HALF_EVEN:
+            return _finish(sign, n, e, c)
+        rounding = c.rounding
+        c.rounding = ROUND_HALF_EVEN
+        try:
+            return _finish(sign, n, e, c)
+        finally:
+            c.rounding = rounding
+
+    def _transcendent(self, c, work, *more):
+        rounding = c.rounding
+        c.rounding = ROUND_HALF_EVEN
+        try:
+            return work(self, c, *more)
+        finally:
+            c.rounding = rounding
+
+    def exp(self, context=None):
+        c = _given(context)
+        if self._special:
+            nan = _nan(c, self)
+            return nan if nan is not None else _make(0, 0, 0) if self._sign else self
+        return self._transcendent(c, _exp) if self._int else _make(0, 1, 0)
+
+    def ln(self, context=None):
+        return self._logarithm(_given(context), False)
+
+    def log10(self, context=None):
+        return self._logarithm(_given(context), True)
+
+    def _logarithm(self, c, ten):
+        nan = _nan(c, self)
+        if nan is not None:
+            return nan
+        if not self:
+            return _make(1, 0, 0, 'F')
+        if self._sign:
+            return c._invalid()
+        if self._special:
+            return self
+        size = _size(self._int)
+        k = self._exp + size - 1
+        if (ten or not k) and self._int == 10 ** (size - 1): # a power of 10
+            return self._half_even(int(k < 0), abs(k), 0, c)
+        return self._transcendent(c, _log, ten)
+
+    # ----- rounding -----
+    def quantize(self, exp, rounding=None, context=None):
+        exp, c = _whole(exp), _given(context)
+        if rounding is None:
+            rounding = c.rounding
+        elif rounding not in _ROUNDINGS:
+            raise TypeError(_WRONG_ROUNDING)
+        nan = _nan(c, self, exp)
+        if nan is not None:
+            return nan
+        if self._special or exp._special:
+            return self if self._special and exp._special else c._invalid()
+        e = exp._exp
+        if not c.Etiny() <= e <= c.Emax:
+            return c._invalid()
+        if not self._int:
+            return _finish(self._sign, 0, e, c)
+        if self.adjusted() > c.Emax or self.adjusted() - e + 1 > c.prec:
+            return c._invalid()
+        drop = e - self._exp
+        n = _round_int(*((1, 2) if drop > _size(self._int) else (self._int, drop)), rounding, self._sign)
+        if _size(n) > c.prec or (n and _size(n) + e - 1 > c.Emax):
+            return c._invalid()
+        told = [] if drop <= 0 else [Rounded, Inexact] if drop > _size(self._int) or n * 10 ** drop != self._int else [Rounded]
+        d = _finish(self._sign, n, e, c, told)
+        if told:
+            c._report(told)
+        return d
+
+    def to_integral_exact(self, rounding=None, context=None):
+        return self._integral(rounding, _given(context), True)
+
+    def to_integral_value(self, rounding=None, context=None):
+        return self._integral(rounding, _given(context), False)
+
+    to_integral = to_integral_value
+
+    def _integral(self, rounding, c, tell):
+        if self._special:
+            nan = _nan(c, self)
+            return self if nan is None else nan
+        if self._exp >= 0:
+            return self
+        if not self._int:
+            return _make(self._sign, 0, 0)
+        drop = -self._exp
+        far = drop > _size(self._int)
+        n = _round_int(*((1, 2) if far else (self._int, drop)), rounding or c.rounding, self._sign)
+        if tell:
+            c._report((Rounded, Inexact) if far or n * 10 ** drop != self._int else (Rounded,))
+        return _make(self._sign, n, 0)
+
+    def normalize(self, context=None):
+        c = _given(context)
+        d = _fix(self, c)
+        if d._special:
+            return d
+        if not d._int:
+            return _make(d._sign, 0, 0)
+        n, e, top = d._int, d._exp, c.Etop() if c.clamp else c.Emax
+        while n % 10 == 0 and e < top:
+            n //= 10
+            e += 1
+        return _make(d._sign, n, e)
+
+    def same_quantum(self, other, context=None):
+        other = _whole(other)
+        if self._special or other._special:
+            return self.is_nan() and other.is_nan() or self.is_infinite() and other.is_infinite()
+        return self._exp == other._exp
+
+    def scaleb(self, other, context=None):
+        other, c = _whole(other), _given(context)
+        nan = _nan(c, self, other)
+        if nan is not None:
+            return nan
+        if other._special or other._exp != 0 or other._int > 2 * (c.Emax + c.prec):
+            return c._invalid()
+        return self if self._special else _finish(self._sign, self._int, self._exp + int(other), c)
+
+    def logb(self, context=None):
+        c = _given(context)
+        if self._special:
+            nan = _nan(c, self)
+            return self.copy_abs() if nan is None else nan
+        if not self._int:
+            c._report((DivisionByZero,))
+            return _make(1, 0, 0, 'F')
+        return _fix(Decimal(self.adjusted()), c)
+
+    def _next(self, c, rounding, up):
+        nan = _nan(c, self)
+        if nan is not None:
+            return nan
+        if self._special:
+            return self if bool(self._sign) != up else _make(self._sign, 10 ** c.prec - 1, c.Etop())
+        quiet = c._quiet(rounding=rounding)
+        near = _fix(self, quiet)
+        return near if _order(near, self) else _sum(self, _make(int(not up), 1, c.Etiny() - 1), 0, quiet)
+
+    def next_plus(self, context=None):
+        return self._next(_given(context), ROUND_CEILING, True)
+
+    def next_minus(self, context=None):
+        return self._next(_given(context), ROUND_FLOOR, False)
+
+    def next_toward(self, other, context=None):
+        other, c = _whole(other), _given(context)
+        nan = _nan(c, self, other)
+        if nan is not None:
+            return nan
+        o = _order(self, other)
+        if o == 0:
+            return self.copy_sign(other)
+        d = self.next_plus(c) if o < 0 else self.next_minus(c)
+        if d._special:
+            c._report((Overflow, Inexact, Rounded))
+        elif d.adjusted() < c.Emin:
+            c._report((Underflow, Subnormal, Inexact, Rounded) + (() if d._int else (Clamped,)))
+        return d
+
+    # ----- questions and small things -----
+    def adjusted(self):
+        return 0 if self._special else self._exp + _size(self._int) - 1
+
+    def canonical(self, context=None):
+        return self
+
+    def radix(self):
+        return Decimal(10)
+
+    def copy_abs(self, context=None):
+        return _make(0, self._int, self._exp, self._special)
+
+    def copy_negate(self, context=None):
+        return _make(1 - self._sign, self._int, self._exp, self._special)
+
+    def copy_sign(self, other, context=None):
+        return _make(_whole(other)._sign, self._int, self._exp, self._special)
+
+    def _copy(self, context=None):
+        return self
+
+    def is_canonical(self, context=None):
+        return True
+
+    def is_finite(self, context=None):
+        return not self._special
+
+    def is_infinite(self, context=None):
+        return self._special == 'F'
+
+    def is_nan(self, context=None):
+        return self._special in ('n', 'N')
+
+    def is_qnan(self, context=None):
+        return self._special == 'n'
+
+    def is_snan(self, context=None):
+        return self._special == 'N'
+
+    def is_signed(self, context=None):
+        return bool(self._sign)
+
+    def is_zero(self, context=None):
+        return not self._int and not self._special
+
+    def is_normal(self, context=None):
+        return bool(self._int) and not self._special and self.adjusted() >= (_given(context)).Emin
+
+    def is_subnormal(self, context=None):
+        return bool(self._int) and not self._special and self.adjusted() < (_given(context)).Emin
+
+    def number_class(self, context=None):
+        if self.is_nan():
+            return 'sNaN' if self._special == 'N' else 'NaN'
+        kind = 'Infinity' if self._special else 'Zero' if not self._int else 'Normal' if self.is_normal(context) else 'Subnormal'
+        return '+-'[self._sign] + kind
+
+for _name, _method, _count in [(n, n, 1) for n in ('exp', 'ln', 'log10', 'logb', 'sqrt', 'normalize', 'next_plus', 'next_minus', 'number_class', 'to_integral_value', 'to_integral_exact', 'to_eng_string', 'canonical', 'copy_abs', 'copy_negate',
+        'is_canonical', 'is_finite', 'is_infinite', 'is_nan', 'is_qnan', 'is_snan', 'is_signed', 'is_zero', 'is_normal', 'is_subnormal')] + [
+        ('abs', '__abs__', 1), ('plus', '__pos__', 1), ('minus', '__neg__', 1), ('to_sci_string', '_sci', 1), ('copy_decimal', '_copy', 1), ('add', '__add__', 2), ('subtract', '__sub__', 2), ('multiply', '__mul__', 2),
+        ('divide', '__truediv__', 2), ('divide_int', '__floordiv__', 2), ('remainder', '__mod__', 2), ('divmod', '__divmod__', 2), ('fma', 'fma', 3)] + [(n, n, 2) for n in ('remainder_near', 'compare', 'compare_signal',
+        'compare_total', 'compare_total_mag', 'max', 'min', 'max_mag', 'min_mag', 'quantize', 'same_quantum', 'scaleb', 'copy_sign', 'next_toward')]:
+    _context_method(_name, _method, _count)
+del _name, _method, _count, _context_method
+
+DefaultContext = Context()
+BasicContext = Context(9, ROUND_HALF_UP, traps=[DivisionByZero, Overflow, InvalidOperation, Clamped, Underflow])
+ExtendedContext = Context(9, ROUND_HALF_EVEN, traps=[])
 _numbers.Number.register(Decimal)
-del _numbers
 `;
 PY_SRC.calendar = String.raw`
 import datetime as _datetime

@@ -12,7 +12,7 @@ for (const id of Object.keys(TESTS)) {
   const ast = PyMini.compile(sols[id]), lines = NEWL[id] && NEWL[id].lines;
   for (const t of TESTS[id]) {
     total++;
-    const r = PyMini.execute(ast, t.i);
+    const r = PyMini.execute(ast, t.i, { maxMs: 40000 }); // the steps are limited, as on the site; its clock only stops what hangs
     if (r.ms > maxMs) { maxMs = r.ms; slowest = id + ' ' + JSON.stringify(t.i); }
     maxSteps = Math.max(maxSteps, r.steps);
     if (t.e ? r.status !== 're' : r.status !== 'ok' || norm(r.stdout, lines) !== norm(t.o, lines)) { bad++; console.log('Level', id, JSON.stringify(t.i), 'expected', t.e ? 'an error' : t.o, 'got', r.status, JSON.stringify(r.stdout), r.error); }

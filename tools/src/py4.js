@@ -990,7 +990,7 @@ const DICT_M = {
     return dv;
   },
   update: (d, a, kw) => { dictUpdate(d, a, kw, 'update'); return null; },
-  clear: (d, a) => { nargs('dict.clear', a, 0, 0); d.m.clear(); if (d.m.hc) d.m.hc.clear(); return null; },
+  clear: (d, a) => { nargs('dict.clear', a, 0, 0); tableClear(d.m); return null; },
   copy: (d, a) => { nargs('dict.copy', a, 0, 0); return dictCopy(d); },
   fromkeys: (d, a) => dictFromKeys(typeOf(d), a),
   __reversed__: d => { const ks = [...d.m.values()].map(e => e[0]).reverse(); let i = 0; return new PyIter(() => (i < ks.length ? ks[i++] : DONE), 'dict_reversekeyiterator'); },

@@ -379,7 +379,8 @@ function evalExpr(e, env) {
       a = evalExpr(e.first, env);
       for (c = 0; c < e.ops.length; c++) {
         b = evalExpr(e.rest[c], env);
-        if (!compareOp(e.ops[c], a, b)) return false;
+        a = compareOp(e.ops[c], a, b);
+        if (a !== true && (a === false || c === e.ops.length - 1 || !truthy(a))) return a;
         a = b;
       }
       return true;
@@ -649,11 +650,19 @@ function augOp(op, cur, v) {
     }
     if (Array.isArray(cur)) {
       if (op === '+') { const add = seqItems(v); for (let i = 0, n = add.length; i < n; i++) cur.push(add[i]); return cur; }
-      if (op === '*' && isIntLike(v)) { const r = repeatSeq(cur, toBig(v)); cur.length = 0; for (const x of r) cur.push(x); return cur; }
+      const k = op === '*' && !(userish(v) && userLookup(v.cls, '__rmul__') !== undefined) ? toIndex(v) : null;
+      if (k !== null) { const r = repeatSeq(cur, k); cur.length = 0; for (const x of r) cur.push(x); return cur; }
     } else if (cur instanceof PySet && !cur.frozen && v instanceof PySet && '|&-^'.includes(op)) return setInplace(op, cur, v);
     else if (cur instanceof PyDict && op === '|') { dictUpdate(cur, [v], EMPTY_KW, 'update'); return cur; } // takes pairs, too
     else if (cur instanceof PyBytes && cur.mut && op === '+') { const more = plain(v); if (!(more instanceof PyBytes)) throw err('TypeError', `can't concat ${typeName(v)} to ${typeName(cur)}`); for (const b of more.a.slice()) cur.a.push(b); return cur; }
-    if (op === '*' && (cur instanceof PyDict || cur instanceof PySet || cur instanceof PyDictView || cur instanceof PyRange) && !userish(v)) throw badOp('*=', cur, v);
+    else if (cur instanceof PyBytes && cur.mut && op === '*' && isIntLike(v)) { cur.a = repeatSeq(cur, toBig(v)).a; return cur; }
+    // 2 *= 'ab' repeats the text, but an object of another kind on the left has to know * itself
+    if (op === '*' && repeats(plain(v)) && !repeats(plain(cur)) && (userish(cur) || cur instanceof PyDict || cur instanceof PySet || cur instanceof PyDictView || cur instanceof PyRange)) {
+      const own = userish(cur) && userLookup(cur.cls, '__mul__') !== undefined || userish(v) && userLookup(v.cls, '__rmul__') !== undefined;
+      const r = own ? dunderBinop(op, cur, v) : NOTIMPL;
+      if (r === NOTIMPL) throw badOp('*=', cur, v);
+      return r;
+    }
   }
   try { return binop(op, cur, v); } catch (x) { throw x instanceof PyError && x.a === cur && x.b === v && x.a !== undefined ? badOp(op + '=', cur, v) : x; }
 }
@@ -979,9 +988,9 @@ function matchPattern(p, v, env) {
   switch (p.p) {
     case 'wild': return true;
     case 'capture': storeName(p.target, v, env); return true;
-    case 'lit': return pyEq(v, evalExpr(p.e, env));
+    case 'lit': return truthy(eqOp(v, evalExpr(p.e, env)));
     case 'single': return v === p.v;
-    case 'value': return pyEq(v, evalExpr(p.e, env));
+    case 'value': return truthy(eqOp(v, evalExpr(p.e, env)));
     case 'as': if (!matchPattern(p.pat, v, env)) return false; storeName(p.target, v, env); return true;
     case 'or': for (const a of p.alts) if (matchPattern(a, v, env)) return true; return false;
     case 'seq': {
@@ -1534,10 +1543,10 @@ function* genEval(e, env) {
       let left = yield* gval(e.first, env);
       for (let i = 0; i < e.ops.length; i++) {
         const right = yield* gval(e.rest[i], env);
-        if (!compareOp(e.ops[i], left, right)) return false;
+        const r = compareOp(e.ops[i], left, right);
+        if (i === e.ops.length - 1 || !truthy(r)) return r;
         left = right;
       }
-      return true;
     }
     case 'List': case 'Tuple': case 'Set': {
       const out = [];
@@ -1895,7 +1904,7 @@ function setInstDict(obj, d) {
     d.ns = new NS();
     d.m = new NsMap(d.ns);
     for (const [key, e] of old) d.m.set(key, e);
-    d.m.hc = old.hc;
+    d.m.hc = old.hc; d.m.plain = old.plain;
   }
   obj.d = d.m.ns;
 }

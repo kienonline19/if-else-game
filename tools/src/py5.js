@@ -1002,12 +1002,35 @@ function powMod(b, e, m) {
   while (e > 0n) { if (e & 1n) r = (r * b) % M; b = (b * b) % M; e >>= 1n; }
   return neg && r !== 0n ? r - M : r;
 }
+// pow(b, e, m): the kinds of the three values are asked in turn
+function pow3(b, e, m) {
+  const own = v => userish(v) && (userLookup(v.cls, '__pow__') !== undefined || userLookup(v.cls, '__rpow__') !== undefined);
+  const kind = v => own(v) ? 'class' : isIntLike(plain(v)) ? 'int' : typeof plain(v) === 'number' ? 'float' : plain(v) instanceof PyComplex ? 'complex' : '';
+  const ask = (v, name, args) => { const f = own(v) ? userLookup(v.cls, name) : undefined; return f === undefined ? NOTIMPL : callDunder(f, v, args); };
+  const ta = typeOf(b), tb = typeOf(e), kinds = [kind(b), ta === tb ? '' : kind(e), kind(m)];
+  if (kinds[1] && kinds[1] !== kinds[0] && isSubclass(tb, ta)) kinds.unshift(kinds.splice(1, 1)[0]);
+  for (let i = 0; i < 3; i++) {
+    const k = kinds[i];
+    let r = NOTIMPL;
+    if (!k || kinds.indexOf(k) < i) continue;
+    if (k === 'float') throw err('TypeError', 'pow() 3rd argument not allowed unless all arguments are integers');
+    if (k === 'complex') throw err('ValueError', 'complex modulo');
+    if (k === 'int') { const v = [b, e, m].map(plain); if (v.every(isIntLike)) return powMod(...v.map(toBig)); }
+    else if (i === 2) { if (typeName(m) === 'decimal.Decimal' && isIntLike(plain(b))) r = ask(callValue(m.cls, [b]), '__pow__', [e, m]); }
+    else {
+      const late = ta !== tb && userish(b) && userish(e) && isSubclass(tb, ta) && userLookup(tb, '__rpow__') !== userLookup(ta, '__rpow__');
+      if (late) r = ask(e, '__rpow__', [b, m]);
+      if (r === NOTIMPL) r = ask(b, '__pow__', [e, m]);
+      if (r === NOTIMPL && !late && ta !== tb) r = ask(e, '__rpow__', [b, m]);
+    }
+    if (r !== NOTIMPL) return r;
+  }
+  throw err('TypeError', `unsupported operand type(s) for ** or pow(): '${typeName(b)}', '${typeName(e)}', '${typeName(m)}'`);
+}
 bi('pow', (a, kw) => {
   const [b, e, m] = getArgs('pow', a, kw || EMPTY_KW, ['base', 'exp', 'mod'], 2);
   if (m !== undefined && m !== null) {
-    if (userish(b)) { const f = userLookup(b.cls, '__pow__'); if (f !== undefined) return callDunder(f, b, [e, m]); }
-    if (!isIntLike(b) || !isIntLike(e) || !isIntLike(m)) throw err('TypeError', 'pow() 3rd argument not allowed unless all arguments are integers');
-    return powMod(toBig(b), toBig(e), toBig(m));
+    return pow3(b, e, m);
   }
   return binop('**', b, e);
 });

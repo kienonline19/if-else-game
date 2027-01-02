@@ -12,6 +12,27 @@ function mulErr(a, b, p) {
   const bh = t - (t - b), bl = b - bh;
   return ((ah * bh - p) + ah * bl + al * bh) + al * bl;
 }
+// the same for any finite numbers, rounded once where floats are sparse (below 2.2e-308)
+function mulRest(a, b, p) {
+  if (!Number.isFinite(p)) return NaN;
+  const big = Math.max(Math.abs(a), Math.abs(b));
+  if (big < 2 ** 995 && (Math.abs(p) > 2 ** -900 || p === 0 && (a === 0 || b === 0))) return mulErr(a, b, p);
+  return mulAdd(bitsOf(a), bitsOf(b), bitsOf(-p));
+}
+// a float as a whole number times a power of two
+function bitsOf(v) {
+  let e = 0;
+  while (!Number.isInteger(v)) { v *= 2 ** 60; e -= 60; }
+  return [BigInt(v), e];
+}
+// a * b + c, each one a whole number times a power of two; too large a result is infinite
+function mulAdd([a, ea], [b, eb], [c, ec]) {
+  const e = Math.min(ea + eb, ec), sum = (a * b << BigInt(ea + eb - e)) + (c << BigInt(ec - e));
+  const size = bitLen(sum);
+  if (size + e < -1000) return intTrueDiv(sum, 1n << BigInt(-e));
+  const cut = BigInt(Math.max(0, size - 64)), top = sum >> cut; // 64 bits are enough, the last one says that there is more
+  return timesPow2(Number(top << cut === sum ? top : top | 1n), Number(cut) + e);
+}
 function addDD(h, l) { const s = h + l, v = s - h; LO = (h - (s - v)) + (l - v); return s; }
 function divDD(ah, al, bh, bl) { const q = ah / bh, p = q * bh; return addDD(q, (((ah - p) - mulErr(q, bh, p)) + al - q * bl) / bh); }
 function sqrtDD(h, l) { h = addDD(h, l); l = LO; if (h === 0) return 0; const q = Math.sqrt(h), p = q * q; return addDD(q, (((h - p) - mulErr(q, q, p)) + l) / (2 * q)); }

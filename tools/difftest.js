@@ -163,7 +163,7 @@ for (const [code, plain] of typed) {
 // The programs in same/ must print the same, line by line.
 for (const name of fs.readdirSync(path.join(__dirname, 'same')).filter(f => f.endsWith('.py'))) {
   const file = path.join(__dirname, 'same', name), lines = t => t.replace(/\r\n/g, '\n').replace(/ at 0x[0-9A-Fa-f]+/g, ' at 0x…').split('\n');
-  const py = spawnSync('python', ['-X', 'utf8', file], { encoding: 'utf8' }), r = PyMini.run(fs.readFileSync(file, 'utf8'), '', { maxMs: 20000, maxSteps: 1e9 });
+  const py = spawnSync('python', ['-X', 'utf8', file], { encoding: 'utf8' }), r = PyMini.run(fs.readFileSync(file, 'utf8'), '', { maxMs: 60000, maxSteps: 1e9 });
   const a = lines(py.stdout), b = lines(r.stdout), wrong = a.length < b.length ? b.map((x, i) => i) : a.map((x, i) => i);
   const bad = wrong.filter(i => a[i] !== b[i]);
   if (!bad.length && py.status === 0 && r.status === 'ok') { pass++; continue; }

@@ -218,7 +218,7 @@ const OrderedDictCls = nativeClass('OrderedDict', 'collections', {
     if (v === undefined) throw keyError(key);
     dictDel(d, key);
     if (last === undefined || truthy(last)) dictSet(d, key, v);
-    else { const rest = [...d.m.values()]; d.m.clear(); if (d.m.hc) d.m.hc.clear(); dictSet(d, key, v); for (const e of rest) dictSet(d, e[0], e[1]); }
+    else { const rest = [...d.m.values()]; tableClear(d.m); dictSet(d, key, v); for (const e of rest) dictSet(d, e[0], e[1]); }
     return null;
   },
   popitem: (a, kw) => {
